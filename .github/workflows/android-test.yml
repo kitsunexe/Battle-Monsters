@@ -19,6 +19,7 @@ jobs:
           KEYSTORE=/tmp/bm/k KEYSTORE_PASS=testtest /tmp/bm/a/build.sh /tmp/bm/v0.html /tmp/bm/test.apk
           echo no | avdmanager create avd -n t -k "system-images;android-35;google_apis;x86_64" -d pixel_6
           df -h . | tail -1; ls -l /dev/kvm; cat ~/.android/avd/t.ini ~/.config/.android/avd/t.ini 2>/dev/null || true
+          export ANDROID_AVD_HOME=$HOME/.config/.android/avd
           (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -partition-size 2048 -memory 4096 >/tmp/bm/emu.log 2>&1 &)
           sleep 15; tail -20 /tmp/bm/emu.log; pgrep -f qemu-system || { cp /tmp/bm/emu.log t/; exit 1; }
           timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; sleep 15
