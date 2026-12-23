@@ -1,0 +1,26 @@
+name: Android-Test
+on: { push: { branches: [test/android] } }
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          export PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin
+          (yes || true) | sdkmanager "build-tools;36.0.0" "platforms;android-36" emulator platform-tools "system-images;android-35;google_apis;x86_64" >/dev/null
+          mkdir -p /tmp/bm; cp -r app/android /tmp/bm/a
+          sed -i 's#https://raw[^<]*#http://10.0.2.2:8123/g#' /tmp/bm/a/res/values/strings.xml
+          sed -i 's#<application#<application android:usesCleartextTraffic="true" android:debuggable="true"#' /tmp/bm/a/AndroidManifest.xml
+          keytool -genkeypair -keystore /tmp/bm/k -alias t -keyalg RSA -validity 99 -dname CN=t -storepass testtest
+          sed 's/<title>Battle Monsters/<title>Battle Monsters V0/' battle-monsters.html > /tmp/bm/v0.html
+          KEYSTORE=/tmp/bm/k KEYSTORE_PASS=testtest /tmp/bm/a/build.sh /tmp/bm/v0.html /tmp/bm/test.apk
+          echo no | avdmanager create avd -n t -k "system-images;android-35;google_apis;x86_64" -d pixel_6
+          (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/bm/emu.log 2>&1 &)
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; sleep 15
+          timeout 600 bash t/run.sh || true
+      - if: always()
+        run: |
+          git config user.name bot; git config user.email bot@localhost; mkdir -p t/out; git checkout -q -b test/android-out; git add t/out; git commit -qm "Testergebnis"; git push -f origin test/android-out
