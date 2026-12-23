@@ -16,23 +16,20 @@ jobs:
           keytool -genkeypair -keystore /tmp/k -alias t -keyalg RSA -validity 99 -dname CN=t -storepass testtest
           export KEYSTORE=/tmp/k KEYSTORE_PASS=testtest
           cp -r app/android /tmp/T; sed -i 's#aapt2" link#aapt2" link --rename-manifest-package io.github.kitsunexe.t#' /tmp/T/build.sh; sed -i 's#>Battle Monsters<#>AA Test<#' /tmp/T/res/values/strings.xml
-          sed -i 's#super.onCreate(state);#super.onCreate(state); getSystemService(android.appwidget.AppWidgetManager.class).requestPinAppWidget(new android.content.ComponentName(getPackageName(), FoxWidget.class.getName()), null, null);#' /tmp/T/src/io/github/kitsunexe/battlemonsters/MainActivity.java
+          sed -i 's#super.onCreate(state);#super.onCreate(state); new android.os.Handler().postDelayed(() -> android.util.Log.i("PIN", "" + getSystemService(android.appwidget.AppWidgetManager.class).requestPinAppWidget(new android.content.ComponentName(getPackageName(), FoxWidget.class.getName()), null, null)), 8000);#' /tmp/T/src/io/github/kitsunexe/battlemonsters/MainActivity.java
           /tmp/T/build.sh battle-monsters.html /tmp/T.apk 2>&1 | grep -E '^Verifies|rror'
           timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; sleep 15
           adb shell settings put secure immersive_mode_confirmations confirmed
-          curl -sfL -o /tmp/v1.apk https://github.com/kitsunexe/Battle-Monsters/releases/latest/download/Battle-Monsters.apk
-          P=io.github.kitsunexe.battlemonsters
-          adb install /tmp/v1.apk; adb shell am start -W -n $P/.MainActivity | grep Total; sleep 25; adb shell am force-stop $P
-          echo UPDATE; adb install -r app/android/Battle-Monsters.apk; adb shell dumpsys package $P | grep versionCode; adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep Total; sleep 15; adb logcat -d -s BattleMonsters
-          adb shell am force-stop $P; adb install /tmp/T.apk; adb shell am start -W -n io.github.kitsunexe.t/$P.MainActivity | grep Total; sleep 15
+          P=io.github.kitsunexe.battlemonsters; adb install app/android/Battle-Monsters.apk
+          adb shell am force-stop $P; adb install /tmp/T.apk; adb shell am start -W -n io.github.kitsunexe.t/$P.MainActivity | grep Total; sleep 25; adb logcat -d -s PIN; adb shell dumpsys window | grep mCurrentFocus
           adb shell uiautomator dump /sdcard/u.xml; adb exec-out cat /sdcard/u.xml > /tmp/u.xml
           python3 -c "
           import re;s=open('/tmp/u.xml').read();print(re.findall(r'text=\"([^\"]+)\"',s)[:12])
           m=re.search(r'text=\"Add[^\"]*\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',s)
           a=list(map(int,m.groups())) if m else [0]*4;open('/tmp/xy','w').write(f'{(a[0]+a[2])//2} {(a[1]+a[3])//2}')"
-          adb shell input tap $(cat /tmp/xy); sleep 4; adb shell input keyevent HOME; sleep 10; adb exec-out screencap -p > /tmp/s1.png
+          adb exec-out screencap -p > /tmp/s2.png; adb shell input tap $(cat /tmp/xy); sleep 6; adb shell input keyevent HOME; sleep 10; adb exec-out screencap -p > /tmp/s1.png
           adb shell uiautomator dump /sdcard/u.xml; adb exec-out cat /sdcard/u.xml | grep -oE 'text="(AA Test|Battle Monsters)"[^>]*bounds="[^"]*"' | grep -oE 'text="[^"]*"|bounds.*' || true
-          adb shell input swipe 540 2000 540 500 300; sleep 12; adb exec-out screencap -p > /tmp/s2.png
+          adb shell dumpsys appwidget | grep -i -A3 kitsunexe | head -30
           pip install -q pillow; python3 -c "
           from PIL import Image
           a=[Image.open(f'/tmp/s{i}.png').convert('RGB') for i in (1,2)];c=Image.new('RGB',(2160,2400));c.paste(a[0],(0,0));c.paste(a[1],(1080,0));c.resize((1080,1200)).save('/tmp/s.jpg',quality=80)"
