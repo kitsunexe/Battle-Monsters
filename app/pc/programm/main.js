@@ -1,6 +1,6 @@
 // Battle Monsters als PC-Programm: zeigt Spiel/battle-monsters.html in einem eigenen Fenster.
 // Beim Start holt update.js die neueste Spieldatei von GitHub in den Ordner "Spiel".
-const { app, BrowserWindow, protocol, session, dialog, shell, net } = require('electron');
+const { app, BaseWindow, WebContentsView, screen, protocol, session, dialog, shell, net } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { updateGame } = require('./update');
@@ -42,42 +42,96 @@ async function serve(request) {
       headers: { 'content-type': ASSETS[url.pathname] }
     });
   }
+  if (url.pathname === '/fenster') {            // OPTIONS > DISPLAY in pc.js fragt und setzt hier den Fenstermodus
+    if (request.method === 'POST') setMode(await request.text());
+    return Response.json({ mode });
+  }
   return new Response('', { status: 404 });
 }
 
-let win = null;
+// Fenstermodi: 'fullscreen' = Vollbild, 'borderless' = randloses Fenster ueber den ganzen Bildschirm, 'window' = Fenster mit Rahmen.
+const MODES = ['fullscreen', 'borderless', 'window'];
+let win = null, view = null;
+let mode = 'fullscreen', bigMode = 'fullscreen';   // bigMode: wohin F11 aus dem Fenster zurueckschaltet
 
-function readFullscreen() {
-  try { return JSON.parse(fs.readFileSync(WINDOW_FILE, 'utf8')).fullscreen !== false; } catch { return true; }
+function readMode() {
+  try {
+    const saved = JSON.parse(fs.readFileSync(WINDOW_FILE, 'utf8'));
+    if (MODES.includes(saved.big) && saved.big !== 'window') bigMode = saved.big;
+    if (MODES.includes(saved.mode)) mode = saved.mode;
+    else if (saved.fullscreen === false) mode = 'window';      // Datei aus Version 1.1.0 und aelter
+  } catch {}
 }
-function toggleFullscreen() {
-  const on = !win.isFullScreen();
-  win.setFullScreen(on);
-  if (!on) win.maximize();
-  try { fs.writeFileSync(WINDOW_FILE, JSON.stringify({ fullscreen: on })); } catch {}
+
+// Ein Fenster kann seinen Rahmen nicht nachtraeglich ablegen. Deshalb gibt es fuer "randlos" ein eigenes,
+// und das laufende Spiel (view) zieht ohne Neuladen um.
+function openWindow(display) {
+  const old = win, borderless = mode === 'borderless', area = display.workArea;
+  const width = Math.min(1280, area.width), height = Math.min(800, area.height);
+  const place = borderless ? display.bounds
+    : { x: area.x + Math.round((area.width - width) / 2), y: area.y + Math.round((area.height - height) / 2), width, height };
+  const next = new BaseWindow({
+    ...place, title: 'Battle Monsters', backgroundColor: '#050508', autoHideMenuBar: true,
+    ...(borderless
+      ? { frame: false, thickFrame: false, resizable: false, movable: false, maximizable: false, fullscreenable: false, hasShadow: false, roundedCorners: false }
+      : { minWidth: 640, minHeight: 480, fullscreen: mode === 'fullscreen' })
+  });
+  win = next;
+  next.borderless = borderless;
+  next.setMenu(null);
+  if (borderless) next.setBounds(place);          // noch einmal, falls die Bildschirme verschieden skaliert sind
+  if (mode === 'window') next.maximize();
+  const fit = () => { if (win === next) { const { width, height } = next.getContentBounds(); view.setBounds({ x: 0, y: 0, width, height }); } };
+  next.contentView.addChildView(view);
+  fit();
+  next.contentView.on('bounds-changed', fit);
+  next.on('focus', () => { if (win === next) view.webContents.focus(); });
+  next.on('close', event => {
+    if (win !== next || view.webContents.isDestroyed()) return;
+    event.preventDefault();                       // erst das Spiel ordentlich beenden, 'destroyed' schliesst dann das Fenster
+    view.webContents.close({ waitForBeforeUnload: true });   // mit true speichert das Spiel beim Schliessen noch
+    setTimeout(() => app.exit(), 5000).unref();   // falls das Spiel haengt
+  });
+  if (old) old.destroy();
+  next.focus();
+  view.webContents.focus();
+}
+
+function setMode(wanted) {
+  if (!win || !MODES.includes(wanted) || wanted === mode) return;
+  mode = wanted;
+  if (mode !== 'window') bigMode = mode;
+  if (win.borderless || mode === 'borderless') {
+    openWindow(screen.getDisplayMatching(win.getBounds()));
+  } else {
+    win.setFullScreen(mode === 'fullscreen');
+    if (mode === 'window') win.maximize();
+  }
+  try { fs.writeFileSync(WINDOW_FILE, JSON.stringify({ mode, big: bigMode })); } catch {}
+  view.webContents.executeJavaScript(`window.pcShowMode && pcShowMode('${mode}')`).catch(() => {});
 }
 
 function createWindow() {
-  win = new BrowserWindow({
-    width: 1280, height: 800, minWidth: 640, minHeight: 480,
-    title: 'Battle Monsters', backgroundColor: '#050508', autoHideMenuBar: true,
-    fullscreen: readFullscreen(),
+  view = new WebContentsView({
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false }
   });
-  win.setMenu(null);
-  if (!win.isFullScreen() && !readFullscreen()) win.maximize();
-
-  const wc = win.webContents;
+  view.setBackgroundColor('#050508');
+  const wc = view.webContents;
   wc.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown' || input.isAutoRepeat) return;
-    if (input.key === 'F11' || (input.alt && input.key === 'Enter')) { event.preventDefault(); toggleFullscreen(); }
+    if (input.key === 'F11' || (input.alt && input.key === 'Enter')) { event.preventDefault(); setMode(mode === 'window' ? bigMode : 'window'); }
   });
   wc.setWindowOpenHandler(({ url }) => {
     if (/^https:\/\//.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
   wc.on('will-navigate', (event, url) => { if (!url.startsWith(ORIGIN + '/')) event.preventDefault(); });
-  win.on('closed', () => { win = null; });
+  wc.on('destroyed', () => { const last = win; win = null; if (last && !last.isDestroyed()) last.destroy(); });
+  // Aufloesung oder Skalierung geaendert: das randlose Fenster wieder genau auf den Bildschirm legen.
+  screen.on('display-metrics-changed', () => { if (win && win.borderless) win.setBounds(screen.getDisplayMatching(win.getBounds()).bounds); });
+
+  readMode();
+  openWindow(screen.getPrimaryDisplay());
   start();
 }
 
@@ -90,10 +144,10 @@ async function start() {
   const log = text => { try { fs.writeFileSync(UPDATE_LOG, new Date().toISOString() + ' ' + text + '\n'); } catch {} };
   const update = updateGame({
     fetch: net.fetch, gameFile: GAME_FILE, stateFile: UPDATE_STATE, log,
-    onFound: () => { if (win && !win.webContents.getURL().startsWith(ORIGIN)) win.loadURL(splash(de ? 'Neue Version wird geladen ...' : 'Loading new version ...')).catch(() => {}); }
+    onFound: () => { if (win && !view.webContents.getURL().startsWith(ORIGIN)) view.webContents.loadURL(splash(de ? 'Neue Version wird geladen ...' : 'Loading new version ...')).catch(() => {}); }
   });
   await Promise.race([update, new Promise(done => setTimeout(done, START_ANYWAY_MS))]);
-  if (win) win.loadURL(ORIGIN + '/').catch(() => {});
+  if (win) view.webContents.loadURL(ORIGIN + '/').catch(() => {});
 }
 
 if (!app.requestSingleInstanceLock()) {

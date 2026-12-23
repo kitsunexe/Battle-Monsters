@@ -1,7 +1,8 @@
 BATTLE MONSTERS FUER WINDOWS
 
 Starten:   "Battle Monsters.exe" doppelklicken. Internet ist nur fuer Updates und Co-op noetig.
-Vollbild:  F11 oder Alt+Enter schaltet um. Beenden mit EXIT GAME im Menue oder Alt+F4.
+Anzeige:   OPTIONS > DISPLAY: Vollbild, randloses Fenster oder Fenster. F11 oder Alt+Enter schaltet um.
+Beenden:   Mit EXIT GAME im Menue oder Alt+F4.
 Wichtig:   Alle Dateien in diesem Ordner zusammenlassen. Den Ordner selbst darfst du verschieben.
 
 Spielstaende aus dem Browser mitnehmen
