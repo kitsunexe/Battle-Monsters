@@ -23,7 +23,7 @@ jobs:
           (emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -partition-size 2048 -memory 4096 >/tmp/bm/emu.log 2>&1 &)
           sleep 15; tail -20 /tmp/bm/emu.log; pgrep -f qemu-system || { cp /tmp/bm/emu.log t/; exit 1; }
           timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; sleep 15
-          timeout 600 bash t/run.sh || true
+          timeout 420 bash t/run.sh || true
       - if: always()
         run: |
           git config user.name bot; git config user.email bot@localhost; mkdir -p t/out; cp /tmp/bm/emu.log t/out/ || true; git checkout -q -b test/android-out; git add t/out; git commit -qm "Testergebnis"; git push -f origin test/android-out

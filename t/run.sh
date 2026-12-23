@@ -3,7 +3,7 @@
 R=$PWD/t/out; mkdir -p $R /tmp/bm; exec > >(tee $R/log.txt) 2>&1
 P=io.github.kitsunexe.battlemonsters
 js(){ timeout 60 node t/cdp.js "$1"; }
-start(){ adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep -E 'Status|TotalTime'; for i in $(seq 40); do js 'document.title+" "+document.readyState' | grep -q complete && break; sleep 1; done; sleep 3; adb logcat -d -s BattleMonsters | grep -v beginning; }
+start(){ echo "[$(date +%T)]";  adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep -E 'Status|TotalTime'; for i in $(seq 25); do js 'document.title+" "+document.readyState' | grep -q complete && break; sleep 1; done; sleep 3; adb logcat -d -s BattleMonsters | grep -v beginning; }
 state(){ js 'document.title+" | slot "+(localStorage.bm_monsters_slot_1||"-")+" | fast "+(localStorage.fast||"-")+" | "+innerWidth+"x"+innerHeight+" font "+document.fonts.check("10px \"Press Start 2P\"")'; }
 shot(){ adb exec-out screencap -p > $R/$1.png; }
 adb shell dumpsys webviewupdate | grep -i 'current webview'
