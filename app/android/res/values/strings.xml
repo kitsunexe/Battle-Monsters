@@ -7,5 +7,5 @@
     <string name="back_again">Press back again to exit</string>
     <string name="saved">Saved in Downloads: %s</string>
     <string name="not_saved">The file could not be saved</string>
-    <color name="icon_background">#1C7C86</color>
+    <color name="icon_background">#000000</color>
 </resources>
