@@ -6105,7 +6105,8 @@ KB.real = (() => {
         function growthUpTo(r, L, k) { const ph = TREE_PHASE[k] || 0; L = Math.max(1, L | 0); return Math.floor(r[0] / 10 * (Math.min(L, 50) - 1) + r[1] / 10 * Math.max(0, L - 50) + ph + 1e-9) - Math.floor(ph + 1e-9); }
         function classGrowthPts(cls, k, L) { const g = CLASS_GROWTH[cls]; return g && g[k] ? growthUpTo(g[k], L, k) : 0; }
         // what learned fields add to a stat (filled in by a later step; none yet)
-        function treeStatBonus(m, k) { return 0; }
+        const ATTR_POT_PTS = 5;   // points of an attribute potion (ATTRIBUTE POTIONS)
+        function treeStatBonus(m, k) { return ((m && m.attrPots && m.attrPots[k]) | 0) * ATTR_POT_PTS; }
         // the stats of a hero from: base (STAT_DEFS) + people + class bonus + class growth up to his level + learned fields. HP and MP are not touched here
         function treeStatsFor(m, cls, L) {
             m = m || playerMonster; const sp = (typeof SPECIES !== 'undefined' && (SPECIES[(m.look && m.look.species) | 0] || SPECIES[0])) || { bonus: {} }, c = getClassById(cls || m.classId), out = {};
@@ -22008,8 +22009,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             which = which || 'goods';
             const ROOT = { goods: 'ITEMS', armor: 'ARMOR', jewels: 'JEWELS' }[which], box = document.getElementById({ goods: 'lex-goods', armor: 'lex-armor', jewels: 'lex-jewels' }[which]); if (!box) return;
             const ic = (it, sz) => `<img src="${itemIconURL(it)}" alt="" class="pixel-art" style="width:${sz}px;height:${sz}px;image-rendering:pixelated">`;
-            const shopOf = it => it.warp ? 'the spell shop' : it.type === 'accessory' ? 'the accessory shop' : (it.type === 'armor' || it.type === 'shield' ? 'the armour shop' : 'the potion shop');
-            const usesOf = it => it.itemType === 'potion' || it.itemType === 'mana_potion' ? 'Use it in battle, or from your bag in the CHARACTER menu at any time.' : (it.itemType === 'remedy' ? 'Use it in battle when you burn or are poisoned.' : (it.itemType === 'class_potion' || it.itemType === 'trans_potion' ? 'Drink it at the Magic Mirror.' : (it.warp ? 'Use it from your bag in the CHARACTER menu while you are out on the map.' : it.type === 'scroll' ? 'Read it to learn the spell.' : 'Put it on in the CHARACTER menu.')));
+            const shopOf = it => it.itemType === 'attr_potion' ? "Margit's trophy exchange in the arena" : it.warp ? 'the spell shop' : it.type === 'accessory' ? 'the accessory shop' : (it.type === 'armor' || it.type === 'shield' ? 'the armour shop' : 'the potion shop');
+            const usesOf = it => it.itemType === 'potion' || it.itemType === 'mana_potion' ? 'Use it in battle, or from your bag in the CHARACTER menu at any time.' : (it.itemType === 'remedy' ? 'Use it in battle when you burn or are poisoned.' : (it.itemType === 'attr_potion' ? TM_L('Drink it from your bag outside a fight. It works for good: two of each kind for a hero, one more after every rebirth. Margit trades it for 50 boss tokens, and very rarely one lies in a great chest.', 'Trink ihn ausserhalb eines Kampfes aus deiner Tasche. Er wirkt fuer immer: zwei von jeder Sorte pro Held, nach jeder Wiedergeburt einer mehr. Margit tauscht ihn gegen 50 Boss-Marken, und sehr selten liegt einer in einer grossen Truhe.') : it.itemType === 'rebirth_potion' ? TM_L('Drink it from your bag on the map, from LV.60 on and up to three times. You start again at LV.1 and keep gear, gold, spells, your journey and your attribute potions.', 'Trink ihn auf der Karte aus deiner Tasche, ab LV.60 und hoechstens dreimal. Du beginnst wieder auf LV.1 und behaeltst Ausruestung, Gold, Zauber, deine Reise und deine Attributstraenke.') : it.itemType === 'class_potion' || it.itemType === 'trans_potion' ? 'Drink it at the Magic Mirror.' : (it.warp ? 'Use it from your bag in the CHARACTER menu while you are out on the map.' : it.type === 'scroll' ? 'Read it to learn the spell.' : 'Put it on in the CHARACTER menu.')));
             const I = shopCatalogData.items, A = shopCatalogData.accessories, R = shopCatalogData.armors;
             const groups = [
                 ['HEALING POTIONS', 'text-red-300', I.filter(i => i.itemType === 'potion'), 'Red potions that close your wounds. The bigger the bottle, the more HP it gives back; the Elixir heals you fully.'],
@@ -23088,7 +23089,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "23 DEC 2026", "title": "THE MAGE WITHOUT SCROLLS", "items": ["A Mage who has not learned a healing spell draws life from his own magic: Sear and Jolt heal him for a part of the damage (up to 26 %, from LV.15) and hit harder, except against the story bosses below LV.50. The spell menu shows the share. As soon as he learns a healing spell such as Mend, both are as they were before."]},
             {"date": "23 DEC 2026", "title": "THE SMALL PRINT", "items": ["Murdoc's contract gives back half of your max HP now, not all of it, and it can be signed only once in a fight. Until now it decided the fight almost by itself.", "Murdoc in turn is easier in his second and third act and a little harder in his first, so he can be beaten with and without a signature."]},
             {"date": "24 DEC 2026", "title": "MURDOC AND SONS", "items": ["The Ring of Greed is rebuilt. The city of gold is an office city now, grey and exact: a counter hall in the middle, an avenue up to the Directorate, mountains of filing cabinets with canals of ink between them. All the old places are still where they were.", "GREY: the billboards are gone. In their place stand counters that buy hours from you, for health, gold or strength. Every hour you sell makes the ring greyer, its monsters richer and you slower to learn. At three you are only a customer.", "THE IDLE YARD: somewhere behind the cabinets in the southwest there is a gap, and behind it a yard where nobody is on time. Sit down there and an hour is yours again.", "Murdoc is no showmaster any more. He is the director, he never shouts, and he fights in three new acts: Counted, Weighed and Divided. He writes down what you do, he wants to buy an hour from you, and in the last act you can pull open his drawers and let the hours fly home.", "Osiris hangs in a frame on his wall until the last act. When he takes it down he holds it properly: the handle in his fist, three strands of beads that hang from it, swing after his hand and crack."]},
-            {"date": "24 DEC 2026", "title": "SOUL ROOTS", "items": ["The skill tree is called SOUL ROOTS now, and talent points are SOUL POINTS. A level-up is the strengthening of your soul: it says so after a fight, and the roots of your soul are where you spend what it gained. What you have learned and your points stay exactly as they were."]}
+            {"date": "24 DEC 2026", "title": "SOUL ROOTS", "items": ["The skill tree is called SOUL ROOTS now, and talent points are SOUL POINTS. A level-up is the strengthening of your soul: it says so after a fight, and the roots of your soul are where you spend what it gained. What you have learned and your points stay exactly as they were."]},
+            {"date": "24 DEC 2026", "title": "ATTRIBUTE POTIONS AND REBIRTH", "items": ["Eight new potions raise an attribute by 5 points for good (Vigor 15 HP, Intelligence 10 MP). A hero can drink two of each kind. Trophy-Keeper Margit in the arena trades them for 50 boss tokens, and very rarely one lies in a great chest.", "The Potion of Rebirth: from LV.60 on, the potion shops sell it for 1000G. You go back to LV.1 and keep your gear, gold, spells, journey and attribute potions. You choose one attribute potion as a gift and may drink one more of each kind from then on. It works three times."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -28186,7 +28188,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (item.type === 'armor') return ((item.weight || '') + ' ARMOR').trim().toUpperCase();
             if (item.type === 'accessory') return (item.slot || 'accessory').toUpperCase();
             if (item.type === 'scroll') return item.warp ? (item.keep ? 'TRAVEL TOME' : 'TRAVEL SCROLL') : spellShopCategory(item.spellKey).toUpperCase() + ' SPELL';
-            return ({ potion: 'HEALING', mana_potion: 'MANA', trans_potion: 'TRANSFORM', remedy: 'REMEDY', class_potion: 'CLASS' })[item.itemType] || 'ITEM';
+            return ({ potion: 'HEALING', mana_potion: 'MANA', trans_potion: 'TRANSFORM', remedy: 'REMEDY', class_potion: 'CLASS', attr_potion: 'ATTRIBUTE', rebirth_potion: 'REBIRTH' })[item.itemType] || 'ITEM';
         }
         function shopUsable(item) {
             if (item.spellKey) return spellAllowed(item.spellKey);   // a spell scroll: only the spells of your class
@@ -28279,7 +28281,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             else {
                 const O = '#0b0710', glass = { O, E: 'rgba(203,213,225,0.35)', G: 'rgba(255,255,255,0.55)', C: '#a16207', c: '#713f12', W: '#ffffff', S: '#e2b13c' };
                 const liq = k => ({ L: ITEM_LIQ[k][0], l: ITEM_LIQ[k][1], d: ITEM_LIQ[k][2] });
-                if (item.itemType === 'potion' || item.itemType === 'mana_potion' || item.itemType === 'remedy' || item.itemType === 'class_potion' || item.itemType === 'trans_potion') {
+                if (item.itemType === 'potion' || item.itemType === 'mana_potion' || item.itemType === 'remedy' || item.itemType === 'class_potion' || item.itemType === 'trans_potion' || item.itemType === 'attr_potion' || item.itemType === 'rebirth_potion') {
                     src = potionIconSrc(item);
                 } else if (item.type === 'accessory' && item.id === 'sages') {   // the Ring of Cinders: an item out of CINDER CRAWL (SAGES-ARCADE)
                     src = ccItemSprite('sages');
@@ -28318,7 +28320,9 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         // a small phial (minor), a round flask with a paper label (standard), a tall bottle with shoulders and a ribbon (super), a big jug with a handle and a wax seal (mega),
         // and a cut crystal with a gold cap (the elixirs). Glass catches the light on the left, the liquid has a bright surface and bubbles; the label carries a cross (HP) or a star (MP).
         // The Remedy is a round flask of green with a sprig of leaves, the Class Change Potion a tall violet bottle with a swirl, the Trans Potion a crystal of pink and cyan.
-        const POTION_LIQ = { heal: ['#f87171', '#dc2626', '#7f1d1d'], mana: ['#7dd3fc', '#2563eb', '#1e3a8a'], remedy: ['#86efac', '#16a34a', '#14532d'], cls: ['#d8b4fe', '#7c3aed', '#3b0764'], trans: ['#f9a8d4', '#ec4899', '#831843'] };
+        const POTION_LIQ = { heal: ['#f87171', '#dc2626', '#7f1d1d'], mana: ['#7dd3fc', '#2563eb', '#1e3a8a'], remedy: ['#86efac', '#16a34a', '#14532d'], cls: ['#d8b4fe', '#7c3aed', '#3b0764'], trans: ['#f9a8d4', '#ec4899', '#831843'],
+            at_hp: ['#fca5a5', '#ef4444', '#7f1d1d'], at_mp: ['#a5f3fc', '#06b6d4', '#155e75'], at_str: ['#fdba74', '#ea580c', '#7c2d12'], at_mag: ['#c4b5fd', '#6366f1', '#312e81'], at_dex: ['#d9f99d', '#65a30d', '#365314'],
+            at_def: ['#a7f3d0', '#059669', '#064e3b'], at_spd: ['#e0f2fe', '#7dd3fc', '#0369a1'], at_luck: ['#fef08a', '#eab308', '#854d0e'], rebirth: ['#fef3c7', '#f97316', '#7f1d1d'] };
         // ===== SYMMETRIC ICONS: potions in square bottles and every shield face-on =====
         // painted with light from straight above: the top edge of each part is bright, the bottom edge dark, both sides equally shaded, so every icon is mirror-symmetric
         function symPaint(m, W, H, pal, out) {
@@ -28375,6 +28379,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (item.itemType === 'remedy') return potionCanvas('remedy', 'round');
             if (item.itemType === 'class_potion') return potionCanvas('cls', 'tall');
             if (item.itemType === 'trans_potion') return potionCanvas('trans', 'crystal');
+            if (item.itemType === 'attr_potion') return potionCanvas('at_' + item.attr, 'crystal');   // (ATTRIBUTE POTIONS)
+            if (item.itemType === 'rebirth_potion') return potionGild(potionCanvas('rebirth', 'jug'), 2);
             const mp = item.itemType === 'mana_potion', amt = mp ? item.mpAmt : item.healAmt;
             if (item.potShape) return potionGild(potionCanvas(mp ? 'mana' : 'heal', item.potShape), item.grand | 0);   // (DEEP SHOPS)
             const shape = amt >= 999 ? 'crystal' : (mp ? (amt <= 8 ? 'phial' : amt <= 20 ? 'round' : 'tall') : (amt <= 25 ? 'phial' : amt <= 50 ? 'round' : amt <= 100 ? 'tall' : 'jug'));
@@ -28594,7 +28600,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             ];
             box.innerHTML = rows.map(([key, lab, col, v, b, mx]) => {
                 const total = v + b, pct = Math.min(100, Math.round(total / mx * 100));
-                return `<div class="attr-simple"><div class="attr-line"><span style="color:${col}">${lab}</span><span class="attr-right"><span class="attr-num">${total}${key === 'hp' ? '<small> HP</small>' : (key === 'mp' ? '<small> MP</small>' : '')}${b ? `<small> (+${b})</small>` : ''}</span></span></div><div class="sbar"><div style="width:${pct}%;background:${col}"></div></div></div>`;
+                return `<div class="attr-simple"><div class="attr-line"><span style="color:${col}">${lab}</span><span class="attr-right"><span class="attr-num">${total}${key === 'hp' ? '<small> HP</small>' : (key === 'mp' ? '<small> MP</small>' : '')}${b ? `<small> (+${b})</small>` : ''}${attrDrunk(key) ? `<small style="color:${col}" title="Attribute potions"> &#9670;${attrDrunk(key)}</small>` : ''}</span></span></div><div class="sbar"><div style="width:${pct}%;background:${col}"></div></div></div>`;
             }).join('');
             const lv = document.getElementById('attr-level'); if (lv) lv.textContent = playerMonster.level;
             const w = document.getElementById('char-wins'); if (w) w.textContent = playerMonster.wins; try { renderCompanionBox(); } catch (e) {}
@@ -28707,6 +28713,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 invContainer.appendChild(pRow);
             });
 
+            try { attrBagRows(invContainer, () => openCharacterModal()); } catch (e) {}   // (ATTRIBUTE POTIONS)
             try { tamerBagRows(invContainer); } catch (e) {}   // the Tamer's bait and Kesh's whistle
             const travel = {}; inventoryItems.filter(i => i.type === 'scroll' && i.warp).forEach(i => { (travel[i.name] = travel[i.name] || { item: i, n: 0 }).n++; });
             Object.values(travel).forEach(({ item, n }) => {
@@ -28937,8 +28944,10 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 return `<div class="gear-card flex items-center justify-between gap-2"><div class="flex items-center gap-2 min-w-0"><img src="${itemIconURL(it)}" alt="" style="width:24px;height:24px;image-rendering:pixelated" class="shrink-0"><div class="min-w-0"><div class="${g.mpAmt ? 'text-cyan-300' : 'text-amber-300'} font-bold text-[9px] truncate">${g.name} x${g.count}</div><div class="text-[8px] text-slate-400">${eff}</div></div></div><button data-bag="${i}" class="rpg-btn shrink-0 px-2 py-1 bg-emerald-800 text-white border border-emerald-500 font-bold text-[8px]">DRINK</button></div>`; };
             m.innerHTML = `<div class="bm-plate rpg-box bg-slate-950 border-4 border-slate-600 p-4 w-full max-w-sm space-y-3" style="max-height:90vh;overflow-y:auto"><div class="flex justify-between items-center"><span class="text-yellow-300 text-[11px] font-bold tracking-widest">POTIONS</span><button onclick="closeBagModal()" class="rpg-btn px-2 py-0.5 bg-slate-900 border border-slate-600 text-slate-200 text-[9px]">X</button></div>`
                 + bar('HP', hp, mh, '#22c55e') + bar('MP', mp, mm, '#22d3ee')
-                + (L.length ? `<div class="space-y-1.5">${L.map(row).join('')}</div>` : `<div class="text-[9px] text-slate-400">No potions in your bag.</div>`)
+                + (L.length ? `<div class="space-y-1.5">${L.map(row).join('')}</div>` : (inventoryItems.some(i => i.itemType === 'attr_potion' || i.itemType === 'rebirth_potion') ? '' : `<div class="text-[9px] text-slate-400">No potions in your bag.</div>`))
+                + '<div id="bag-attr" class="space-y-1.5"></div>'
                 + `<div id="bag-msg" class="text-[9px] text-amber-300 min-h-[12px]">${msg || ''}</div><div class="text-[8px] text-slate-500 leading-snug">Outside a fight a potion works at once. The key I opens this bag.</div></div>`;
+            try { attrBagRows(document.getElementById('bag-attr'), t => openBagModal(t)); } catch (e) {}   // (ATTRIBUTE POTIONS)
             m.querySelectorAll('[data-bag]').forEach(b => { b.onclick = () => { const g = L[+b.dataset.bag]; if (!g) return;
                 const res = consumePotion({ name: g.name, healAmt: g.healAmt, mpAmt: g.mpAmt, type: g.type });
                 if (!res || !res.ok) { const e = document.getElementById('bag-msg'); if (e) e.textContent = (res && res.msg) || ''; return; }
@@ -37802,6 +37811,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             (def.items || []).forEach(([iid, n]) => { const tpl = shopCatalogData.items.find(it => it.id === iid); if (!tpl) return; for (let i = 0; i < n; i++) inventoryItems.push(Object.assign({}, tpl, { inventoryId: Date.now() + Math.random() })); got.push((n > 1 ? n + 'x ' : 'a ') + tpl.name); });
             if (def.gear) { const it = owPickGear(def.gear); if (it) { inventoryItems.push(Object.assign({}, it, { inventoryId: Date.now() + Math.random() })); got.push(it.name); } else { const g = owChestGold(20); playerMonster.gold += g; got.push(g + ' GOLD'); } }
             if (def.key) { st.keys[def.key] = true; got.push('the ' + def.label); }
+            try { const ap = attrChestFind(id, info); if (ap) got.push(ap); } catch (e) {}   // (ATTRIBUTE POTIONS: very rarely, in a great chest)
             if (def.dmap) got.push(LANG === 'de' ? 'die Karte dieses Dungeons (MAP zeigt jetzt den ganzen Plan)' : 'the map of this dungeon (MAP now shows the whole plan)');   // (THE DUNGEON MAP)
             if (def.compass) got.push(LANG === 'de' ? 'den Kompass dieses Dungeons (MAP zeigt jetzt Truhen und Geheimnisse)' : 'the compass of this dungeon (MAP now shows chests and secrets)');
             try { const om = typeof outfitChestDrop === 'function' ? outfitChestDrop(id, info) : null; if (om) got.push(om); } catch (e) {}   // (the wardrobe: an outfit now and then)
@@ -55344,7 +55354,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 m.innerHTML = '<div id="token-shop-box" class="rpg-box w-full max-w-3xl p-2.5 sm:p-4 text-[10px]"><div class="space-y-2 border-b-2 border-slate-700 pb-2"><div class="flex justify-between items-center gap-2">'
                     + '<div class="text-yellow-400 font-bold text-[11px]">TROPHY EXCHANGE</div><div class="flex items-center gap-2"><div class="text-amber-300 font-bold">BOSS TOKENS <span id="token-shop-count">0</span></div>'
                     + '<button onclick="closeTokenShop()" class="rpg-btn bg-slate-900 border-2 border-slate-600 px-3 py-1 text-white font-bold">CLOSE</button></div></div>'
-                    + '<div class="text-[8px] text-slate-400 leading-snug">Every boss you beat in the arena leaves a boss token, and now and then a second one. A hundred tokens buy the treasure of a boss you have beaten.</div></div>'
+                    + '<div class="text-[8px] text-slate-400 leading-snug">Every boss you beat in the arena leaves a boss token, and now and then a second one. A hundred tokens buy the treasure of a boss you have beaten, fifty an attribute potion.</div></div>'
                     + '<div id="token-shop-list" class="flex-1 min-h-0 overflow-y-auto pt-2 pr-1"></div></div>';
                 document.body.appendChild(m);
                 // the stone frame with the gold corners that the shop windows get at the start (the window is made later, so it gets it here)
@@ -55385,7 +55395,101 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 n.textContent = shown.length ? TM_L(`${hidden} more treasure${hidden > 1 ? 's wait' : ' waits'} behind the bosses you have not beaten yet.`, `${hidden} weitere${hidden > 1 ? '' : 'r'} Schatz${hidden > 1 ? 'e warten' : ' wartet'} hinter den Bossen, die du noch nicht besiegt hast.`)
                     : TM_L('Beat a boss, and Margit shows you his treasure.', 'Besiege einen Boss, dann zeigt dir Margit seinen Schatz.');
                 list.appendChild(n); }
+            attrTokenCards(list);
         }
+        // ===== ATTRIBUTE POTIONS AND THE POTION OF REBIRTH (24 DEC 2026) =====
+        // Eight bottles, one for each attribute: +5 points for good. At most two of each kind for a hero, one more after every rebirth.
+        // They come from Margit's trophy exchange (50 boss tokens) and, very rarely, out of a great chest. What was drunk is kept in playerMonster.attrPots and
+        // added in treeStatBonus, because the stats are worked out anew at every load and level-up.
+        const ATTR_POT_CAP = 2, ATTR_POT_PRICE = 50, ATTR_CHEST_SHARE = 0.02, REBIRTH_LV = 60, REBIRTH_MAX = 3;
+        const ATTR_POTS = [
+            ['hp', 'Vigor', 'der Vitalitaet', '+15 max HP', '+15 max. LP', '#f87171'], ['mp', 'Intelligence', 'der Intelligenz', '+10 max MP', '+10 max. MP', '#22d3ee'],
+            ['str', 'Strength', 'der Staerke', '+5 STR', '+5 STR', '#fca5a5'], ['mag', 'Magic', 'der Magie', '+5 MAG', '+5 MAG', '#7dd3fc'],
+            ['dex', 'Dexterity', 'des Geschicks', '+5 DEX', '+5 DEX', '#bef264'], ['def', 'Defense', 'der Abwehr', '+5 DEF', '+5 DEF', '#6ee7b7'],
+            ['spd', 'Speed', 'der Schnelligkeit', '+5 SPD', '+5 SPD', '#67e8f9'], ['luck', 'Luck', 'des Gluecks', '+5 LUCK', '+5 LUCK', '#fde047']
+        ].map(([k, en, de, fx, fxDe, col]) => ({ id: 'attr_' + k, name: 'Potion of ' + en, nameDe: 'Trank ' + de, desc: fx + ' for good', descDe: fxDe + ' fuer immer', price: 0, type: 'consumable', itemType: 'attr_potion', category: 'special', attr: k, attrCol: col, noSell: true, shopIf: () => false }));
+        const REBIRTH_POT = { id: 'rebirth1', name: 'Potion of Rebirth', desc: 'Back to LV.1, for heroes from LV.60. Gives an attribute potion', price: 1000, type: 'consumable', itemType: 'rebirth_potion', category: 'special', noSell: true, anyRing: true,
+            shopIf: () => (playerMonster.level | 0) >= REBIRTH_LV && rebirths() < REBIRTH_MAX };
+        shopCatalogData.items.push(...ATTR_POTS, REBIRTH_POT);
+        ATTR_POTS.forEach(it => { DE_EXACT[it.name] = it.nameDe; DE_EXACT[it.name.toUpperCase()] = it.nameDe.toUpperCase(); DE_EXACT[it.desc] = it.descDe; });
+        Object.assign(DE_EXACT, { 'Potion of Rebirth': 'Trank der Wiedergeburt', 'POTION OF REBIRTH': 'TRANK DER WIEDERGEBURT', 'ATTRIBUTE': 'ATTRIBUT', 'REBIRTH': 'WIEDERGEBURT',
+            'Back to LV.1, for heroes from LV.60. Gives an attribute potion': 'Zurueck auf LV.1, fuer Helden ab LV.60. Gibt einen Attributstrank' });
+        const rebirths = () => (typeof playerMonster !== 'undefined' && playerMonster && playerMonster.rebirths) | 0;
+        const attrCap = () => ATTR_POT_CAP + rebirths();
+        const attrDrunk = k => ((playerMonster.attrPots || {})[k]) | 0;
+        const attrInBag = k => inventoryItems.filter(i => i.itemType === 'attr_potion' && i.attr === k).length;
+        function attrGive(k) { inventoryItems.push(Object.assign({}, ATTR_POTS.find(p => p.attr === k), { inventoryId: Date.now() + Math.random() })); }
+        // a great chest: very rarely an attribute potion lies in it (always the same chests for the same hero, so loading again changes nothing)
+        function attrChestFind(id, info) {
+            if (!info || !info.big || owChestHash(id + ':' + playerMonster.name + ':attr') >= ATTR_CHEST_SHARE) return null;
+            const L = ATTR_POTS.filter(p => attrDrunk(p.attr) + attrInBag(p.attr) < attrCap()); if (!L.length) return null;
+            const p = L[Math.floor(owChestHash(id + ':' + playerMonster.name + ':kind') * L.length)]; attrGive(p.attr); return LANG === 'de' ? p.nameDe : 'a ' + p.name; }
+        // ---- the window that asks before a bottle is opened ----
+        function attrModal(html) {
+            let m = document.getElementById('attr-modal');
+            if (!m) { m = document.createElement('div'); m.id = 'attr-modal'; m.className = 'hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4'; m.style.zIndex = '70'; m.onclick = e => { if (e.target === m) attrClose(); }; document.body.appendChild(m); }
+            m.innerHTML = `<div class="bm-plate rpg-box bg-slate-950 border-4 border-slate-600 p-4 w-full max-w-sm space-y-3 text-[9px]" style="max-height:92vh;overflow-y:auto">${html}</div>`; m.classList.remove('hidden');
+            m.querySelectorAll('[data-attr-x]').forEach(b => { b.onclick = attrClose; }); return m; }
+        function attrClose() { const m = document.getElementById('attr-modal'); if (m) m.classList.add('hidden'); }
+        document.addEventListener('keydown', e => { const m = document.getElementById('attr-modal'); if (m && !m.classList.contains('hidden') && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); attrClose(); } }, true);
+        const attrBtn = (attrs, label, cls) => `<button ${attrs} class="rpg-btn flex-1 px-2 py-2 border-2 font-bold text-[9px] ${cls}">${label}</button>`;
+        const attrNo = () => attrBtn('data-attr-x', TM_L('NOT NOW', 'JETZT NICHT'), 'bg-slate-900 border-slate-600 text-slate-200');
+        const attrHead = (it, title) => `<div class="flex items-center gap-3"><img src="${itemIconURL(it)}" alt="" style="width:48px;height:48px;image-rendering:pixelated" class="shrink-0"><div class="text-[11px] font-bold" style="color:${it.attrCol || '#fbbf24'}">${title}</div></div>`;
+        function attrUse(item, after) {   // from the bag, outside a fight
+            if (battleInProgress || !item) return;
+            if (item.itemType === 'rebirth_potion') { rebirthAsk(item, after); return; }
+            const k = item.attr, n = attrDrunk(k), cap = attrCap(), full = n >= cap, nm = TM_N(item.name), d = STAT_DEFS.find(x => x.key === k), now = playerMonster[d.prop];
+            const m = attrModal(attrHead(item, nm.toUpperCase())
+                + `<div class="text-slate-200 leading-relaxed">${full ? TM_L(`You have drunk ${n} of ${cap}. Another one would do nothing.`, `Du hast ${n} von ${cap} getrunken. Ein weiterer haette keine Wirkung.`) : TM_L(`Drink it? It stays in you for good: ${now} becomes ${now + ATTR_POT_PTS * d.mult}.`, `Trinken? Die Wirkung bleibt fuer immer: Aus ${now} wird ${now + ATTR_POT_PTS * d.mult}.`)}</div>`
+                + `<div class="text-[8px] text-slate-400">${TM_L(`Drunk so far: ${n} of ${cap}`, `Bisher getrunken: ${n} von ${cap}`)}</div><div class="flex gap-2">${full ? '' : attrBtn('data-attr-go', TM_L('DRINK', 'TRINKEN'), 'bg-emerald-800 border-emerald-500 text-white')}${attrNo()}</div>`);
+            const go = m.querySelector('[data-attr-go]'); if (go) go.onclick = () => {
+                const i = inventoryItems.findIndex(x => x.itemType === 'attr_potion' && x.attr === k); if (i < 0 || attrDrunk(k) >= attrCap() || battleInProgress) { attrClose(); return; }
+                inventoryItems.splice(i, 1); (playerMonster.attrPots = playerMonster.attrPots || {})[k] = attrDrunk(k) + 1; treeRecompute();
+                if (k === 'hp') playerMonster.hp = Math.min(getEffectiveMaxHp(), playerMonster.hp + ATTR_POT_PTS * d.mult); if (k === 'mp') playerMonster.mp = Math.min(getEffectiveMaxMp(), playerMonster.mp + ATTR_POT_PTS * d.mult);
+                try { audio.sfxLevelUp(); } catch (e) {} const msg = TM_L(`${playerMonster.name} drinks the ${item.name}: ${item.desc}!`, `${playerMonster.name} trinkt den ${nm}: ${TM_N(item.desc)}!`); try { owLog(msg); } catch (e) {}
+                try { saveGameToSlot(currentSaveSlot); updateHUD(); owHud(); } catch (e) {} attrClose(); if (after) after(msg); };
+        }
+        // ---- the Potion of Rebirth: back to LV.1 with everything he owns and has learned; the soul points are free again as he climbs ----
+        function rebirthAsk(item, after) {
+            const L = playerMonster.level | 0, low = L < REBIRTH_LV, done = rebirths() >= REBIRTH_MAX, off = low || done || !owIsVisible() || owArenaMode; let pick = null;
+            const why = low ? TM_L(`Only a soul of LV.${REBIRTH_LV} or more survives this drink.`, `Nur eine Seele ab LV.${REBIRTH_LV} uebersteht diesen Trank.`) : done ? TM_L('You have been reborn three times. Your soul knows this drink by now.', 'Du wurdest dreimal wiedergeboren. Deine Seele kennt diesen Trank.') : TM_L('Drink it out on the map.', 'Trink ihn draussen auf der Karte.');
+            const m = attrModal(attrHead(item, TM_N(item.name).toUpperCase()) + (off ? `<div class="text-slate-200 leading-relaxed">${why}</div><div class="flex gap-2">${attrNo()}</div>`
+                : `<div class="text-slate-200 leading-relaxed">${TM_L(`You go back from LV.${L} to LV.1. The Soul Roots of your class are empty again.`, `Du faellst von LV.${L} auf LV.1 zurueck. Die Soul Roots deiner Klasse sind wieder leer.`)}</div>`
+                + `<div class="text-emerald-300 leading-relaxed">${TM_L('You keep: gear, gold, spells, your journey and every attribute potion you drank. Gear waits in your bag until you are high enough for it again.', 'Du behaeltst: Ausruestung, Gold, Zauber, deine Reise und jeden getrunkenen Attributstrank. Ausruestung wartet in der Tasche, bis deine Stufe wieder reicht.')}</div>`
+                + `<div class="text-amber-300 leading-relaxed">${TM_L(`You may drink ${attrCap() + 1} instead of ${attrCap()} potions of each attribute, and you get one now. Choose:`, `Du darfst ${attrCap() + 1} statt ${attrCap()} Traenke pro Attribut trinken und bekommst jetzt einen. Waehle:`)}</div>`
+                + `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">${ATTR_POTS.map(p => `<button data-attr-pick="${p.attr}" class="rpg-btn bg-slate-900 border-2 border-slate-600 p-1" title="${TM_N(p.name)}" style="color:${p.attrCol}"><img src="${itemIconURL(p)}" alt="" style="width:28px;height:28px;margin:0 auto;image-rendering:pixelated"><span class="text-[8px] font-bold">${{ hp: TM_L('HP', 'LP'), mp: 'MP' }[p.attr] || p.attr.toUpperCase()}</span></button>`).join('')}</div>`
+                + `<div class="flex gap-2">${attrBtn('data-attr-go disabled', TM_L('START OVER', 'NEU BEGINNEN'), 'bg-red-900 border-red-500 text-white')}${attrNo()}</div>`));
+            const go = m.querySelector('[data-attr-go]'); if (!go) return; go.style.opacity = '.4';
+            m.querySelectorAll('[data-attr-pick]').forEach(b => { b.onclick = () => { pick = b.dataset.attrPick; m.querySelectorAll('[data-attr-pick]').forEach(x => { x.style.outline = x === b ? '3px solid #fbbf24' : 'none'; }); go.disabled = false; go.style.opacity = ''; }; });
+            go.onclick = () => { if (!pick || battleInProgress || (playerMonster.level | 0) < REBIRTH_LV || rebirths() >= REBIRTH_MAX) return;
+                const i = inventoryItems.findIndex(x => x.itemType === 'rebirth_potion'); if (i < 0) { attrClose(); return; }
+                inventoryItems.splice(i, 1); playerMonster.rebirths = rebirths() + 1; attrGive(pick);
+                playerMonster.level = 1; playerMonster.xp = 0; playerMonster.xpToNext = xpNeededForLevel(1); if (playerMonster.skillTree) delete playerMonster.skillTree[playerMonster.classId];
+                enforceGearRules(); try { syncLegendaries(true); } catch (e) {} treeRecompute(); playerMonster.hp = getEffectiveMaxHp(); playerMonster.mp = getEffectiveMaxMp(); playerStatus = {};
+                const p = ATTR_POTS.find(q => q.attr === pick), msg = TM_L(`${playerMonster.name} is reborn at LV.1! In the empty bottle something glows: a ${p.name}.`, `${playerMonster.name} beginnt wieder auf LV.1! In der leeren Flasche leuchtet etwas: ${p.nameDe}.`);
+                try { audio.sfxLevelUp(); } catch (e) {} try { owLog(msg); } catch (e) {} saveGameToSlot(currentSaveSlot); attrClose(); try { closeCharacterModal(); closeBagModal(); updateHUD(); owHud(); } catch (e) {}
+                try { owWarp('village', 19, 30, 'up', 'travel'); } catch (e) {}   // (home: where he stood may be far too strong for him now)
+                setTimeout(() => { try { owSay(msg); } catch (e) {} }, 1800); };
+        }
+        // ---- the rows in the two bags: the CHARACTER menu and POTIONS on the map ----
+        function attrBagRows(box, after) {
+            const seen = {}; inventoryItems.filter(i => i.itemType === 'attr_potion' || i.itemType === 'rebirth_potion').forEach(i => { (seen[i.id] = seen[i.id] || { it: i, n: 0 }).n++; });
+            Object.values(seen).forEach(({ it, n }) => { const row = document.createElement('div'); row.className = 'gear-card flex items-center justify-between gap-2';
+                row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><img src="${itemIconURL(it)}" alt="" style="width:24px;height:24px;image-rendering:pixelated" class="shrink-0"><div class="min-w-0"><div class="font-bold text-[9px]" style="color:${it.attrCol || '#fbbf24'}">${TM_N(it.name)} x${n}</div><div class="text-[8px] text-slate-400">${TM_N(it.desc)}</div></div></div>`;
+                if (!battleInProgress) { const b = document.createElement('button'); b.className = 'rpg-btn shrink-0 px-2 py-1 bg-emerald-800 text-white border border-emerald-500 font-bold text-[8px]'; b.dataset.attrUse = it.id; b.textContent = TM_L('DRINK', 'TRINKEN'); b.onclick = () => attrUse(it, after); row.appendChild(b); }
+                box.appendChild(row); });
+            return Object.keys(seen).length; }
+        // ---- Margit's exchange: the eight bottles under the treasures ----
+        function attrTokenCards(list) {
+            const h = document.createElement('div'); h.style.cssText = 'grid-column:1/-1;color:#fbbf24;font-size:9px;padding:8px 2px 2px'; h.textContent = TM_L(`ATTRIBUTE POTIONS (${ATTR_POT_PRICE} tokens each, ${attrCap()} of each kind for a hero)`, `ATTRIBUTSTRAENKE (je ${ATTR_POT_PRICE} Marken, ${attrCap()} von jeder Sorte pro Held)`); list.appendChild(h);
+            ATTR_POTS.forEach(p => { const n = attrDrunk(p.attr) + attrInBag(p.attr), full = n >= attrCap(), rich = arenaTokens() >= ATTR_POT_PRICE, row = document.createElement('div'); row.className = 'shop-card'; row.dataset.attrCard = p.attr;
+                row.innerHTML = shopCardHtml(Object.assign({}, p, { name: TM_N(p.name), desc: TM_N(p.desc) }), `<span class="own">${n}/${attrCap()}</span>`).replace('class="shop-desc"', 'class="shop-desc" style="display:block"');
+                const b = document.createElement('button'); b.className = 'shop-buy' + (!full && rich ? '' : ' poor'); b.innerHTML = full ? TM_L('ENOUGH', 'GENUG') : `${rich ? TM_L('BUY', 'KAUFEN') : TM_L('NOT ENOUGH', 'ZU WENIG')}<b>${ATTR_POT_PRICE}</b>`;
+                b.onclick = () => { if (attrDrunk(p.attr) + attrInBag(p.attr) >= attrCap() || arenaTokens() < ATTR_POT_PRICE) return;
+                    playerMonster.bossTokens = arenaTokens() - ATTR_POT_PRICE; attrGive(p.attr); try { audio.sfxBuy(); SFX.ui.item(); } catch (e) {}
+                    try { owLog(TM_L(`You traded ${ATTR_POT_PRICE} boss tokens for a ${p.name}.`, `Du hast ${ATTR_POT_PRICE} Boss-Marken gegen einen ${p.nameDe} getauscht.`)); saveGameToSlot(currentSaveSlot); updateHUD(); owHud(); } catch (e) {}
+                    const y = list.scrollTop; renderTokenShop(); list.scrollTop = y; const c = list.querySelector(`[data-attr-card="${p.attr}"]`); if (c) { c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 450); } };
+                row.appendChild(b); list.appendChild(row); }); }
         // the counters of the hall
         const arenaHallSpot = () => { const m = owMaps && owMaps.arena; let x = 7, y = 9; if (m && m.grid) for (let yy = 0; yy < m.H; yy++) for (let xx = 0; xx < m.W; xx++) if (m.grid[yy][xx] === 'x') { x = xx; y = yy - 1; } return [x, y]; };
         OW_SQ_HOOK.bk_n_arena_bram = n => {
@@ -55399,7 +55503,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             return true;
         };
         OW_SQ_HOOK.bk_n_arena_trophy = n => {
-            owSay(TM_L(`TROPHY-KEEPER MARGIT: "A hundred boss tokens for the treasure of a boss you have beaten. You have ${arenaTokens()}."`, `TROPHAEENWAECHTERIN MARGIT: "Hundert Boss-Marken fuer den Schatz eines Bosses, den du besiegt hast. Du hast ${arenaTokens()}."`),
+            owSay(TM_L(`TROPHY-KEEPER MARGIT: "A hundred boss tokens for the treasure of a boss you have beaten, fifty for an attribute potion. You have ${arenaTokens()}."`, `TROPHAEENWAECHTERIN MARGIT: "Hundert Boss-Marken fuer den Schatz eines Bosses, den du besiegt hast, fuenfzig fuer einen Attributstrank. Du hast ${arenaTokens()}."`),
                 [{ label: 'SHOW ME', fn: () => setTimeout(arenaTokenShop, 60) }, { label: 'LATER' }], n);
             return true;
         };
@@ -55529,7 +55633,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         const owKeyTier = () => { const k = owState().keys || {}; return Math.max(0, ...Object.keys(OW_KEY_TIERS).filter(q => k[q]).map(q => OW_KEY_TIERS[q])); };
         Object.assign(DE_NAMES, { 'Brass Key': 'Messingschluessel', 'Silver Key': 'Silberschluessel', 'Gold Key': 'Goldschluessel', 'THE COIN PIT': 'DIE MUENZGRUBE', "CRAKE'S VAULT": 'CRAKES TRESOR', 'THE OLD WELL': 'DER ALTE BRUNNEN', 'THE UNDERDECK': 'DAS UNTERDECK', 'THE HOLD': 'DER LADERAUM', 'THE EAST WELL': 'DER OSTBRUNNEN', 'THE BOILER ROOM': 'DER KESSELRAUM', 'THE PIPE TUNNEL': 'DER ROHRTUNNEL', 'MARKET STALL': 'MARKTSTAND', 'THE RECORD CELLAR': 'DER AKTENKELLER', 'THE OLD DUCT': 'DER ALTE SCHACHT', 'THE NIGHT FIRE': 'DAS NACHTFEUER', 'COFFEE KETTLE': 'DER KAFFEEKESSEL', 'THE TITHE VAULT': 'DAS ZEHNTGEWOELBE', 'THE ASH CANAL': 'DER ASCHEKANAL', 'THE GRUDGE VAULT': 'DAS GROLLGEWOELBE', 'THE PIT TUNNEL': 'DER GRUBENTUNNEL', 'THE ROSE CELLAR': 'DER ROSENKELLER', 'THE NEON DUCT': 'DER NEONSCHACHT', "MARGA'S STABLE": 'MARGAS STALL', 'NOTICE BOARD': 'ANSCHLAGTAFEL', 'THE OLD CISTERN': 'DIE ALTE ZISTERNE', 'WAR BANNER': 'KRIEGSBANNER', 'THE SMOKE LARDER': 'DIE RAEUCHERKAMMER', 'THE BONE TUNNEL': 'DER KNOCHENTUNNEL', 'THE MIRROR CELLAR': 'DER SPIEGELKELLER', 'THE SLAG CELLAR': 'DER SCHLACKENKELLER', 'THE FIRE OF THE PIT': 'DAS FEUER DER GRUBE' });
         DE_RULES.push([/\[2 CLAWS\]/g, '[2 KLAUEN]']);
-        Object.assign(DE_EXACT, { "TROPHY EXCHANGE": "TROPHAEENTAUSCH", "BOSS TOKENS": "BOSS-MARKEN", "SIGN ME UP": "TRAG MICH EIN", "THE BOSSES": "DIE BOSSE", "SHOW ME": "ZEIG HER", "OWNED": "IM BESITZ", "Every boss you beat in the arena leaves a boss token, and now and then a second one. A hundred tokens buy the treasure of a boss you have beaten.": "Jeder Boss, den du in der Arena besiegst, laesst eine Boss-Marke zurueck, manchmal eine zweite. Hundert Marken kaufen den Schatz eines Bosses, den du besiegt hast.", "TALLY-KEEPER BRAM: \"Arena battles: one fight after another, as long as you can stand. No fee, but no mercy either. Shall I put your name on the board?\"": "LISTENFUEHRER BRAM: \"Arenakaempfe: ein Kampf nach dem anderen, solange du stehen kannst. Keine Gebuehr, aber auch keine Gnade. Soll ich deinen Namen an die Tafel schreiben?\"", "Tally-Keeper Bram": "Listenfuehrer Bram", "Trophy-Keeper Margit": "Trophaeenwaechterin Margit" });   // (THE ARENA HALL in German)
+        Object.assign(DE_EXACT, { "TROPHY EXCHANGE": "TROPHAEENTAUSCH", "BOSS TOKENS": "BOSS-MARKEN", "SIGN ME UP": "TRAG MICH EIN", "THE BOSSES": "DIE BOSSE", "SHOW ME": "ZEIG HER", "OWNED": "IM BESITZ", "Every boss you beat in the arena leaves a boss token, and now and then a second one. A hundred tokens buy the treasure of a boss you have beaten, fifty an attribute potion.": "Jeder Boss, den du in der Arena besiegst, laesst eine Boss-Marke zurueck, manchmal eine zweite. Hundert Marken kaufen den Schatz eines Bosses, den du besiegt hast, fuenfzig einen Attributstrank.", "TALLY-KEEPER BRAM: \"Arena battles: one fight after another, as long as you can stand. No fee, but no mercy either. Shall I put your name on the board?\"": "LISTENFUEHRER BRAM: \"Arenakaempfe: ein Kampf nach dem anderen, solange du stehen kannst. Keine Gebuehr, aber auch keine Gnade. Soll ich deinen Namen an die Tafel schreiben?\"", "Tally-Keeper Bram": "Listenfuehrer Bram", "Trophy-Keeper Margit": "Trophaeenwaechterin Margit" });   // (THE ARENA HALL in German)
         Object.assign(DE_NAMES, { "Tally-Keeper Bram": "Listenfuehrer Bram", "Trophy-Keeper Margit": "Trophaeenwaechterin Margit" });
         // (DEEP SHOPS) the new gear and the new shops in German
         Object.assign(DE_NAMES, { "Gilt Edge": "Goldschneide", "Verdigris Saber": "Gruenspansaebel", "Rimewake Blade": "Raureifklinge", "Tollbreaker": "Zollbrecher", "Tidecleaver": "Gezeitenspalter", "Frostfell Axe": "Frostfallaxt", "Goldspur Lance": "Goldsporn-Lanze", "Riptide Pike": "Brandungspike", "Hoarfrost Spear": "Reifspeer", "Coinsmith's Maul": "Muenzschmiedhammer", "Coral Mace": "Korallenkolben", "Slumber Hammer": "Schlummerhammer", "Gilded Scepter": "Goldzepter", "Sea-Glass Staff": "Meerglasstab", "Dreamer's Staff": "Traeumerstab", "Cutpurse Dirk": "Beutelschneider", "Green-Eye Dagger": "Gruenaugendolch", "Icicle Kris": "Eiszapfenkris", "Goldstring Bow": "Goldsehnenbogen", "Tidecaller Bow": "Gezeitenbogen", "Winterlong Bow": "Langwinterbogen", "Coin Wheel": "Muenzrad", "Tide Wheel": "Flutrad", "Frost Halo": "Frostreif", "Goldchain Whip": "Goldkettenpeitsche", "Kelp Lash": "Tangpeitsche", "Rime Lash": "Reifpeitsche", "Gilded Talons": "Goldkrallen", "Reef Claws": "Riffklauen", "Snowbeast Claws": "Schneebestienklauen", "Bullion Plate": "Barrenplatte", "Tidewall Plate": "Flutwallplatte", "Everfrost Plate": "Ewigfrostplatte", "Coinmail": "Muenzpanzer", "Sharkskin Coat": "Haihautmantel", "Snowdrift Mail": "Schneewehenpanzer", "Gilded Vestments": "Goldgewand", "Sea-Silk Robe": "Meerseidenrobe", "Dreamweave Robe": "Traumgewebte Robe", "Beastkeeper's Vest": "Weste des Tierhueters", "Packleader's Hide": "Fell des Rudelfuehrers", "Wildheart Mantle": "Wildherzmantel", "Mantle of the First Herd": "Mantel der ersten Herde", "Vault Door Shield": "Tresortuerschild", "Sea-Glass Targe": "Meerglas-Tartsche", "Reef Wall": "Riffwall", "Frostward Bulwark": "Frostwacht-Bollwerk", "Gilded Locket": "Goldenes Medaillon", "Gold Knuckle Ring": "Goldknoechelring", "Ring of Interest": "Zinsring", "Pearl-Eye Ring": "Perlaugenring", "Strongbox Seal": "Tresorsiegel", "Tide Pearl": "Gezeitenperle", "Glacier Ring": "Gletscherring", "Dreamstone Ring": "Traumsteinring", "Snow-Owl Ring": "Schneeeulenring", "Icewall Seal": "Eiswallsiegel", "Sleeper's Heart": "Herz des Schlaefers", "Giga Potion": "Maechtiges Elixier der Heilung", "Mega Mana Potion": "Grosses Mana-Elixier", "Titan Potion": "Titanisches Elixier der Heilung", "Giga Mana Potion": "Maechtiges Mana-Elixier", "Ironmonger Brass": "Eisenhaendler Brass", "Plate-Broker Hollis": "Plattenmakler Hollis", "Apothecary Dimes": "Apotheker Dimes", "Goldsmith Vesna": "Goldschmiedin Vesna", "Salvager Rook": "Bergungsmann Rook", "Shellwright Coral": "Muschelschmiedin Coral", "Kelp-Brewer Odile": "Tangbrauerin Odile", "Pearl-Diver Isko": "Perlentaucher Isko", "Drowsy Hilde": "Schlaefrige Hilde", "Quilt-Mender Bertram": "Steppflicker Bertram", "Nurse Winnow": "Schwester Winnow", "Frost-Cutter Ysolde": "Frostschleiferin Ysolde", "Aurora": "Polarlicht", "Spell Scroll: Aurora": "Spruchrolle: Polarlicht", "Dream-Scribe Oswin": "Traumschreiber Oswin" });
@@ -57247,7 +57351,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         const LEXG_LEG = { sages: { glow: '#ff7744', hot: '#ffe0b0', parts: ['#ffb070', '#ff7744', '#fde047'], kind: 'ember' } };
         function lexgLegend(id) { return (typeof LEGEND_FX !== 'undefined' && LEGEND_FX[id]) || LEXG_LEG[id] || null; }
         function potionRarity(it) {   // the bottle tells it: phial, flask, tall bottle, jug, crystal
-            if (it.itemType === 'remedy') return 'uncommon'; if (it.itemType === 'class_potion') return 'rare'; if (it.itemType === 'trans_potion') return 'epic';
+            if (it.itemType === 'remedy') return 'uncommon'; if (it.itemType === 'class_potion') return 'rare'; if (it.itemType === 'trans_potion' || it.itemType === 'rebirth_potion') return 'epic'; if (it.itemType === 'attr_potion') return 'legendary';
             const mp = it.itemType === 'mana_potion', a = mp ? it.mpAmt : it.healAmt; if (a >= 999) return 'legendary';
             return mp ? (a <= 8 ? 'common' : a <= 20 ? 'uncommon' : 'rare') : (a <= 25 ? 'common' : a <= 50 ? 'uncommon' : a <= 100 ? 'rare' : 'epic');
         }
