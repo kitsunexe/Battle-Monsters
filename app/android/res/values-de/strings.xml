@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="starting">Lädt …</string>
+    <string name="updating">Neue Version wird geladen …</string>
+    <string name="back_again">Zum Beenden noch einmal zurück</string>
+    <string name="saved">In Downloads gespeichert: %s</string>
+    <string name="not_saved">Die Datei konnte nicht gespeichert werden</string>
+</resources>

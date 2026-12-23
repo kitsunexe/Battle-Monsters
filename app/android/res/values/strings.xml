@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Battle Monsters</string>
+    <string name="update_url" translatable="false">https://raw.githubusercontent.com/kitsunexe/Battle-Monsters/main/battle-monsters.html</string>
+    <string name="starting">Loading …</string>
+    <string name="updating">Loading new version …</string>
+    <string name="back_again">Press back again to exit</string>
+    <string name="saved">Saved in Downloads: %s</string>
+    <string name="not_saved">The file could not be saved</string>
+    <color name="icon_background">#1C7C86</color>
+</resources>

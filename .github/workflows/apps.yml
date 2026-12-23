@@ -1,0 +1,45 @@
+# Baut bei jeder neuen Spielversion das Windows-Programm und stellt es mit der APK unter "Releases" bereit.
+# Die installierten Apps brauchen das nicht: sie holen battle-monsters.html direkt aus dem Zweig main.
+name: Apps
+on:
+  push:
+    branches: [main]
+    paths: ['battle-monsters.html', 'app/**', '.github/workflows/apps.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apps
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ELECTRON: '45.8.2'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Spieldatei und Update-Suche pruefen
+        run: node app/pc/test-update.js battle-monsters.html
+      - name: Electron holen
+        run: |
+          base=https://github.com/electron/electron/releases/download/v$ELECTRON
+          file=electron-v$ELECTRON-win32-x64.zip
+          curl -sSfLO --retry 3 "$base/$file"
+          curl -sSfL --retry 3 "$base/SHASUMS256.txt" | grep " \*$file\$" | sha256sum -c
+      - name: Windows-Programm bauen
+        run: |
+          npm install --prefix app/pc --no-save resedit@2.0.3
+          mkdir out
+          node app/pc/build.mjs "electron-v$ELECTRON-win32-x64.zip" battle-monsters.html "out/Battle Monsters"
+          (cd out && zip -qr ../Battle-Monsters-Windows.zip "Battle Monsters")
+          cp app/android/Battle-Monsters.apk .
+      - name: Downloads bereitstellen
+        run: |
+          printf '%s\n' 'Beide Versionen suchen bei jedem Start selbst nach Updates.' '' '- **Windows:** Battle-Monsters-Windows.zip entpacken, dann "Battle Monsters.exe" starten.' '- **Android (ab Version 10):** Battle-Monsters.apk herunterladen und oeffnen.' > notes.md
+          gh release view apps >/dev/null 2>&1 || gh release create apps --latest --title "Battle Monsters" --notes-file notes.md
+          gh release upload apps Battle-Monsters-Windows.zip Battle-Monsters.apk --clobber
+          gh release edit apps --notes-file notes.md
