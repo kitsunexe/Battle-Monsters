@@ -1,0 +1,18 @@
+Performing Streamed Install
+Success
+TotalTime: 3725
+WaitTime: 3733
+  mCurrentFocus=Window{c4864e6 u0 io.github.kitsunexe.battlemonsters/io.github.kitsunexe.battlemonsters.MainActivity}
+== ein Zurueck
+  mCurrentFocus=Window{c4864e6 u0 io.github.kitsunexe.battlemonsters/io.github.kitsunexe.battlemonsters.MainActivity}
+== zweimal schnell
+  mCurrentFocus=Window{c4864e6 u0 io.github.kitsunexe.battlemonsters/io.github.kitsunexe.battlemonsters.MainActivity}
+== wieder oeffnen, Export-Fenster
+TotalTime: 0
+WaitTime: 82
+timeout
+timeout
+== Esc-Wirkung
+timeout
+timeout
+  mCurrentFocus=Window{4800fed u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
