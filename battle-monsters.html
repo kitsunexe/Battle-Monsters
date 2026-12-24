@@ -23994,6 +23994,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "24 DEC 2026", "title": "BOSSES: THE LAST OUTLIERS", "items": ["The Mage always won against Beelzebub and Asmodi. His spells hit those two softer now, so he has to fight for it.", "Mephisto is a little easier for every class, most of all for the Mage. Godwyn is easier for the Hunter and harder for the Tamer. Small corrections for the Knight against Osric and Brutus and for the Berserker and the Tamer against Asmodi."]},
             {"date": "24 DEC 2026", "title": "ARENA FOR LOW LEVELS, RINGS THAT KEEP UP", "items": ["Normal arena fights were far too hard for the Knight and the Hunter below LV.50. Every class was set anew there, and also for the high levels.", "Most rings got too easy once you had gained a few levels in them. From Wrath on their monsters now grow a little with you. Around LV.24 to 29, before the new gear, Gluttony and the arena are gentler."]},
             {"date": "24 DEC 2026", "title": "BRUTUS BEFORE THE NEW GEAR", "items": ["Below LV.30 Brutus was close to hopeless. He is weaker now for a hero who comes to him early. Kamarkos grows a little with a hero who comes late.", "The Berserker has a better chance against Godwyn. In normal arena fights from LV.50 heroes without a legendary weapon are stronger, above all the Knight and the Berserker."]},
+            {"date": "24 DEC 2026", "title": "NO MORE GETTING STUCK", "items": ["Fix: the travel scroll to Cinderhollow put you inside a house, and there was no way out. The scroll to Velvetine and the ways out of two dungeons also ended in a wall, a house or in water.", "Whoever would arrive somewhere he cannot leave is now put on the nearest open ground. Saves in which the hero is already stuck are freed when you load them."]},
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -39009,13 +39010,24 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const { k, out, D } = W, a = out ? owSeg(k, 0.72, 1) : 1 - owSeg(k, 0, 0.3);
             if (a <= 0.005) return; g.fillStyle = `rgba(${D.flash},${a})`; g.fillRect(0, 0, CW, CH);
         }
+        // NO WAY OUT: whoever arrives (scroll, door, lift, loaded save) inside a house or on a spot he could never leave is put on the nearest open ground instead, rather in front of a house than behind it
+        function owWalkFrom(m, x, y, max) { const seen = new Set([x + ',' + y]), q = [[x, y]]; while (q.length && seen.size < max) { const [u, v] = q.shift(); for (const [i, j] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const k = (u + i) + ',' + (v + j); if (seen.has(k) || owBlocked(m, u + i, v + j)) continue; seen.add(k); q.push([u + i, v + j]); } } return seen.size; }
+        function owSafeSpot(m, x, y) {
+            try {
+                const shut = owBlocked(m, x, y), way = [[0, 0], [0, 1], [1, 0], [-1, 0], [0, -1]].some(([i, j]) => (m.triggers && m.triggers[owTile(m, x + i, y + j)]) || (m.ways && m.ways[(x + i) + ',' + (y + j)]));
+                if (m.bmd || !shut ? way || owWalkFrom(m, x, y, 2) > 1 : false) return [x, y];   // (a floor of a dungeon: gates and guardians may stand on the stairs, one can step off them)
+                const L = []; for (let j = -14; j <= 14; j++) for (let i = -14; i <= 14; i++) L.push([Math.abs(i) + Math.abs(j) + (j < 0 ? 3 : 0), x + i, y + j]); L.sort((a, b) => a[0] - b[0]);
+                for (const need of [40, 8]) for (const [, a, b] of L) { const c = owTile(m, a, b); if (a < 0 || b < 0 || a >= m.W || b >= m.H || owBlocked(m, a, b) || (m.triggers && m.triggers[c]) || (m.ways && m.ways[a + ',' + b]) || (m.npcs || []).some(n => n.x === a && n.y === b)) continue; if (owWalkFrom(m, a, b, need) >= need) return [a, b]; }
+            } catch (e) { console.warn('safe spot', e); }
+            return [x, y];
+        }
         function owWarp(to, x, y, dir, fx) {   // fx: a warp animation (travel, tome, escape) instead of the iris of a door
             const W = fx && OW_WARP_FX[fx];
             if (!W) try { const a = owMap, b = owMaps && owMaps[to], inside = m => m && (m.style === 'dungeon' || m.style === 'cave' || m.style === 'interior');   /* (FLOORS: the stairs of a house sound like stairs) */ if (inside(a) && inside(b)) (dir === 'up' ? SFX.ui.stairsUp() : SFX.ui.stairs()); else SFX.ui.door(); } catch (e) {}   // stairs inside a dungeon, a door everywhere else
             owBusy = true; if (W) owWarpFxStart(fx, 'out'); else owIrisStart(true, 420);
             setTimeout(() => {
-                owLoadMap(to); owSetPos(x, y, dir);
-                const st = owState(); st.map = to; st.x = x; st.y = y; st.dir = dir; owMarkVisited(to);
+                owLoadMap(to); [x, y] = owSafeSpot(owMap, x, y); owSetPos(x, y, dir);
+                const st = owState(); st.map = to; st.x = owHero.x; st.y = owHero.y; st.dir = dir; owMarkVisited(to);
                 owSafeSteps = 4; owStepCount = 0;
                 saveGameToSlot(currentSaveSlot);
                 owSnapCamera(); if (W) owWarpFxStart(fx, 'in'); else owIrisStart(false, 460); owMonGrace = 1.5; owBanner(owMap); owMusic();
@@ -42196,6 +42208,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (owMaps[st.map] && owMap && owMap.bmd && owBlocked(owMap, owHero.x, owHero.y)) {   // (a floor that got a new plan: the nearest free field)
                 let best = null; for (let r = 1; r < 40 && !best; r++) for (let j = -r; j <= r && !best; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const x = owHero.x + i, y = owHero.y + j; if (x >= 0 && y >= 0 && x < owMap.W && y < owMap.H && !owBlocked(owMap, x, y)) { best = [x, y]; break; } }
                 if (best) { owSetPos(best[0], best[1], 'down'); const s3 = owState(); s3.x = best[0]; s3.y = best[1]; } }
+            if (owMaps[st.map]) { const [a, b] = owSafeSpot(owMap, owHero.x, owHero.y); if (a !== owHero.x || b !== owHero.y) { owSetPos(a, b, 'down'); const s4 = owState(); s4.x = a; s4.y = b; } }   // (a save in which the hero is stuck)
             if (!owMaps[st.map] || owBlocked(owMap, owHero.x, owHero.y)) { owLoadMap('village'); owSetPos(19, 19, 'up'); const s2 = owState(); s2.map = 'village'; s2.x = 19; s2.y = 19; }
             owRefreshHero(true); owResize(); owSnapCamera(); owHud();
             owSafeSteps = opts.afterBattle ? 6 : 5; owKeysDown = []; owPadDir = null; owBusy = false; owMonGrace = opts.afterBattle ? 2.5 : 1.5;
