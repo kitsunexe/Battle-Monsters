@@ -23062,6 +23062,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 if (sp.status && statusesWork()) L.push(...lexStatus(sp.status));
             } else if (sp.type === 'heal') {
                 L.push(sp.power >= 999 ? 'Heals you for all of your HP.' : `Heals you for about ${spellRaw(sp)} HP.`);
+                if (playerMonster.classId === 'mage' && sp.power < 999) L.push(TM_L(`Your first two healing spells in a fight heal in full, each one after that ${Math.round(BAL.mageHealTire[0] * 100)}% less.`, `Deine ersten beiden Heilzauber in einem Kampf heilen voll, jeder weitere ${Math.round(BAL.mageHealTire[0] * 100)} % weniger.`));
                 if (key === 'multiheal' || key === 'omniheal') L.push('Also cures burn and poison.');
             } else {
                 L.push({ buff: 'Raises your DEF by 30% for 3 rounds.', oomph: 'Raises your ATK by 30% for 3 rounds.', acceleratle: 'Raises your SPD by 40% and your dodge chance by 15% for 3 rounds.', purify: 'Cures burn and poison.', barrier: 'Halves the damage you take for 2 rounds.' }[key] || 'A support spell.');
@@ -23984,6 +23985,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "24 DEC 2026", "title": "FAIRER BOSSES", "items": ["Arena bosses below LV.50 are much easier: Kamarkos, Brutus and Murdoc were nearly unbeatable there.", "The weaker weapons hit harder against arena bosses: the Knight's spear, the Berserker's axe and club, the Hunter's boomerang and whip, and above all the Tamer's whip.", "All classes were balanced again against story bosses, lords and the arena. Arena Murdoc and Lucy have new values too."]},
             {"date": "24 DEC 2026", "title": "GAMES IN THE TAVERNS", "items": ["A chessboard stands in every tavern, thirteen of them, with monsters for pieces and your own hero as the king. A regular sits at each one: from Pawn-Pusher Perrin, who has lost four thousand games, to Engine Nine, who has already calculated yours. The first win at a table pays 60 to 500 gold.", "Five taverns also have SINNER, DON'T FRET: four monsters each, one die, two to four players.", "In co-op you can play both against your partner. An unfinished game against the regulars waits for you at the table."]},
             {"date": "24 DEC 2026", "title": "EVERY CLASS AGAINST EVERY BOSS", "items": ["No class is hopeless against a boss any more: the Mage has a chance against Astaroth, the Berserker against Brutus, the Hunter against Belial, the Knight against Beelzebub.", "William in the arena and Samael are a little tougher for those who follow the rules they announce. Read the brackets in the battle log: they tell you what helps.", "Fix: the boils of Diabolus are cured by your guard and by healing now, as the text says."]},
+            {"date": "24 DEC 2026", "title": "THE MAGE'S HEALING TIRES", "items": ["In a long fight the Mage's healing spells wear off: the first two heal in full, each one after that 20% less, but never less than 40%. The spell menu always shows what the next one heals. The next fight starts fresh.", "In return the Mage hits harder against the bosses where that made the fight too hard."]},
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -59119,6 +59121,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                           gigagash: 22, multiheal: 24, kacrack: 26, kasizz: 30, kafrizz: 34, blizzard: 38, kabang: 40, omniheal: 42, kazap: 46, inferno: 50, aurora: 50 },
             spellGrow: [0.03, 2.5],   // ... and its power grows by this share per hero level above that level, up to this factor
             healMagOther: 0.5, healOther: 0.6,   // healing spells: the Paladin heals with his full MAG, every other class with this share of it, and with this share of the whole heal
+            mageHealTire: [0.2, 0.4],   // the Mage's healing spells tire in a long fight: the first two in a fight heal in full, every further one this share less, but never less than this share
             mageGift: [1.05, 0.012, 1.28], giftDrain: [0.018, 0.26],   // the Mage's gifts, Sear and Jolt, while he knows no healing spell: power factor at LV.12, more per level, at most; share of the damage that heals him, per level, at most; no extra power against the story bosses below LV.50
             aoeMage: 0.85,            // the Mage's spells on all foes: damage factor per target
             spellOnly: { omniheal: 'paladin', aurora: 'mage' },   // a spell of one class alone (a hero of another class who has learned it keeps it, but cannot cast it)
@@ -59184,32 +59187,32 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             // the damage a class deals, by the kind of fight (measured: every class should win about as often as the others, everywhere)
             normalDmg: { mage: 0.849, paladin: 1.082, gladiator: 0.801, hunter: 1.056, tamer: 0.896 },     // the fights of the journey and its mini-bosses
             arenaDmg: { mage: 0.89, paladin: 0.81, gladiator: 0.595, hunter: 0.685, tamer: 0.965 },      // normal fights of the arena
-            bossDmgLow: { mage: 0.661, paladin: 1.377, gladiator: 1.544, hunter: 0.799, tamer: 0.949 },    // story bosses below LV.50, where nobody has a legendary weapon yet
-            lordDmg: { mage: 0.575, paladin: 0.716, gladiator: 1.14, hunter: 1.032, tamer: 1.384 },       // story bosses and lords from LV.50
-            arenaBoss60: { mage: 1.122, paladin: 0.939, gladiator: 1.075, hunter: 0.921, tamer: 1.488 },   // arena bosses up to LV.60 ...
-            arenaBoss120: { mage: 1.123, paladin: 0.458, gladiator: 0.577, hunter: 1.017, tamer: 1.462 },  // ... and from LV.120 (in between: blended)
-            arenaBossLow: { mage: 0.932, paladin: 1.612, gladiator: 1.682, hunter: 0.87, tamer: 1.526 },   // arena bosses below LV.50, where nobody has a legendary weapon yet
+            bossDmgLow: { mage: 0.737, paladin: 1.377, gladiator: 1.544, hunter: 0.799, tamer: 0.949 },    // story bosses below LV.50, where nobody has a legendary weapon yet
+            lordDmg: { mage: 0.55, paladin: 0.716, gladiator: 1.14, hunter: 1.032, tamer: 1.384 },       // story bosses and lords from LV.50
+            arenaBoss60: { mage: 1.071, paladin: 0.939, gladiator: 1.075, hunter: 0.921, tamer: 1.488 },   // arena bosses up to LV.60 ...
+            arenaBoss120: { mage: 0.916, paladin: 0.458, gladiator: 0.577, hunter: 1.017, tamer: 1.462 },  // ... and from LV.120 (in between: blended)
+            arenaBossLow: { mage: 1.023, paladin: 1.612, gladiator: 1.682, hunter: 0.87, tamer: 1.526 },   // arena bosses below LV.50, where nobody has a legendary weapon yet
             // some bosses suit a class much better than another: this evens it out (above 1: the class is stronger against this boss)
             classVsBoss: {
-                lucy: { mage: 0.951, paladin: 1.374, gladiator: 0.609, hunter: 1.195, tamer: 0.962 },
-                godwyn: { mage: 0.928, paladin: 1.057, gladiator: 0.82, hunter: 1.213, tamer: 0.782 },
-                kamarkos: { mage: 1.03, paladin: 1.046, gladiator: 0.974, hunter: 1.038, tamer: 0.957 },
-                brutus: { mage: 0.612, paladin: 0.951, gladiator: 1.172, hunter: 0.884, tamer: 1.063 },
-                diabolus: { mage: 1.266, paladin: 0.941, gladiator: 1.235, hunter: 0.806, tamer: 0.962 },
-                behemoth: { mage: 0.82, paladin: 1.101, gladiator: 0.944, hunter: 1.028, tamer: 1.134 },
-                marishasu: { mage: 1.01, paladin: 0.984, gladiator: 0.941, hunter: 1, tamer: 1.066 },
-                fynn: { mage: 1.125, paladin: 1.066, gladiator: 0.799, hunter: 0.739, tamer: 1.25 },
-                leviathan: { mage: 0.8, paladin: 1.26, gladiator: 1.089, hunter: 0.968, tamer: 1.044 },
-                asmodi: { mage: 0.8, paladin: 0.975, gladiator: 1.048, hunter: 1.061, tamer: 1.217 },
-                osric: { mage: 1.001, paladin: 1.014, gladiator: 1.019, hunter: 0.94, tamer: 0.982 },
-                belial: { mage: 0.752, paladin: 0.981, gladiator: 1.112, hunter: 1.083, tamer: 1.105 },
-                murdoc: { mage: 0.729, paladin: 0.877, gladiator: 1.019, hunter: 1.037, tamer: 1.042 },
-                william: { mage: 0.94, paladin: 0.916, gladiator: 0.771, hunter: 0.874, tamer: 1.05 },
-                mephisto: { mage: 1.6, paladin: 0.783, gladiator: 1.018, hunter: 0.996, tamer: 0.808 },
-                beelzebub: { mage: 0.8, paladin: 1.286, gladiator: 0.996, hunter: 0.982, tamer: 1.038 },
-                astaroth: { mage: 2.2, paladin: 1.13, gladiator: 1.052, hunter: 0.719, tamer: 0.675 },
-                baal: { mage: 1.037, paladin: 0.937, gladiator: 1.079, hunter: 1.02, tamer: 1.096 },
-                samael: { mage: 1.108, paladin: 0.923, gladiator: 1.11, hunter: 0.739, tamer: 0.801 }
+                lucy: { mage: 1.1, paladin: 1.374, gladiator: 0.609, hunter: 1.195, tamer: 0.962 },
+                godwyn: { mage: 0.849, paladin: 1.057, gladiator: 0.82, hunter: 1.213, tamer: 0.782 },
+                kamarkos: { mage: 1.027, paladin: 1.046, gladiator: 0.974, hunter: 1.038, tamer: 0.957 },
+                brutus: { mage: 0.724, paladin: 0.951, gladiator: 1.172, hunter: 0.884, tamer: 1.063 },
+                diabolus: { mage: 1.57, paladin: 0.941, gladiator: 1.235, hunter: 0.806, tamer: 0.962 },
+                behemoth: { mage: 1.087, paladin: 1.101, gladiator: 0.944, hunter: 1.028, tamer: 1.134 },
+                marishasu: { mage: 0.895, paladin: 0.984, gladiator: 0.941, hunter: 1, tamer: 1.066 },
+                fynn: { mage: 1.029, paladin: 1.066, gladiator: 0.799, hunter: 0.739, tamer: 1.25 },
+                leviathan: { mage: 1.059, paladin: 1.26, gladiator: 1.089, hunter: 0.968, tamer: 1.044 },
+                asmodi: { mage: 0.75, paladin: 0.975, gladiator: 1.048, hunter: 1.061, tamer: 1.217 },
+                osric: { mage: 0.85, paladin: 1.014, gladiator: 1.019, hunter: 0.94, tamer: 0.982 },
+                belial: { mage: 0.968, paladin: 0.981, gladiator: 1.112, hunter: 1.083, tamer: 1.105 },
+                murdoc: { mage: 0.735, paladin: 0.877, gladiator: 1.019, hunter: 1.037, tamer: 1.042 },
+                william: { mage: 0.999, paladin: 0.916, gladiator: 0.771, hunter: 0.874, tamer: 1.05 },
+                mephisto: { mage: 1.718, paladin: 0.783, gladiator: 1.018, hunter: 0.996, tamer: 0.808 },
+                beelzebub: { mage: 0.7, paladin: 1.286, gladiator: 0.996, hunter: 0.982, tamer: 1.038 },
+                astaroth: { mage: 2.4, paladin: 1.13, gladiator: 1.052, hunter: 0.719, tamer: 0.675 },
+                baal: { mage: 1.091, paladin: 0.937, gladiator: 1.079, hunter: 1.02, tamer: 1.096 },
+                samael: { mage: 1.141, paladin: 0.923, gladiator: 1.11, hunter: 0.739, tamer: 0.801 }
             },
             /*CLASSDMG END*/
             weaponArenaBoss: { paladin: { spears: 1.22 }, gladiator: { axes: 1.05, clubs: 1.35 }, hunter: { boomerangs: 1.2, whips: 1.2 }, tamer: { whips: 2.3 } },   // the damage of a class with its weaker weapons against arena bosses
@@ -59242,16 +59245,17 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         { const _hpa3 = handlePlayerAction; handlePlayerAction = function (kind, key) { const cd = kind === 'spell' && battleInProgress && BAL.spellCd[key]; if (!cd) return _hpa3.apply(this, arguments);
             const id = 'sp_heal', wait = (skillReadyRound[id] || 0) - currentRound, nm = (spellDetails[key] || {}).name || key;
             if (wait > 0) { log(TM_L(`${nm} is ready again in ${wait} round${wait > 1 ? 's' : ''}.`, `${nm} ist in ${wait} Runde${wait > 1 ? 'n' : ''} wieder bereit.`)); return; }
-            const mp0 = playerMonster.mp, r = _hpa3.apply(this, arguments); if (playerMonster.mp < mp0) skillReadyRound[id] = currentRound + cd; return r; }; }
+            const mp0 = playerMonster.mp, r = _hpa3.apply(this, arguments); if (playerMonster.mp < mp0) { skillReadyRound[id] = currentRound + cd; skillReadyRound.sp_healN = (skillReadyRound.sp_healN | 0) + 1; } return r; }; }
         // SPELLS BY LEVEL (22 DEC 2026): a minimum level for every spell, its power grows with the hero's level, Rebirth is the Paladin's alone.
         function spellMinLv(key) { let m = BAL.spellMinLv[key] | 0; try { ((CLASS_SPELL_GIFTS[playerMonster.classId]) || []).forEach(g => { if (g[1] === key) m = Math.min(m, g[0]); }); } catch (e) {} return m; }   // (a gift of the class can be cast at once)
+        function mageHealK() { return battleInProgress && playerMonster.classId === 'mage' ? Math.max(BAL.mageHealTire[1], 1 - BAL.mageHealTire[0] * Math.max(0, (skillReadyRound.sp_healN | 0) - 1)) : 1; }   // what the next healing spell of the Mage is still worth in this fight
         function isMageGift(sp) { try { return !!sp && playerMonster.classId === 'mage' && CLASS_SPELL_GIFTS.mage.some(g => g[1] === sp._k) && !(playerMonster.spellsKnown || []).some(k => spellDetails[k] && spellDetails[k].type === 'heal' && spellAllowed(k)); } catch (e) { return false; } }   // (a Mage without a healing spell draws life from his own magic)
         function spellDrain(sp) { return sp.drain || (isMageGift(sp) ? Math.min(BAL.giftDrain[1], BAL.giftDrain[0] * (playerMonster.level | 0)) : 0); }   // the share of its damage that heals the caster
         function spellLocked(key) { try { return (playerMonster.level | 0) < spellMinLv(key); } catch (e) { return false; } }
         function spellLvTag(key) { const m = spellMinLv(key); return m > 1 ? `<span class="${spellLocked(key) ? 'text-red-400' : 'text-slate-400'}"> ${TM_L('FROM', 'AB')} LV.${m}</span>` : ''; }
         function spellLockMsg(key) { const nm = (spellDetails[key] || {}).name || key; return TM_L(`You need LV.${spellMinLv(key)} to cast ${nm}.`, `Du brauchst LV.${spellMinLv(key)} fuer ${nm}.`); }
         { Object.keys(spellDetails).forEach(k => { spellDetails[k]._k = k; });
-          spellRaw = function (sp) { let f = 1; try { const k = sp._k; if (k && BAL.spellMinLv[k] && sp.power < 999) f = Math.min(BAL.spellGrow[1], 1 + BAL.spellGrow[0] * Math.max(0, (playerMonster.level | 0) - spellMinLv(k))); } catch (e) {} let m = 1, a = 1; try { const c = playerMonster.classId; if (sp.type === 'heal' && c !== 'paladin') { m = BAL.healMagOther; a = BAL.healOther; } if (sp.type === 'damage' && sp.aoe && c === 'mage') a = BAL.aoeMage; else if (isMageGift(sp)) a = battleInProgress && BAL._kind === 'story' && (playerMonster.level | 0) < 50 ? 1 : Math.min(BAL.mageGift[2], BAL.mageGift[0] + BAL.mageGift[1] * Math.max(0, (playerMonster.level | 0) - 12)); } catch (e) {} return Math.floor((sp.power * f + statMag() * m * sp.mpCost * SPELL_MAG_COEF) * SPELL_MULT * a); };
+          spellRaw = function (sp) { let f = 1; try { const k = sp._k; if (k && BAL.spellMinLv[k] && sp.power < 999) f = Math.min(BAL.spellGrow[1], 1 + BAL.spellGrow[0] * Math.max(0, (playerMonster.level | 0) - spellMinLv(k))); } catch (e) {} let m = 1, a = 1; try { const c = playerMonster.classId; if (sp.type === 'heal' && c !== 'paladin') { m = BAL.healMagOther; a = BAL.healOther * mageHealK(); } if (sp.type === 'damage' && sp.aoe && c === 'mage') a = BAL.aoeMage; else if (isMageGift(sp)) a = battleInProgress && BAL._kind === 'story' && (playerMonster.level | 0) < 50 ? 1 : Math.min(BAL.mageGift[2], BAL.mageGift[0] + BAL.mageGift[1] * Math.max(0, (playerMonster.level | 0) - 12)); } catch (e) {} return Math.floor((sp.power * f + statMag() * m * sp.mpCost * SPELL_MAG_COEF) * SPELL_MULT * a); };
           const _sa = spellAllowed; spellAllowed = function (key, cid) { const only = BAL.spellOnly[key]; if (only) { const c = cid === undefined ? (typeof playerMonster !== 'undefined' && playerMonster ? playerMonster.classId : '') : cid; if (c !== only) return false; } return _sa.apply(this, arguments); };
           const _hpa4 = handlePlayerAction; handlePlayerAction = function (kind, key) { if (kind === 'spell') { if (spellDetails[key] && spellAllowed(key) && spellLocked(key)) { const el = document.getElementById('battle-log-text'); if (el) el.textContent = spellLockMsg(key); return; } } return _hpa4.apply(this, arguments); };
           const _tlm = treeLvMsg; treeLvMsg = function () { let t = _tlm.apply(this, arguments); try { const L = playerMonster.level | 0, n = (playerMonster.spellsKnown || []).filter(k => spellAllowed(k) && spellMinLv(k) === L && L > 1).map(k => spellDetails[k].name);
