@@ -67759,364 +67759,6 @@ try { deMemo.clear(); deNameRe = null; } catch (e) {}
 }
 </script>
 
-<script id="bm-routinen">
-// ===== DAILY ROUTINES (24 DEC 2026): the people of Cinderhollow have a day =====
-// They get up, walk to work, sit in the inn in the evening and sleep in their own beds. Nobody is simulated: rtWo(P, minute) works out from the plan,
-// the clock and the story where someone is. So nothing is kept in the save, old saves go on working, and both heroes of a pair see the same.
-// The clock of the map runs one minute a second and starts at 06:00 (owClock 0). Only on the map you see do people really walk, field by field.
-// A PLAN: { wenn (condition, none = the normal plan), stationen: [{ da: '07:00' (when they ARRIVE; when to set off is worked out), ort, tut, satz }] }.
-// The highest plan whose condition holds counts. The first station is where the day starts and must be the place of the last one.
-// PLACES have names (ORTE): [map, x, y, way they look]; 'dorf' = fields of the village as in the Baukasten. A plan with a broken place is left out:
-// that person then does what they did before the routines.
-(function () {
-if (typeof owLoadMap !== 'function' || typeof OW_TOWNS === 'undefined' || typeof owClock !== 'function') return;
-const VID = 'village', TEMPO = 2.6;   // (fields a second, as owNpcUpdate walks)
-const ORTE = {
-    schmiede_bett: ['weapons_up', 14, 3], schmiede_tresen: ['weapons', 11, 3, 'down'], schmiede_besuch: ['weapons', 9, 5, 'up'], schmiede_amboss: ['weapons', 5, 4, 'left'],
-    gasthaus_bett1: ['inn_up', 1, 3], gasthaus_bett2: ['inn_up', 5, 3], gasthaus_hinten_l: ['inn', 9, 3], gasthaus_hinten_r: ['inn', 11, 3], gasthaus_stamm: ['inn', 13, 8], gasthaus_rechts: ['inn', 15, 8], gasthaus_unten: ['inn', 10, 10], gasthaus_buehne: ['inn', 18, 7, 'down'],
-    haus_nell_bett: ['glimmer_4', 10, 3], haus_nell_lager: ['glimmer_4', 1, 3], haus_nell_tisch: ['glimmer_4', 7, 4], haus_nell_stube: ['glimmer_4', 6, 6, 'down'],
-    boot_bett: ['glimmer_3_up', 1, 3], bibliothek: ['v_library', 15, 10],
-    marta_bett: ['v_marta', 10, 3], marta_stube: ['v_marta', 5, 6, 'down'],
-    aschebrot: ['dorf', 6, 15, 'up'], marktstand: ['dorf', 13, 8, 'up'], lavabach: ['dorf', 11, 18, 'left'], lavablick: ['dorf', 17, 18, 'up'],
-    platz_lars: ['dorf', 21, 8, 'down'], platz_teodor: ['dorf', 16, 9, 'right'], platz_marta: ['dorf', 22, 8, 'down'], platz_nell: ['dorf', 15, 6, 'down'], statue: ['dorf', 18, 7, 'right'], platz_pim: ['dorf', 17, 5, 'down'],
-    vor_dem_boot: ['dorf', 33, 24, 'down'], versteck: ['dorf', 37, 13, 'down'], minen: ['tor', 'cave']
-};
-const WANDER = { platz_pim: [16, 4, 19, 8], haus_nell_stube: [2, 5, 9, 7] };
-const PLAENE = {
-    smith: [{ stationen: [
-        { da: '06:00', ort: 'schmiede_bett', tut: 'schlafen' },
-        { da: '07:00', ort: 'schmiede_tresen' },
-        { da: '19:45', ort: 'gasthaus_hinten_r' },
-        { da: '22:00', ort: 'schmiede_bett', tut: 'schlafen' }] }],
-    worker: [{ stationen: [
-        { da: '06:00', ort: 'haus_nell_bett', tut: 'schlafen' },
-        { da: '07:15', ort: 'aschebrot', satz: 'nell_brot' },
-        { da: '08:45', ort: 'minen', tut: 'weg' },
-        { da: '18:15', ort: 'gasthaus_unten', satz: 'nell_abend' },
-        { da: '21:30', ort: 'haus_nell_bett', tut: 'schlafen' }] },
-    { wenn: () => owFreed('pride'), stationen: [
-        { da: '06:00', ort: 'haus_nell_bett', tut: 'schlafen' },
-        { da: '07:30', ort: 'aschebrot', satz: 'nell_brot' },
-        { da: '09:00', ort: 'platz_nell', satz: 'nell_frei' },
-        { da: '13:00', ort: 'gasthaus_unten', satz: 'nell_mittag' },
-        { da: '15:00', ort: 'platz_nell', satz: 'nell_frei' },
-        { da: '18:15', ort: 'gasthaus_unten', satz: 'nell_abend_frei' },
-        { da: '21:30', ort: 'haus_nell_bett', tut: 'schlafen' }] }],
-    drunk: [{ stationen: [
-        { da: '06:00', ort: 'gasthaus_bett1', tut: 'schlafen' },
-        { da: '09:45', ort: 'lavabach', satz: 'borin_bach' },
-        { da: '11:15', ort: 'gasthaus_stamm' },
-        { da: '23:15', ort: 'gasthaus_bett1', tut: 'schlafen' }] },
-    { wenn: () => owStage() >= 10, stationen: [
-        { da: '06:00', ort: 'gasthaus_bett1', tut: 'schlafen' },
-        { da: '09:45', ort: 'schmiede_amboss', satz: 'borin_arbeit' },
-        { da: '11:15', ort: 'gasthaus_stamm' },
-        { da: '23:15', ort: 'gasthaus_bett1', tut: 'schlafen' }] }],
-    bard: [{ stationen: [
-        { da: '06:00', ort: 'gasthaus_bett2', tut: 'schlafen' },
-        { da: '09:30', ort: 'platz_lars', satz: 'lars_platz' },
-        { da: '13:00', ort: 'gasthaus_rechts', satz: 'lars_essen' },
-        { da: '14:45', ort: 'vor_dem_boot', satz: 'lars_ost' },
-        { da: '18:30', ort: 'gasthaus_buehne', satz: 'lars_abend' },
-        { da: '23:45', ort: 'gasthaus_bett2', tut: 'schlafen' }] },
-    { wenn: () => owGodwynDown(), stationen: [
-        { da: '06:00', ort: 'gasthaus_bett2', tut: 'schlafen' },
-        { da: '09:30', ort: 'platz_lars', satz: 'lars_platz' },
-        { da: '13:00', ort: 'gasthaus_rechts', satz: 'lars_essen' },
-        { da: '14:45', ort: 'vor_dem_boot', satz: 'lars_ost' },
-        { da: '18:30', ort: 'gasthaus_buehne', satz: 'lars_abend' },
-        { da: '00:45', ort: 'gasthaus_bett2', tut: 'schlafen' }] }],
-    elder: [{ stationen: [
-        { da: '06:00', ort: 'boot_bett', tut: 'schlafen' },
-        { da: '07:30', ort: 'platz_teodor' },
-        { da: '11:00', ort: 'bibliothek', satz: 'teo_buch' },
-        { da: '14:00', ort: 'platz_teodor', satz: 'teo_recht' },
-        { da: '17:15', ort: 'lavablick', satz: 'teo_lava' },
-        { da: '19:15', ort: 'gasthaus_hinten_l', satz: 'teo_abend' },
-        { da: '21:30', ort: 'boot_bett', tut: 'schlafen' }] }],
-    v_marta: [{ stationen: [
-        { da: '06:00', ort: 'marta_bett', tut: 'schlafen' },
-        { da: '07:00', ort: 'marta_stube' },
-        { da: '10:00', ort: 'marktstand' },
-        { da: '11:30', ort: 'marta_stube' },
-        { da: '16:00', ort: 'platz_marta' },
-        { da: '17:30', ort: 'marta_stube' },
-        { da: '21:30', ort: 'marta_bett', tut: 'schlafen' }] },
-    { wenn: () => owSq('letter') === 1 || owSq('letter') === 2, stationen: [{ da: '06:00', ort: 'marta_stube' }] }],   // (quests come first: while you carry her letter she waits at home, day and night)
-    kid: [{ stationen: [
-        { da: '06:00', ort: 'haus_nell_lager', tut: 'schlafen' },
-        { da: '08:00', ort: 'statue', satz: 'pim_statue' },
-        { da: '09:00', ort: 'platz_pim', tut: 'umher' },
-        { da: '12:30', ort: 'haus_nell_tisch', satz: 'pim_mittag' },
-        { da: '14:30', ort: 'versteck', satz: 'pim_versteck' },
-        { da: '16:30', ort: 'schmiede_besuch', satz: 'pim_schmiede' },
-        { da: '18:45', ort: 'haus_nell_stube', tut: 'umher', satz: 'pim_abend' },
-        { da: '21:00', ort: 'haus_nell_lager', tut: 'schlafen' }] },
-    { wenn: () => owFreed('pride'), stationen: [
-        { da: '06:00', ort: 'haus_nell_lager', tut: 'schlafen' },
-        { da: '08:00', ort: 'platz_pim', tut: 'umher', satz: 'pim_frei' },
-        { da: '12:30', ort: 'haus_nell_tisch', satz: 'pim_mittag' },
-        { da: '14:30', ort: 'versteck', satz: 'pim_versteck' },
-        { da: '16:30', ort: 'schmiede_besuch', satz: 'pim_schmiede' },
-        { da: '18:45', ort: 'haus_nell_stube', tut: 'umher', satz: 'pim_abend' },
-        { da: '21:00', ort: 'haus_nell_lager', tut: 'schlafen' }] }]
-};
-// what they say at a station (English, German); the news of the story still comes first
-const SATZ = {
-    nell_brot: ["Ash bread. One bite now, the rest at noon. It gets no worse. That is the good thing about it.", "Aschebrot. Ein Bissen jetzt, der Rest am Mittag. Schlechter wird es nicht. Das ist das Gute daran."],
-    nell_abend: ["Twelve hours. My feet are still down there. The rest of me is having soup.", "Zwoelf Stunden. Meine Fuesse sind noch unten. Der Rest von mir isst Suppe."],
-    nell_frei: ["No shift today. No shift tomorrow. I stand here and look at the square. I am very good at it.", "Heute keine Schicht. Morgen keine Schicht. Ich stehe hier und schaue auf den Platz. Ich kann das sehr gut."],
-    nell_mittag: ["Lunch, sitting down, at a table. I had heard of this.", "Mittagessen, im Sitzen, an einem Tisch. Ich hatte davon gehoert."],
-    nell_abend_frei: ["I still come here after the shift. There is no shift any more. I come anyway.", "Ich komme immer noch nach der Schicht her. Es gibt keine Schicht mehr. Ich komme trotzdem."],
-    borin_bach: ["I am working. You can see that. I supervise the lava.", "Ich arbeite. Siehst du doch. Ich beaufsichtige die Lava."],
-    borin_arbeit: ["I hold the hammer. Grosh says that is enough for the first day. Do not tell Hilde. She would be proud.", "Ich halte den Hammer. Grosh sagt, das reicht fuer den ersten Tag. Sag Hilde nichts. Sie waere stolz."],
-    lars_platz: ["Mornings I sing for the statue. It has never complained.", "Morgens singe ich fuer die Statue. Sie hat sich noch nie beschwert."],
-    lars_essen: ["Not now, I am eating. The slime has to wait for its second verse.", "Nicht jetzt, ich esse. Der Schleim muss auf seine zweite Strophe warten."],
-    lars_ost: ["The same song, another street. Here they do not know yet how it ends.", "Dasselbe Lied, eine andere Strasse. Hier wissen sie noch nicht, wie es ausgeht."],
-    lars_abend: ["Tonight: the song. By popular demand. Mine.", "Heute Abend: das Lied. Auf vielfachen Wunsch. Meinen."],
-    teo_buch: ["I am checking whether I was right this morning. It is only a formality.", "Ich pruefe nach, ob ich heute Morgen recht hatte. Reine Formsache."],
-    teo_recht: ["I looked it up. I was right.", "Ich habe nachgeschlagen. Ich hatte recht."],
-    teo_lava: ["Three hundred years I have watched this lava. It has not made up its mind yet where it wants to go.", "Dreihundert Jahre schaue ich dieser Lava zu. Sie weiss immer noch nicht, wohin sie will."],
-    teo_abend: ["Grosh always sits across from me. We do not talk. It is a good conversation.", "Grosh sitzt immer mir gegenueber. Wir reden nicht. Es ist ein gutes Gespraech."],
-    pim_statue: ["The big toe takes the longest. He has very vain toes.", "Der grosse Zeh dauert am laengsten. Er hat sehr eitle Zehen."],
-    pim_frei: ["I do not polish toes any more. Now they are just toes.", "Ich putze keine Zehen mehr. Jetzt sind es einfach nur Zehen."],
-    pim_mittag: ["Nell says I have to chew. I am chewing.", "Nell sagt, ich muss kauen. Ich kaue."],
-    pim_versteck: ["You found me! Nobody ever finds me. Nobody else was looking, but still.", "Du hast mich gefunden! Mich findet sonst nie jemand. Es hat auch keiner gesucht, aber trotzdem."],
-    pim_schmiede: ["Grosh lets me watch if I do not ask anything. Why is the fire orange?", "Grosh laesst mich zuschauen, wenn ich nichts frage. Warum ist das Feuer orange?"],
-    pim_abend: ["I am not tired. Not at all. Ask me again in a minute.", "Ich bin nicht muede. Kein bisschen. Frag mich gleich noch mal."]
-};
-const SCHLAF = {
-    smith: ["Mmh... too soft... hit it again...", "Mmh... zu weich... schlag noch mal drauf..."], worker: ["Zzz... faster than anyone else...", "Zzz... schneller als alle anderen..."],
-    drunk: ["Zzz... I am at work, Hilde...", "Zzz... ich bin auf der Arbeit, Hilde..."], bard: ["Zzz... a slime... that wanted... to become...", "Zzz... ein Schleim... der wollte... ein..."],
-    elder: ["Zzz... as I said... three hundred years ago...", "Zzz... wie ich schon sagte... vor dreihundert Jahren..."], v_marta: ["Zzz... eat something, Tobin... Best not to wake her. Come back in the morning.", "Zzz... iss doch etwas, Tobin... Besser nicht wecken. Komm am Morgen wieder."], kid: ["Zzz... you cannot see me...", "Zzz... du siehst mich nicht..."]
-};
-const TX = {
-    glocke: ["A little bell on the counter. The note says: GONE. RING ONCE. ONCE.", "Eine kleine Glocke auf dem Tresen. Auf dem Zettel steht: BIN WEG. EINMAL LAEUTEN. EINMAL."],
-    muede: ["You rang. It is the middle of the night. Fine. Steel does not sleep either. What do you need?", "Du hast gelaeutet. Es ist mitten in der Nacht. Na gut. Stahl schlaeft auch nicht. Was brauchst du?"],
-    gerufen: ["You rang. I was having soup. Make it worth it.", "Du hast gelaeutet. Ich hatte Suppe. Mach, dass es sich lohnt."],
-    unterwegs: ["The forge is shut and I am not at my counter. But a sale is a sale.", "Die Schmiede ist zu, und ich stehe nicht am Tresen. Aber Geschaeft ist Geschaeft."],
-    warten: ["You take a chair by the wall. Until when?", "Du nimmst dir einen Stuhl an der Wand. Bis wann?"]
-};
-const TXK = { 'RING THE BELL': 'LAEUTEN', 'LEAVE IT': 'LASSEN', 'WAIT A WHILE': 'EINE WEILE WARTEN', 'UNTIL MORNING': 'BIS ZUM MORGEN', 'UNTIL NOON': 'BIS MITTAG', 'UNTIL EVENING': 'BIS ZUM ABEND', 'UNTIL NIGHT': 'BIS ZUR NACHT', 'NEVER MIND': 'DOCH NICHT' };
-try { [SATZ, SCHLAF, TX].forEach(O => Object.values(O).forEach(([e, d]) => { DE_EXACT[e] = d; })); Object.assign(DE_EXACT, TXK); if (typeof deMemo !== 'undefined' && deMemo.clear) deMemo.clear(); } catch (e) { console.warn('routines: words', e); }
-
-// ---- places and ways ----
-const min = s => { const [a, b] = s.split(':').map(Number); return (a * 60 + b - 360 + 1440) % 1440; };
-const uhr = c => { const t = (Math.floor(c) + 360) % 1440; return String(t / 60 | 0).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
-let RT = null;   // { maps, T, P: { id: person } }, made once for the maps of the game
-const nah = new Set();   // the maps they walk on: the ring, the houses of the village and their upper floors (cellars and tunnels are shut to them)
-const zu = new Set(['cinder_canal', 'cinder_vault', 'glimmer_cellar']);
-function ortVon(name) {   // -> { m, x, y, dir } in fields of the real map
-    const o = ORTE[name], M = RT.maps; if (!o) return null;
-    if (o[0] === 'dorf') return { m: RT.T.ring, x: o[1] + RT.T.ox, y: o[2] + RT.T.oy, dir: o[3] };
-    if (o[0] === 'tor') { const R = M[RT.T.ring]; for (let y = 0; y < R.H; y++) for (let x = 0; x < R.W; x++) { const t = (R.triggers || {})[R.grid[y][x]]; if (t && t.to === o[1]) return { m: R.id, x, y, dir: 'down' }; } return null; }
-    return M[o[0]] ? { m: o[0], x: o[1], y: o[2], dir: o[3] } : null;
-}
-function netz(id) {   // the fields of a map: what a step costs (0: shut), and the ways out of it
-    const N = RT.netz; if (N[id]) return N[id]; const m = RT.maps[id], w = m.W, h = m.H, c = new Uint8Array(w * h), aus = [];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const t = owTile(m, x, y); if (((m.triggers || {})[t]) || (owBlocked(m, x, y) && !owIsInDoor(m, x, y))) continue;
-        c[y * w + x] = m.style === 'field' && !'=sB'.includes(t) ? 3 : 2; }
-    (m.allNpcs || m.npcs || []).forEach(n => { if (PLAENE[n.id] || n.wander) return; [[n.x, n.y], ...Object.values(n.at || {})].forEach(p => { if (p && c[p[1] * w + p[0]]) c[p[1] * w + p[0]] = 60; }); });   // (round those who always stand there)
-    RT.steh.forEach(o => { if (o.m === id && c[o.y * w + o.x]) c[o.y * w + o.x] = 40; });
-    (m.buildings || []).forEach(b => { if (b._town === RT.T.i && b.door && b.room && nah.has(b.room)) aus.push({ x: b.door[0], y: b.door[1], to: b.room, tx: b.arrive ? b.arrive[0] : 6, ty: b.arrive ? b.arrive[1] : 8 }); });
-    if (m.triggers) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const t = m.triggers[m.grid[y][x]]; if (t && t.to && t.to !== id && nah.has(t.to)) aus.push({ x, y, to: t.to, tx: t.x, ty: t.y }); }
-    return (N[id] = { w, h, c, aus });
-}
-const NB = [[0, -1], [0, 1], [-1, 0], [1, 0]];
-function feld(id, sx, sy, ohne) {   // from one field to all others (roads are cheaper); a shut field can only be an end: a chair, a bed, a door
-    const key = id + ':' + sx + ',' + sy; if (!ohne && RT.feld[key]) return RT.feld[key];
-    const { w, h, c } = netz(id), D = new Int32Array(w * h).fill(1e9), V = new Int32Array(w * h).fill(-1), B = [[sy * w + sx]], frei = ohne ? ohne[1] * w + ohne[0] : -1; D[sy * w + sx] = 0;
-    for (let d = 0; d < B.length; d++) { const L = B[d]; if (!L) continue;
-        for (const i of L) { if (D[i] !== d || (d && !c[i])) continue; const x = i % w, y = i / w | 0;
-            for (const [a, b] of NB) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = Y * w + X; if (j === frei) continue; const e = d + (c[j] || 2); if (e < D[j]) { D[j] = e; V[j] = i; (B[e] = B[e] || []).push(j); } } } }
-    const F = { d: (x, y) => D[y * w + x], weg: (x, y) => { const r = []; let i = y * w + x; if (D[i] >= 1e9) return null; while (i >= 0) { r.unshift({ m: id, x: i % w, y: i / w | 0 }); i = V[i]; } return r; } };
-    if (!ohne) RT.feld[key] = F; return F;
-}
-function route(a, z) {   // the way over the maps: a list of fields, through doors and stairs
-    const Q = [{ c: 0, m: a.m, x: a.x, y: a.y, L: [] }], da = new Set();
-    while (Q.length) { let k = 0; Q.forEach((q, i) => { if (q.c < Q[k].c) k = i; }); const n = Q.splice(k, 1)[0]; if (n.ziel) return n.L; const s = n.m + ':' + n.x + ',' + n.y; if (da.has(s)) continue; da.add(s);
-        const F = feld(n.m, n.x, n.y); if (n.m === z.m && F.d(z.x, z.y) < 1e9) Q.push({ c: n.c + F.d(z.x, z.y), ziel: 1, L: n.L.concat(F.weg(z.x, z.y)) });
-        netz(n.m).aus.forEach(o => { const d = F.d(o.x, o.y); if (d < 1e9) Q.push({ c: n.c + d + 4, m: o.to, x: o.tx, y: o.ty, L: n.L.concat(F.weg(o.x, o.y)) }); }); }
-    return null;
-}
-function planBauen(id, pl) {   // the stations with their ways and the minute they set off; null if something is wrong with it
-    const S = pl.stationen.map(s => Object.assign({}, s, { o: ortVon(s.ort), an: min(s.da) }));
-    for (const s of S) { if (!s.o) return null; const w = netz(s.o.m); if (s.o.x < 0 || s.o.y < 0 || s.o.x >= w.w || s.o.y >= w.h) return null; }
-    if (S[0].an !== 0 || S[S.length - 1].ort !== S[0].ort) return null;
-    for (let i = 0; i < S.length; i++) { const s = S[i]; if (!i) { s.weg = [Object.assign({}, s.o)]; s.los = 0; continue; }
-        s.weg = route(S[i - 1].o, s.o); if (!s.weg) return null; s.los = s.an - (s.weg.length - 1) / TEMPO; if (s.los < S[i - 1].an) return null; }
-    return S;
-}
-function bauen() {   // once for the maps of the game
-    const M = owMaps, T = OW_TOWNS.find(t => t.vid === VID); if (!M || !T) return null;
-    if (RT && RT.maps === M) return RT;
-    RT = { maps: M, T, P: {}, netz: {}, feld: {}, steh: [], lastC: null, tC: 0 };
-    try {
-        nah.clear(); nah.add(T.ring); (M[T.ring].buildings || []).forEach(b => { if (b._town === T.i && b.room && M[b.room] && !zu.has(b.room)) nah.add(b.room); });
-        [...nah].forEach(id => { if (id !== T.ring) Object.values(M[id].triggers || {}).forEach(t => { if (t.to && M[t.to] && M[t.to].style === 'interior' && !zu.has(t.to)) nah.add(t.to); }); });
-        Object.keys(ORTE).forEach(k => { const o = ortVon(k); if (o && ORTE[k][0] !== 'tor') RT.steh.push(o); });
-        Object.keys(PLAENE).forEach(id => { let n = null, hm = null; for (const m of Object.values(M)) { n = (m.allNpcs || m.npcs || []).find(q => q.id === id); if (n) { hm = m; break; } } if (!n) return;
-            const L = PLAENE[id].map(p => { let S = null; try { S = planBauen(id, p); } catch (e) { console.warn('routine', id, e); } if (!S) console.warn('routine left out:', id); return S && { wenn: p.wenn, S }; });
-            if (!L[0]) return; n.home0 = null; delete n.at; n.wander = null; n._rt = { id, n, L, plan: null, a: { an: false, s: 0, i: 0 } }; RT.P[id] = n._rt; });
-    } catch (e) { console.warn('routines', e); RT.P = {}; }
-    RT.feld = {}; return RT;
-}
-const planVon = P => { for (let i = P.L.length - 1; i > 0; i--) { try { if (P.L[i] && P.L[i].wenn()) return P.L[i]; } catch (e) {} } return P.L[0]; };
-// ---- where is someone at a minute? { s: station, i: how far on the way to it, da: is there }
-function rtWo(pl, c) {
-    const S = pl.S; let k = 0; while (k + 1 < S.length && c >= S[k + 1].los) k++;
-    const s = S[k], n = s.weg.length - 1, i = c >= s.an ? n : Math.max(0, Math.min(n, Math.floor((c - s.los) * TEMPO)));
-    return { k, s, i, da: i >= n, f: s.weg[i] };
-}
-const jetzt = () => { const c = owClock(); if (c !== RT.lastC) { RT.lastC = c; RT.tC = owTime; } return c + Math.min(0.999, Math.max(0, owTime - RT.tC)); };
-
-// ---- the map you see ----
-function hin(n, x, y) { n.x = n.fx = x; n.y = n.fy = y; n.t = 1; n.moving = false; n.px = x * OW_T; n.py = y * OW_T; n.walk = 0; }
-function zeigen(P, f) {   // someone comes onto the map
-    const n = P.n, a = P.a; n.seat = null; n.wander = null; n._schlaf = false;
-    try { owNpcSetup({ npcs: [n] }); } catch (e) {} hin(n, f.x, f.y); n.seat = null; n.idleSince = owTime; a.an = true; a.um = null; a.wt = 0; a.fest = false;
-    if (!owMap.npcs.includes(n)) owMap.npcs.push(n);
-}
-function weg(P, laut) { P.a.an = false; P.a.fest = false; P.n._schlaf = false; P.n.seat = null; P.n.wander = null; owMap.npcs = owMap.npcs.filter(q => q !== P.n); if (laut) try { const s = document.getElementById('ow-stage'); if (s && Math.abs(P.n.x - owHero.x) + Math.abs(P.n.y - owHero.y) < 9) SFX.ui.tick(); } catch (e) {} }
-function festmachen(P, s) {   // arrived: sit down, lie down, look about
-    const n = P.n, a = P.a; a.fest = true; a.um = null; n.wander = null; n.seat = null; n._schlaf = false; n.idleSince = owTime;
-    if (s.tut === 'schlafen') { n._schlaf = true; n.dir = n.home = 'down'; return; }
-    const sd = owSeatDir(owMap, n.x, n.y); if (sd) { n.seat = owNpcSeatOf(owMap, n.x, n.y, sd); n.dir = n.home = sd; return; }
-    n.dir = n.home = s.o.dir || 'down';
-    if (s.tut === 'umher' && WANDER[s.ort]) { const w = WANDER[s.ort], d = ORTE[s.ort][0] === 'dorf' ? [RT.T.ox, RT.T.oy] : [0, 0]; n.wander = [w[0] + d[0], w[1] + d[1], w[2] + d[0], w[3] + d[1]]; n.wait = 1; }
-}
-function stellen() {   // everybody to where the clock has them (a map is entered, the night is slept through)
-    if (!bauen() || !owMap || !owMap.npcs) return; const c = jetzt(); RT.c0 = owClock();
-    Object.values(RT.P).forEach(P => { const n = P.n, a = P.a; owMap.npcs = owMap.npcs.filter(q => q !== n); a.an = false; a.um = null; a.ruf = null; a.neu = null; P.plan = planVon(P); const w = rtWo(P.plan, c); a.s = w.k; a.i = w.i;
-        n._schlaf = false; n.seat = null; n.wander = null; if (w.f.m !== owMap.id || (w.da && w.s.tut === 'weg')) { hin(n, w.f.x, w.f.y); return; }
-        let f = w.f; if (f.x === owHero.x && f.y === owHero.y && !w.da && w.i > 0 && w.s.weg[w.i - 1].m === owMap.id) { a.i--; f = w.s.weg[a.i]; }
-        zeigen(P, f); if (w.da) festmachen(P, w.s); else if (w.s.weg[a.i + 1]) blick(n, w.s.weg[a.i + 1]); });
-}
-const blick = (n, f) => { const dx = f.x - n.x, dy = f.y - n.y; n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); };
-const heldAuf = (x, y) => (owHero.x === x && owHero.y === y) || (owHero.moving && owHero.fx === x && owHero.fy === y);
-const laeuft = P => P.a.an && !P.a.fest;
-// one step along a list of fields. Returns 'geht', 'wartet' (the hero stands there, a door opens) or 'neben' (not next to the way)
-function schritt(P, f, dt, letzter) {
-    const n = P.n, a = P.a; if (Math.abs(f.x - n.x) + Math.abs(f.y - n.y) > 1) return 'neben';
-    if (heldAuf(f.x, f.y)) { a.wt += dt; if (a.wt < 0.9 || letzter) return 'wartet'; if (a.wt < 3) return 'held'; }   // (after a while he squeezes past)
-    if (owIsInDoor(owMap, f.x, f.y) && owInDoorO(owMap, f.x, f.y) < 0.95) { owInDoorSet(owMap, f.x, f.y, 1); return 'wartet'; }
-    if (f.x === n.x && f.y === n.y) return 'geht';
-    a.wt = 0; blick(n, f); n.seat = null; n.fx = n.x; n.fy = n.y; n.x = f.x; n.y = f.y; n.t = 0; n.moving = true; return 'geht';
-}
-function anfang(s, i) { const m = s.weg[i].m; while (i > 0 && s.weg[i - 1].m === m) i--; return i; }   // where the way comes onto this map
-function einer(P, c, dt) {
-    const n = P.n, a = P.a, id = owMap.id;
-    if (a.an && n.moving) return;
-    if (a.an && owMsg && owMsg.npc === n) { if (!n._schlaf && !n.seat) blick(n, owHero); a.sah = owTime; return; }   // (he talks to you)
-    // called by the bell, or the plan has changed: a way of his own first
-    if (a.ruf) { a.eile = true; if (!a.an) { if (heldAuf(a.ruf[0].x, a.ruf[0].y) && (a.wt += dt) < 2) return; zeigen(P, a.ruf[0]); a.ri = 0; return; }
-        if (a.ri >= a.ruf.length - 1) { if (!a.fest) festmachen(P, { ort: 'schmiede_tresen', o: ortVon('schmiede_tresen') }); const w = rtWo(P.plan, c); if (w.da && w.s.ort === 'schmiede_tresen') { a.ruf = null; a.s = w.k; a.i = w.i; } return; }
-        const r = schritt(P, a.ruf[a.ri + 1], dt); if (r === 'geht') a.ri++; else if (r === 'neben') a.ruf = null; return; }
-    const pl = planVon(P);
-    if (pl !== P.plan && !a.neu) { const w = rtWo(pl, c); if (a.an && !(w.da && w.s.tut === 'weg')) { const L = route({ m: id, x: n.x, y: n.y }, w.s.o); if (L) { a.neu = { pl, L, i: 0 }; losgehen(P); } } if (!a.neu) { if (a.an) weg(P); P.plan = pl; a.s = w.k; a.i = w.i; } }
-    if (a.neu) { const q = a.neu, f = q.L[q.i + 1];
-        if (!f || f.m !== id) { const w = rtWo(q.pl, c), da = !f; P.plan = q.pl; a.neu = null; a.s = w.k; a.i = w.i; if (!da) weg(P, true); else if (w.da) festmachen(P, w.s); return; }
-        if (schritt(P, f, dt, q.i + 2 === q.L.length) === 'geht') q.i++; else if (a.wt === 0 && Math.abs(f.x - n.x) + Math.abs(f.y - n.y) > 1) a.neu = null; return; }
-    const w = rtWo(P.plan, c); let s = P.plan.S[a.s];
-    if (!a.an) {   // not here: does the clock bring him onto this map now?
-        const k0 = anfang(w.s, w.i); if (w.s.weg[w.i].m !== id || (w.da && w.s.tut === 'weg') || (a.s === w.k && k0 <= a.i)) { return; }
-        const f = w.s.weg[k0]; if (heldAuf(f.x, f.y) && (a.wt += dt) < 2) return; a.s = w.k; a.i = k0; zeigen(P, f); if (f.x !== n.x || w.s.weg[k0 + 1]) { const g = w.s.weg[k0 + 1]; if (g) blick(n, g); } if (Math.abs(f.x - owHero.x) + Math.abs(f.y - owHero.y) < 9) try { SFX.ui.tick(); } catch (e) {} return; }
-    const ende = s.weg.length - 1;
-    if (a.s !== w.k && a.i >= ende && !a.um) { a.s = w.k; a.i = 0; s = w.s; if (s.weg.length === 1) { if (!a.fest || n._schlaf !== (s.tut === 'schlafen')) festmachen(P, s); return; } losgehen(P); }
-    if (a.i >= s.weg.length - 1 && !a.um) {   // he is where he belongs
-        if (s.tut === 'weg') { weg(P, true); return; } if (!a.fest) festmachen(P, s);
-        if (!n.wander && !n.seat && !n._schlaf && n.dir !== n.home && owTime - (a.sah || 0) > 1.2) n.dir = n.home; return; }
-    const soll = a.s === w.k ? w.i : s.weg.length - 1; a.eile = soll - a.i > 1;
-    if (a.um) { const f = a.um[0]; if (!f) { a.um = null; a.i = a.umI; return; } const r = schritt(P, f, dt, false); if (r === 'geht') a.um.shift(); else if (r === 'neben') a.um = null; return; }
-    if (a.i > soll) return;
-    const f = s.weg[a.i + 1]; if (f.m !== id) { a.i++; weg(P, true); return; }   // through the door
-    const r = schritt(P, f, dt, a.i + 1 === s.weg.length - 1 && s.tut !== 'weg');
-    if (r === 'geht') { a.i++; try { owInDoorTick(); } catch (e) {} }
-    else if (r === 'neben' || r === 'held') {   // back to the way, or round the hero
-        let k = Math.min(a.i + (r === 'held' ? 4 : 3), s.weg.length - 1); while (k > a.i + 1 && s.weg[k].m !== id) k--; if (r === 'held' && k < a.i + 2) return;
-        const L = feld(id, n.x, n.y, r === 'held' ? [owHero.x, owHero.y] : [-1, -1]).weg(s.weg[k].x, s.weg[k].y);
-        if (L && L.length < 16) { a.um = L.slice(1); a.umI = k; } else if (r === 'neben' && L) { a.um = L.slice(1); a.umI = k; } }
-}
-function losgehen(P) { const n = P.n; P.a.fest = false; n.wander = null; n.seat = null; n._schlaf = false; }
-
-const _up = owNpcUpdate; owNpcUpdate = function (dt) {
-    const L = RT && owMaps === RT.maps ? Object.values(RT.P) : [], W = L.map(P => P.n.walk);
-    L.forEach(P => { const n = P.n; if (P.a.an && n.moving && P.a.eile) n.t = Math.min(1, n.t + dt * TEMPO * 0.4); });   // (late: he hurries)
-    _up.apply(this, arguments);
-    L.forEach((P, i) => { const n = P.n; if (laeuft(P) && !n.moving && W[i]) n.walk = W[i]; });   // (the legs go on from step to step)
-    if (!owMap || !RT || owBusy) return;
-    try { const c = owClock(), d = ((c - (RT.c0 === undefined ? c : RT.c0)) % 1440 + 1440) % 1440; RT.c0 = c; if (d > 20 && d < 1420) { stellen(); return; }
-        const t = jetzt(); L.forEach(P => einer(P, t, dt)); } catch (e) { if (!RT.err) { RT.err = 1; console.warn('routines', e); } }
-};
-const _lm = owLoadMap; owLoadMap = function () { try { if (RT && RT.maps !== owMaps) RT = null; owBuildMaps(); bauen(); } catch (e) { console.warn('routines', e); }
-    const r = _lm.apply(this, arguments); RT_ob(); return r; };
-const _sp = owSetPos; owSetPos = function () { const r = _sp.apply(this, arguments); try { if (owMap && RT && RT.stand !== owMap) { RT.stand = owMap; stellen(); } } catch (e) { console.warn('routines', e); } return r; };   // (once the hero stands on the new map)
-const _tr = owTodRefresh; owTodRefresh = function () { const L = RT ? Object.values(RT.P).filter(P => P.a.an && owMap && owMap.npcs && owMap.npcs.includes(P.n)).map(P => P.n) : [], S = L.map(n => [n.seat, n.wander]), r = _tr.apply(this, arguments);
-    try { if (RT && owMap) { owMap.npcs = owMap.npcs.filter(n => !n._rt).concat(L); L.forEach((n, i) => { n.seat = S[i][0]; n.wander = S[i][1]; }); } } catch (e) {} return r; };
-function RT_ob() {   // a map is loaded: nobody with a plan stands there by himself, and the things the routines need are laid out
-    if (!RT || !owMap) return; RT.stand = null; owMap.npcs = (owMap.npcs || []).filter(n => !n._rt); Object.values(RT.P).forEach(P => { P.a.an = false; P.a.ruf = null; });
-}
-const _bo = owBuildObjects; owBuildObjects = function (m) { const o = _bo.apply(this, arguments);
-    try { if (m && RT && RT.P.smith && m.id === 'weapons') o.objs.push({ y: 4 * OW_T + 16.2, x: 10 * OW_T, draw: (g, ox, oy) => { const X = 10 * OW_T - ox, Y = 4 * OW_T + 4 - oy, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x, Y + y, w, h); };   // the bell on the counter
-        R(4, 1, 8, 1, '#1a1008'); R(5, -4, 6, 5, '#1a1008'); R(5, 0, 6, 1, '#8a5a18'); R(6, -3, 4, 3, '#d8a030'); R(6, -3, 1, 3, '#ffe088'); R(7, -5, 2, 1, '#1a1008'); } });
-    if (m && RT && RT.P.kid && m.id === 'glimmer_4') o.objs.push({ y: 2 * OW_T + 1, x: OW_T, draw: (g, ox, oy) => { const X = OW_T - ox, Y = 2 * OW_T - oy, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x, Y + y, w, h); };   // Pim's bed: a sack of straw with a blanket
-        R(1, 1, 14, 30, '#2a1a10'); R(2, 2, 12, 28, '#b89858'); R(2, 2, 12, 1, '#d8bc78'); R(4, 4, 8, 5, '#e8e0c8'); R(4, 8, 8, 1, '#c0b498'); R(2, 11, 12, 18, '#5a4a8a'); R(2, 11, 12, 2, '#7a68ac'); for (let j = 16; j < 28; j += 4) R(2, j, 12, 1, '#463a70'); R(5, 18, 4, 4, '#a8683a'); R(5, 18, 4, 1, '#c8885a'); } }); } catch (e) {} return o; };
-
-// ---- asleep: the head on the pillow, the blanket over the rest ----
-const _dn = owDrawNpc; owDrawNpc = function (n) { if (!n || !n._schlaf) return _dn.apply(this, arguments);
-    return (g, ox, oy) => { if (!n.B) return; let s = n.cache['down-1k']; if (!s) s = n.cache['down-1k'] = owHeroFrame('down', -1, { blink: true }, n.B);
-        const X = Math.round(n.px - ox), Y = Math.round(n.py - oy) - OW_T, K = RT_kopf(s), dy = Math.sin(owTime * 1.6 + (n.ph || 0)) > 0.3 ? 1 : 0;
-        g.drawImage(s, K.x, K.y, K.w, K.h, X + 8 - (K.w >> 1), Y + 14 - K.h, K.w, K.h);
-        g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(X + 2, Y + 14, 12, 1); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(X + 4, Y + 16 - dy, 8, 10 + dy);
-        const t = ANIM_ON ? (owTime * 0.45 + (n.ph || 0)) % 1 : 0.4; g.globalAlpha = Math.min(1, (1 - t) * 1.6); g.fillStyle = '#e8ecff'; const zx = X + 13 + Math.round(t * 5), zy = Y - 2 - Math.round(t * 10); g.fillRect(zx, zy, 4, 1); g.fillRect(zx + 2, zy + 1, 1, 1); g.fillRect(zx + 1, zy + 2, 1, 1); g.fillRect(zx, zy + 3, 4, 1); g.globalAlpha = 1; }; };
-function RT_kopf(s) {   // the head in the picture of a person, from the hair down to the chin
-    if (s._kopf) return s._kopf; let y0 = 0; try { const d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data; o: for (let y = 0; y < s.height; y++) for (let x = 18; x < 38; x++) if (d[(y * s.width + x) * 4 + 3] > 40) { y0 = y; break o; } } catch (e) {}
-    return (s._kopf = { x: 20, y: y0, w: 16, h: Math.max(8, 24 - y0) });
-}
-const RT_label = id => Object.keys(SCHLAF).includes(id);
-const _tk = owTalk; owTalk = function (n) { if (n && n._schlaf && RT_label(n.id)) { owSay(SCHLAF[n.id][0], null, n); return; } return _tk.apply(this, arguments); };
-// a line for the place where he is: after the news of the story, or at once if you know them already
-const _nl = owNpcLines; owNpcLines = function (n) { let L = _nl.apply(this, arguments); const P = n && n._rt; if (!P || !L) return L;
-    if (n.id === 'drunk' && L === n.lines && owMap && owMap.id !== 'inn') L = L.slice(0, 2);   // ("don't tell Hilde I'm here" belongs into the inn)
-    const s = P.a.fest && P.plan ? P.plan.S[P.a.s] : null, z = s && SATZ[s.satz], key = (s ? s.ort : '') + '|' + (n.ls || 0); if (P.key !== key) { P.key = key; n.li = 0; P.kennt = P.stufe === (n.ls || 0); } P.stufe = n.ls || 0;
-    return !z ? L : P.kennt ? [z[0], ...L] : [L[0], z[0], ...L.slice(1)]; };
-const _nh = owNpcHello; owNpcHello = function (n) { const P = n && n._rt; if (P && n.shop) { if (P.a.ruf) return P.a.nacht ? TX.muede[0] : TX.gerufen[0]; if (!P.a.fest || !owMap || owMap.id !== 'weapons') return TX.unterwegs[0]; } return _nh.apply(this, arguments); };
-
-// ---- the way is never blocked: you walk through between people who are on their way ----
-const _ts = owTryStep; owTryStep = function () { const m = owMap, L = m && m.npcs, G = L && RT ? L.filter(n => n._rt && laeuft(n._rt)) : []; if (!G.length || owSeat) return _ts.apply(this, arguments);
-    const F = m.npcs = L.filter(n => !G.includes(n)); try { return _ts.apply(this, arguments); } finally { if (m.npcs === F) m.npcs = L; } };
-
-// ---- the bell of the forge: a shop never shuts you out ----
-function laeuten() { const P = RT && RT.P.smith; if (!P || !owMap || owMap.id !== 'weapons') return;
-    try { const t = audioCtx.currentTime; [1568, 3136, 4186].forEach((f, i) => { const o = audioCtx.createOscillator(), v = audioCtx.createGain(); o.type = 'sine'; o.frequency.value = f; v.gain.setValueAtTime(0.12 / (i + 1), t); v.gain.exponentialRampToValueAtTime(0.0008, t + 1.1 - i * 0.25); o.connect(v); v.connect(sfxGain); o.start(t); o.stop(t + 1.2); }); } catch (e) {}
-    const z = ortVon('schmiede_tresen'), w = rtWo(P.plan, jetzt()), oben = w.f.m === 'weapons_up'; let von = P.a.an ? { m: 'weapons', x: P.n.x, y: P.n.y } : null;
-    if (!von) { const t = oben && netz('weapons_up').aus.find(o => o.to === 'weapons'), b = netz(RT.T.ring).aus.find(o => o.to === 'weapons'); von = t ? { m: 'weapons', x: t.tx, y: t.ty } : { m: 'weapons', x: b.tx, y: b.ty }; }
-    const L = route(von, z); if (!L || L.some(f => f.m !== 'weapons')) return; losgehen(P); P.a.nacht = oben; P.a.wt = oben ? -1.5 : -0.5; P.a.ri = 0; P.a.ruf = L; P.a.um = null; }
-const _ia = owInteract; owInteract = function (x, y, bump) {
-    try { if (!bump && owMap && owMap.id === 'weapons' && RT && RT.P.smith && owTile(owMap, x, y) === 'K') { const P = RT.P.smith, z = ORTE.schmiede_tresen; if (!P.a.ruf && !(P.a.an && P.n.x === z[1] && P.n.y === z[2])) { owSay(TX.glocke[0], [{ label: 'RING THE BELL', fn: laeuten }, { label: 'LEAVE IT' }]); return; } if (P.a.fest && Math.abs(x - z[1]) <= 2) { owTalk(P.n); return; } } } catch (e) { console.warn('bell', e); }
-    return _ia.apply(this, arguments); };
-
-// ---- waiting in an inn: until morning, noon, evening or night ----
-function warten() { const c = owClock(), W = [['UNTIL NOON', 360], ['UNTIL EVENING', 780], ['UNTIL NIGHT', 960], ['UNTIL MORNING', 0]].sort((a, b) => ((a[1] - c + 1439) % 1440) - ((b[1] - c + 1439) % 1440));
-    owSay(TX.warten[0], W.map(([l, z]) => ({ label: l, fn: () => { owBusy = true; owFade(true); setTimeout(() => { try { const st = owState(); st.clock = z; st.tod = owTodOf(z); st.todT = 0; owTodRefresh(); stellen(); saveGameToSlot(currentSaveSlot); uhrZeigen(); } catch (e) { console.warn('wait', e); } owFade(false); owBusy = false; }, 900); } })).concat([{ label: 'NEVER MIND' }])); }
-const _in = owInn; owInn = function () { const r = _in.apply(this, arguments);
-    try { if (!(typeof COOP !== 'undefined' && COOP.playing) && owMsg && owMsg.choices && owMsg.choices.some(c => c.label === T('REST')) && !owMsg.choices.some(c => c.wart)) owMsg.choices.splice(owMsg.choices.length - 1, 0, { label: T('WAIT A WHILE'), wart: 1, fn: () => setTimeout(warten, 30) }); } catch (e) {} return r; };
-
-// ---- the quest marker finds them where they are ----
-const jetztBei = r => { try { const P = r && r.npc && r.npc._rt; if (!P || !RT) return r; if (P.a.an) return Object.assign({}, r, { map: owMap.id, x: P.n.x, y: P.n.y }); const f = rtWo(planVon(P), owClock()).f; return Object.assign({}, r, { map: f.m, x: f.x, y: f.y }); } catch (e) { return r; } };
-const _qf = owQFind; owQFind = function () { return jetztBei(_qf.apply(this, arguments)); };
-const _qn = owQFindName; owQFindName = function () { return jetztBei(_qn.apply(this, arguments)); };
-
-// ---- the time, in steps of ten minutes, next to the name of the place ----
-function uhrZeigen() { const l = document.getElementById('ow-loc'); if (!l) return; let e = document.getElementById('ow-uhr');
-    if (!e) { const w = document.createElement('div'); w.style.cssText = 'display:flex;gap:6px;align-items:flex-start'; l.parentNode.insertBefore(w, l); w.appendChild(l); e = document.createElement('div'); e.id = 'ow-uhr'; e.className = 'ow-chip'; e.setAttribute('data-noi18n', '1'); e.style.cssText = 'color:#cbd5e1;letter-spacing:.05em;flex:none'; w.appendChild(e); }
-    const t = uhr(Math.floor(owClock() / 10) * 10); if (e.textContent !== t) e.textContent = t; }
-const _hu = owHud; owHud = function () { const r = _hu.apply(this, arguments); try { uhrZeigen(); } catch (e) {} return r; };
-
-// for tests and for the Baukasten: who is where at a minute of the day ('08:00')
-window.bmRoutinen = { wo: t => { bauen(); const c = t === undefined ? owClock() : typeof t === 'string' ? min(t) : t, r = {}; Object.values(RT.P).forEach(P => { const w = rtWo(planVon(P), c); r[P.id] = { karte: w.f.m, x: w.f.x, y: w.f.y, ort: w.da ? w.s.ort : 'unterwegs', tut: w.s.tut || '' }; }); return r; }, rt: () => bauen(), rtWo, planVon, uhr, stellen, ORTE };
-})();
-</script>
 
 <script id="bm-roots-fx">
 // ===== SOUL ROOTS, THE EFFECTS (24 DEC 2026): every skill that came with the Soul Roots has its own movement, its own picture and its own sound =====
@@ -68484,5 +68126,635 @@ function tfSignsKick() {
 }
 </script>
 
+<script id="bm-routinen">
+// ===== DAILY ROUTINES (24 DEC 2026): the people of Cinderhollow have a day =====
+// They get up, walk to work, sit in the inn in the evening and sleep in their own beds. Nobody is simulated: rtWo(P, minute) works out from the plan,
+// the clock and the story where someone is. So nothing is kept in the save, old saves go on working, and both heroes of a pair see the same.
+// The clock of the map runs one minute a second and starts at 06:00 (owClock 0). Only on the map you see do people really walk, field by field.
+// A PLAN: { wenn (condition, none = the normal plan), stationen: [{ da: '07:00' (when they ARRIVE; when to set off is worked out), ort, tut, satz }] }.
+// The highest plan whose condition holds counts. The first station is where the day starts and must be the place of the last one.
+// PLACES have names (ORTE): [map, x, y, way they look]; 'dorf' = fields of the village as in the Baukasten. A plan with a broken place is left out:
+// that person then does what they did before the routines.
+(function () {
+if (typeof owLoadMap !== 'function' || typeof OW_TOWNS === 'undefined' || typeof owClock !== 'function') return;
+const VID = 'village', TEMPO = 2.6;   // (fields a second, as owNpcUpdate walks)
+const ORTE = {
+    schmiede_bett: ['weapons_up', 14, 3], schmiede_tresen: ['weapons', 11, 3, 'down'], schmiede_besuch: ['weapons', 9, 5, 'up'], schmiede_amboss: ['weapons', 5, 4, 'left'],
+    gasthaus_bett1: ['inn_up', 1, 3], gasthaus_bett2: ['inn_up', 5, 3], gasthaus_hinten_l: ['inn', 9, 3], gasthaus_hinten_r: ['inn', 11, 3], gasthaus_stamm: ['inn', 13, 8], gasthaus_rechts: ['inn', 15, 8], gasthaus_unten: ['inn', 10, 10], gasthaus_buehne: ['inn', 18, 7, 'down'],
+    haus_nell_bett: ['glimmer_4', 10, 3], haus_nell_lager: ['glimmer_4', 1, 3], haus_nell_tisch: ['glimmer_4', 7, 4], haus_nell_stube: ['glimmer_4', 6, 6, 'down'],
+    boot_bett: ['glimmer_3_up', 1, 3], bibliothek: ['v_library', 15, 10],
+    marta_bett: ['v_marta', 10, 3], marta_stube: ['v_marta', 5, 6, 'down'],
+    aschebrot: ['dorf', 6, 15, 'up'], marktstand: ['dorf', 13, 8, 'up'], lavabach: ['dorf', 11, 18, 'left'], lavablick: ['dorf', 17, 18, 'up'],
+    platz_lars: ['dorf', 21, 8, 'down'], platz_teodor: ['dorf', 16, 9, 'right'], platz_marta: ['dorf', 22, 8, 'down'], platz_nell: ['dorf', 15, 6, 'down'], statue: ['dorf', 18, 7, 'right'], platz_pim: ['dorf', 17, 5, 'down'],
+    vor_dem_boot: ['dorf', 33, 24, 'down'], versteck: ['dorf', 37, 13, 'down'], minen: ['tor', 'cave'],
+    // the rest of the town
+    marta_tisch: ['v_marta', 5, 3], marta_besuch: ['v_marta', 7, 3],
+    halle_lager: ['mayor', 1, 10], halle_bett: ['mayor', 12, 6], halle_tresen: ['mayor', 12, 10, 'down'], halle_pult: ['mayor', 14, 5, 'up'],
+    posten: ['dorf', 22, 7, 'down'], zehnt: ['dorf', 7, 15, 'up'], sessel_l: ['inn', 16, 3], sessel_r: ['inn', 20, 3],
+    tisch_mitte_l: ['inn', 8, 8], tisch_mitte_r: ['inn', 10, 8], tisch_unten_l: ['inn', 8, 10], tisch_eck_l: ['inn', 13, 10], tisch_eck_r: ['inn', 15, 10],
+    gasthaus_bett3: ['inn_up', 8, 3], himmelbett: ['inn_up', 13, 3],
+    stall_halcyon: ['cinder_stable', 3, 7], stall_marga: ['cinder_stable', 8, 7], stall: ['cinder_stable', 5, 4, 'left'], vor_dem_stall: ['dorf', 26, 29, 'up'],
+    platz_halcyon: ['dorf', 24, 6, 'left'], brunnen: ['dorf', 5, 15, 'left'], platz_embrin: ['dorf', 18, 9, 'down'], gasse_embrin: ['dorf', 14, 12, 'down'], ost_embrin: ['dorf', 36, 24, 'down'],
+    esse_kindle: ['weapons', 3, 8], esse_embrin: ['weapons', 5, 8], ecke_kindle: ['dorf', 8, 11, 'right'], bach_kindle: ['dorf', 15, 18, 'left'],
+    boot_bett2: ['glimmer_3_up', 5, 3], boot_bett3: ['glimmer_3_up', 8, 3], boot_bett4: ['glimmer_3_up', 13, 3], boot_bett5: ['glimmer_3_up', 14, 3],
+    boot_a: ['glimmer_3', 5, 5], boot_b: ['glimmer_3', 7, 5], boot_c: ['glimmer_3', 9, 5], boot_d: ['glimmer_3', 11, 5], boot_e: ['glimmer_3', 4, 7], boot_f: ['glimmer_3', 6, 7], boot_g: ['glimmer_3', 10, 7], boot_h: ['glimmer_3', 12, 7], boot_bank: ['glimmer_3', 10, 2],
+    spiegel: ['dorf', 22, 5, 'down'], suchen: ['dorf', 26, 14, 'down'], ost_sheen: ['dorf', 36, 15, 'down'],
+    mira_bett: ['items', 10, 3], mira_kessel: ['items', 6, 3, 'up'], mira_haus: ['items', 7, 6, 'down'], mira_tisch: ['items', 5, 6], marktstand2: ['dorf', 14, 8, 'up'], aschewiese: ['dorf', 24, 18, 'up'],
+    aurelio_lager: ['accessories', 11, 4], aurelio_haus: ['accessories', 7, 3, 'down'], unter_der_statue: ['dorf', 19, 8, 'up'], rahmen_besuch: ['glimmer_0', 6, 5, 'left'],
+    vesper_lager: ['scrolls', 9, 7], vesper_haus: ['scrolls', 5, 6, 'down'], lesen_vesper: ['v_library', 16, 3], brandfleck: ['dorf', 17, 8, 'down'],
+    corvin_lager: ['v_corvin', 13, 3], corvin_studio: ['v_corvin', 7, 5, 'down'], platz_corvin: ['dorf', 17, 7, 'right'],
+    lesen_silas: ['v_library', 14, 3], theke_pernilla: ['v_library', 3, 8, 'down'], sessel_pernilla: ['v_library', 17, 6], regal_nell: ['v_library', 4, 4, 'left'], ufer_nell: ['dorf', 28, 18, 'up'],
+    gilbert_bett: ['glimmer_0', 10, 3], gilbert_werk: ['glimmer_0', 4, 4], gilbert_tuer: ['dorf', 25, 23, 'down'],
+    lisette_bett: ['glimmer_1', 10, 3], lisette_werk: ['glimmer_1', 8, 4],
+    zwillinge_bett: ['glimmer_2', 1, 3], zwillinge_haus: ['glimmer_2', 5, 4, 'down'], zwillinge_tisch: ['glimmer_2', 7, 4],
+    dagna_bett: ['armors_up', 14, 3], dagna_tresen: ['armors', 12, 4, 'left'], ottoline_bett: ['v_fashion_up', 14, 3], ottoline_tresen: ['v_fashion', 10, 3, 'left'],
+    platz_folio: ['dorf', 15, 8, 'right']
+};
+const WANDER = { platz_pim: [16, 4, 19, 8], haus_nell_stube: [2, 5, 9, 7], spiegel: [20, 4, 25, 7], suchen: [22, 13, 29, 14], corvin_studio: [2, 4, 11, 6] };
+const PLAENE = {
+    smith: [{ stationen: [
+        { da: '06:00', ort: 'schmiede_bett', tut: 'schlafen' },
+        { da: '07:00', ort: 'schmiede_tresen' },
+        { da: '19:45', ort: 'gasthaus_hinten_r' },
+        { da: '22:00', ort: 'schmiede_bett', tut: 'schlafen' }] }],
+    worker: [{ stationen: [
+        { da: '06:00', ort: 'haus_nell_bett', tut: 'schlafen' },
+        { da: '07:15', ort: 'aschebrot', satz: 'nell_brot' },
+        { da: '08:45', ort: 'minen', tut: 'weg' },
+        { da: '18:15', ort: 'gasthaus_unten', satz: 'nell_abend' },
+        { da: '21:30', ort: 'haus_nell_bett', tut: 'schlafen' }] },
+    { wenn: () => owFreed('pride'), stationen: [
+        { da: '06:00', ort: 'haus_nell_bett', tut: 'schlafen' },
+        { da: '07:30', ort: 'aschebrot', satz: 'nell_brot' },
+        { da: '09:00', ort: 'platz_nell', satz: 'nell_frei' },
+        { da: '13:00', ort: 'gasthaus_unten', satz: 'nell_mittag' },
+        { da: '15:00', ort: 'platz_nell', satz: 'nell_frei' },
+        { da: '18:15', ort: 'gasthaus_unten', satz: 'nell_abend_frei' },
+        { da: '21:30', ort: 'haus_nell_bett', tut: 'schlafen' }] }],
+    drunk: [{ stationen: [
+        { da: '06:00', ort: 'gasthaus_bett1', tut: 'schlafen' },
+        { da: '09:45', ort: 'lavabach', satz: 'borin_bach' },
+        { da: '11:15', ort: 'gasthaus_stamm' },
+        { da: '23:15', ort: 'gasthaus_bett1', tut: 'schlafen' }] },
+    { wenn: () => owStage() >= 10, stationen: [
+        { da: '06:00', ort: 'gasthaus_bett1', tut: 'schlafen' },
+        { da: '09:45', ort: 'schmiede_amboss', satz: 'borin_arbeit' },
+        { da: '11:15', ort: 'gasthaus_stamm' },
+        { da: '23:15', ort: 'gasthaus_bett1', tut: 'schlafen' }] }],
+    bard: [{ stationen: [
+        { da: '06:00', ort: 'gasthaus_bett2', tut: 'schlafen' },
+        { da: '09:30', ort: 'platz_lars', satz: 'lars_platz' },
+        { da: '13:00', ort: 'gasthaus_rechts', satz: 'lars_essen' },
+        { da: '14:45', ort: 'vor_dem_boot', satz: 'lars_ost' },
+        { da: '18:30', ort: 'gasthaus_buehne', satz: 'lars_abend' },
+        { da: '23:45', ort: 'gasthaus_bett2', tut: 'schlafen' }] },
+    { wenn: () => owGodwynDown(), stationen: [
+        { da: '06:00', ort: 'gasthaus_bett2', tut: 'schlafen' },
+        { da: '09:30', ort: 'platz_lars', satz: 'lars_platz' },
+        { da: '13:00', ort: 'gasthaus_rechts', satz: 'lars_essen' },
+        { da: '14:45', ort: 'vor_dem_boot', satz: 'lars_ost' },
+        { da: '18:30', ort: 'gasthaus_buehne', satz: 'lars_abend' },
+        { da: '00:45', ort: 'gasthaus_bett2', tut: 'schlafen' }] }],
+    elder: [{ stationen: [
+        { da: '06:00', ort: 'boot_bett', tut: 'schlafen' },
+        { da: '07:30', ort: 'platz_teodor' },
+        { da: '11:00', ort: 'bibliothek', satz: 'teo_buch' },
+        { da: '14:00', ort: 'platz_teodor', satz: 'teo_recht' },
+        { da: '17:15', ort: 'lavablick', satz: 'teo_lava' },
+        { da: '19:15', ort: 'gasthaus_hinten_l', satz: 'teo_abend' },
+        { da: '21:30', ort: 'boot_bett', tut: 'schlafen' }] }],
+    v_marta: [{ stationen: [
+        { da: '06:00', ort: 'marta_bett', tut: 'schlafen' },
+        { da: '07:00', ort: 'marta_stube' },
+        { da: '10:00', ort: 'marktstand' },
+        { da: '11:30', ort: 'marta_stube' },
+        { da: '16:00', ort: 'platz_marta' },
+        { da: '17:30', ort: 'marta_stube' },
+        { da: '18:35', ort: 'marta_tisch' },
+        { da: '21:30', ort: 'marta_bett', tut: 'schlafen' }] },
+    { wenn: () => owSq('letter') === 1 || owSq('letter') === 2, stationen: [{ da: '06:00', ort: 'marta_stube' }] }],   // (quests come first: while you carry her letter she waits at home, day and night)
+    kid: [{ stationen: [
+        { da: '06:00', ort: 'haus_nell_lager', tut: 'schlafen' },
+        { da: '08:00', ort: 'statue', satz: 'pim_statue' },
+        { da: '09:00', ort: 'platz_pim', tut: 'umher' },
+        { da: '12:30', ort: 'haus_nell_tisch', satz: 'pim_mittag' },
+        { da: '14:30', ort: 'versteck', satz: 'pim_versteck' },
+        { da: '16:30', ort: 'schmiede_besuch', satz: 'pim_schmiede' },
+        { da: '18:45', ort: 'haus_nell_stube', tut: 'umher', satz: 'pim_abend' },
+        { da: '21:00', ort: 'haus_nell_lager', tut: 'schlafen' }] },
+    { wenn: () => owFreed('pride'), stationen: [
+        { da: '06:00', ort: 'haus_nell_lager', tut: 'schlafen' },
+        { da: '08:00', ort: 'platz_pim', tut: 'umher', satz: 'pim_frei' },
+        { da: '12:30', ort: 'haus_nell_tisch', satz: 'pim_mittag' },
+        { da: '14:30', ort: 'versteck', satz: 'pim_versteck' },
+        { da: '16:30', ort: 'schmiede_besuch', satz: 'pim_schmiede' },
+        { da: '18:45', ort: 'haus_nell_stube', tut: 'umher', satz: 'pim_abend' },
+        { da: '21:00', ort: 'haus_nell_lager', tut: 'schlafen' }] }],
+    // the rest of the town (Mayor Aldric, Ferrol at the lift and the two innkeepers always stay where they are: the story and your bed do not wait)
+    warden: [{ stationen: [
+        { da: '06:00', ort: 'halle_lager', tut: 'schlafen' },
+        { da: '07:30', ort: 'posten' },
+        { da: '12:30', ort: 'zehnt', satz: 'gorm_zehnt' },
+        { da: '14:00', ort: 'posten' },
+        { da: '19:00', ort: 'sessel_l', satz: 'gorm_abend' },
+        { da: '22:00', ort: 'halle_lager', tut: 'schlafen' }] }, { wenn: () => owFreed('pride'), stationen: [
+        { da: '06:00', ort: 'halle_lager', tut: 'schlafen' },
+        { da: '07:30', ort: 'posten' },
+        { da: '12:30', ort: 'zehnt', satz: 'gorm_frei' },
+        { da: '14:00', ort: 'posten' },
+        { da: '19:00', ort: 'sessel_l', satz: 'gorm_abend' },
+        { da: '22:00', ort: 'halle_lager', tut: 'schlafen' }] }, { wenn: () => !owState().intro, stationen: [{ da: '06:00', ort: 'posten' }] }]   /* (he finds the hero at the well) */,
+    clerk: [{ stationen: [
+        { da: '06:00', ort: 'halle_bett', tut: 'schlafen' },
+        { da: '07:00', ort: 'halle_tresen' },
+        { da: '13:00', ort: 'tisch_mitte_r', satz: 'ottilie_mittag' },
+        { da: '14:30', ort: 'halle_tresen' },
+        { da: '18:30', ort: 'halle_pult', satz: 'ottilie_pult' },
+        { da: '22:00', ort: 'halle_bett', tut: 'schlafen' }] }, { wenn: () => owSq('complaint') === 1, stationen: [{ da: '06:00', ort: 'halle_tresen' }] }],
+    traveler: [{ stationen: [
+        { da: '06:00', ort: 'himmelbett', tut: 'schlafen' },
+        { da: '08:00', ort: 'tisch_mitte_l' },
+        { da: '10:30', ort: 'platz_folio', satz: 'folio_platz' },
+        { da: '13:00', ort: 'tisch_mitte_l', satz: 'folio_notiz' },
+        { da: '23:00', ort: 'himmelbett', tut: 'schlafen' }] }],
+    v_halcyon: [{ stationen: [
+        { da: '06:00', ort: 'stall_halcyon', tut: 'schlafen' },
+        { da: '07:15', ort: 'platz_halcyon' },
+        { da: '13:00', ort: 'brunnen', satz: 'halcyon_brunnen' },
+        { da: '15:00', ort: 'platz_halcyon' },
+        { da: '18:30', ort: 'bibliothek', satz: 'halcyon_buch' },
+        { da: '21:45', ort: 'stall_halcyon', tut: 'schlafen' }] }, { wenn: () => owGodwynDown() && !owDescentOpen(), stationen: [{ da: '06:00', ort: 'platz_halcyon' }] }]   /* (she tells the way to the Seraph) */,
+    k_embrin: [{ stationen: [
+        { da: '06:00', ort: 'esse_embrin', tut: 'schlafen' },
+        { da: '08:00', ort: 'platz_embrin', satz: 'embrin_platz' },
+        { da: '11:00', ort: 'gasse_embrin', satz: 'embrin_gasse' },
+        { da: '16:00', ort: 'ost_embrin', satz: 'embrin_ost' },
+        { da: '21:00', ort: 'esse_embrin', tut: 'schlafen' }] }],
+    k_kindle: [{ stationen: [
+        { da: '06:00', ort: 'esse_kindle', tut: 'schlafen' },
+        { da: '07:30', ort: 'ecke_kindle' },
+        { da: '12:00', ort: 'tisch_unten_l', satz: 'kindle_mittag' },
+        { da: '14:00', ort: 'bach_kindle', satz: 'kindle_bach' },
+        { da: '17:00', ort: 'ecke_kindle' },
+        { da: '20:00', ort: 'tisch_unten_l', satz: 'kindle_abend' },
+        { da: '22:00', ort: 'esse_kindle', tut: 'schlafen' }] }],
+    v_marga: [{ stationen: [
+        { da: '06:00', ort: 'stall_marga', tut: 'schlafen' },
+        { da: '07:00', ort: 'stall', satz: 'marga_stall' },
+        { da: '09:00', ort: 'vor_dem_stall' },
+        { da: '20:00', ort: 'stall', satz: 'marga_stall' },
+        { da: '22:00', ort: 'stall_marga', tut: 'schlafen' }] }, { wenn: () => owSq('tame3') === 1 || owSq('tame3') === 2, stationen: [{ da: '06:00', ort: 'vor_dem_stall' }] }],
+    bk_n_glimmer_f1: [{ stationen: [
+        { da: '06:00', ort: 'boot_bett5', tut: 'schlafen' },
+        { da: '07:45', ort: 'spiegel', tut: 'umher', satz: 'cobb_putzt' },
+        { da: '12:00', ort: 'boot_c', satz: 'cobb_mittag' },
+        { da: '14:35', ort: 'suchen', tut: 'umher', satz: 'cobb_sucht' },
+        { da: '16:30', ort: 'spiegel', tut: 'umher', satz: 'cobb_putzt' },
+        { da: '20:15', ort: 'boot_d', satz: 'cobb_abend' },
+        { da: '21:30', ort: 'boot_bett5', tut: 'schlafen' }] }],
+    bk_n_glimmer_f2: [{ stationen: [
+        { da: '06:00', ort: 'boot_bett4', tut: 'schlafen' },
+        { da: '08:00', ort: 'ost_sheen' },
+        { da: '12:30', ort: 'boot_b', satz: 'sheen_mittag' },
+        { da: '14:00', ort: 'ost_sheen' },
+        { da: '18:35', ort: 'marta_besuch', satz: 'sheen_marta' },
+        { da: '21:40', ort: 'boot_bett4', tut: 'schlafen' }] }],
+    alchemist: [{ stationen: [
+        { da: '06:00', ort: 'mira_bett', tut: 'schlafen' },
+        { da: '07:30', ort: 'mira_kessel', satz: 'mira_kessel' },
+        { da: '09:00', ort: 'mira_haus' },
+        { da: '10:30', ort: 'marktstand2', satz: 'mira_markt' },
+        { da: '12:15', ort: 'mira_tisch', satz: 'mira_mittag' },
+        { da: '14:00', ort: 'aschewiese', satz: 'mira_wiese' },
+        { da: '17:00', ort: 'mira_haus' },
+        { da: '20:00', ort: 'tisch_eck_r', satz: 'mira_abend' },
+        { da: '22:15', ort: 'mira_bett', tut: 'schlafen' }] }, { wenn: () => owSq('kettle') === 1 || owSq('kettle') === 2, stationen: [{ da: '06:00', ort: 'mira_haus' }] }],
+    jeweler: [{ stationen: [
+        { da: '06:00', ort: 'aurelio_lager', tut: 'schlafen' },
+        { da: '07:30', ort: 'aurelio_haus' },
+        { da: '11:00', ort: 'unter_der_statue', satz: 'aurelio_statue' },
+        { da: '12:30', ort: 'aurelio_haus' },
+        { da: '16:00', ort: 'rahmen_besuch', satz: 'aurelio_rahmen' },
+        { da: '18:30', ort: 'boot_e', satz: 'aurelio_abend' },
+        { da: '21:30', ort: 'aurelio_lager', tut: 'schlafen' }] }, { wenn: () => owSq('sun') === 1 || owSq('sun') === 2, stationen: [{ da: '06:00', ort: 'aurelio_haus' }] }],
+    scribe: [{ stationen: [
+        { da: '06:00', ort: 'vesper_lager', tut: 'schlafen' },
+        { da: '07:30', ort: 'vesper_haus' },
+        { da: '10:00', ort: 'lesen_vesper', satz: 'vesper_liest' },
+        { da: '13:00', ort: 'vesper_haus' },
+        { da: '17:00', ort: 'brandfleck', satz: 'vesper_brand' },
+        { da: '19:00', ort: 'vesper_haus' },
+        { da: '22:00', ort: 'vesper_lager', tut: 'schlafen' }] }, { wenn: () => owSq('hymn') === 1 || owSq('hymn') === 2, stationen: [{ da: '06:00', ort: 'vesper_haus' }] }],
+    v_corvin: [{ stationen: [
+        { da: '06:00', ort: 'corvin_lager', tut: 'schlafen' },
+        { da: '08:00', ort: 'corvin_studio', tut: 'umher' },
+        { da: '10:30', ort: 'platz_corvin', satz: 'corvin_statue' },
+        { da: '14:30', ort: 'corvin_studio', tut: 'umher' },
+        { da: '19:30', ort: 'tisch_mitte_r', satz: 'corvin_abend' },
+        { da: '22:30', ort: 'corvin_lager', tut: 'schlafen' }] }, { wenn: () => owSq('portrait') === 1 || owSq('portrait') === 2, stationen: [{ da: '06:00', ort: 'corvin_studio' }] }],
+    v_silas: [{ stationen: [
+        { da: '06:00', ort: 'gasthaus_bett3', tut: 'schlafen' },
+        { da: '08:00', ort: 'lesen_silas' },
+        { da: '13:00', ort: 'tisch_eck_r', satz: 'silas_mittag' },
+        { da: '14:30', ort: 'lesen_silas' },
+        { da: '20:00', ort: 'gasthaus_rechts', satz: 'silas_abend' },
+        { da: '22:15', ort: 'gasthaus_bett3', tut: 'schlafen' }] }],
+    v_pernilla: [{ stationen: [
+        { da: '06:00', ort: 'boot_bett2', tut: 'schlafen' },
+        { da: '08:00', ort: 'theke_pernilla' },
+        { da: '13:00', ort: 'sessel_pernilla', satz: 'pernilla_pause' },
+        { da: '14:00', ort: 'theke_pernilla' },
+        { da: '20:00', ort: 'boot_bank', satz: 'pernilla_abend' },
+        { da: '21:45', ort: 'boot_bett2', tut: 'schlafen' }] }],
+    v_wren_reader: [{ stationen: [
+        { da: '06:00', ort: 'boot_bett3', tut: 'schlafen' },
+        { da: '09:00', ort: 'regal_nell' },
+        { da: '14:00', ort: 'ufer_nell', satz: 'leserin_ufer' },
+        { da: '17:30', ort: 'regal_nell' },
+        { da: '20:15', ort: 'boot_b', satz: 'leserin_abend' },
+        { da: '22:00', ort: 'boot_bett3', tut: 'schlafen' }] }],
+    bk_n_glimmer_h1: [{ stationen: [
+        { da: '06:00', ort: 'gilbert_bett', tut: 'schlafen' },
+        { da: '08:00', ort: 'gilbert_werk' },
+        { da: '12:00', ort: 'boot_f', satz: 'gilbert_mittag' },
+        { da: '13:30', ort: 'gilbert_werk' },
+        { da: '17:45', ort: 'gilbert_tuer', satz: 'gilbert_tuer' },
+        { da: '19:00', ort: 'boot_f', satz: 'gilbert_abend' },
+        { da: '21:00', ort: 'gilbert_bett', tut: 'schlafen' }] }],
+    bk_n_glimmer_giver: [{ stationen: [
+        { da: '06:00', ort: 'lisette_bett', tut: 'schlafen' },
+        { da: '07:00', ort: 'lisette_werk' },
+        { da: '12:00', ort: 'boot_h', satz: 'lisette_mittag' },
+        { da: '13:30', ort: 'lisette_werk' },
+        { da: '19:00', ort: 'boot_h', satz: 'lisette_abend' },
+        { da: '21:15', ort: 'lisette_bett', tut: 'schlafen' }] }, { wenn: () => owSq('nc_mirror') === 1 || owSq('nc_mirror') === 2, stationen: [{ da: '06:00', ort: 'lisette_werk' }] }],
+    bk_n_glimmer_h2: [{ stationen: [
+        { da: '06:00', ort: 'zwillinge_bett', tut: 'schlafen' },
+        { da: '07:00', ort: 'zwillinge_haus' },
+        { da: '12:30', ort: 'zwillinge_tisch' },
+        { da: '13:30', ort: 'zwillinge_haus' },
+        { da: '22:00', ort: 'zwillinge_bett', tut: 'schlafen' }] }],
+    armorer: [{ stationen: [
+        { da: '06:00', ort: 'dagna_bett', tut: 'schlafen' },
+        { da: '07:00', ort: 'dagna_tresen' },
+        { da: '20:00', ort: 'tisch_eck_l' },
+        { da: '22:15', ort: 'dagna_bett', tut: 'schlafen' }] }],
+    v_ottoline: [{ stationen: [
+        { da: '06:00', ort: 'ottoline_bett', tut: 'schlafen' },
+        { da: '08:00', ort: 'ottoline_tresen' },
+        { da: '20:00', ort: 'sessel_r' },
+        { da: '22:15', ort: 'ottoline_bett', tut: 'schlafen' }] }]
+};
+// what they say at a station (English, German); the news of the story still comes first
+const SATZ = {
+    nell_brot: ["Ash bread. One bite now, the rest at noon. It gets no worse. That is the good thing about it.", "Aschebrot. Ein Bissen jetzt, der Rest am Mittag. Schlechter wird es nicht. Das ist das Gute daran."],
+    nell_abend: ["Twelve hours. My feet are still down there. The rest of me is having soup.", "Zwoelf Stunden. Meine Fuesse sind noch unten. Der Rest von mir isst Suppe."],
+    nell_frei: ["No shift today. No shift tomorrow. I stand here and look at the square. I am very good at it.", "Heute keine Schicht. Morgen keine Schicht. Ich stehe hier und schaue auf den Platz. Ich kann das sehr gut."],
+    nell_mittag: ["Lunch, sitting down, at a table. I had heard of this.", "Mittagessen, im Sitzen, an einem Tisch. Ich hatte davon gehoert."],
+    nell_abend_frei: ["I still come here after the shift. There is no shift any more. I come anyway.", "Ich komme immer noch nach der Schicht her. Es gibt keine Schicht mehr. Ich komme trotzdem."],
+    borin_bach: ["I am working. You can see that. I supervise the lava.", "Ich arbeite. Siehst du doch. Ich beaufsichtige die Lava."],
+    borin_arbeit: ["I hold the hammer. Grosh says that is enough for the first day. Do not tell Hilde. She would be proud.", "Ich halte den Hammer. Grosh sagt, das reicht fuer den ersten Tag. Sag Hilde nichts. Sie waere stolz."],
+    lars_platz: ["Mornings I sing for the statue. It has never complained.", "Morgens singe ich fuer die Statue. Sie hat sich noch nie beschwert."],
+    lars_essen: ["Not now, I am eating. The slime has to wait for its second verse.", "Nicht jetzt, ich esse. Der Schleim muss auf seine zweite Strophe warten."],
+    lars_ost: ["The same song, another street. Here they do not know yet how it ends.", "Dasselbe Lied, eine andere Strasse. Hier wissen sie noch nicht, wie es ausgeht."],
+    lars_abend: ["Tonight: the song. By popular demand. Mine.", "Heute Abend: das Lied. Auf vielfachen Wunsch. Meinen."],
+    teo_buch: ["I am checking whether I was right this morning. It is only a formality.", "Ich pruefe nach, ob ich heute Morgen recht hatte. Reine Formsache."],
+    teo_recht: ["I looked it up. I was right.", "Ich habe nachgeschlagen. Ich hatte recht."],
+    teo_lava: ["Three hundred years I have watched this lava. It has not made up its mind yet where it wants to go.", "Dreihundert Jahre schaue ich dieser Lava zu. Sie weiss immer noch nicht, wohin sie will."],
+    teo_abend: ["Grosh always sits across from me. We do not talk. It is a good conversation.", "Grosh sitzt immer mir gegenueber. Wir reden nicht. Es ist ein gutes Gespraech."],
+    pim_statue: ["The big toe takes the longest. He has very vain toes.", "Der grosse Zeh dauert am laengsten. Er hat sehr eitle Zehen."],
+    pim_frei: ["I do not polish toes any more. Now they are just toes.", "Ich putze keine Zehen mehr. Jetzt sind es einfach nur Zehen."],
+    pim_mittag: ["Nell says I have to chew. I am chewing.", "Nell sagt, ich muss kauen. Ich kaue."],
+    pim_versteck: ["Psst! You found me. Cobb never finds me. He counts to a hundred and then forgets what for.", "Psst! Du hast mich gefunden. Cobb findet mich nie. Er zaehlt bis hundert und weiss dann nicht mehr, wofuer."],
+    pim_schmiede: ["Grosh lets me watch if I do not ask anything. Why is the fire orange?", "Grosh laesst mich zuschauen, wenn ich nichts frage. Warum ist das Feuer orange?"],
+    pim_abend: ["I am not tired. Not at all. Ask me again in a minute.", "Ich bin nicht muede. Kein bisschen. Frag mich gleich noch mal."],
+    gorm_zehnt: ["The stall owes two coins. The oven owes one. The ash is still being assessed.", "Der Stand schuldet zwei Muenzen. Der Ofen eine. Die Asche wird noch geschaetzt."],
+    gorm_frei: ["I used to collect here. Now I just stand here. People still hand me coins. I have stopped asking why.", "Frueher habe ich hier kassiert. Jetzt stehe ich nur noch hier. Die Leute geben mir trotzdem Muenzen. Ich frage nicht mehr, warum."],
+    gorm_abend: ["Off duty. The boots are not. They are never off duty.", "Feierabend. Die Stiefel nicht. Die haben nie Feierabend."],
+    ottilie_mittag: ["Lunch, thirty minutes. I have entered it.", "Mittag, dreissig Minuten. Ich habe es eingetragen."],
+    ottilie_pult: ["The day has to be copied out neatly, or it does not count.", "Der Tag muss ins Reine geschrieben werden, sonst zaehlt er nicht."],
+    folio_platz: ["Do not move. I am describing you. ...Now you have moved. Now it is a different book.", "Nicht bewegen. Ich beschreibe dich gerade. ...Jetzt hast du dich bewegt. Jetzt ist es ein anderes Buch."],
+    folio_notiz: ["Page forty: soup. Page forty-one: more soup. Travel broadens the mind.", "Seite vierzig: Suppe. Seite einundvierzig: noch mehr Suppe. Reisen bildet."],
+    halcyon_brunnen: ["Lava in a fountain. They wanted holy water once. This was the closest they could get.", "Lava im Brunnen. Sie wollten einmal Weihwasser. Naeher sind sie nicht herangekommen."],
+    halcyon_buch: ["Volume nine says he built my chapel. It fell out of Heaven. I saw it fall. I read on anyway.", "In Band neun steht, er habe meine Kapelle gebaut. Sie ist vom Himmel gefallen. Ich habe es gesehen. Ich lese trotzdem weiter."],
+    embrin_platz: ["Quick, before the mayor wakes up properly: the flame loves you. There. Said it.", "Schnell, bevor der Buergermeister richtig wach ist: Die Flamme liebt dich. So. Gesagt."],
+    embrin_gasse: ["Sent away again. Eleven o'clock, every day. He is very punctual about not wanting to hear it.", "Wieder weggeschickt. Elf Uhr, jeden Tag. Er ist sehr puenktlich darin, es nicht hoeren zu wollen."],
+    embrin_ost: ["The bard sings over there, I preach over here. Nobody listens to either of us. It evens out.", "Der Barde singt da drueben, ich predige hier. Uns hoert beiden keiner zu. Das gleicht sich aus."],
+    kindle_mittag: ["Soup is fire you can eat. The young ones never believe me.", "Suppe ist Feuer, das man essen kann. Die Jungen glauben mir das nie."],
+    kindle_bach: ["I ask the lava, too. It has been everywhere. It says nothing.", "Die Lava frage ich auch. Sie war schon ueberall. Sie sagt nichts."],
+    kindle_abend: ["Grosh lets me sleep by the forge. He says I keep the fire company. I think he means the other way round.", "Grosh laesst mich an der Esse schlafen. Er sagt, ich leiste dem Feuer Gesellschaft. Ich glaube, er meint es andersherum."],
+    marga_stall: ["No horses. I sweep anyway. If they come back, it should be clean.", "Keine Pferde. Ich fege trotzdem. Falls sie wiederkommen, soll es sauber sein."],
+    cobb_putzt: ["Stand still. No, over there. You are in the mirror's way.", "Halt still. Nein, da drueben. Du stehst dem Spiegel im Weg."],
+    cobb_mittag: ["I can see my face in the soup. It needs polishing.", "Ich sehe mein Gesicht in der Suppe. Es muesste mal poliert werden."],
+    cobb_sucht: ["Ninety-eight, ninety-nine, a hundred! Have you seen Pim? Do not tell me. ...Tell me a little.", "Achtundneunzig, neunundneunzig, hundert! Hast du Pim gesehen? Nicht verraten. ...Ein bisschen verraten."],
+    cobb_abend: ["Pim won again. He always wins. I think he cheats by being small.", "Pim hat wieder gewonnen. Er gewinnt immer. Ich glaube, er schummelt, indem er klein ist."],
+    sheen_mittag: ["I sit with my back to the window. The puddles stare.", "Ich sitze mit dem Ruecken zum Fenster. Die Pfuetzen starren."],
+    sheen_marta: ["Two widows, one pot of soup. We do not talk about the men. The soup is better.", "Zwei Witwen, ein Topf Suppe. Ueber die Maenner reden wir nicht. Die Suppe ist besser."],
+    mira_kessel: ["This is tea. If anyone asks, this is tea. It is green because it is very fresh tea.", "Das ist Tee. Wenn jemand fragt, ist das Tee. Er ist gruen, weil er sehr frisch ist."],
+    mira_markt: ["I only buy vegetables. The fact that they glow is a coincidence.", "Ich kaufe nur Gemuese. Dass es leuchtet, ist Zufall."],
+    mira_mittag: ["Never eat at the table where you brew. I only have one table.", "Iss nie an dem Tisch, an dem du braust. Ich habe nur einen Tisch."],
+    mira_wiese: ["Emberwort grows only this close to the lava. One step further and it is just ember.", "Glutkraut waechst nur so nah an der Lava. Einen Schritt weiter ist es nur noch Glut."],
+    mira_abend: ["Hilde's punch is illegal. I should know. It is my recipe.", "Hildes Punsch ist verboten. Ich muss es wissen. Es ist mein Rezept."],
+    aurelio_statue: ["The gold is only plate. I could tell you how thin. I would rather keep my head.", "Das Gold ist nur Auflage. Ich koennte dir sagen, wie duenn. Ich behalte lieber meinen Kopf."],
+    aurelio_rahmen: ["Gilbert makes the frames, I used to make what glitters. Now we both look at wood.", "Gilbert macht die Rahmen, ich habe das gemacht, was glitzert. Jetzt schauen wir beide auf Holz."],
+    aurelio_abend: ["Primrose lets me pay with compliments. I am running out of new ones.", "Primrose laesst mich mit Komplimenten zahlen. Mir gehen langsam die neuen aus."],
+    vesper_liest: ["Reading is forbidden. Looking at letters for a long time is not. I asked.", "Lesen ist verboten. Lange auf Buchstaben schauen nicht. Ich habe gefragt."],
+    vesper_brand: ["Here they burned them. I come by every evening. Someone should remember which ones.", "Hier haben sie sie verbrannt. Ich komme jeden Abend vorbei. Jemand muss noch wissen, welche es waren."],
+    corvin_statue: ["The statue has a different nose every year. Somebody up there keeps changing his mind.", "Die Statue hat jedes Jahr eine andere Nase. Da oben ueberlegt es sich jemand staendig anders."],
+    corvin_abend: ["I paint Borin for free. He is the only one here who never asks to look better.", "Borin male ich umsonst. Er ist der Einzige hier, der nie besser aussehen will."],
+    silas_mittag: ["I took a break in the middle of the earlobe. The suspense is terrible.", "Ich habe mitten im Ohrlaeppchen Pause gemacht. Die Spannung ist kaum auszuhalten."],
+    silas_abend: ["Page five tomorrow. I do not want to rush it.", "Morgen Seite fuenf. Ich will nichts ueberstuerzen."],
+    pernilla_pause: ["I am not resting. I am guarding this chair.", "Ich ruhe mich nicht aus. Ich bewache diesen Sessel."],
+    pernilla_abend: ["Someone reads dragons behind volume ninety. I know. I put them there.", "Jemand liest hinter Band neunzig Drachen. Ich weiss. Ich habe sie da hingestellt."],
+    leserin_ufer: ["The dragon has just reached the lava. I thought I would read this part where it is warm.", "Der Drache ist gerade an der Lava angekommen. Ich dachte, diese Stelle lese ich, wo es warm ist."],
+    leserin_abend: ["Two more chapters under the blanket. The candle is not on the list of forbidden things yet.", "Noch zwei Kapitel unter der Decke. Die Kerze steht noch nicht auf der Liste der verbotenen Dinge."],
+    gilbert_mittag: ["I always sit so that I see the whole room. Habit. You need a border around things.", "Ich sitze immer so, dass ich den ganzen Raum sehe. Gewohnheit. Um alles gehoert ein Rand."],
+    gilbert_tuer: ["Fresh air. It smells of sulphur, but it is not varnish.", "Frische Luft. Sie riecht nach Schwefel, aber es ist kein Lack."],
+    gilbert_abend: ["Lisette polishes, I frame. For forty years we have made things for someone who never came to look.", "Lisette poliert, ich rahme. Seit vierzig Jahren machen wir Dinge fuer einen, der nie nachsehen kam."],
+    lisette_mittag: ["The spoon had a spot. I am sorry. I could not eat until it was gone.", "Der Loeffel hatte einen Fleck. Tut mir leid. Ich konnte erst essen, als er weg war."],
+    lisette_abend: ["In the evening I do not polish. In the evening I only look at what is dirty.", "Abends poliere ich nicht. Abends schaue ich nur, was schmutzig ist."]
+};
+const SCHLAF = {
+    smith: ["Mmh... too soft... hit it again...", "Mmh... zu weich... schlag noch mal drauf..."], worker: ["Zzz... faster than anyone else...", "Zzz... schneller als alle anderen..."],
+    drunk: ["Zzz... I am at work, Hilde...", "Zzz... ich bin auf der Arbeit, Hilde..."], bard: ["Zzz... a slime... that wanted... to become...", "Zzz... ein Schleim... der wollte... ein..."],
+    elder: ["Zzz... as I said... three hundred years ago...", "Zzz... wie ich schon sagte... vor dreihundert Jahren..."], v_marta: ["Zzz... eat something, Tobin... Best not to wake her. Come back in the morning.", "Zzz... iss doch etwas, Tobin... Besser nicht wecken. Komm am Morgen wieder."], kid: ["Zzz... you cannot see me...", "Zzz... du siehst mich nicht..."],
+    warden: ["Zzz... not in the ledger... not in the ledger...", "Zzz... steht nicht im Buch... steht nicht im Buch..."],
+    clerk: ["Zzz... in triplicate, please...", "Zzz... in dreifacher Ausfertigung, bitte..."],
+    traveler: ["Zzz... new paragraph...", "Zzz... neuer Absatz..."],
+    v_halcyon: ["She sleeps with folded hands. Even the straw lies quietly.", "Sie schlaeft mit gefalteten Haenden. Sogar das Stroh liegt still."],
+    k_embrin: ["Zzz... repent... or not... tomorrow...", "Zzz... tut Busse... oder nicht... morgen..."],
+    k_kindle: ["Zzz... has anyone seen... the founder...", "Zzz... hat jemand... den Gruender gesehen..."],
+    v_marga: ["Zzz... easy now... good horse...", "Zzz... ruhig... braves Pferd..."],
+    bk_n_glimmer_f1: ["Zzz... ninety-eight... ninety-nine...", "Zzz... achtundneunzig... neunundneunzig..."],
+    bk_n_glimmer_f2: ["Zzz... do not look at me, puddle...", "Zzz... schau mich nicht an, Pfuetze..."],
+    alchemist: ["Zzz... it is only tea, officer...", "Zzz... das ist nur Tee, Herr Waechter..."],
+    jeweler: ["Zzz... twenty-four carat... at least...", "Zzz... vierundzwanzig Karat... mindestens..."],
+    scribe: ["Zzz... not that one... do not burn that one...", "Zzz... das nicht... das nicht verbrennen..."],
+    v_corvin: ["Zzz... a little more gold... no... less king...", "Zzz... etwas mehr Gold... nein... weniger Koenig..."],
+    v_silas: ["Zzz... what an ear...", "Zzz... was fuer ein Ohr..."],
+    v_pernilla: ["Even asleep she puts a finger to her lips.", "Sogar im Schlaf legt sie den Finger an die Lippen."],
+    v_wren_reader: ["Zzz... and then the dragon said...", "Zzz... und da sagte der Drache..."],
+    bk_n_glimmer_h1: ["Zzz... a little to the left... it hangs crooked...", "Zzz... etwas nach links... es haengt schief..."],
+    bk_n_glimmer_giver: ["Zzz... one more smudge...", "Zzz... noch ein Fleck..."],
+    bk_n_glimmer_h2: ["Zzz... I am the handsome one... no, me... zzz...", "Zzz... ich bin der Huebschere... nein, ich... zzz..."],
+    armorer: ["Zzz... better than Grosh...", "Zzz... besser als Grosh..."],
+    v_ottoline: ["Zzz... the hem... mind the hem...", "Zzz... der Saum... Vorsicht, der Saum..."]
+};
+const TX = {
+    glocke: ["A little bell on the counter. The note says: GONE. RING ONCE. ONCE.", "Eine kleine Glocke auf dem Tresen. Auf dem Zettel steht: BIN WEG. EINMAL LAEUTEN. EINMAL."],
+    geweckt: ["Hm? What? ...Yes. I am awake. What do you need?", "Hm? Was? ...Ja. Ich bin wach. Was brauchst du?"],
+    warten: ["You take a chair by the wall. Until when?", "Du nimmst dir einen Stuhl an der Wand. Bis wann?"]
+};
+// the shops whose keepers go out or sleep upstairs: the bell on the counter, and what they say when you rang by night, by day, or meet them elsewhere
+const LADEN = {
+    smith: { m: 'weapons', ort: 'schmiede_tresen', glocke: [10, 4],
+        nacht: ["You rang. It is the middle of the night. Fine. Steel does not sleep either. What do you need?", "Du hast gelaeutet. Es ist mitten in der Nacht. Na gut. Stahl schlaeft auch nicht. Was brauchst du?"],
+        tag: ["You rang. I was having soup. Make it worth it.", "Du hast gelaeutet. Ich hatte Suppe. Mach, dass es sich lohnt."],
+        weg: ["The forge is shut and I am not at my counter. But a sale is a sale.", "Die Schmiede ist zu, und ich stehe nicht am Tresen. Aber Geschaeft ist Geschaeft."] },
+    armorer: { m: 'armors', ort: 'dagna_tresen', glocke: [11, 3],
+        nacht: ["Who needs armour at this hour? ...Someone who needs it badly. Come on, then.", "Wer braucht um diese Zeit eine Ruestung? ...Jemand, der sie dringend braucht. Na, dann komm."],
+        tag: ["That was my bell. Nobody else in town has one that good. What will it be?", "Das war meine Glocke. So eine gute hat sonst keiner in der Stadt. Was darf es sein?"],
+        weg: ["I am off duty. My plates never are. Want to see them?", "Ich habe Feierabend. Meine Platten nie. Willst du sie sehen?"] },
+    v_ottoline: { m: 'v_fashion', ort: 'ottoline_tresen', glocke: [8, 3],
+        nacht: ["At night? Darling, nobody sees you at night. ...But you are right, one should be prepared.", "In der Nacht? Nachts sieht dich doch keiner. ...Aber du hast recht, man sollte vorbereitet sein."],
+        tag: ["You rang, I ran. In these shoes. Now you have to buy something.", "Du hast gelaeutet, ich bin gerannt. In diesen Schuhen. Jetzt musst du etwas kaufen."],
+        weg: ["I carry the measuring tape with me everywhere. Hold still.", "Das Massband habe ich immer dabei. Halt still."] }
+};
+const WECKBAR = { v_marga: 1 };   // (she keeps your beasts: you may wake her, like everyone who sells something)
+// beds of straw for those who have none of their own: [map, x, y (the upper field), blanket]
+const LAGER = [['glimmer_4', 1, 2, 0], ['mayor', 1, 9, 1], ['mayor', 12, 5, 0], ['cinder_stable', 3, 6, 2], ['cinder_stable', 8, 6, 3], ['weapons', 3, 7, 1], ['weapons', 5, 7, 3], ['accessories', 11, 3, 2], ['scrolls', 9, 6, 0], ['v_corvin', 13, 2, 3]];
+const DECKE = [['#5a4a8a', '#7a68ac', '#463a70', '#a8683a'], ['#7a3226', '#a04a38', '#5e241c', '#c8a050'], ['#3c6a72', '#5a8c94', '#2c5058', '#c8b890'], ['#7a5a2a', '#a07c40', '#5c421c', '#5a6a8a']];
+const TXK = { 'WAKE UP': 'WECKEN', 'LET SLEEP': 'SCHLAFEN LASSEN',  'RING THE BELL': 'LAEUTEN', 'LEAVE IT': 'LASSEN', 'WAIT A WHILE': 'EINE WEILE WARTEN', 'UNTIL MORNING': 'BIS ZUM MORGEN', 'UNTIL NOON': 'BIS MITTAG', 'UNTIL EVENING': 'BIS ZUM ABEND', 'UNTIL NIGHT': 'BIS ZUR NACHT', 'NEVER MIND': 'DOCH NICHT' };
+try { [SATZ, SCHLAF, TX, ...Object.values(LADEN).map(l => ({ a: l.nacht, b: l.tag, c: l.weg }))].forEach(O => Object.values(O).forEach(([e, d]) => { DE_EXACT[e] = d; })); Object.assign(DE_EXACT, TXK); if (typeof deMemo !== 'undefined' && deMemo.clear) deMemo.clear(); } catch (e) { console.warn('routines: words', e); }
+
+// ---- places and ways ----
+const min = s => { const [a, b] = s.split(':').map(Number); return (a * 60 + b - 360 + 1440) % 1440; };
+const uhr = c => { const t = (Math.floor(c) + 360) % 1440; return String(t / 60 | 0).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+let RT = null;   // { maps, T, P: { id: person } }, made once for the maps of the game
+const nah = new Set();   // the maps they walk on: the ring, the houses of the village and their upper floors (cellars and tunnels are shut to them)
+const zu = new Set(['cinder_canal', 'cinder_vault', 'glimmer_cellar']);
+function ortVon(name) {   // -> { m, x, y, dir } in fields of the real map
+    const o = ORTE[name], M = RT.maps; if (!o) return null;
+    if (o[0] === 'dorf') return { m: RT.T.ring, x: o[1] + RT.T.ox, y: o[2] + RT.T.oy, dir: o[3] };
+    if (o[0] === 'tor') { const R = M[RT.T.ring]; for (let y = 0; y < R.H; y++) for (let x = 0; x < R.W; x++) { const t = (R.triggers || {})[R.grid[y][x]]; if (t && t.to === o[1]) return { m: R.id, x, y, dir: 'down' }; } return null; }
+    return M[o[0]] ? { m: o[0], x: o[1], y: o[2], dir: o[3] } : null;
+}
+function netz(id) {   // the fields of a map: what a step costs (0: shut), and the ways out of it
+    const N = RT.netz; if (N[id]) return N[id]; const m = RT.maps[id], w = m.W, h = m.H, c = new Uint8Array(w * h), aus = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const t = owTile(m, x, y); if (((m.triggers || {})[t]) || (owBlocked(m, x, y) && !owIsInDoor(m, x, y))) continue;
+        c[y * w + x] = m.style === 'field' && !'=sB'.includes(t) ? 3 : 2; }
+    (m.allNpcs || m.npcs || []).forEach(n => { if (PLAENE[n.id] || n.wander) return; [[n.x, n.y], ...Object.values(n.at || {})].forEach(p => { if (p && c[p[1] * w + p[0]]) c[p[1] * w + p[0]] = 60; }); });   // (round those who always stand there)
+    RT.steh.forEach(o => { if (o.m === id && c[o.y * w + o.x]) c[o.y * w + o.x] = 40; });
+    (m.buildings || []).forEach(b => { if (b._town === RT.T.i && b.door && b.room && nah.has(b.room)) aus.push({ x: b.door[0], y: b.door[1], to: b.room, tx: b.arrive ? b.arrive[0] : 6, ty: b.arrive ? b.arrive[1] : 8 }); });
+    if (m.triggers) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const t = m.triggers[m.grid[y][x]]; if (t && t.to && t.to !== id && nah.has(t.to)) aus.push({ x, y, to: t.to, tx: t.x, ty: t.y }); }
+    return (N[id] = { w, h, c, aus });
+}
+const NB = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+function feld(id, sx, sy, ohne) {   // from one field to all others (roads are cheaper); a shut field can only be an end: a chair, a bed, a door
+    const key = id + ':' + sx + ',' + sy; if (!ohne && RT.feld[key]) return RT.feld[key];
+    const { w, h, c } = netz(id), D = new Int32Array(w * h).fill(1e9), V = new Int32Array(w * h).fill(-1), B = [[sy * w + sx]], frei = ohne ? ohne[1] * w + ohne[0] : -1; D[sy * w + sx] = 0;
+    for (let d = 0; d < B.length; d++) { const L = B[d]; if (!L) continue;
+        for (const i of L) { if (D[i] !== d || (d && !c[i])) continue; const x = i % w, y = i / w | 0;
+            for (const [a, b] of NB) { const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = Y * w + X; if (j === frei) continue; const e = d + (c[j] || 2); if (e < D[j]) { D[j] = e; V[j] = i; (B[e] = B[e] || []).push(j); } } } }
+    const F = { d: (x, y) => D[y * w + x], weg: (x, y) => { const r = []; let i = y * w + x; if (D[i] >= 1e9) return null; while (i >= 0) { r.unshift({ m: id, x: i % w, y: i / w | 0 }); i = V[i]; } return r; } };
+    if (!ohne) RT.feld[key] = F; return F;
+}
+function route(a, z) {   // the way over the maps: a list of fields, through doors and stairs
+    const Q = [{ c: 0, m: a.m, x: a.x, y: a.y, L: [] }], da = new Set();
+    while (Q.length) { let k = 0; Q.forEach((q, i) => { if (q.c < Q[k].c) k = i; }); const n = Q.splice(k, 1)[0]; if (n.ziel) return n.L; const s = n.m + ':' + n.x + ',' + n.y; if (da.has(s)) continue; da.add(s);
+        const F = feld(n.m, n.x, n.y); if (n.m === z.m && F.d(z.x, z.y) < 1e9) Q.push({ c: n.c + F.d(z.x, z.y), ziel: 1, L: n.L.concat(F.weg(z.x, z.y)) });
+        netz(n.m).aus.forEach(o => { const d = F.d(o.x, o.y); if (d < 1e9) Q.push({ c: n.c + d + 4, m: o.to, x: o.tx, y: o.ty, L: n.L.concat(F.weg(o.x, o.y)) }); }); }
+    return null;
+}
+function planBauen(id, pl) {   // the stations with their ways and the minute they set off; null if something is wrong with it
+    const S = pl.stationen.map(s => Object.assign({}, s, { o: ortVon(s.ort), an: min(s.da) }));
+    for (const s of S) { if (!s.o) return null; const w = netz(s.o.m); if (s.o.x < 0 || s.o.y < 0 || s.o.x >= w.w || s.o.y >= w.h) return null; }
+    if (S[0].an !== 0 || S[S.length - 1].ort !== S[0].ort) return null;
+    for (let i = 0; i < S.length; i++) { const s = S[i]; if (!i) { s.weg = [Object.assign({}, s.o)]; s.los = 0; continue; }
+        s.weg = route(S[i - 1].o, s.o); if (!s.weg) return null; s.los = s.an - (s.weg.length - 1) / TEMPO; if (s.los < S[i - 1].an) return null; }
+    return S;
+}
+function bauen() {   // once for the maps of the game
+    const M = owMaps, T = OW_TOWNS.find(t => t.vid === VID); if (!M || !T) return null;
+    if (RT && RT.maps === M) return RT;
+    RT = { maps: M, T, P: {}, netz: {}, feld: {}, steh: [], lastC: null, tC: 0 };
+    try {
+        nah.clear(); nah.add(T.ring); (M[T.ring].buildings || []).forEach(b => { if (b._town === T.i && b.room && M[b.room] && !zu.has(b.room)) nah.add(b.room); });
+        [...nah].forEach(id => { if (id !== T.ring) Object.values(M[id].triggers || {}).forEach(t => { if (t.to && M[t.to] && M[t.to].style === 'interior' && !zu.has(t.to)) nah.add(t.to); }); });
+        Object.keys(ORTE).forEach(k => { const o = ortVon(k); if (o && ORTE[k][0] !== 'tor') RT.steh.push(o); });
+        Object.keys(PLAENE).forEach(id => { let n = null, hm = null; for (const m of Object.values(M)) { n = (m.allNpcs || m.npcs || []).find(q => q.id === id); if (n) { hm = m; break; } } if (!n) return;
+            const L = PLAENE[id].map(p => { let S = null; try { S = planBauen(id, p); } catch (e) { console.warn('routine', id, e); } if (!S) console.warn('routine left out:', id); return S && { wenn: p.wenn, S }; });
+            if (!L[0]) return; n.home0 = null; delete n.at; n.wander = null; n._rt = { id, n, L, plan: null, a: { an: false, s: 0, i: 0 } }; RT.P[id] = n._rt; });
+    } catch (e) { console.warn('routines', e); RT.P = {}; }
+    RT.feld = {}; return RT;
+}
+const planVon = P => { for (let i = P.L.length - 1; i > 0; i--) { try { if (P.L[i] && P.L[i].wenn()) return P.L[i]; } catch (e) {} } return P.L[0]; };
+const dabei = P => { try { return !P.n.cond || !!P.n.cond(); } catch (e) { return true; } };   // (Magister Folio travels on one day)
+// ---- where is someone at a minute? { s: station, i: how far on the way to it, da: is there }
+function rtWo(pl, c) {
+    const S = pl.S; let k = 0; while (k + 1 < S.length && c >= S[k + 1].los) k++;
+    const s = S[k], n = s.weg.length - 1, i = c >= s.an ? n : Math.max(0, Math.min(n, Math.floor((c - s.los) * TEMPO)));
+    return { k, s, i, da: i >= n, f: s.weg[i] };
+}
+const jetzt = () => { const c = owClock(); if (c !== RT.lastC) { RT.lastC = c; RT.tC = owTime; } return c + Math.min(0.999, Math.max(0, owTime - RT.tC)); };
+
+// ---- the map you see ----
+function hin(n, x, y) { n.x = n.fx = x; n.y = n.fy = y; n.t = 1; n.moving = false; n.px = x * OW_T; n.py = y * OW_T; n.walk = 0; }
+function zeigen(P, f) {   // someone comes onto the map
+    const n = P.n, a = P.a; n.seat = null; n.wander = null; n._schlaf = false;
+    try { owNpcSetup({ npcs: [n] }); } catch (e) {} hin(n, f.x, f.y); n.seat = null; n.idleSince = owTime; a.an = true; a.um = null; a.wt = 0; a.fest = false;
+    if (!owMap.npcs.includes(n)) owMap.npcs.push(n);
+}
+function weg(P, laut) { P.a.an = false; P.a.fest = false; P.n._schlaf = false; P.n.seat = null; P.n.wander = null; owMap.npcs = owMap.npcs.filter(q => q !== P.n); if (laut) try { const s = document.getElementById('ow-stage'); if (s && Math.abs(P.n.x - owHero.x) + Math.abs(P.n.y - owHero.y) < 9) SFX.ui.tick(); } catch (e) {} }
+function festmachen(P, s) {   // arrived: sit down, lie down, look about
+    const n = P.n, a = P.a; a.fest = true; a.um = null; n.wander = null; n.seat = null; n._schlaf = false; n.idleSince = owTime;
+    if (s.tut === 'schlafen') { n._schlaf = true; n.dir = n.home = 'down'; return; }
+    const sd = owSeatDir(owMap, n.x, n.y); if (sd) { n.seat = owNpcSeatOf(owMap, n.x, n.y, sd); n.dir = n.home = sd; return; }
+    n.dir = n.home = s.o.dir || 'down';
+    if (s.tut === 'umher' && WANDER[s.ort]) { const w = WANDER[s.ort], d = ORTE[s.ort][0] === 'dorf' ? [RT.T.ox, RT.T.oy] : [0, 0]; n.wander = [w[0] + d[0], w[1] + d[1], w[2] + d[0], w[3] + d[1]]; n.wait = 1; }
+}
+function stellen() {   // everybody to where the clock has them (a map is entered, the night is slept through)
+    if (!bauen() || !owMap || !owMap.npcs) return; const c = jetzt(); RT.c0 = owClock();
+    Object.values(RT.P).forEach(P => { const n = P.n, a = P.a; owMap.npcs = owMap.npcs.filter(q => q !== n); a.an = false; a.um = null; a.ruf = null; a.neu = null; P.plan = planVon(P); const w = rtWo(P.plan, c); a.s = w.k; a.i = w.i;
+        n._schlaf = false; n.seat = null; n.wander = null; if (!dabei(P) || w.f.m !== owMap.id || (w.da && w.s.tut === 'weg')) { hin(n, w.f.x, w.f.y); return; }
+        let f = w.f; if (f.x === owHero.x && f.y === owHero.y && !w.da && w.i > 0 && w.s.weg[w.i - 1].m === owMap.id) { a.i--; f = w.s.weg[a.i]; }
+        zeigen(P, f); if (w.da) festmachen(P, w.s); else if (w.s.weg[a.i + 1]) blick(n, w.s.weg[a.i + 1]); });
+}
+const blick = (n, f) => { const dx = f.x - n.x, dy = f.y - n.y; n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); };
+const heldAuf = (x, y) => (owHero.x === x && owHero.y === y) || (owHero.moving && owHero.fx === x && owHero.fy === y);
+const laeuft = P => P.a.an && !P.a.fest;
+// one step along a list of fields. Returns 'geht', 'wartet' (the hero stands there, a door opens) or 'neben' (not next to the way)
+function schritt(P, f, dt, letzter) {
+    const n = P.n, a = P.a; if (Math.abs(f.x - n.x) + Math.abs(f.y - n.y) > 1) return 'neben';
+    if (heldAuf(f.x, f.y)) { a.wt += dt; if (a.wt < 0.9 || letzter) return 'wartet'; if (a.wt < 3) return 'held'; }   // (after a while he squeezes past)
+    if (owIsInDoor(owMap, f.x, f.y) && owInDoorO(owMap, f.x, f.y) < 0.95) { owInDoorSet(owMap, f.x, f.y, 1); return 'wartet'; }
+    if (f.x === n.x && f.y === n.y) return 'geht';
+    a.wt = 0; blick(n, f); n.seat = null; n.fx = n.x; n.fy = n.y; n.x = f.x; n.y = f.y; n.t = 0; n.moving = true; return 'geht';
+}
+function anfang(s, i) { const m = s.weg[i].m; while (i > 0 && s.weg[i - 1].m === m) i--; return i; }   // where the way comes onto this map
+function einer(P, c, dt) {
+    const n = P.n, a = P.a, id = owMap.id;
+    if (a.an && n.moving) return;
+    if (a.an && owMsg && owMsg.npc === n) { if (!n._schlaf && !n.seat) blick(n, owHero); a.sah = owTime; return; }   // (he talks to you)
+    if (!dabei(P)) { if (a.an) weg(P); return; }
+    // called by the bell, or the plan has changed: a way of his own first
+    if (a.ruf) { a.eile = true; if (!a.an) { if (heldAuf(a.ruf[0].x, a.ruf[0].y) && (a.wt += dt) < 2) return; zeigen(P, a.ruf[0]); a.ri = 0; return; }
+        if (a.ri >= a.ruf.length - 1) { const lo = LADEN[P.id].ort; if (!a.fest) festmachen(P, { ort: lo, o: ortVon(lo) }); const w = rtWo(P.plan, c); if (w.da && w.s.ort === lo) { a.ruf = null; a.s = w.k; a.i = w.i; } return; }
+        const r = schritt(P, a.ruf[a.ri + 1], dt); if (r === 'geht') a.ri++; else if (r === 'neben') a.ruf = null; return; }
+    const pl = planVon(P);
+    if (pl !== P.plan && !a.neu) { const w = rtWo(pl, c); if (a.an && !(w.da && w.s.tut === 'weg')) { const L = route({ m: id, x: n.x, y: n.y }, w.s.o); if (L) { a.neu = { pl, L, i: 0 }; losgehen(P); } } if (!a.neu) { if (a.an) weg(P); P.plan = pl; a.s = w.k; a.i = w.i; } }
+    if (a.neu) { const q = a.neu, f = q.L[q.i + 1];
+        if (!f || f.m !== id) { const w = rtWo(q.pl, c), da = !f; P.plan = q.pl; a.neu = null; a.s = w.k; a.i = w.i; if (!da) weg(P, true); else if (w.da) festmachen(P, w.s); return; }
+        if (schritt(P, f, dt, q.i + 2 === q.L.length) === 'geht') q.i++; else if (a.wt === 0 && Math.abs(f.x - n.x) + Math.abs(f.y - n.y) > 1) a.neu = null; return; }
+    const w = rtWo(P.plan, c); let s = P.plan.S[a.s];
+    if (!a.an) {   // not here: does the clock bring him onto this map now?
+        const k0 = anfang(w.s, w.i); if (w.s.weg[w.i].m !== id || (w.da && w.s.tut === 'weg') || (a.s === w.k && k0 <= a.i)) { return; }
+        const f = w.s.weg[k0]; if (heldAuf(f.x, f.y) && (a.wt += dt) < 2) return; a.s = w.k; a.i = k0; zeigen(P, f); if (f.x !== n.x || w.s.weg[k0 + 1]) { const g = w.s.weg[k0 + 1]; if (g) blick(n, g); } if (Math.abs(f.x - owHero.x) + Math.abs(f.y - owHero.y) < 9) try { SFX.ui.tick(); } catch (e) {} return; }
+    const ende = s.weg.length - 1;
+    if (a.s !== w.k && a.i >= ende && !a.um) { a.s = w.k; a.i = 0; s = w.s; if (s.weg.length === 1) { if (!a.fest || n._schlaf !== (s.tut === 'schlafen')) festmachen(P, s); return; } losgehen(P); }
+    if (a.i >= s.weg.length - 1 && !a.um) {   // he is where he belongs
+        if (s.tut === 'weg') { weg(P, true); return; } if (!a.fest) festmachen(P, s);
+        if (!n.wander && !n.seat && !n._schlaf && n.dir !== n.home && owTime - (a.sah || 0) > 1.2) n.dir = n.home; return; }
+    const soll = a.s === w.k ? w.i : s.weg.length - 1; a.eile = soll - a.i > 1;
+    if (a.um) { const f = a.um[0]; if (!f) { a.um = null; a.i = a.umI; return; } const r = schritt(P, f, dt, false); if (r === 'geht') a.um.shift(); else if (r === 'neben') a.um = null; return; }
+    if (a.i > soll) return;
+    const f = s.weg[a.i + 1]; if (f.m !== id) { a.i++; weg(P, true); return; }   // through the door
+    const r = schritt(P, f, dt, a.i + 1 === s.weg.length - 1 && s.tut !== 'weg');
+    if (r === 'geht') { a.i++; try { owInDoorTick(); } catch (e) {} }
+    else if (r === 'neben' || r === 'held') {   // back to the way, or round the hero
+        let k = Math.min(a.i + (r === 'held' ? 4 : 3), s.weg.length - 1); while (k > a.i + 1 && s.weg[k].m !== id) k--; if (r === 'held' && k < a.i + 2) return;
+        const L = feld(id, n.x, n.y, r === 'held' ? [owHero.x, owHero.y] : [-1, -1]).weg(s.weg[k].x, s.weg[k].y);
+        if (L && L.length < 16) { a.um = L.slice(1); a.umI = k; } else if (r === 'neben' && L) { a.um = L.slice(1); a.umI = k; } }
+}
+function losgehen(P) { const n = P.n; P.a.fest = false; n.wander = null; n.seat = null; n._schlaf = false; }
+
+const _up = owNpcUpdate; owNpcUpdate = function (dt) {
+    const L = RT && owMaps === RT.maps ? Object.values(RT.P) : [], W = L.map(P => P.n.walk);
+    L.forEach(P => { const n = P.n; if (P.a.an && n.moving && P.a.eile) n.t = Math.min(1, n.t + dt * TEMPO * 0.4); });   // (late: he hurries)
+    _up.apply(this, arguments);
+    L.forEach((P, i) => { const n = P.n; if (laeuft(P) && !n.moving && W[i]) n.walk = W[i]; });   // (the legs go on from step to step)
+    if (!owMap || !RT || owBusy) return;
+    try { const c = owClock(), d = ((c - (RT.c0 === undefined ? c : RT.c0)) % 1440 + 1440) % 1440; RT.c0 = c; if (d > 20 && d < 1420) { stellen(); return; }
+        const t = jetzt(); L.forEach(P => einer(P, t, dt)); } catch (e) { if (!RT.err) { RT.err = 1; console.warn('routines', e); } }
+};
+const _lm = owLoadMap; owLoadMap = function () { try { if (RT && RT.maps !== owMaps) RT = null; owBuildMaps(); bauen(); } catch (e) { console.warn('routines', e); }
+    const r = _lm.apply(this, arguments); RT_ob(); return r; };
+const _sp = owSetPos; owSetPos = function () { const r = _sp.apply(this, arguments); try { if (owMap && RT && RT.stand !== owMap) { RT.stand = owMap; stellen(); } } catch (e) { console.warn('routines', e); } return r; };   // (once the hero stands on the new map)
+const _tr = owTodRefresh; owTodRefresh = function () { const L = RT ? Object.values(RT.P).filter(P => P.a.an && owMap && owMap.npcs && owMap.npcs.includes(P.n)).map(P => P.n) : [], S = L.map(n => [n.seat, n.wander]), r = _tr.apply(this, arguments);
+    try { if (RT && owMap) { owMap.npcs = owMap.npcs.filter(n => !n._rt).concat(L); L.forEach((n, i) => { n.seat = S[i][0]; n.wander = S[i][1]; }); } } catch (e) {} return r; };
+function RT_ob() {   // a map is loaded: nobody with a plan stands there by himself, and the things the routines need are laid out
+    if (!RT || !owMap) return; RT.stand = null; owMap.npcs = (owMap.npcs || []).filter(n => !n._rt); Object.values(RT.P).forEach(P => { P.a.an = false; P.a.ruf = null; });
+}
+const _bo = owBuildObjects; owBuildObjects = function (m) { const o = _bo.apply(this, arguments);
+    try { if (!m || !RT) return o;
+    Object.keys(LADEN).forEach(id => { const l = LADEN[id]; if (l.m !== m.id || !RT.P[id]) return; const [bx, by] = l.glocke; o.objs.push({ y: by * OW_T + 16.2, x: bx * OW_T, draw: (g, ox, oy) => { const X = bx * OW_T - ox, Y = by * OW_T + 4 - oy, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x, Y + y, w, h); };   // the bell on the counter
+        R(4, 1, 8, 1, '#1a1008'); R(5, -4, 6, 5, '#1a1008'); R(5, 0, 6, 1, '#8a5a18'); R(6, -3, 4, 3, '#d8a030'); R(6, -3, 1, 3, '#ffe088'); R(7, -5, 2, 1, '#1a1008'); } }); });
+    LAGER.forEach(([id, lx, ly, d]) => { if (id !== m.id) return; const C = DECKE[d]; o.objs.push({ y: ly * OW_T + 1, x: lx * OW_T, draw: (g, ox, oy) => { const X = lx * OW_T - ox, Y = ly * OW_T - oy, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x, Y + y, w, h); };   // a sack of straw with a blanket
+        R(1, 1, 14, 30, '#2a1a10'); R(2, 2, 12, 28, '#b89858'); R(2, 2, 12, 1, '#d8bc78'); R(4, 4, 8, 5, '#e8e0c8'); R(4, 8, 8, 1, '#c0b498'); R(2, 11, 12, 18, C[0]); R(2, 11, 12, 2, C[1]); for (let j = 16; j < 28; j += 4) R(2, j, 12, 1, C[2]); R(5, 18, 4, 4, C[3]); } }); }); } catch (e) {} return o; };
+
+// ---- asleep: the head on the pillow, the blanket over the rest ----
+const _dn = owDrawNpc; owDrawNpc = function (n) { if (!n || !n._schlaf) return _dn.apply(this, arguments);
+    return (g, ox, oy) => { if (!n.B) return; let s = n.cache['down-1k']; if (!s) s = n.cache['down-1k'] = owHeroFrame('down', -1, { blink: true }, n.B);
+        const X = Math.round(n.px - ox) + (owMap && owMap.id === 'inn_up' && n.x === 13 ? 4 : 0), Y = Math.round(n.py - oy) - OW_T, K = RT_kopf(s), dy = Math.sin(owTime * 1.6 + (n.ph || 0)) > 0.3 ? 1 : 0;
+        g.drawImage(s, K.x, K.y, K.w, K.h, X + 8 - (K.w >> 1), Y + 14 - K.h, K.w, K.h);
+        g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(X + 2, Y + 14, 12, 1); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(X + 4, Y + 16 - dy, 8, 10 + dy);
+        const t = ANIM_ON ? (owTime * 0.45 + (n.ph || 0)) % 1 : 0.4; g.globalAlpha = Math.min(1, (1 - t) * 1.6); g.fillStyle = '#e8ecff'; const zx = X + 13 + Math.round(t * 5), zy = Y - 2 - Math.round(t * 10); g.fillRect(zx, zy, 4, 1); g.fillRect(zx + 2, zy + 1, 1, 1); g.fillRect(zx + 1, zy + 2, 1, 1); g.fillRect(zx, zy + 3, 4, 1); g.globalAlpha = 1; }; };
+function RT_kopf(s) {   // the head in the picture of a person, from the hair down to the chin
+    if (s._kopf) return s._kopf; let y0 = 0; try { const d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data; o: for (let y = 0; y < s.height; y++) for (let x = 18; x < 38; x++) if (d[(y * s.width + x) * 4 + 3] > 40) { y0 = y; break o; } } catch (e) {}
+    return (s._kopf = { x: 20, y: y0, w: 16, h: Math.max(8, 24 - y0) });
+}
+const wach = f => { RT.wach = 1; try { f(); } finally { RT.wach = 0; } };
+function eigen(n) {   // those with a talk of their own (a quest, the flame, the stable) have a line for the place too, every other time, but never while they want something from you
+    const P = n._rt, s = P && P.a.fest && P.plan ? P.plan.S[P.a.s] : null, z = s && SATZ[s.satz]; if (!z || n.shop || n.inn) return null;
+    if (n.sq ? owSq(n.sq) < 3 : !n.talk) return null; if (n.id === 'k_kindle' && owStory('moendTold') && !owStory('kindleTold') && !owStory('kindleSpared')) return null;
+    if (P.sk !== s.ort) { P.sk = s.ort; P.sn = 0; } return P.sn++ % 2 ? z[0] : null;
+}
+const _tk = owTalk; owTalk = function (n) { if (!n || !n._rt) return _tk.apply(this, arguments);
+    if (n._schlaf && SCHLAF[n.id] && !RT.wach) { owSay(SCHLAF[n.id][0], n.shop || WECKBAR[n.id] ? [{ label: 'WAKE UP', fn: () => setTimeout(() => wach(() => owTalk(n)), 30) }, { label: 'LET SLEEP' }] : null, n); return; }
+    const z = eigen(n); if (z) { if (!n.moving && !n.seat) n.dir = OW_OPPOSITE[owCard(owHero.dir)]; owSay(z, null, n); return; }
+    return _tk.apply(this, arguments); };
+// a line for the place where he is: after the news of the story, or at once if you know them already
+const _nl = owNpcLines; owNpcLines = function (n) { let L = _nl.apply(this, arguments); const P = n && n._rt; if (!P || !L) return L;
+    if (n.id === 'drunk' && L === n.lines && owMap && owMap.id !== 'inn') L = L.slice(0, 2);   // ("don't tell Hilde I'm here" belongs into the inn)
+    const s = P.a.fest && P.plan ? P.plan.S[P.a.s] : null, z = s && SATZ[s.satz], key = (s ? s.ort : '') + '|' + (n.ls || 0); if (P.key !== key) { P.key = key; n.li = 0; P.kennt = P.stufe === (n.ls || 0); } P.stufe = n.ls || 0;
+    return !z ? L : P.kennt ? [z[0], ...L] : [L[0], z[0], ...L.slice(1)]; };
+const _nh = owNpcHello; owNpcHello = function (n) { const P = n && n._rt; if (P && n.shop) { const l = LADEN[n.id]; if (n._schlaf) return TX.geweckt[0]; if (l && P.a.ruf) return (P.a.nacht ? l.nacht : l.tag)[0]; if (l && (!P.a.fest || !owMap || owMap.id !== l.m)) return l.weg[0]; } return _nh.apply(this, arguments); };
+
+// ---- the way is never blocked: you walk through between people who are on their way ----
+const _ts = owTryStep; owTryStep = function () { const m = owMap, L = m && m.npcs, G = L && RT ? L.filter(n => n._rt && laeuft(n._rt)) : []; if (!G.length || owSeat) return _ts.apply(this, arguments);
+    const F = m.npcs = L.filter(n => !G.includes(n)); try { return _ts.apply(this, arguments); } finally { if (m.npcs === F) m.npcs = L; } };
+
+// ---- the bell of the forge: a shop never shuts you out ----
+function laeuten(id) { const P = RT && RT.P[id], l = LADEN[id]; if (!P || !owMap || owMap.id !== l.m) return;
+    try { const t = audioCtx.currentTime; [1568, 3136, 4186].forEach((f, i) => { const o = audioCtx.createOscillator(), v = audioCtx.createGain(); o.type = 'sine'; o.frequency.value = f; v.gain.setValueAtTime(0.12 / (i + 1), t); v.gain.exponentialRampToValueAtTime(0.0008, t + 1.1 - i * 0.25); o.connect(v); v.connect(sfxGain); o.start(t); o.stop(t + 1.2); }); } catch (e) {}
+    const z = ortVon(l.ort), w = rtWo(P.plan, jetzt()), auf = netz(l.m).aus.find(o => o.to !== RT.T.ring), oben = !!auf && w.f.m === auf.to; let von = P.a.an ? { m: l.m, x: P.n.x, y: P.n.y } : null;
+    if (!von) { const t = netz(oben ? auf.to : RT.T.ring).aus.find(o => o.to === l.m); if (!t) return; von = { m: l.m, x: t.tx, y: t.ty }; }
+    const L = route(von, z); if (!L || L.some(f => f.m !== l.m)) return; losgehen(P); P.a.nacht = oben; P.a.wt = oben ? -1.5 : -0.5; P.a.ri = 0; P.a.ruf = L; P.a.um = null; }
+const _ia = owInteract; owInteract = function (x, y, bump) {
+    try { const id = !bump && owMap && RT && Object.keys(LADEN).find(k => LADEN[k].m === owMap.id && RT.P[k]); if (id && owTile(owMap, x, y) === 'K') { const P = RT.P[id], z = ORTE[LADEN[id].ort], da = P.a.an && P.n.x === z[1] && P.n.y === z[2] && !P.n.moving;
+        if (!P.a.ruf && !da) { owSay(TX.glocke[0], [{ label: 'RING THE BELL', fn: () => laeuten(id) }, { label: 'LEAVE IT' }]); return; } if (da && Math.abs(x - z[1]) + Math.abs(y - z[2]) <= 4) { owTalk(P.n); return; } } } catch (e) { console.warn('bell', e); }
+    return _ia.apply(this, arguments); };
+
+// ---- waiting in an inn: until morning, noon, evening or night ----
+function warten() { const c = owClock(), W = [['UNTIL NOON', 360], ['UNTIL EVENING', 780], ['UNTIL NIGHT', 960], ['UNTIL MORNING', 0]].sort((a, b) => ((a[1] - c + 1439) % 1440) - ((b[1] - c + 1439) % 1440));
+    owSay(TX.warten[0], W.map(([l, z]) => ({ label: l, fn: () => { owBusy = true; owFade(true); setTimeout(() => { try { const st = owState(); st.clock = z; st.tod = owTodOf(z); st.todT = 0; owTodRefresh(); stellen(); saveGameToSlot(currentSaveSlot); uhrZeigen(); } catch (e) { console.warn('wait', e); } owFade(false); owBusy = false; }, 900); } })).concat([{ label: 'NEVER MIND' }])); }
+const _in = owInn; owInn = function () { const r = _in.apply(this, arguments);
+    try { if (!(typeof COOP !== 'undefined' && COOP.playing) && owMsg && owMsg.choices && owMsg.choices.some(c => c.label === T('REST')) && !owMsg.choices.some(c => c.wart)) owMsg.choices.splice(owMsg.choices.length - 1, 0, { label: T('WAIT A WHILE'), wart: 1, fn: () => setTimeout(warten, 30) }); } catch (e) {} return r; };
+
+// ---- the quest marker finds them where they are ----
+const jetztBei = r => { try { const P = r && r.npc && r.npc._rt; if (!P || !RT) return r; if (P.a.an) return Object.assign({}, r, { map: owMap.id, x: P.n.x, y: P.n.y }); const f = rtWo(planVon(P), owClock()).f; return Object.assign({}, r, { map: f.m, x: f.x, y: f.y }); } catch (e) { return r; } };
+const _qf = owQFind; owQFind = function () { return jetztBei(_qf.apply(this, arguments)); };
+const _qn = owQFindName; owQFindName = function () { return jetztBei(_qn.apply(this, arguments)); };
+
+// ---- the time, in steps of ten minutes, next to the name of the place ----
+function uhrZeigen() { const l = document.getElementById('ow-loc'); if (!l) return; let e = document.getElementById('ow-uhr');
+    if (!e) { const w = document.createElement('div'); w.style.cssText = 'display:flex;gap:6px;align-items:flex-start'; l.parentNode.insertBefore(w, l); w.appendChild(l); e = document.createElement('div'); e.id = 'ow-uhr'; e.className = 'ow-chip'; e.setAttribute('data-noi18n', '1'); e.style.cssText = 'color:#cbd5e1;letter-spacing:.05em;flex:none'; w.appendChild(e); }
+    const t = uhr(Math.floor(owClock() / 10) * 10); if (e.textContent !== t) e.textContent = t; }
+const _hu = owHud; owHud = function () { const r = _hu.apply(this, arguments); try { uhrZeigen(); } catch (e) {} return r; };
+
+// for tests and for the Baukasten: who is where at a minute of the day ('08:00')
+window.bmRoutinen = { wo: t => { bauen(); const c = t === undefined ? owClock() : typeof t === 'string' ? min(t) : t, r = {}; Object.values(RT.P).forEach(P => { if (!dabei(P)) return; const w = rtWo(planVon(P), c); r[P.id] = { karte: w.f.m, x: w.f.x, y: w.f.y, ort: w.da ? w.s.ort : 'unterwegs', tut: w.s.tut || '' }; }); return r; }, rt: () => bauen(), rtWo, planVon, uhr, stellen, ORTE };
+})();
+</script>
 </body>
 </html>
