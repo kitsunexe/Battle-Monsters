@@ -23989,6 +23989,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "24 DEC 2026", "title": "BOSSES WITHOUT A LEGENDARY WEAPON", "items": ["From LV.50 the bosses expected a legendary weapon in your hand. Without one the Knight had no chance at all, and the Berserker and the Hunter hardly any in the arena. Now every class can win without one.", "A legendary weapon is still worth it: with it you win more often."]},
             {"date": "24 DEC 2026", "title": "FAIRER ROADS THROUGH THE RINGS", "items": ["The monsters and mini-bosses of every ring were measured again with every class. Pride and Gluttony are easier now, above all the Gilded Gargoyle and the guardians of Gluttony. The Abyss is harder: it was hardly a danger any more.", "The classes are closer together on the road: whoever struggled in a ring hits harder there now."]},
             {"date": "24 DEC 2026", "title": "ENVY AND THE ABYSS, FAIR FOR EVERY CLASS", "items": ["In the Ring of Envy the Mage, the Knight and the Hunter hit harder now, the Berserker a little less. In the Abyss the Mage, the Hunter and the Tamer are stronger, the Knight and the Berserker a little weaker."]},
+            {"date": "24 DEC 2026", "title": "THE ABYSS, FINE TUNING", "items": ["The Knight had it a little too easy on the roads of the Abyss and hits a bit softer there now. The Tamer hits slightly harder, the Mage slightly softer."]},
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -59198,7 +59199,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 greed: { foe: 1.083, mage: 0.963, paladin: 1.04, gladiator: 0.825, hunter: 1.129, tamer: 1.01 },
                 envy: { foe: 0.99, mage: 0.86, paladin: 1.21, gladiator: 0.885, hunter: 1.045, tamer: 1.1 },
                 sloth: { foe: 1.068, mage: 1.048, paladin: 1.102, gladiator: 0.833, hunter: 1.077, tamer: 0.919 },
-                abyss: { foe: 1.284, mage: 1.03, paladin: 0.81, gladiator: 0.79, hunter: 0.89, tamer: 1.44 }
+                abyss: { foe: 1.284, mage: 1.0, paladin: 0.76, gladiator: 0.79, hunter: 0.89, tamer: 1.47 }
             },
             arenaDmg: { mage: 0.89, paladin: 0.81, gladiator: 0.595, hunter: 0.685, tamer: 0.965 },      // normal fights of the arena
             bossDmgLow: { mage: 0.737, paladin: 1.377, gladiator: 1.544, hunter: 0.799, tamer: 0.949 },    // story bosses below LV.50, where nobody has a legendary weapon yet
