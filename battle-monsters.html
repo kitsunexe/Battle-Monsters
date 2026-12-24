@@ -5387,7 +5387,14 @@ KB.real = (() => {
         // AURORA (12 DEC 2026): fire, frost and lightning at once on every enemy, the lights over the snow of the long winter; only the Ring of Sloth sells it
         spellDetails.aurora = { name: 'Aurora', mpCost: 18, power: 58, type: 'damage', aoe: true, status: { burn: 0.3, drowsy: 0.3, stun: 0.15 } };
 
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        // a larger audio buffer than the browser's default (10 ms): the music is computed live, and a short load peak must not tear the sound (it crackled); phones get more room
+        const AUDIO_TOUCH = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
+        const audioCtx = (() => { const C = window.AudioContext || window.webkitAudioContext; try { return new C({ latencyHint: AUDIO_TOUCH ? 0.08 : 0.04 }); } catch (e) { return new C(); } })();
+        // how far ahead the music is written: loading a map can block the game for up to two seconds, the notes for that time must already be in the queue
+        const MUSIC_AHEAD = 2.5, FIGHT_AHEAD = 1.2;   // (seconds; no maps are loaded in a fight, and the boss music has to react to his phases)
+        const MUSIC_REV_CH = AUDIO_TOUCH ? 1 : 2;   // the reverb is the heaviest part of every tune: mono on phones, half the work
+        // after a longer block the tune goes on where it stopped; before, every missed note was started at the same moment, a loud burst of noise
+        const musicCatchUp = (ctx, next) => next < ctx.currentTime ? ctx.currentTime + 0.06 : next;
         // volume: sound effects and music each have their own level (no on/off switch, 0% is silent)
         const sfxGain = audioCtx.createGain(), musicBus = audioCtx.createGain();
         sfxGain.connect(audioCtx.destination); musicBus.connect(audioCtx.destination);
@@ -17874,7 +17881,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             bus.gain.value = 0.8; comp.threshold.value = -16; comp.ratio.value = 3.5; comp.attack.value = 0.006; comp.release.value = 0.3; bus.connect(comp); comp.connect(dest);
             // a great stone cathedral: a long dark reverb
             const rev = ctx.createConvolver(), revSend = ctx.createGain(), revOut = ctx.createGain();
-            { const len = Math.floor(ctx.sampleRate * 4.2), ir = ctx.createBuffer(2, len, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp += 0.25 * ((R() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - i / len, 2.2); } } rev.buffer = ir; }
+            { const len = Math.floor(ctx.sampleRate * 4.2), ir = ctx.createBuffer(MUSIC_REV_CH, len, ctx.sampleRate); for (let c = 0; c < MUSIC_REV_CH; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp += 0.25 * ((R() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - i / len, 2.2); } } rev.buffer = ir; }
             revSend.gain.value = 1; revOut.gain.value = 0.55; revSend.connect(rev); rev.connect(revOut); revOut.connect(bus);
             const wet = (g, a) => { const sg = ctx.createGain(); sg.gain.value = a; g.connect(sg); sg.connect(revSend); };
             // the organ: drawbar partials that speak slowly and hold
@@ -17927,7 +17934,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 MARI_MEL[bar].forEach(([st, m, len]) => { if (st === i) SO.horns(t, [m - 12, m - 24], len * stepDur0 * 0.95, 1.05 * heat); });   // the hymn on low brass
             }
             return {
-                scheduleTo(limit) { while (nextTime < limit) { if (hush > 0) hush--; else playStep(step, nextTime); nextTime += stepDur0 * (phase === 3 ? 0.74 : (phase === 2 ? 0.9 : 1)); step++; } },   // once he has fallen: much faster, dark and driving
+                scheduleTo(limit) { nextTime = musicCatchUp(ctx, nextTime); while (nextTime < limit) { if (hush > 0) hush--; else playStep(step, nextTime); nextTime += stepDur0 * (phase === 3 ? 0.74 : (phase === 2 ? 0.9 : 1)); step++; } },   // once he has fallen: much faster, dark and driving
                 setPhase(p) { if (p === 2 && phase === 1) { phase = 2; stinger = true; step = Math.ceil(step / 16) * 16 - 6; hush = 6; } else if (p === 3 && phase !== 3) { phase = 3; stinger = true; step = Math.ceil(step / 16) * 16 - 8; hush = 8; try { bus.gain.setTargetAtTime(0.36, ctx.currentTime, 0.4); } catch (e) {} } },   // (the fallen arrangement is much denser: the whole mix comes down so it is not louder, only darker)
                 get phase() { return phase; }, get step() { return step; }
             };
@@ -18079,7 +18086,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             const bus = ctx.createGain(), comp = ctx.createDynamicsCompressor(), warm = ctx.createBiquadFilter();
             bus.gain.value = 0.72; comp.threshold.value = -18; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.25; warm.type = 'lowpass'; warm.frequency.value = 6500; bus.connect(warm); warm.connect(comp); comp.connect(dest);
             const rev = ctx.createConvolver(), revSend = ctx.createGain(), revOut = ctx.createGain();
-            { const len = Math.floor(ctx.sampleRate * 3.6), ir = ctx.createBuffer(2, len, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp += 0.4 * ((R() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - i / len, 2.4); } } rev.buffer = ir; }
+            { const len = Math.floor(ctx.sampleRate * 3.6), ir = ctx.createBuffer(MUSIC_REV_CH, len, ctx.sampleRate); for (let c = 0; c < MUSIC_REV_CH; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp += 0.4 * ((R() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - i / len, 2.4); } } rev.buffer = ir; }
             revSend.gain.value = 1; revOut.gain.value = 0.6; revSend.connect(rev); rev.connect(revOut); revOut.connect(bus);   // a big hall
             const wet = (g, a) => { const s = ctx.createGain(); s.gain.value = a; g.connect(s); s.connect(revSend); };
             const env = (g, t0, a, peak, d) => { g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(Math.max(0.0002, peak), t0 + a); g.gain.exponentialRampToValueAtTime(0.0002, t0 + a + d); };
@@ -18143,7 +18150,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 BOSS_VIO[bar].forEach(([st, m, len]) => { if (st === i) violin(t + 0.006 + jit(8), m, len, heat * vel(0.1)); });
             }
             return {
-                scheduleTo(limit) { while (nextTime < limit) { if (hush > 0) hush--; else if (!(Math.floor(step / 16) % 16 === 15 && step % 16 >= 14 && phase === 2)) playStep(step, nextTime); const bar = Math.floor(step / 16) % 16, i = step % 16; let mul = (phase === 2 ? 0.92 : 1) * (1 + 0.025 * Math.sin(bar * 0.9) + (i >= 12 && (bar === 7 || bar === 15) ? 0.14 : 0) + (i >= 14 && bar % 4 === 3 ? 0.05 : 0)); nextTime += stepDur0 * mul; step++; } },   // slight rubato and a held breath before the phrase ends; faster in phase 2
+                scheduleTo(limit) { nextTime = musicCatchUp(ctx, nextTime); while (nextTime < limit) { if (hush > 0) hush--; else if (!(Math.floor(step / 16) % 16 === 15 && step % 16 >= 14 && phase === 2)) playStep(step, nextTime); const bar = Math.floor(step / 16) % 16, i = step % 16; let mul = (phase === 2 ? 0.92 : 1) * (1 + 0.025 * Math.sin(bar * 0.9) + (i >= 12 && (bar === 7 || bar === 15) ? 0.14 : 0) + (i >= 14 && bar % 4 === 3 ? 0.05 : 0)); nextTime += stepDur0 * mul; step++; } },   // slight rubato and a held breath before the phrase ends; faster in phase 2
                 setPhase(p) { if (p === 2 && phase !== 2) { phase = 2; stinger = true; const nb = Math.ceil(step / 16); step = (nb + ((8 - nb % 16) + 16) % 16) * 16 - 6; hush = 6; } },   // the second movement: a held breath of silence, then the tutti hit on the next bar, in the fiery half of the piece
                 get phase() { return phase; }, get step() { return step; }, counts
             };
@@ -18183,7 +18190,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 bossMusic.gain.connect(musicBus);
                 bossMusic.engine = isLucy ? makeLucyMusic(audioCtx, bossMusic.gain) : (isMari ? makeMariMusic(audioCtx, bossMusic.gain) : makeBossMusic(audioCtx, bossMusic.gain));
                 bossMusic.on = true;
-                bossMusic.timer = setInterval(() => { try { const b = (typeof enemyGroup !== 'undefined' && enemyGroup) ? enemyGroup.find(e => e && e.isBoss) : null; if (b && b.phase2 && bossMusic.engine.setPhase) bossMusic.engine.setPhase(3); else if (b && b.hp > 0 && b.hp <= b.maxHp * 0.5 && bossMusic.engine.setPhase) bossMusic.engine.setPhase(2); bossMusic.engine.scheduleTo(audioCtx.currentTime + 0.3); } catch (e) {} }, 60);   // under half HP the boss music turns into its second phase
+                bossMusic.timer = setInterval(() => { try { const b = (typeof enemyGroup !== 'undefined' && enemyGroup) ? enemyGroup.find(e => e && e.isBoss) : null; if (b && b.phase2 && bossMusic.engine.setPhase) bossMusic.engine.setPhase(3); else if (b && b.hp > 0 && b.hp <= b.maxHp * 0.5 && bossMusic.engine.setPhase) bossMusic.engine.setPhase(2); bossMusic.engine.scheduleTo(audioCtx.currentTime + FIGHT_AHEAD); } catch (e) {} }, 60);   // under half HP the boss music turns into its second phase
             } catch (e) { bossMusic.on = false; }
         }
         function stopBossMusic(immediate) {
@@ -18248,7 +18255,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             bus.connect(comp); comp.connect(dest);
             // generous hall — harp needs space to sing
             const rev = ctx.createConvolver(), revSend = ctx.createGain(), revOut = ctx.createGain();
-            { const len = Math.floor(ctx.sampleRate * 3.2), ir = ctx.createBuffer(2, len, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp += 0.35 * ((R() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - i / len, 2.5); } } rev.buffer = ir; }
+            { const len = Math.floor(ctx.sampleRate * 3.2), ir = ctx.createBuffer(MUSIC_REV_CH, len, ctx.sampleRate); for (let c = 0; c < MUSIC_REV_CH; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp += 0.35 * ((R() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - i / len, 2.5); } } rev.buffer = ir; }
             revSend.gain.value = 1; revOut.gain.value = 0.5; revSend.connect(rev); rev.connect(revOut); revOut.connect(bus);
             const wet = (g, a) => { const sg = ctx.createGain(); sg.gain.value = a; g.connect(sg); sg.connect(revSend); };
             // ---- HARP: physically modelled plucked string ----
@@ -18425,7 +18432,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     if ((P2 && len >= 2) || (bar >= 8 && len >= 6)) { let sm = m; while (sm > 81) sm -= 12; while (sm < 67) sm += 12; SO.soprano(t + 0.02, sm, len * stepDur0 * 0.98, P2 ? 1 : 0.6); } } });   // the soprano: only the long notes at first, the whole tune in phase 2
             }
             return {
-                scheduleTo(limit) { while (nextTime < limit) { if (hush > 0) hush--; else playStep(step, nextTime); nextTime += stepDur0 * (phase === 2 ? 0.93 : 1); step++; } },
+                scheduleTo(limit) { nextTime = musicCatchUp(ctx, nextTime); while (nextTime < limit) { if (hush > 0) hush--; else playStep(step, nextTime); nextTime += stepDur0 * (phase === 2 ? 0.93 : 1); step++; } },
                 setPhase(p) { if (p === 2 && phase !== 2) { phase = 2; stinger = true; const nb = Math.ceil(step / 16); step = (nb + ((8 - nb % 16) + 16) % 16) * 16 - 6; hush = 6; } },   // into the second half of the piece: a breath of silence, then the hit
                 get phase() { return phase; }, get step() { return step; }
             };
@@ -18474,7 +18481,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             bus.gain.value = 0.42; comp.threshold.value = -20; comp.ratio.value = 3.5; comp.attack.value = 0.008; comp.release.value = 0.22;
             warm.type = 'lowpass'; warm.frequency.value = 5500; warm.Q.value = 0.5; bus.connect(warm); warm.connect(comp); comp.connect(dest);
             const rev = ctx.createConvolver(), revSend = ctx.createGain(), revOut = ctx.createGain();
-            { const len = Math.floor(ctx.sampleRate * 2.7), ir = ctx.createBuffer(2, len, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp += 0.4 * ((R() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - i / len, 2.6); } } rev.buffer = ir; }
+            { const len = Math.floor(ctx.sampleRate * 2.7), ir = ctx.createBuffer(MUSIC_REV_CH, len, ctx.sampleRate); for (let c = 0; c < MUSIC_REV_CH; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp += 0.4 * ((R() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - i / len, 2.6); } } rev.buffer = ir; }
             revSend.gain.value = 1; revOut.gain.value = 0.5; revSend.connect(rev); rev.connect(revOut); revOut.connect(bus);
             const dly = ctx.createDelay(1.5), fb = ctx.createGain(), dlyF = ctx.createBiquadFilter(), send = ctx.createGain();
             dly.delayTime.value = 60 / AM_BPM * 0.75; fb.gain.value = 0.3; dlyF.type = 'lowpass'; dlyF.frequency.value = 2600; send.gain.value = 0.35;
@@ -18571,7 +18578,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 const leadOn = bar >= 2 && mode !== 'break';
                 if (leadOn) AM_MEL[bb].forEach(([st, m0, len]) => { if (st === i) { const m = m0 - 12, tt = t + jit(4); brass(tt, m, len, vel(0.1)); if (final || pass === 1 && bb >= 8) brass(tt + 0.012, m - 5, len, 0.35); if (pass === 1 && bb < 8) brass(tt + 0.01, m + ({ 2: 3, 4: 3, 5: 4, 7: 3, 9: 3, 10: 4, 0: 4, 1: 3 }[m % 12] || 3), len, 0.5); } });   // second round: a harmony a third above
             }
-            return { scheduleTo(limit) { while (nextTime < limit) { playStep(step, nextTime); nextTime += stepDur; step++; } }, get step() { return step; }, counts };
+            return { scheduleTo(limit) { nextTime = musicCatchUp(ctx, nextTime); while (nextTime < limit) { playStep(step, nextTime); nextTime += stepDur; step++; } }, get step() { return step; }, counts };
         }
 
         // a bowed solo violin used by the menu and creator themes (body resonances, vibrato that grows in, bow noise, slides between close notes)
@@ -18592,7 +18599,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         }
         function makeHall(ctx, secs, wetLevel, bus) {   // a generated reverb; returns the send function
             const R = Math.random, rev = ctx.createConvolver(), revSend = ctx.createGain(), revOut = ctx.createGain();
-            { const len = Math.floor(ctx.sampleRate * secs), ir = ctx.createBuffer(2, len, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp += 0.35 * ((R() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - i / len, 2.2); } } rev.buffer = ir; }
+            { const len = Math.floor(ctx.sampleRate * secs), ir = ctx.createBuffer(MUSIC_REV_CH, len, ctx.sampleRate); for (let c = 0; c < MUSIC_REV_CH; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp += 0.35 * ((R() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - i / len, 2.2); } } rev.buffer = ir; }
             revSend.gain.value = 1; revOut.gain.value = wetLevel; revSend.connect(rev); rev.connect(revOut); revOut.connect(bus);
             return (g, a) => { const s = ctx.createGain(); s.gain.value = a; g.connect(s); s.connect(revSend); };
         }
@@ -18640,7 +18647,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 if (i === 0 && bar % 8 === 0) SO.bell(t + 0.03, ch[0] + 24, 0.45);   // a far church bell at the start of each part
                 MENU_VIO[bar].forEach(([st, m, len]) => { if (st === i) { violin(t + 0.012 + jit(14), m, len, 0.85 + R() * 0.3); if (sec === 'A2' && len >= 4) violin(t + 0.03 + jit(14), third(m), len, 0.5); } });   // the return brings a second voice
             }
-            return { scheduleTo(limit) { while (nextTime < limit) { playStep(step, nextTime); const bar = Math.floor(step / 16) % 24, i = step % 16; nextTime += stepDur * (1 + 0.03 * Math.sin(bar * 1.1) + (i >= 13 && bar % 8 === 7 ? 0.1 : 0)); step++; } }, get step() { return step; }, counts };
+            return { scheduleTo(limit) { nextTime = musicCatchUp(ctx, nextTime); while (nextTime < limit) { playStep(step, nextTime); const bar = Math.floor(step / 16) % 24, i = step % 16; nextTime += stepDur * (1 + 0.03 * Math.sin(bar * 1.1) + (i >= 13 && bar % 8 === 7 ? 0.1 : 0)); step++; } }, get step() { return step; }, counts };
         }
 
         // ===== CHARACTER CREATOR THEME: a hopeful, curious violin in D major (84 BPM), built from the menu motif A - D - F# =====
@@ -18682,7 +18689,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 if (i === 0 && bar % 4 === 0 && (B || bar === 4)) SO.choir(t, ch[1].map(m => m + 12), stepDur * 64, B ? 0.7 : 0.45, 'oh');   // a warm choir, like the quiet halls between the battles
                 CRE_VIO[bar].forEach(([st, m, len]) => { if (st === i) violin(t + 0.01 + jit(10), m, len, 0.9 + R() * 0.25); });
             }
-            return { scheduleTo(limit) { while (nextTime < limit) { playStep(step, nextTime); const bar = Math.floor(step / 16) % 16, i = step % 16; nextTime += stepDur * (1 + 0.02 * Math.sin(bar * 0.9) + (i >= 14 && bar % 8 === 7 ? 0.06 : 0)); step++; } }, get step() { return step; }, counts };
+            return { scheduleTo(limit) { nextTime = musicCatchUp(ctx, nextTime); while (nextTime < limit) { playStep(step, nextTime); const bar = Math.floor(step / 16) % 16, i = step % 16; nextTime += stepDur * (1 + 0.02 * Math.sin(bar * 0.9) + (i >= 14 && bar % 8 === 7 ? 0.06 : 0)); step++; } }, get step() { return step; }, counts };
         }
         // ===== the SNAKE cabinet's own tune: an original 8-bit loop (two pulse channels, a triangle bass, a noise drum), A minor, 16 bars =====
         // A: a bouncy theme over Am F G Em | Am F G E;  B: a staccato climb over F G Am Am | F G C E. It speeds up with the snake.
@@ -18742,7 +18749,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 if (bar === 15 && i >= 12) hit(t, 2400 + i * 100, 0.07, 0.1);   // a little fill back to the top
             }
             return {
-                scheduleTo(limit) { while (nextTime < limit) { const d = sd(); playStep(step, nextTime, d); nextTime += d; step++; } },
+                scheduleTo(limit) { nextTime = musicCatchUp(ctx, nextTime); while (nextTime < limit) { const d = sd(); playStep(step, nextTime, d); nextTime += d; step++; } },
                 jingle(kind) {   // game over: a falling chromatic sigh; a new record: a short fanfare
                     const t = Math.max(ctx.currentTime + 0.05, nextTime), d = 0.11;
                     const notes = kind === 'record' ? [[72, 1], [76, 1], [79, 1], [84, 2], [79, 1], [84, 5]] : [[76, 2], [75, 2], [74, 2], [73, 2], [69, 6]];
@@ -18763,7 +18770,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 snakeMusic.master.connect(musicBus);
                 snakeMusic.engine = makeSnakeMusic(audioCtx, snakeMusic.master, () => snake ? snake.speed : 150);
                 snakeMusic.on = true;
-                snakeMusic.timer = setInterval(() => { try { snakeMusic.engine.scheduleTo(audioCtx.currentTime + 0.25); } catch (e) {} }, 50);
+                snakeMusic.timer = setInterval(() => { try { snakeMusic.engine.scheduleTo(audioCtx.currentTime + FIGHT_AHEAD); } catch (e) {} }, 50);
             } catch (e) { snakeMusic.on = false; }
         }
         function stopSnakeMusic(jingle) {   // stops the loop; with 'over' or 'record' it plays that jingle first
@@ -18793,7 +18800,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 menuMusic.master.connect(musicBus);
                 menuMusic.engine = makeMenuMusic(audioCtx, menuMusic.master);
                 menuMusic.on = true;
-                menuMusic.timer = setInterval(() => { try { menuMusic.engine.scheduleTo(audioCtx.currentTime + 0.3); } catch (e) {} }, 60);
+                menuMusic.timer = setInterval(() => { try { menuMusic.engine.scheduleTo(audioCtx.currentTime + MUSIC_AHEAD); } catch (e) {} }, 60);
             } catch (e) { menuMusic.on = false; }
         }
         function stopMenuMusic(immediate) {
@@ -18838,8 +18845,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             const wet = makeHall(ctx, S.hall || 2.2, S.wet || 0.35, bus), SO = makeSouls(ctx, bus, wet, noiseBuf, S.souls || 0.55);
             const P50 = snkPulse(ctx, 0.5), P25 = snkPulse(ctx, 0.25), P12 = snkPulse(ctx, 0.125);
             const env = (g, t, a, pk, len, rel) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(pk, t + a); g.gain.setValueAtTime(pk, t + Math.max(a, len * 0.7)); g.gain.linearRampToValueAtTime(0.0001, t + len + (rel || 0.08)); };
-            const osc = (t, f, type, stop, wave) => { const o = ctx.createOscillator(); if (wave) o.setPeriodicWave(wave); else o.type = type; o.frequency.value = f; o.start(t); o.stop(stop); return o; };
-            const vib = (o, t, f, depth, rate, delay) => { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = rate || 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * depth, t + (delay || 0.2)); l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + 8); };
+            const osc = (t, f, type, stop, wave) => { const o = ctx.createOscillator(); if (wave) o.setPeriodicWave(wave); else o.type = type; o.frequency.value = f; o.start(t); o.stop(stop); o._end = stop; return o; };
+            const vib = (o, t, f, depth, rate, delay) => { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = rate || 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * depth, t + (delay || 0.2)); l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(o._end || t + 8); };
             const send = (g, w) => { g.connect(bus); if (w) wet(g, w); };
             // ---- the voices that carry a melody ----
             const V = {
@@ -18918,7 +18925,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 bassStep(B, i, t, ch, nch); accStep(B, i, t, ch, loop); drumStep(B, i, t, loop);
                 if (S.extra) S.extra(K, B, i, t, ch, nch, loop, pmHot, s0);
             }
-            return { scheduleTo(limit) { while (nextTime < limit) { playStep(step, nextTime); nextTime += sd; step++; } }, setHot(h) { pmHot = !!h; }, get step() { return step; } };
+            return { scheduleTo(limit) { nextTime = musicCatchUp(ctx, nextTime); while (nextTime < limit) { playStep(step, nextTime); nextTime += sd; step++; } }, setHot(h) { pmHot = !!h; }, get step() { return step; } };
         }
         const PLACE_SONGS = {
             // THE BATTLES OF THE RING OF PRIDE, one for every dungeon (all original)
@@ -19110,7 +19117,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 if (audioCtx.state === 'suspended') audioCtx.resume();
                 const m = audioCtx.createGain(); m.gain.setValueAtTime(0.0001, audioCtx.currentTime); m.gain.linearRampToValueAtTime(0.5, audioCtx.currentTime + 1.8); m.connect(musicBus);
                 placeMusic.master = m; placeMusic.engine = makePlaceMusic(audioCtx, m, PLACE_SONGS[key] || PLACE_SONGS.village); placeMusic.key = key; placeMusic.on = true;
-                placeMusic.timer = setInterval(() => { try { placeMusic.engine.scheduleTo(audioCtx.currentTime + 0.3); } catch (e) {} }, 60);
+                placeMusic.timer = setInterval(() => { try { placeMusic.engine.scheduleTo(audioCtx.currentTime + MUSIC_AHEAD); } catch (e) {} }, 60);
             } catch (e) { placeMusic.on = false; placeMusic.key = null; }
         }
         function stopPlaceMusic(immediate) {
@@ -19130,7 +19137,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 creatorMusic.master.connect(musicBus);
                 creatorMusic.engine = makeCreatorMusic(audioCtx, creatorMusic.master);
                 creatorMusic.on = true;
-                creatorMusic.timer = setInterval(() => { try { creatorMusic.engine.scheduleTo(audioCtx.currentTime + 0.3); } catch (e) {} }, 60);
+                creatorMusic.timer = setInterval(() => { try { creatorMusic.engine.scheduleTo(audioCtx.currentTime + MUSIC_AHEAD); } catch (e) {} }, 60);
             } catch (e) { creatorMusic.on = false; }
         }
         function stopCreatorMusic(immediate) { stopPlaceMusic(immediate); stopCreatorOnly(immediate); }
@@ -19160,7 +19167,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 arenaMusic.master.connect(musicBus);
                 { const bs = (typeof enemyGroup !== 'undefined' && enemyGroup.some(e => e && e.bossId === 'godwyn')) ? 'bt_godwyn' : owBattleSong(); arenaMusic.engine = bs ? makePlaceMusic(audioCtx, arenaMusic.master, PLACE_SONGS[bs]) : makeArenaMusic(audioCtx, arenaMusic.master); }   // (a dungeon with its own battle music)
                 arenaMusic.on = true;
-                arenaMusic.timer = setInterval(() => { try { arenaMusic.engine.scheduleTo(audioCtx.currentTime + 0.3); } catch (e) {} }, 60);
+                arenaMusic.timer = setInterval(() => { try { arenaMusic.engine.scheduleTo(audioCtx.currentTime + FIGHT_AHEAD); } catch (e) {} }, 60);
             } catch (e) { arenaMusic.on = false; }
         }
         function stopArenaMusic(immediate) {
@@ -19170,7 +19177,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             try {
                 const now = audioCtx.currentTime, fade = immediate ? 0.05 : 1.6;
                 g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), now); g.gain.linearRampToValueAtTime(0.0001, now + fade);
-                setTimeout(() => { try { g.disconnect(); } catch (e) {} }, (fade + 1.8) * 1000);   // lets the echo tail die away
+                setTimeout(() => { try { g.disconnect(); } catch (e) {} }, (fade + 3) * 1000);   // lets the echo tail die away
             } catch (e) {}
         }
         function setMusicEnabled(on, save = true) {
@@ -48620,7 +48627,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 if (audioCtx.state === 'suspended') audioCtx.resume();
                 bossMusic.gain = audioCtx.createGain(); bossMusic.gain.gain.setValueAtTime(0.0001, audioCtx.currentTime); bossMusic.gain.gain.linearRampToValueAtTime(0.8, audioCtx.currentTime + 1.2); bossMusic.gain.connect(musicBus);
                 bossMusic.id = bossId; bossMusic.engine = makeRulerMusic(audioCtx, bossMusic.gain, bossId); bossMusic.on = true;
-                bossMusic.timer = setInterval(() => { try { const b = (typeof enemyGroup !== 'undefined' && enemyGroup) ? enemyGroup.find(e => e && e.isBoss) : null; if (b) { bossMusic.engine.setStage(b.act || b.stage || 1); bossMusic.engine.setHot(b.hp > 0 && b.hp <= b.maxHp * 0.5); } bossMusic.engine.scheduleTo(audioCtx.currentTime + 0.3); } catch (e) {} }, 60);
+                bossMusic.timer = setInterval(() => { try { const b = (typeof enemyGroup !== 'undefined' && enemyGroup) ? enemyGroup.find(e => e && e.isBoss) : null; if (b) { bossMusic.engine.setStage(b.act || b.stage || 1); bossMusic.engine.setHot(b.hp > 0 && b.hp <= b.maxHp * 0.5); } bossMusic.engine.scheduleTo(audioCtx.currentTime + FIGHT_AHEAD); } catch (e) {} }, 60);
             } catch (e) { bossMusic.on = false; }
         };
 
