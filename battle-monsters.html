@@ -23991,6 +23991,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "24 DEC 2026", "title": "ENVY AND THE ABYSS, FAIR FOR EVERY CLASS", "items": ["In the Ring of Envy the Mage, the Knight and the Hunter hit harder now, the Berserker a little less. In the Abyss the Mage, the Hunter and the Tamer are stronger, the Knight and the Berserker a little weaker."]},
             {"date": "24 DEC 2026", "title": "THE ABYSS, FINE TUNING", "items": ["The Knight had it a little too easy on the roads of the Abyss and hits a bit softer there now. The Tamer hits slightly harder, the Mage slightly softer."]},
             {"date": "24 DEC 2026", "title": "NO CLASS LEFT BEHIND ON THE ROAD", "items": ["Six pairings of class and ring stood out and were set right: the Knight is stronger in Lust and Greed, the Berserker in Wrath and Greed, the Hunter in Gluttony. In Sloth the Hunter is a little weaker."]},
+            {"date": "24 DEC 2026", "title": "BOSSES: THE LAST OUTLIERS", "items": ["The Mage always won against Beelzebub and Asmodi. His spells hit those two softer now, so he has to fight for it.", "Mephisto is a little easier for every class, most of all for the Mage. Godwyn is easier for the Hunter and harder for the Tamer. Small corrections for the Knight against Osric and Brutus and for the Berserker and the Tamer against Asmodi."]},
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -59211,21 +59212,21 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             // some bosses suit a class much better than another: this evens it out (above 1: the class is stronger against this boss)
             classVsBoss: {
                 lucy: { mage: 1.1, paladin: 1.374, gladiator: 0.609, hunter: 1.195, tamer: 0.962 },
-                godwyn: { mage: 0.849, paladin: 1.057, gladiator: 0.82, hunter: 1.213, tamer: 0.782 },
+                godwyn: { mage: 0.849, paladin: 1.057, gladiator: 0.82, hunter: 1.3, tamer: 0.62 },
                 kamarkos: { mage: 1.027, paladin: 1.046, gladiator: 0.974, hunter: 1.038, tamer: 0.957 },
-                brutus: { mage: 0.724, paladin: 0.951, gladiator: 1.172, hunter: 0.884, tamer: 1.063 },
+                brutus: { mage: 0.724, paladin: 1.04, gladiator: 1.172, hunter: 0.884, tamer: 1.063 },
                 diabolus: { mage: 1.57, paladin: 0.941, gladiator: 1.235, hunter: 0.806, tamer: 0.962 },
                 behemoth: { mage: 1.087, paladin: 1.101, gladiator: 0.944, hunter: 1.028, tamer: 1.134 },
                 marishasu: { mage: 0.895, paladin: 0.984, gladiator: 0.941, hunter: 1, tamer: 1.066 },
                 fynn: { mage: 1.029, paladin: 1.066, gladiator: 0.799, hunter: 0.739, tamer: 1.25 },
                 leviathan: { mage: 1.059, paladin: 1.26, gladiator: 1.089, hunter: 0.968, tamer: 1.044 },
-                asmodi: { mage: 0.75, paladin: 0.975, gladiator: 1.048, hunter: 1.061, tamer: 1.217 },
-                osric: { mage: 0.85, paladin: 1.014, gladiator: 1.019, hunter: 0.94, tamer: 0.982 },
+                asmodi: { mage: 0.63, paladin: 0.975, gladiator: 1.0, hunter: 1.061, tamer: 1.13 },
+                osric: { mage: 0.85, paladin: 0.995, gladiator: 1.019, hunter: 0.94, tamer: 0.982 },
                 belial: { mage: 0.968, paladin: 0.981, gladiator: 1.112, hunter: 1.083, tamer: 1.105 },
                 murdoc: { mage: 0.735, paladin: 0.877, gladiator: 1.019, hunter: 1.037, tamer: 1.042 },
                 william: { mage: 0.999, paladin: 0.916, gladiator: 0.771, hunter: 0.874, tamer: 1.05 },
-                mephisto: { mage: 1.718, paladin: 0.783, gladiator: 1.018, hunter: 0.996, tamer: 0.808 },
-                beelzebub: { mage: 0.7, paladin: 1.286, gladiator: 0.996, hunter: 0.982, tamer: 1.038 },
+                mephisto: { mage: 1.9, paladin: 0.83, gladiator: 1.045, hunter: 1.02, tamer: 0.83 },
+                beelzebub: { mage: 0.36, paladin: 1.286, gladiator: 0.965, hunter: 0.982, tamer: 1.038 },
                 astaroth: { mage: 2.4, paladin: 1.13, gladiator: 1.052, hunter: 0.719, tamer: 0.675 },
                 baal: { mage: 1.091, paladin: 0.937, gladiator: 1.079, hunter: 1.02, tamer: 1.096 },
                 samael: { mage: 1.141, paladin: 0.923, gladiator: 1.11, hunter: 0.739, tamer: 0.801 }
