@@ -23992,6 +23992,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "24 DEC 2026", "title": "THE ABYSS, FINE TUNING", "items": ["The Knight had it a little too easy on the roads of the Abyss and hits a bit softer there now. The Tamer hits slightly harder, the Mage slightly softer."]},
             {"date": "24 DEC 2026", "title": "NO CLASS LEFT BEHIND ON THE ROAD", "items": ["Six pairings of class and ring stood out and were set right: the Knight is stronger in Lust and Greed, the Berserker in Wrath and Greed, the Hunter in Gluttony. In Sloth the Hunter is a little weaker."]},
             {"date": "24 DEC 2026", "title": "BOSSES: THE LAST OUTLIERS", "items": ["The Mage always won against Beelzebub and Asmodi. His spells hit those two softer now, so he has to fight for it.", "Mephisto is a little easier for every class, most of all for the Mage. Godwyn is easier for the Hunter and harder for the Tamer. Small corrections for the Knight against Osric and Brutus and for the Berserker and the Tamer against Asmodi."]},
+            {"date": "24 DEC 2026", "title": "ARENA FOR LOW LEVELS, RINGS THAT KEEP UP", "items": ["Normal arena fights were far too hard for the Knight and the Hunter below LV.50. Every class was set anew there, and also for the high levels.", "Most rings got too easy once you had gained a few levels in them. From Wrath on their monsters now grow a little with you. Around LV.24 to 29, before the new gear, Gluttony and the arena are gentler."]},
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -59195,15 +59196,19 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             // the roads of the story, ring by ring: foe = attack and HP of the monsters and mini-bosses there, the rest = how much stronger a class is there
             road: {
                 pride: { foe: 0.951, mage: 0.975, paladin: 0.917, gladiator: 1.074, hunter: 1.067, tamer: 1.014 },
-                wrath: { foe: 0.988, mage: 1.063, paladin: 0.98, gladiator: 1.268, hunter: 0.907, tamer: 0.862 },
+                wrath: { foe: 0.988, lv: [[13, 1], [16, 1.17]], mage: 1.063, paladin: 0.98, gladiator: 1.268, hunter: 0.907, tamer: 0.862 },
                 lust: { foe: 1.091, mage: 1.187, paladin: 0.987, gladiator: 0.941, hunter: 1.027, tamer: 0.912 },
-                gluttony: { foe: 0.89, mage: 0.921, paladin: 1.003, gladiator: 1.05, hunter: 1.288, tamer: 0.963 },
-                greed: { foe: 1.083, mage: 0.963, paladin: 1.101, gladiator: 0.898, hunter: 1.129, tamer: 1.01 },
-                envy: { foe: 0.99, mage: 0.86, paladin: 1.21, gladiator: 0.885, hunter: 1.045, tamer: 1.1 },
-                sloth: { foe: 1.068, mage: 1.048, paladin: 1.102, gladiator: 0.833, hunter: 1.005, tamer: 0.919 },
-                abyss: { foe: 1.284, mage: 1.0, paladin: 0.76, gladiator: 0.79, hunter: 0.89, tamer: 1.47 }
+                gluttony: { foe: 0.89, lv: [[24, 0.94], [27, 0.98], [29, 1.03], [30, 1.28]], mage: 0.921, paladin: 1.003, gladiator: 1.05, hunter: 1.288, tamer: 0.963 },
+                greed: { foe: 1.083, lv: [[32, 1], [35, 1.05]], mage: 0.963, paladin: 1.101, gladiator: 0.898, hunter: 1.129, tamer: 1.01 },
+                envy: { foe: 0.99, lv: [[37, 1], [40, 1.14]], mage: 0.86, paladin: 1.21, gladiator: 0.885, hunter: 1.045, tamer: 1.1 },
+                sloth: { foe: 1.068, lv: [[42, 1], [46, 1.05]], mage: 1.048, paladin: 1.102, gladiator: 0.833, hunter: 1.005, tamer: 0.919 },
+                abyss: { foe: 1.284, lv: [[54, 1], [58, 1.08], [62, 1.2]], mage: 1.0, paladin: 0.76, gladiator: 0.79, hunter: 0.89, tamer: 1.47 }
             },
-            arenaDmg: { mage: 0.89, paladin: 0.81, gladiator: 0.595, hunter: 0.685, tamer: 0.965 },      // normal fights of the arena
+            // normal fights of the arena: up to LV.42, LV.55 to 80, from LV.120, blended in between
+            arenaLv: [[15, 1], [20, 0.95], [25, 0.88], [26, 0.9], [30, 1]],   // [level, strength of the arena monsters]: just before the new gear of LV.30 they are weaker
+            arenaDmgLow: { mage: 0.76, paladin: 1.13, gladiator: 0.75, hunter: 1.08, tamer: 0.93 },
+            arenaDmg: { mage: 0.9, paladin: 0.71, gladiator: 0.52, hunter: 0.8, tamer: 1.12 },
+            arenaDmgHigh: { mage: 0.95, paladin: 0.53, gladiator: 0.59, hunter: 0.67, tamer: 0.96 },
             bossDmgLow: { mage: 0.737, paladin: 1.377, gladiator: 1.544, hunter: 0.799, tamer: 0.949 },    // story bosses below LV.50, where nobody has a legendary weapon yet
             lordDmg: { mage: 0.55, paladin: 0.716, gladiator: 1.14, hunter: 1.032, tamer: 1.384 },       // story bosses and lords from LV.50
             arenaBoss60: { mage: 1.071, paladin: 0.939, gladiator: 1.075, hunter: 0.921, tamer: 1.488 },   // arena bosses up to LV.60 ...
@@ -59245,7 +59250,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function balNextAct(b) { const F = b && b._balF; if (!F) return; b.atk0 = Math.round(b.atk0 * F[0]); b.mhp0 = Math.round(b.mhp0 * F[1]); }   // the strength of a boss holds in every act, not only in the first
         function balFoes(kind) { try { if (!battleInProgress || !Array.isArray(enemyGroup)) return; enemyGroup.forEach(e => { if (!e || e._bal || e.isAlly || e.isCompanion) return; e._bal = 1;
             let k = kind; if (kind === 'story' || kind === 'arenaBoss') k = e.isBoss ? (e.hf ? (kind === 'story' ? 'lord' : 'arenaBoss') : (kind === 'story' ? 'boss' : 'arenaBoss')) : null;
-            if (!k) return; const A0 = (e.isBoss && BAL.bossAdj[e.bossId]) || [1, 1], A1 = (k === 'arenaBoss' && BAL.bossAdjArena[e.bossId]) || [1, 1], A2 = k === 'arenaBoss' && (playerMonster.level | 0) < 50 && BAL.bossAdjArenaLow[e.bossId], a2 = A2 ? A2[0] + (A2[1] - A2[0]) * Math.max(0, Math.min(1, (playerMonster.level - 30) / 20)) : 1, A = [A0[0] * A1[0] * a2, A0[1] * A1[1] * a2]; const F = BAL.foe[k], up = Math.max(0, (e.level || 1) - 40); let hp = (F.hp + (F.hpLv || 0) * up) * A[1], atkF = (F.atk + (F.atkLv || 0) * up) * A[0]; if (k === 'boss' && BAL.bossHp[e.bossId]) hp *= BAL.bossHp[e.bossId]; if (k === 'normal' || k === 'mini') { const r = balRoad().foe || 1; hp *= r; atkF *= r; }
+            if (!k) return; const A0 = (e.isBoss && BAL.bossAdj[e.bossId]) || [1, 1], A1 = (k === 'arenaBoss' && BAL.bossAdjArena[e.bossId]) || [1, 1], A2 = k === 'arenaBoss' && (playerMonster.level | 0) < 50 && BAL.bossAdjArenaLow[e.bossId], a2 = A2 ? A2[0] + (A2[1] - A2[0]) * Math.max(0, Math.min(1, (playerMonster.level - 30) / 20)) : 1, A = [A0[0] * A1[0] * a2, A0[1] * A1[1] * a2]; const F = BAL.foe[k], up = Math.max(0, (e.level || 1) - 40); let hp = (F.hp + (F.hpLv || 0) * up) * A[1], atkF = (F.atk + (F.atkLv || 0) * up) * A[0]; if (k === 'boss' && BAL.bossHp[e.bossId]) hp *= BAL.bossHp[e.bossId]; if (k === 'arena') { const r = balLv(BAL.arenaLv); hp *= r; atkF *= r; } if (k === 'normal' || k === 'mini') { const r = (balRoad().foe || 1) * balRoadLv(); hp *= r; atkF *= r; }
             e._balF = [atkF, hp];   // (kept for the bosses that get new values with every act)
             if (typeof e.atk === 'number') { e.atk = Math.round(e.atk * atkF); if (typeof e.atk0 === 'number') e.atk0 = Math.round(e.atk0 * atkF); }
             if (typeof e.maxHp === 'number' && hp !== 1) { const f = e.hp / Math.max(1, e.maxHp); e.maxHp = Math.round(e.maxHp * hp); e.hp = Math.round(e.maxHp * f); } }); updateBattleUI(); } catch (e) {} }
@@ -59256,8 +59261,10 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         { const _gea = getEffectiveAtk; getEffectiveAtk = function () { const v = _gea.apply(this, arguments); if (!playerMonster || playerMonster.classId !== 'tamer' || (playerMonster.level | 0) < 50) return v; const T = BAL.tamerAtkFrom50; return Math.round(v * (T[0] + T[1] * ((playerMonster.level | 0) - 50))); }; }
         // the factor of a class in the fight at hand: its blows are multiplied by it, the blows it takes are divided by it
         function balRoad() { try { return (BAL._kind === 'normal' || BAL._kind === 'mini') && owMap ? BAL.road[owRingOf(owMap.id)] || {} : {}; } catch (e) { return {}; } }   // the ring whose road the hero walks
+        function balRoadLv() { return balLv(balRoad().lv); }
+        function balLv(p) { const L = playerMonster.level | 0; if (!p) return 1; if (L <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (L <= p[i][0]) { const a = p[i - 1], b = p[i]; return a[1] + (b[1] - a[1]) * (L - a[0]) / (b[0] - a[0]); } return p[p.length - 1][1]; }   // a hero who has grown in the ring meets stronger monsters: [level, factor], blended in between
         function balClassF() { try { if (!battleInProgress || !playerMonster) return 1; const c = playerMonster.classId, L = playerMonster.level | 0, k = BAL._kind; let f;
-            if (k === 'arena') f = BAL.arenaDmg[c]; else if (k === 'story') f = (L < 50 ? BAL.bossDmgLow : BAL.lordDmg)[c]; else if (k === 'arenaBoss' && L < 50) f = BAL.arenaBossLow[c]; else if (k === 'arenaBoss') { const t = Math.max(0, Math.min(1, (L - 60) / 60)); f = BAL.arenaBoss60[c] * (1 - t) + BAL.arenaBoss120[c] * t; } else f = BAL.normalDmg[c] * (balRoad()[c] || 1);
+            if (k === 'arena') { const t = Math.max(0, Math.min(1, (L - 42) / 13)), u = Math.max(0, Math.min(1, (L - 80) / 40)); f = BAL.arenaDmgLow[c] * (1 - t) + BAL.arenaDmg[c] * (t - u) + BAL.arenaDmgHigh[c] * u; } else if (k === 'story') f = (L < 50 ? BAL.bossDmgLow : BAL.lordDmg)[c]; else if (k === 'arenaBoss' && L < 50) f = BAL.arenaBossLow[c]; else if (k === 'arenaBoss') { const t = Math.max(0, Math.min(1, (L - 60) / 60)); f = BAL.arenaBoss60[c] * (1 - t) + BAL.arenaBoss120[c] * t; } else f = BAL.normalDmg[c] * (balRoad()[c] || 1);
             if (k !== 'arena') { const b = enemyGroup.find(e => e && e.isBoss), W = b && BAL.classVsBoss[b.bossId]; if (W && W[c]) f *= W[c]; if (b) f *= balNoLegendF(c, k, L, b.bossId); } else f *= balNoLegendF(c, k, L, '');
             return f > 0 ? f : 1; } catch (e) { return 1; } }
         function balNoLegendF(c, k, L, id) {   // the Knight has two legendary pieces, sword and shield: one of them alone counts half
