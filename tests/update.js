@@ -1,4 +1,4 @@
-// node test-update.js <battle-monsters.html>   Prueft die Spieldatei und die Update-Suche gegen einen kleinen Testserver.
+// node tests/update.js <battle-monsters.html>   Prueft die Spieldatei und die Update-Suche gegen einen kleinen Testserver.
 const assert = require('assert'), fs = require('fs'), http = require('http'), os = require('os'), path = require('path');
 const game = fs.readFileSync(process.argv[2]);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bm-')), gameFile = path.join(dir, 'spiel.html'), stateFile = path.join(dir, 'update.json');
@@ -9,7 +9,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { etag }); res.end(body);
 }).listen(0, async () => {
   process.env.BM_UPDATE_URL = `http://127.0.0.1:${server.address().port}/`;
-  const { updateGame, looksComplete } = require('./programm/update');
+  const { updateGame, looksComplete } = require('../desktop/programm/update');
   const run = () => updateGame({ fetch, gameFile, stateFile }), now = () => fs.readFileSync(gameFile);
   assert(looksComplete(game), 'Die Spieldatei ist unvollstaendig');
   fs.writeFileSync(gameFile, 'alt');
