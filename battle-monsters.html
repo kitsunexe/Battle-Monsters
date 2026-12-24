@@ -23980,7 +23980,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "24 DEC 2026", "title": "A NEW POTION BAG", "items": ["The potions on the map (MENU, POTIONS or the key I) have a new window: bigger bottles, a list to pick from and one DRINK button. Your HP and MP bars show what the picked potion will do before you drink it.", "A potion that would do nothing right now is dim, and DRINK is locked for it. The bag opens on the healing potion that fits best."]},
             {"date": "24 DEC 2026", "title": "A NEW HERO CREATOR", "items": ["Every option is a picture you can pick at once: no more stepping through with arrows. The colours of a part are right under it, and MIX opens the sliders.", "Tap the hair, the face or the clothes of your hero to change them. On a phone the areas are at the bottom, under your thumb. The Magic Mirror works the same way.", "Variations, your looks, the hero code and the preview are in the MENU of the creator now. KEEP protects a part from RANDOM."]},
             {"date": "24 DEC 2026", "title": "A MAP YOU CAN ZOOM", "items": ["The map (MAP or the key M) fills almost the whole screen now, and you can zoom it: mouse wheel, two fingers, double tap, or the + and - buttons. Drag to move it. The red button takes you to where you stand, the frame shows the whole map.", "The places have their names. From afar you see the towns, the dungeons and the Descent; come closer and the shops, inns and houses appear. Tap a name to go there on the map.", "The big rings are painted sharply on the map, as in the game. The plans of the dungeons can be zoomed too, and the stairs say where they lead."]},
-            {"date": "24 DEC 2026", "title": "A LEVEL-UP HEALS YOU", "items": ["Every level-up fills your HP and MP completely, after a fight and after a quest."]}
+            {"date": "24 DEC 2026", "title": "A LEVEL-UP HEALS YOU", "items": ["Every level-up fills your HP and MP completely, after a fight and after a quest."]},
+            {"date": "24 DEC 2026", "title": "FAIRER BOSSES", "items": ["Arena bosses below LV.50 are much easier: Kamarkos, Brutus and Murdoc were nearly unbeatable there.", "The weaker weapons hit harder against arena bosses: the Knight's spear, the Berserker's axe and club, the Hunter's boomerang and whip, and above all the Tamer's whip.", "All classes were balanced again against story bosses, lords and the arena. Arena Murdoc and Lucy have new values too."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -59172,19 +59173,22 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             foe: { normal: { atk: 2.30, hp: 1.08 }, mini: { atk: 1.40, hp: 1.60 }, arena: { atk: 11.00, hp: 4.00, atkLv: 0.04, hpLv: 0.015 },
                    boss: { atk: 1.00, hp: 1.05 }, lord: { atk: 1.00, hp: 1.62 }, arenaBoss: { atk: 1.125, hp: 1.875, atkLv: 0.0045, hpLv: 0.0075 } },
             // each boss on its own (phase 5), story and arena alike: aiming at 70% for the first bosses down to 50% for the lords, 60% in the arena
-            bossAdj: { godwyn: [2.80, 2.32], kamarkos: [3.00, 2.60], lucy: [1.35, 1.25], marishasu: [0.52, 0.68], brutus: [1.08, 0.97], murdoc: [0.98, 1.04], fynn: [1.00, 1.00], william: [1.06, 0.855],
+            bossAdj: { godwyn: [2.80, 2.32], kamarkos: [3.00, 2.60], lucy: [1.4, 1.3], marishasu: [0.52, 0.68], brutus: [1.08, 0.97], murdoc: [0.98, 1.04], fynn: [1.00, 1.00], william: [1.06, 0.855],
                        baal: [1.10, 1.08], behemoth: [3.58, 2.68], diabolus: [0.94, 0.94], mephisto: [0.46, 0.49], samael: [1.23, 1.18], astaroth: [0.81, 0.86], asmodi: [2.27, 1.96], beelzebub: [1.25, 1.10], belial: [1.30, 1.20], leviathan: [5.30, 3.50], osric: [1.75, 1.50] },
-            bossAdjArena: { kamarkos: [1.10, 1.60], brutus: [1.20, 1.055], murdoc: [1.361, 1.069], william: [0.94, 0.79], mephisto: [0.92, 0.93] },   // extra on top in the arena only   // [attack, HP]
+            bossAdjArena: { kamarkos: [1.10, 1.60], brutus: [1.20, 1.055], murdoc: [1.2, 0.95], william: [0.94, 0.79], mephisto: [0.92, 0.93] },   // extra on top in the arena only   // [attack, HP]
+            bossAdjArenaLow: { kamarkos: [0.8, 1.0], murdoc: [0.9, 1.0], brutus: [0.82, 1.0], william: [1.1, 1.1] },   // ... and once more in the arena below LV.50: [factor up to LV.30, factor at LV.50], blended in between
             tamerAtkFrom50: [1.30, 0.0075],
             /*CLASSDMG*/
             // the damage a class deals, by the kind of fight (measured: every class should win about as often as the others, everywhere)
             normalDmg: { mage: 0.849, paladin: 1.082, gladiator: 0.801, hunter: 1.056, tamer: 0.896 },     // the fights of the journey and its mini-bosses
-            arenaDmg: { mage: 0.873, paladin: 0.823, gladiator: 0.611, hunter: 0.618, tamer: 0.923 },      // normal fights of the arena
-            bossDmgLow: { mage: 0.730, paladin: 1.481, gladiator: 1.418, hunter: 0.797, tamer: 0.928 },    // story bosses below LV.50, where nobody has a legendary weapon yet
-            lordDmg: { mage: 0.610, paladin: 0.731, gladiator: 1.209, hunter: 0.860, tamer: 1.411 },       // story bosses and lords from LV.50
-            arenaBoss60: { mage: 1.268, paladin: 0.868, gladiator: 1.091, hunter: 0.880, tamer: 1.403 },   // arena bosses up to LV.60 ...
-            arenaBoss120: { mage: 1.400, paladin: 0.413, gladiator: 0.546, hunter: 0.945, tamer: 1.510 },  // ... and from LV.120 (in between: blended)
+            arenaDmg: { mage: 0.89, paladin: 0.81, gladiator: 0.595, hunter: 0.685, tamer: 0.965 },      // normal fights of the arena
+            bossDmgLow: { mage: 0.67, paladin: 1.42, gladiator: 1.49, hunter: 0.82, tamer: 0.955 },    // story bosses below LV.50, where nobody has a legendary weapon yet
+            lordDmg: { mage: 0.6, paladin: 0.735, gladiator: 1.209, hunter: 0.97, tamer: 1.37 },       // story bosses and lords from LV.50
+            arenaBoss60: { mage: 1.235, paladin: 0.85, gladiator: 1.1, hunter: 0.968, tamer: 1.45 },   // arena bosses up to LV.60 ...
+            arenaBoss120: { mage: 1.29, paladin: 0.434, gladiator: 0.57, hunter: 1.062, tamer: 1.49 },  // ... and from LV.120 (in between: blended)
+            arenaBossLow: { mage: 0.8, paladin: 1.7, gladiator: 1.7, hunter: 0.9, tamer: 1.57 },   // arena bosses below LV.50, where nobody has a legendary weapon yet
             /*CLASSDMG END*/
+            weaponArenaBoss: { paladin: { spears: 1.22 }, gladiator: { axes: 1.05, clubs: 1.35 }, hunter: { boomerangs: 1.2, whips: 1.2 }, tamer: { whips: 2.3 } },   // the damage of a class with its weaker weapons against arena bosses
             bossHp: { godwyn: 1.00, kamarkos: 1.05, lucy: 1.10, marishasu: 1.15, brutus: 1.20, murdoc: 1.25, fynn: 1.30, william: 1.35 },   // the later a story boss, the more HP
         });
         { const dd = CLASSES.find(c => c.id === 'hunter'); const s = dd && (dd.skills || []).find(k => k.id === 'deadeye'); if (s) s.mult = Math.round(s.mult * BAL.deadeye * 100) / 100; }
@@ -59194,7 +59198,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function balNextAct(b) { const F = b && b._balF; if (!F) return; b.atk0 = Math.round(b.atk0 * F[0]); b.mhp0 = Math.round(b.mhp0 * F[1]); }   // the strength of a boss holds in every act, not only in the first
         function balFoes(kind) { try { if (!battleInProgress || !Array.isArray(enemyGroup)) return; enemyGroup.forEach(e => { if (!e || e._bal || e.isAlly || e.isCompanion) return; e._bal = 1;
             let k = kind; if (kind === 'story' || kind === 'arenaBoss') k = e.isBoss ? (e.hf ? (kind === 'story' ? 'lord' : 'arenaBoss') : (kind === 'story' ? 'boss' : 'arenaBoss')) : null;
-            if (!k) return; const A0 = (e.isBoss && BAL.bossAdj[e.bossId]) || [1, 1], A1 = (k === 'arenaBoss' && BAL.bossAdjArena[e.bossId]) || [1, 1], A = [A0[0] * A1[0], A0[1] * A1[1]]; const F = BAL.foe[k], up = Math.max(0, (e.level || 1) - 40); let hp = (F.hp + (F.hpLv || 0) * up) * A[1], atkF = (F.atk + (F.atkLv || 0) * up) * A[0]; if (k === 'boss' && BAL.bossHp[e.bossId]) hp *= BAL.bossHp[e.bossId];
+            if (!k) return; const A0 = (e.isBoss && BAL.bossAdj[e.bossId]) || [1, 1], A1 = (k === 'arenaBoss' && BAL.bossAdjArena[e.bossId]) || [1, 1], A2 = k === 'arenaBoss' && (playerMonster.level | 0) < 50 && BAL.bossAdjArenaLow[e.bossId], a2 = A2 ? A2[0] + (A2[1] - A2[0]) * Math.max(0, Math.min(1, (playerMonster.level - 30) / 20)) : 1, A = [A0[0] * A1[0] * a2, A0[1] * A1[1] * a2]; const F = BAL.foe[k], up = Math.max(0, (e.level || 1) - 40); let hp = (F.hp + (F.hpLv || 0) * up) * A[1], atkF = (F.atk + (F.atkLv || 0) * up) * A[0]; if (k === 'boss' && BAL.bossHp[e.bossId]) hp *= BAL.bossHp[e.bossId];
             e._balF = [atkF, hp];   // (kept for the bosses that get new values with every act)
             if (typeof e.atk === 'number') { e.atk = Math.round(e.atk * atkF); if (typeof e.atk0 === 'number') e.atk0 = Math.round(e.atk0 * atkF); }
             if (typeof e.maxHp === 'number' && hp !== 1) { const f = e.hp / Math.max(1, e.maxHp); e.maxHp = Math.round(e.maxHp * hp); e.hp = Math.round(e.maxHp * f); } }); updateBattleUI(); } catch (e) {} }
@@ -59205,9 +59209,10 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         { const _gea = getEffectiveAtk; getEffectiveAtk = function () { const v = _gea.apply(this, arguments); if (!playerMonster || playerMonster.classId !== 'tamer' || (playerMonster.level | 0) < 50) return v; const T = BAL.tamerAtkFrom50; return Math.round(v * (T[0] + T[1] * ((playerMonster.level | 0) - 50))); }; }
         // the factor of a class in the fight at hand: its blows are multiplied by it, the blows it takes are divided by it
         function balClassF() { try { if (!battleInProgress || !playerMonster) return 1; const c = playerMonster.classId, L = playerMonster.level | 0, k = BAL._kind; let f;
-            if (k === 'arena') f = BAL.arenaDmg[c]; else if (k === 'story') f = (L < 50 ? BAL.bossDmgLow : BAL.lordDmg)[c]; else if (k === 'arenaBoss') { const t = Math.max(0, Math.min(1, (L - 60) / 60)); f = BAL.arenaBoss60[c] * (1 - t) + BAL.arenaBoss120[c] * t; } else f = BAL.normalDmg[c];
+            if (k === 'arena') f = BAL.arenaDmg[c]; else if (k === 'story') f = (L < 50 ? BAL.bossDmgLow : BAL.lordDmg)[c]; else if (k === 'arenaBoss' && L < 50) f = BAL.arenaBossLow[c]; else if (k === 'arenaBoss') { const t = Math.max(0, Math.min(1, (L - 60) / 60)); f = BAL.arenaBoss60[c] * (1 - t) + BAL.arenaBoss120[c] * t; } else f = BAL.normalDmg[c];
             return f > 0 ? f : 1; } catch (e) { return 1; } }
-        { const _ogd = outgoingDamage; outgoingDamage = function () { const d = _ogd.apply(this, arguments); if (!isPlayerTurn) return d; const f = balClassF(); return f !== 1 ? Math.max(1, Math.round(d * f)) : d; };
+        function balWeaponF() { try { if (!battleInProgress || BAL._kind !== 'arenaBoss') return 1; const w = activeWeapon(), W = BAL.weaponArenaBoss[playerMonster.classId]; return (w && W && W[w.category]) || 1; } catch (e) { return 1; } }
+        { const _ogd = outgoingDamage; outgoingDamage = function () { const d = _ogd.apply(this, arguments); if (!isPlayerTurn) return d; const f = balClassF() * balWeaponF(); return f !== 1 ? Math.max(1, Math.round(d * f)) : d; };
           const _icd3 = incomingDamage; incomingDamage = function () { const d = _icd3.apply(this, arguments); if (isPlayerTurn) return d; const f = balClassF(); return f !== 1 ? Math.max(1, Math.round(d / f)) : d; }; }
         { const _hpa3 = handlePlayerAction; handlePlayerAction = function (kind, key) { const cd = kind === 'spell' && battleInProgress && BAL.spellCd[key]; if (!cd) return _hpa3.apply(this, arguments);
             const id = 'sp_heal', wait = (skillReadyRound[id] || 0) - currentRound, nm = (spellDetails[key] || {}).name || key;
