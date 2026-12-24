@@ -23987,6 +23987,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "24 DEC 2026", "title": "EVERY CLASS AGAINST EVERY BOSS", "items": ["No class is hopeless against a boss any more: the Mage has a chance against Astaroth, the Berserker against Brutus, the Hunter against Belial, the Knight against Beelzebub.", "William in the arena and Samael are a little tougher for those who follow the rules they announce. Read the brackets in the battle log: they tell you what helps.", "Fix: the boils of Diabolus are cured by your guard and by healing now, as the text says."]},
             {"date": "24 DEC 2026", "title": "THE MAGE'S HEALING TIRES", "items": ["In a long fight the Mage's healing spells wear off: the first two heal in full, each one after that 20% less, but never less than 40%. The spell menu always shows what the next one heals. The next fight starts fresh.", "In return the Mage hits harder against the bosses where that made the fight too hard."]},
             {"date": "24 DEC 2026", "title": "BOSSES WITHOUT A LEGENDARY WEAPON", "items": ["From LV.50 the bosses expected a legendary weapon in your hand. Without one the Knight had no chance at all, and the Berserker and the Hunter hardly any in the arena. Now every class can win without one.", "A legendary weapon is still worth it: with it you win more often."]},
+            {"date": "24 DEC 2026", "title": "FAIRER ROADS THROUGH THE RINGS", "items": ["The monsters and mini-bosses of every ring were measured again with every class. Pride and Gluttony are easier now, above all the Gilded Gargoyle and the guardians of Gluttony. The Abyss is harder: it was hardly a danger any more.", "The classes are closer together on the road: whoever struggled in a ring hits harder there now."]},
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -59187,6 +59188,17 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             /*CLASSDMG*/
             // the damage a class deals, by the kind of fight (measured: every class should win about as often as the others, everywhere)
             normalDmg: { mage: 0.849, paladin: 1.082, gladiator: 0.801, hunter: 1.056, tamer: 0.896 },     // the fights of the journey and its mini-bosses
+            // the roads of the story, ring by ring: foe = attack and HP of the monsters and mini-bosses there, the rest = how much stronger a class is there
+            road: {
+                pride: { foe: 0.951, mage: 0.975, paladin: 0.917, gladiator: 1.074, hunter: 1.067, tamer: 1.014 },
+                wrath: { foe: 0.988, mage: 1.063, paladin: 0.98, gladiator: 1.239, hunter: 0.907, tamer: 0.862 },
+                lust: { foe: 1.091, mage: 1.187, paladin: 0.896, gladiator: 0.941, hunter: 1.027, tamer: 0.912 },
+                gluttony: { foe: 0.89, mage: 0.921, paladin: 1.003, gladiator: 1.05, hunter: 1.169, tamer: 0.963 },
+                greed: { foe: 1.083, mage: 0.963, paladin: 1.04, gladiator: 0.825, hunter: 1.129, tamer: 1.01 },
+                envy: { foe: 1.007, mage: 0.793, paladin: 1.163, gladiator: 0.958, hunter: 1.023, tamer: 1.1 },
+                sloth: { foe: 1.068, mage: 1.048, paladin: 1.102, gladiator: 0.833, hunter: 1.077, tamer: 0.919 },
+                abyss: { foe: 1.284, mage: 0.968, paladin: 0.854, gladiator: 0.836, hunter: 0.863, tamer: 1.391 }
+            },
             arenaDmg: { mage: 0.89, paladin: 0.81, gladiator: 0.595, hunter: 0.685, tamer: 0.965 },      // normal fights of the arena
             bossDmgLow: { mage: 0.737, paladin: 1.377, gladiator: 1.544, hunter: 0.799, tamer: 0.949 },    // story bosses below LV.50, where nobody has a legendary weapon yet
             lordDmg: { mage: 0.55, paladin: 0.716, gladiator: 1.14, hunter: 1.032, tamer: 1.384 },       // story bosses and lords from LV.50
@@ -59229,7 +59241,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function balNextAct(b) { const F = b && b._balF; if (!F) return; b.atk0 = Math.round(b.atk0 * F[0]); b.mhp0 = Math.round(b.mhp0 * F[1]); }   // the strength of a boss holds in every act, not only in the first
         function balFoes(kind) { try { if (!battleInProgress || !Array.isArray(enemyGroup)) return; enemyGroup.forEach(e => { if (!e || e._bal || e.isAlly || e.isCompanion) return; e._bal = 1;
             let k = kind; if (kind === 'story' || kind === 'arenaBoss') k = e.isBoss ? (e.hf ? (kind === 'story' ? 'lord' : 'arenaBoss') : (kind === 'story' ? 'boss' : 'arenaBoss')) : null;
-            if (!k) return; const A0 = (e.isBoss && BAL.bossAdj[e.bossId]) || [1, 1], A1 = (k === 'arenaBoss' && BAL.bossAdjArena[e.bossId]) || [1, 1], A2 = k === 'arenaBoss' && (playerMonster.level | 0) < 50 && BAL.bossAdjArenaLow[e.bossId], a2 = A2 ? A2[0] + (A2[1] - A2[0]) * Math.max(0, Math.min(1, (playerMonster.level - 30) / 20)) : 1, A = [A0[0] * A1[0] * a2, A0[1] * A1[1] * a2]; const F = BAL.foe[k], up = Math.max(0, (e.level || 1) - 40); let hp = (F.hp + (F.hpLv || 0) * up) * A[1], atkF = (F.atk + (F.atkLv || 0) * up) * A[0]; if (k === 'boss' && BAL.bossHp[e.bossId]) hp *= BAL.bossHp[e.bossId];
+            if (!k) return; const A0 = (e.isBoss && BAL.bossAdj[e.bossId]) || [1, 1], A1 = (k === 'arenaBoss' && BAL.bossAdjArena[e.bossId]) || [1, 1], A2 = k === 'arenaBoss' && (playerMonster.level | 0) < 50 && BAL.bossAdjArenaLow[e.bossId], a2 = A2 ? A2[0] + (A2[1] - A2[0]) * Math.max(0, Math.min(1, (playerMonster.level - 30) / 20)) : 1, A = [A0[0] * A1[0] * a2, A0[1] * A1[1] * a2]; const F = BAL.foe[k], up = Math.max(0, (e.level || 1) - 40); let hp = (F.hp + (F.hpLv || 0) * up) * A[1], atkF = (F.atk + (F.atkLv || 0) * up) * A[0]; if (k === 'boss' && BAL.bossHp[e.bossId]) hp *= BAL.bossHp[e.bossId]; if (k === 'normal' || k === 'mini') { const r = balRoad().foe || 1; hp *= r; atkF *= r; }
             e._balF = [atkF, hp];   // (kept for the bosses that get new values with every act)
             if (typeof e.atk === 'number') { e.atk = Math.round(e.atk * atkF); if (typeof e.atk0 === 'number') e.atk0 = Math.round(e.atk0 * atkF); }
             if (typeof e.maxHp === 'number' && hp !== 1) { const f = e.hp / Math.max(1, e.maxHp); e.maxHp = Math.round(e.maxHp * hp); e.hp = Math.round(e.maxHp * f); } }); updateBattleUI(); } catch (e) {} }
@@ -59239,8 +59251,9 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         { const _gemm = getEffectiveMaxMp; getEffectiveMaxMp = function () { const v = _gemm.apply(this, arguments); return (playerMonster && playerMonster.classId === 'tamer') ? Math.round(v * BAL.tamerMp) : v; }; }
         { const _gea = getEffectiveAtk; getEffectiveAtk = function () { const v = _gea.apply(this, arguments); if (!playerMonster || playerMonster.classId !== 'tamer' || (playerMonster.level | 0) < 50) return v; const T = BAL.tamerAtkFrom50; return Math.round(v * (T[0] + T[1] * ((playerMonster.level | 0) - 50))); }; }
         // the factor of a class in the fight at hand: its blows are multiplied by it, the blows it takes are divided by it
+        function balRoad() { try { return (BAL._kind === 'normal' || BAL._kind === 'mini') && owMap ? BAL.road[owRingOf(owMap.id)] || {} : {}; } catch (e) { return {}; } }   // the ring whose road the hero walks
         function balClassF() { try { if (!battleInProgress || !playerMonster) return 1; const c = playerMonster.classId, L = playerMonster.level | 0, k = BAL._kind; let f;
-            if (k === 'arena') f = BAL.arenaDmg[c]; else if (k === 'story') f = (L < 50 ? BAL.bossDmgLow : BAL.lordDmg)[c]; else if (k === 'arenaBoss' && L < 50) f = BAL.arenaBossLow[c]; else if (k === 'arenaBoss') { const t = Math.max(0, Math.min(1, (L - 60) / 60)); f = BAL.arenaBoss60[c] * (1 - t) + BAL.arenaBoss120[c] * t; } else f = BAL.normalDmg[c];
+            if (k === 'arena') f = BAL.arenaDmg[c]; else if (k === 'story') f = (L < 50 ? BAL.bossDmgLow : BAL.lordDmg)[c]; else if (k === 'arenaBoss' && L < 50) f = BAL.arenaBossLow[c]; else if (k === 'arenaBoss') { const t = Math.max(0, Math.min(1, (L - 60) / 60)); f = BAL.arenaBoss60[c] * (1 - t) + BAL.arenaBoss120[c] * t; } else f = BAL.normalDmg[c] * (balRoad()[c] || 1);
             if (k !== 'arena') { const b = enemyGroup.find(e => e && e.isBoss), W = b && BAL.classVsBoss[b.bossId]; if (W && W[c]) f *= W[c]; if (b) f *= balNoLegendF(c, k, L, b.bossId); } else f *= balNoLegendF(c, k, L, '');
             return f > 0 ? f : 1; } catch (e) { return 1; } }
         function balNoLegendF(c, k, L, id) {   // the Knight has two legendary pieces, sword and shield: one of them alone counts half
