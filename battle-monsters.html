@@ -23119,7 +23119,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "24 DEC 2026", "title": "SOUL ROOTS", "items": ["The skill tree is called SOUL ROOTS now, and talent points are SOUL POINTS. A level-up is the strengthening of your soul: it says so after a fight, and the roots of your soul are where you spend what it gained. What you have learned and your points stay exactly as they were."]},
             {"date": "24 DEC 2026", "title": "SOUL ROOTS IN ACTION", "items": ["Every skill of the Soul Roots has its own animation, its own effect and its own sound now: over 70 of them, from Double Slash and Mana Bolt to Titan Splitter, Starfall and Heaven's Verdict. Heroes leap, slam the ground, dash through a foe or raise the blade to the sky.", "Buffs, traps and marks show that they are at work: Aegis Oath circles you, a Snare Trap and the Minefield lie on the ground, marked prey carries a sign, the second beast of the herd stands beside your companion. The sign goes when the effect ends.", "Snares snap shut, mines go off, Spear Wall and Fortress strike back, and Spell Echo, Triad and Last Bastion can be seen when they happen. The strength of the skills has not changed."]},
             {"date": "24 DEC 2026", "title": "ATTRIBUTE POTIONS AND REBIRTH", "items": ["Eight new potions raise an attribute by 5 points for good (Vigor 15 HP, Intelligence 10 MP). A hero can drink two of each kind. Trophy-Keeper Margit in the arena trades them for 50 boss tokens, and very rarely one lies in a great chest.", "The Potion of Rebirth: from LV.60 on, the potion shops sell it for 1000G. You go back to LV.1 and keep your gear, gold, spells, journey and attribute potions. You choose one attribute potion as a gift and may drink one more of each kind from then on. It works three times."]},
-            {"date": "24 DEC 2026", "title": "A NEW POTION BAG", "items": ["The potions on the map (MENU, POTIONS or the key I) have a new window: bigger bottles, a list to pick from and one DRINK button. Your HP and MP bars show what the picked potion will do before you drink it.", "A potion that would do nothing right now is dim, and DRINK is locked for it. The bag opens on the healing potion that fits best."]}
+            {"date": "24 DEC 2026", "title": "A NEW POTION BAG", "items": ["The potions on the map (MENU, POTIONS or the key I) have a new window: bigger bottles, a list to pick from and one DRINK button. Your HP and MP bars show what the picked potion will do before you drink it.", "A potion that would do nothing right now is dim, and DRINK is locked for it. The bag opens on the healing potion that fits best."]},
+            {"date": "24 DEC 2026", "title": "A NEW HERO CREATOR", "items": ["Every option is a picture you can pick at once: no more stepping through with arrows. The colours of a part are right under it, and MIX opens the sliders.", "Tap the hair, the face or the clothes of your hero to change them. On a phone the areas are at the bottom, under your thumb. The Magic Mirror works the same way.", "Variations, your looks, the hero code and the preview are in the MENU of the creator now. KEEP protects a part from RANDOM."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -25429,7 +25430,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             document.addEventListener('pointerdown', e => { const st = e.target.closest && e.target.closest('#ce-stage'); if (!st || e.target.closest('input,button,#creator-stat-rows')) return; down = { x: e.clientX, y: e.clientY, acc: 0 }; moved = 0; });
             document.addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x; down.x = e.clientX; moved += Math.abs(dx); down.acc += dx;
                 while (down.acc >= 26) { down.acc -= 26; ceTurn(1); } while (down.acc <= -26) { down.acc += 26; ceTurn(-1); } });
-            const up = () => { if (down && moved < 6) ceTurn(1); down = null; };
+            const up = e => { if (down && moved < 6 && !(window.CEU && CEU.tap(e))) ceTurn(1); down = null; };   // (a tap on his hair, face or clothes opens that area)
             document.addEventListener('pointerup', up); document.addEventListener('pointercancel', () => { down = null; });
             // the keys: up and down choose a line, left and right change it, Q and E turn him, R throws the dice
             document.addEventListener('keydown', e => {
@@ -65986,6 +65987,309 @@ try { if (typeof owMaps !== 'undefined' && owMaps && !owActive) owMaps = null; }
             return (OW_WARE_CACHE.fashion = c);
         };
     }
+})();
+</script>
+<script id="bm-ce-ui">
+// ===== THE HERO CREATOR, THIRD EDITION (24 DEC 2026): all options as tiles, the colour of a part right under it, and a tap on the hero (hair, face, clothes)
+// opens that area. One layout for the creator, the Magic Mirror and the Avatar Editor. The choices themselves (ceLine), the colours, the locks, the dyes and the
+// potion panels come from the older parts: their panel is still built, out of sight, and what is needed is taken from it. =====
+(function () {
+    'use strict';
+    if (typeof ceDesk !== 'function' || typeof ceLine !== 'function' || !window.CEP) return;
+    const DE = () => typeof LANG !== 'undefined' && LANG === 'de';
+    const T2 = (en, de) => DE() ? de : en;   // (German without umlauts, as the pixel font of the game has it)
+    const MM = () => typeof MM_ON !== 'undefined' && !!MM_ON;
+    const EDITOR = () => document.body.classList.contains('cx-mode');
+    const $ = id => document.getElementById(id);
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; if (tag === 'button') e.type = 'button'; return e; };
+    const button = (cls, txt, fn, title) => { const b = el('button', cls, txt); b.onclick = fn; if (title) { b.title = title; b.setAttribute('aria-label', title); } return b; };
+
+    // ---------------------------------------------------------------- which colours belong to which line
+    const COL = {
+        '@sf1': ['skin', 'hair', 'eyes'], '@sf2': ['skin', 'hair', 'eyes'], '@species': ['skin', 'hair', 'eyes'], '@sub': ['skin', 'hair', 'eyes'], gender: ['skin'], build: ['skin'], hgt: ['skin'],
+        fringe: ['hair'], sides: ['hair'], back: ['hair'], brows: ['hair'], beard: ['hair'], eyeShape: ['eyes'], hetero: ['eyes'], ears: ['skin'], vitiligo: ['skin'], marks: ['eyes', 'skin'],
+        earrings: ['earc'], eyewear: ['eyewear'], outfit: ['cloth', 'trim', 'pants', 'shoes'], accessory: ['neck'], hat: ['hatc'], extra: ['extra']
+    };
+    const COLN = { skin: ['SKIN', 'HAUT'], hair: ['HAIR', 'HAARE'], eyes: ['EYES', 'AUGEN'], cloth: ['CLOTH', 'STOFF'], trim: ['TRIM', 'BORTE'], pants: ['PANTS', 'HOSE'], shoes: ['SHOES', 'SCHUHE'], neck: ['COLOUR', 'FARBE'], hatc: ['COLOUR', 'FARBE'], extra: ['COLOUR', 'FARBE'], earc: ['COLOUR', 'FARBE'], eyewear: ['COLOUR', 'FARBE'] };
+    const CATN = { species: ['PEOPLE', 'VOLK'], body: ['BODY', 'KOERPER'], hair: ['HAIR', 'HAARE'], face: ['FACE', 'GESICHT'], style: ['CLOTHES', 'KLEIDUNG'] };
+    // the face starts with what is changed most
+    { const f = LOOK_TABS.find(t => t.id === 'face'); if (f) { const first = ['eyeShape', 'mouth', 'brows', 'beard']; f.keys = first.filter(k => f.keys.includes(k)).concat(f.keys.filter(k => !first.includes(k))); } }
+    let colSel = {}, fine = false, lastLine = {}, shown = '';
+    const areas = () => ceTabs().filter(t => t.id !== 'colors');
+    const dyeOn = () => !!(window.BMDye && BMDye.tabOn());
+    function go(line) { if (window.BMDye && BMDye.closeTab) BMDye.closeTab(); ceFocus = line; ceBuildPanel(); }
+    function openArea(id) { const t = areas().find(a => a.id === id); if (!t) return false; go(t.lines.includes(lastLine[id]) ? lastLine[id] : t.lines[0]); flash(); return true; }
+
+    // ---------------------------------------------------------------- the pictures of the tiles: drawn once, kept
+    const PIC = new Map();
+    function pic(L, i) {
+        let k = ''; try { k = L.cfg.mode + (L.cfg.sc || 1) + (window.HUE_RAMPS ? 'r' : '') + JSON.stringify(L.look(i)); } catch (e) {}
+        let c = PIC.get(k); if (!c) { c = ceThumb(L, i); if (PIC.size > 700) PIC.clear(); PIC.set(k, c); }
+        const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.className = 'pixel-art'; o.getContext('2d').drawImage(c, 0, 0); return o;
+    }
+    let tiles = null, painting = 0;
+    function repaint() {   // (after a change of colour: the pictures again, without building the panel anew, so a slider can be dragged)
+        clearTimeout(painting); painting = setTimeout(() => {
+            if (tiles && tiles.g.isConnected) { const L = ceLine(tiles.line); if (L.n === tiles.g.children.length) [...tiles.g.children].forEach((b, i) => { const c = b.querySelector('canvas'); if (c) c.replaceWith(pic(L, i)); }); }
+            const n = document.querySelector('.ceu-cats'); if (n && n.isConnected) n.replaceWith(cats(n._dye));
+            views();
+        }, 140);
+    }
+    { const _cc = colorChanged; colorChanged = function () { const r = _cc.apply(this, arguments); try { if (ceOn()) repaint(); } catch (e) {} return r; }; }
+    document.addEventListener('input', e => { if (e.target && e.target.classList && e.target.classList.contains('look-range') && e.target.closest('#look-rows')) repaint(); });
+
+    // ---------------------------------------------------------------- the areas
+    function catPic(id) {
+        const lk = creatorLook, elf = Math.max(1, SPECIES.findIndex(s => s.id === 'elf')), sp = SPECIES[lk.species | 0] || {};   // (the areas are told apart at a glance: an elf for the peoples, a mohawk for the hair)
+        const look = id === 'species' ? Object.assign({}, lk, sp.id === 'elf' ? {} : SPECIES[elf].preset, { species: elf, sf1: 0, sf2: 0, hat: 0 }) : id === 'hair' ? Object.assign({}, lk, { fringe: 7, back: 0, hat: 0 }) : lk, full = id === 'body' || id === 'style';
+        return pic({ cfg: full ? { mode: 'body', sc: 1 } : { mode: 'head', sc: id === 'species' ? 2 : 3 }, look: () => look }, 0);
+    }
+    function cats(dye) {
+        const n = el('div', 'ceu-cats'); n._dye = dye; n.setAttribute('role', 'tablist'); const on = dyeOn();
+        const add = (label, act, fn, p, id) => { const b = button('ceu-cat' + (act ? ' on' : ''), undefined, fn); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', act ? 'true' : 'false'); if (id) b.dataset.area = id; b.append(p, el('span', '', label)); n.append(b); };
+        areas().forEach(t => add(T2(...(CATN[t.id] || [t.label, t.label])), !on && t.id === currentLookTab, () => openArea(t.id), catPic(t.id), t.id));
+        if (dye && MM()) { const s = el('i', 'ceu-dye'); add(dye, on, () => BMDye.openTab(), s, 'dye'); }   // (the dyes are rewards that are used at the mirror; in the Avatar Editor they are in the menu)
+        n.style.setProperty('--n', n.children.length); return n;
+    }
+
+    // ---------------------------------------------------------------- the panel
+    const _desk = ceDesk;
+    function build(box) {
+        const old = document.createElement('div'); _desk.call(this, old);   // (the older panel, out of sight: the locks, the potion panels, the dyes, the texts)
+        lookThumbs = [];
+        const phone = ceIsPhone(), dyeTab = old.querySelector('.dy-tab'), dye = dyeTab ? dyeTab.textContent : '', dyePanel = old.querySelector('.dy-root');
+        box.append(cats(dye));
+        const body = el('div', 'ce-body'); tiles = null;
+        if (dyeOn() && dyePanel) { box.classList.add('ceu-one'); body.append(dyePanel); box.append(body); shown = '@dye'; frame(); return; }
+        box.classList.remove('ceu-one');
+        const tab = areas().find(t => t.id === currentLookTab) || areas()[0]; if (!tab.lines.includes(ceFocus)) ceFocus = tab.lines[0];
+        lastLine[tab.id] = ceFocus;
+        const L = ceLine(ceFocus), row = old.querySelector(`.ce-row[data-line="${ceFocus}"]`);
+        const chips = el('div', 'ceu-chips'); chips.setAttribute('role', 'tablist');
+        tab.lines.forEach(line => { const b = button('ce-chip' + (line === ceFocus ? ' on' : ''), ceLine(line).title, () => go(line)); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', line === ceFocus ? 'true' : 'false'); chips.append(b); });
+        const head = el('div', 'ceu-head'), nm = el('b', '', L.label(L.cur)); nm.setAttribute('aria-live', 'polite');
+        head.append(nm, el('small', '', (L.cur + 1) + '/' + L.n));
+        const lock = row && row.querySelector('.cep-lock'); if (lock) { const w = el('label', 'ceu-keep'); w.append(el('span', '', T2('KEEP', 'BEHALTEN')), lock); w.title = lock.title; head.append(w); }
+        // the tiles
+        const g = el('div', 'ceu-grid ' + (L.cfg.mode === 'body' ? 'full' : 'head') + (L.n > 12 && L.cfg.mode === 'body' ? ' many' : '') + (L.locked ? ' lock' : '')); g.setAttribute('role', 'radiogroup'); g.dataset.line = ceFocus;
+        for (let i = 0; i < L.n; i++) { const on = i === L.cur, b = button('ceu-t' + (on ? ' on' : ''), undefined, () => { if (i !== ceLine(ceFocus).cur || L.locked) L.pick(i); }); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.title = L.label(i); b.append(pic(L, i), el('span', String(T(L.label(i))).length > 11 ? 'long' : '', L.label(i))); g.append(b); }
+        tiles = { g, line: ceFocus };
+        // what the older panels say about this line: the potions of the mirror, why it is locked, what the people and the class mean
+        const all = [...old.querySelectorAll('.trans-panel')], tp = all.filter(p => p.classList.contains('cep-tp') || tab.id === 'body'), cp = all.filter(p => !tp.includes(p));
+        const mine = ceFocus === '@class' ? cp : (ceFocus === '@species' || ['gender', 'build', 'hgt'].includes(ceFocus)) ? tp.slice(0, 1) : []; all.forEach(p => p.remove());
+        body.append(...mine);
+        const why = row && row.querySelector('.cep-why'); if (why && !mine.length) { why.removeAttribute('style'); why.className = 'ceu-why'; body.append(why); }
+        body.append(g);
+        if (ceFocus === '@species') body.append(ceOriginInfo(true));
+        else if (ceFocus === '@class') { const d = ceOriginInfo(false), c = d.lastElementChild && [...d.children].find(e => e.tagName === 'DIV' && !e.className); d.querySelectorAll('.trans-panel').forEach(e => e.remove()); if (c) { d.innerHTML = ''; d.append(c); } body.append(d); }
+        else if (tab.id === 'body') { const n = old.querySelector('.cep-body-note'); if (n) body.append(n); }
+        lookThumbs = [];
+        box.append(chips, head, body);
+        const C = colours(); if (C) box.append(C);
+        try { refreshSwatches(); syncSliders(); renderColorSelection(); } catch (e) {}
+        requestAnimationFrame(() => { const on = chips.querySelector('.on'); if (on) chips.scrollLeft = on.offsetLeft - (chips.clientWidth - on.offsetWidth) / 2; });
+        frame();
+    }
+    ceDesk = function (box) { try { build(box); } catch (e) { console.warn('creator panel', e); box.innerHTML = ''; _desk.call(this, box); } };
+    cePhone = ceDesk;
+
+    // the colours of the line: the swatches in one strip; the sliders behind OWN COLOUR
+    function colours() {
+        const ids = COL[ceFocus]; if (!ids || (ceFocus !== 'outfit' && ceLine(ceFocus).locked && ceFocus !== 'gender' && ceFocus !== 'build' && ceFocus !== 'hgt' && ceFocus !== '@species')) return null;
+        const id = ids.includes(colSel[ceFocus]) ? colSel[ceFocus] : ids[0], tmp = document.createElement('div'); renderColorTab(tmp);
+        const sec = tmp.children[COLOR_GROUPS.findIndex(q => q.id === id)]; if (!sec) return null;
+        const w = el('div', 'ceu-col' + (fine ? ' fine' : '')), top = el('div', 'ceu-ch');
+        if (ids.length > 1) ids.forEach(q => top.append(button('ce-chip' + (q === id ? ' on' : ''), T2(...COLN[q]), () => { colSel[ceFocus] = q; ceBuildPanel(); })));
+        else top.append(el('span', 'ceu-cl', T2(COLN[id][0] === 'COLOUR' ? 'COLOUR' : COLN[id][0].replace('EYES', 'EYE') + ' COLOUR', { skin: 'HAUTFARBE', hair: 'HAARFARBE', eyes: 'AUGENFARBE' }[id] || 'FARBE')));
+        const lock = sec.firstElementChild && sec.firstElementChild.querySelector('.cep-lock');
+        const more = button('ceu-more' + (fine ? ' on' : ''), fine ? T2('LESS', 'WENIGER') : T2('MIX', 'MISCHEN'), () => { fine = !fine; ceBuildPanel(); }, T2('Mix a colour of your own', 'Eigene Farbe mischen')); more.setAttribute('aria-expanded', fine ? 'true' : 'false');
+        top.append(el('i', 'ceu-gap')); if (lock) { const k = el('label', 'ceu-keep'); k.title = lock.title; k.append(el('span', '', T2('KEEP', 'BEHALTEN')), lock); top.append(k); } top.append(more);
+        sec.firstElementChild.remove(); sec.className = 'ceu-sec'; if (sec.firstElementChild) sec.firstElementChild.className = 'ceu-sw';
+        w.append(top, sec);
+        return w;
+    }
+    // the place in the list: the same line keeps it, a new line starts at what is picked
+    const _bp = ceBuildPanel;
+    ceBuildPanel = function () {
+        const a = document.activeElement, had = a && a.closest && a.closest('.ceu-grid') ? 1 : 0, sw = document.querySelector('.ceu-sw'), swX = sw ? sw.scrollLeft : 0, r = _bp.apply(this, arguments);
+        try {
+            layout(); const b = document.querySelector('#look-rows .ce-body'), on = b && b.querySelector('.ceu-t.on');
+            if (b && shown !== ceFocus && !dyeOn()) { b.scrollTop = 0; if (on) { const y = on.getBoundingClientRect().top - b.getBoundingClientRect().top; if (y + on.offsetHeight > b.clientHeight) b.scrollTop = y - b.clientHeight / 3; } shown = ceFocus; }
+            else if (b && on) { const y = on.getBoundingClientRect().top - b.getBoundingClientRect().top; if (y < 0) b.scrollTop += y - 6; else if (y + on.offsetHeight > b.clientHeight) b.scrollTop += y + on.offsetHeight - b.clientHeight + 6; }
+            const s2 = document.querySelector('.ceu-sw'); if (s2) s2.scrollLeft = swX;
+            if (had && on) on.focus({ preventScroll: true });
+        } catch (e) { console.warn('creator layout', e); }
+        return r;
+    };
+
+    // ---------------------------------------------------------------- the frame round it: name and actions on top, the hero with his buttons, the menu
+    let hot = null;
+    function layout() {
+        const cs = $('creator-screen'), st = $('ce-stage'); if (!cs || !st) return;
+        cs.classList.add('ceu'); cs.classList.toggle('ceu-ph', ceIsPhone());
+        let top = $('ceu-top');
+        if (!top) {
+            top = el('div'); top.id = 'ceu-top'; cs.insertBefore(top, cs.firstChild);
+            top.append(cs.querySelector('.ce-plate'), cs.querySelector('.ce-foot'));   // (the same elements as ever: the mirror and the Avatar Editor give their buttons other words)
+            const tools = el('div'); tools.id = 'ceu-tools'; st.append(tools);
+            const u = button('ceu-b ico', '\u21B6', () => CEP.undo()), r = button('ceu-b ico', '\u21B7', () => CEP.redo()); u.id = 'ceu-undo'; r.id = 'ceu-redo'; tools.append(u, r);
+            const rnd = button('ceu-b', '', () => { const b = cs.querySelectorAll('.ce-foot button')[1]; if (b) b.click(); }); rnd.id = 'ceu-rnd'; st.append(rnd);
+            const turn = button('ceu-b', '', () => ceTurn(1)); turn.id = 'ceu-turn'; st.append(turn);
+            const v = el('div'); v.id = 'ceu-views'; st.append(v);
+            hot = el('div'); hot.id = 'ceu-hot'; st.append(hot);
+        }
+        const foot = cs.querySelector('.ce-foot');
+        let m = $('ceu-menu-b'); if (!m) { m = button('rpg-btn ce-btn', '', openMenu); m.id = 'ceu-menu-b'; }
+        const home = ceIsPhone() && !EDITOR() ? st : foot; if (m.parentElement !== home) home.append(m);
+        const tx = (id, en, de) => { const e = $(id), t = T2(en, de); if (e && e.dataset.t !== t) { e.dataset.t = t; e.textContent = t; } };
+        tx('ceu-menu-b', 'MENU', 'MENUE'); tx('ceu-rnd', 'RANDOM', 'ZUFALL'); tx('ceu-turn', 'TURN', 'DREHEN');
+        const U = $('ceu-undo'), R = $('ceu-redo'); U.title = T2('Undo', 'Rueckgaengig'); R.title = T2('Redo', 'Wiederholen'); U.setAttribute('aria-label', U.title); R.setAttribute('aria-label', R.title);
+        if (st.clientWidth) st.style.setProperty('--ceu-z', Math.max(1, Math.min(1.75, st.clientHeight / (38 * st.clientWidth / 80))).toFixed(3));   // (as big as fits, with room for a hat)
+        views(); undoState();
+    }
+    function undoState() { const b = document.querySelectorAll('#cep-bar button'), U = $('ceu-undo'), R = $('ceu-redo'); if (U && b[0]) U.disabled = b[0].disabled; if (R && b[1]) R.disabled = b[1].disabled; }
+    let vKey = '';
+    function views() {
+        const v = $('ceu-views'); if (!v || ceIsPhone()) return;
+        const k = JSON.stringify(creatorLook) + (typeof ceDir === 'number' ? ceDir : 0) + DE() + (CEP.gear ? CEP.gear.key() : ''); if (k === vKey && v.children.length) return; vKey = k; v.innerHTML = '';
+        [['down', 'FRONT', 'VORNE'], ['right', 'SIDE', 'SEITE'], ['up', 'BACK', 'HINTEN']].forEach(([d, en, de]) => {
+            const i = CE_DIRS.indexOf(d), b = button('ceu-v' + (ceDir === i ? ' on' : ''), undefined, () => { ceDir = i; ceGhost = null; ceRenderScene(); views(); }), c = document.createElement('canvas'); c.width = 28; c.height = 34; c.className = 'pixel-art';
+            try { const s = ceSprite(d, {}); if (s) c.getContext('2d').drawImage(s, 14, 7, 28, 34, 0, 0, 28, 34); } catch (e) {}
+            b.append(c, el('span', '', T2(en, de))); v.append(b);
+        });
+    }
+    setInterval(() => { try { if (ceOn()) { if (!$('ceu-top') || !$('creator-screen').classList.contains('ceu')) layout(); undoState(); views(); } } catch (e) {} }, 300);
+
+    // ---------------------------------------------------------------- the hero as a menu: hair, face and clothes can be tapped
+    // (his picture is 24 x 32; on the stage its left upper corner is at 28 / feet - 30; a smaller people stands lower)
+    const PART = { hair: [4, 2.5, 16, 5], face: [5, 7, 14, 8], style: [4, 15, 16, 14.5] };
+    function geo() {
+        const cv = $('ce-scene'), st = $('ce-stage'); if (!cv || !st) return null; const r = cv.getBoundingClientRect(), s = st.getBoundingClientRect(), d = heroDrop(creatorLook);
+        return { r, s, k: r.width / cv.width, x: 28, y: cv.height - (ceIsPhone() ? 6 : 5) - 30, d };
+    }
+    function frame() {
+        const h = hot || $('ceu-hot'); if (!h) return; const p = !dyeOn() && PART[currentLookTab], q = geo(); if (!p || !q || !q.k) { h.style.display = 'none'; return; }
+        const drop = currentLookTab === 'style' ? q.d * .6 : q.d; h.style.display = '';
+        h.style.left = (q.r.left - q.s.left - 4 + (q.x + p[0]) * q.k) + 'px'; h.style.top = (q.r.top - q.s.top - 4 + (q.y + p[1] + drop) * q.k) + 'px'; h.style.width = p[2] * q.k + 'px'; h.style.height = (p[3] - (currentLookTab === 'style' ? drop : 0)) * q.k + 'px';
+    }
+    function flash() { const h = $('ceu-hot'); if (!h) return; frame(); h.classList.remove('go'); void h.offsetWidth; h.classList.add('go'); }
+    window.addEventListener('resize', () => { try { if (ceOn()) { layout(); setTimeout(frame, 60); } } catch (e) {} });
+    window.CEU = {
+        tap(e) {   // true: a part of the hero was tapped; otherwise he turns, as before
+            try {
+                const q = geo(); if (!q || !q.k) return false; const x = (e.clientX - q.r.left) / q.k - q.x, y = (e.clientY - q.r.top) / q.k - q.y - q.d;
+                if (x < 2 || x > 22 || y < -4 || y > 32) return false;
+                const id = y < 7 ? 'hair' : y < 15 ? 'face' : 'style'; return openArea(id) || (id === 'hair' ? openArea('face') : false);
+            } catch (e2) { return false; }
+        },
+        open: openArea, menu: openMenu, extra: null
+    };
+
+    // ---------------------------------------------------------------- the menu: everything that is not needed all the time
+    function closeMenu() { const m = $('ceu-menu'); if (m) m.remove(); }
+    function openMenu() {
+        closeMenu(); try { CEP.renderStageBar(); } catch (e) {}   // (its words in the language of now)
+        const m = el('div', 'cep-root fixed inset-0 ceu-menu'); m.id = 'ceu-menu'; m.onclick = e => { if (e.target === m) closeMenu(); };
+        const b = el('div', 'ceu-mbox'); b.setAttribute('role', 'dialog'); b.setAttribute('aria-modal', 'true'); b.setAttribute('aria-label', T2('Menu', 'Menue')); m.append(b);
+        const sec = t => { b.append(el('h4', '', t)); const d = el('div', 'ceu-mg'); b.append(d); return d; };
+        const item = (d, t, fn, on) => { const x = button('ceu-mi' + (on ? ' on' : ''), t, () => { closeMenu(); setTimeout(fn, 30); }); d.append(x); return x; };
+        const ex = CEU.extra ? CEU.extra() : null;
+        if (ex) { const d = sec('AVATAR'); ex.items.forEach(i => item(d, i[0], i[1], i[2])); if (window.BMDye) item(d, T2('DYES', 'FARBSTOFFE'), () => BMDye.openTab()); }
+        let d = sec(T2('LOOK', 'AUSSEHEN'));
+        item(d, T2('VARIATIONS', 'VARIANTEN'), CEP.openVariations); item(d, T2('MY LOOKS, HERO CODE', 'MEINE LOOKS, HELDEN-CODE'), CEP.openLooks); item(d, T2('RANDOM, ONLY THIS AREA', 'ZUFALL NUR IN DIESEM BEREICH'), CEP.randomTab);
+        const cmp = document.querySelectorAll('#cep-bar button')[2];
+        if (cmp && !cmp.disabled) item(d, T2('SHOW THE START FOR 2 SECONDS', 'ANFANG 2 SEKUNDEN ZEIGEN'), () => { const c = document.querySelectorAll('#cep-bar button')[2]; if (!c) return; c.dispatchEvent(new Event('pointerdown', { cancelable: true })); setTimeout(() => { const c2 = document.querySelectorAll('#cep-bar button')[2]; (c2 || c).dispatchEvent(new Event('pointerup')); }, 2000); });
+        const hist = [...document.querySelectorAll('#cep-hist button')];
+        if (hist.length > 1) { b.append(el('h4', '', T2('LAST LOOKS', 'LETZTE LOOKS'))); const h = el('div', 'ceu-mh'); hist.forEach(o => { const x = button(o.className, undefined, () => { closeMenu(); o.click(); }, o.title), s = o.querySelector('canvas'), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); x.append(c); h.append(x); }); b.append(h); }
+        d = sec(T2('PREVIEW', 'VORSCHAU'));
+        [...document.querySelectorAll('#cep-stagebar .cep-b')].forEach((o, i) => { if (i === 1) return; const x = button('ceu-mi' + (o.classList.contains('on') ? ' on' : ''), o.title, () => { const p = document.querySelectorAll('#cep-stagebar .cep-b')[i]; if (p) p.click(); const q = document.querySelectorAll('#cep-stagebar .cep-b')[i]; if (q) { x.textContent = q.title; x.classList.toggle('on', q.classList.contains('on')); } }); d.append(x); });
+        const tmp = document.createElement('div'); try { renderColorTab(tmp); } catch (e) {} const ramp = tmp.lastElementChild && tmp.lastElementChild.querySelector('button');
+        if (ramp) item(d, ramp.textContent.replace(/^[^A-Z]+/, ''), () => ramp.onclick && ramp.onclick(), ramp.classList.contains('on'));
+        if (!ceIsPhone()) item(d, T2('KEYS', 'TASTEN'), CEP.openHelp);
+        if (ex && ex.lang) { d = sec(T2('LANGUAGE', 'SPRACHE')); ex.lang.forEach(i => item(d, i[0], i[1], i[2])); }
+        const x = button('ceu-mi close', T2('CLOSE', 'SCHLIESSEN'), closeMenu); b.append(x); ($('creator-screen').parentElement || document.body); document.body.append(m); x.focus({ preventScroll: true }); b.scrollTop = 0;
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('ceu-menu')) { closeMenu(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
+    // ---------------------------------------------------------------- CSS
+    const P = '#creator-screen.ce-root.ceu', H = P + '.ceu-ph';
+    const css = `
+    ${P}:not(.hidden) { position: fixed !important; inset: 0 !important; z-index: 60; width: 100% !important; max-width: none !important; height: 100vh; height: 100dvh; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; outline: 0; background: #0d0b14 !important; overflow: hidden !important;
+        display: grid !important; grid-template: "top top" auto "stage panel" minmax(0, 1fr) / clamp(300px, 29vw, 520px) minmax(0, 1fr) !important; gap: 0 !important; transform: none !important; }
+    ${P} > .mm-cn, ${P}::before, ${P}::after { display: none !important; }
+    #mm-wrap:has(> #creator-screen.ceu) { padding: 0; }
+    #ceu-top { grid-area: top; display: flex; align-items: center; gap: 12px; padding: 8px 12px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); background: #15111f; border-bottom: 2px solid #3a2f52; min-width: 0; }
+    ${P} .ce-plate { position: static; flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 0; background: none; border: 0; box-shadow: none; text-align: left; }
+    ${P} .ce-title { margin: 0; color: #fbbf24; font-size: 9px; white-space: nowrap; } ${P} .ce-sub { margin: 0; white-space: nowrap; } ${P} .ce-name-row { width: 250px; flex: none; }
+    ${P} #monster-name-input { text-align: left; font-size: 13px; padding: 11px 44px 11px 12px; letter-spacing: .06em; }
+    ${P} .ce-foot { display: flex !important; position: static !important; margin: 0 !important; padding: 0 !important; gap: 8px; background: none; border: 0; flex: none; }
+    ${P} .ce-foot button { min-height: 42px; min-width: 0; padding: 8px 14px; font-size: 9px; grid-column: auto; line-height: 1.35; } ${P} #ceu-menu-b { order: 2; } ${P} .ce-foot .ce-start { order: 3; box-shadow: inset 2px 2px 0 #fed7aa, inset -2px -2px 0 #431407, 0 0 0 2px #c8a040 !important; }
+    ${P} .ce-stage { height: auto !important; min-height: 0 !important; border: 0; box-shadow: none; border-right: 2px solid #2a2340; }
+    ${P} #ce-scene { inset: auto 0 0 0; width: 100%; height: auto; transform: scale(var(--ceu-z, 1.7)); transform-origin: 50% 100%; }
+    ${P} .ce-arc, ${P} .ce-hint, ${P} #cx-undo, ${P} #cep-stagebar, ${P} #cep-bar, ${P} .ce-keys { display: none !important; }
+    ${P} #cep-bactbar { top: 120px; bottom: 60px; transform: none; overflow-y: auto; }
+    ${P} .ce-panel { height: auto !important; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    ${P} #look-rows { flex: 1; min-height: 0; display: grid !important; grid-template: "cats chips" auto "cats head" auto "cats body" minmax(0, 1fr) "cats col" auto / 116px minmax(0, 1fr); gap: 0; }
+    ${P} #look-rows.ceu-one { grid-template: "cats body" minmax(0, 1fr) / 116px minmax(0, 1fr); }
+    .ceu-cats { grid-area: cats; display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #110e1a; border-right: 2px solid #2a2340; min-height: 0; overflow: auto; }
+    .ceu-cat { flex: 1 1 0; min-height: 56px; max-height: 130px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; font: inherit; font-size: 8px; color: #b8b0cc; background: #17131f; border: 2px solid #2a2340; cursor: pointer; }
+    .ceu-cat:hover { border-color: #6b5a92; color: #fff; } .ceu-cat.on { border-color: #fb923c; color: #fed7aa; background: #3a2114; } .ceu-cat canvas { height: 44px; width: auto; image-rendering: pixelated; }
+    .ceu-dye { width: 26px; height: 26px; background: conic-gradient(#f87171, #fbbf24, #34d399, #60a5fa, #c084fc, #f87171); border: 2px solid #0a0a0e; }
+    .ceu-chips { grid-area: chips; display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 14px 4px; } .ceu-chips .ce-chip, .ceu-ch .ce-chip { cursor: pointer; min-height: 34px; }
+    .ceu-head { grid-area: head; display: flex; align-items: center; gap: 12px; padding: 8px 16px 6px; min-height: 40px; } .ceu-head b { font-weight: normal; color: #fed7aa; font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; } .ceu-head small { color: #8b84a6; font-size: 8px; }
+    .ceu-keep { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 7px; color: #8b84a6; cursor: pointer; white-space: nowrap; } ${P} .ceu-keep .cep-lock { position: static; margin: 0; font-size: 18px; min-height: 0; width: 28px; height: 28px; line-height: 20px; color: #8b84a6; } ${P} .ceu-keep .cep-lock.on { color: #fbbf24; }
+    ${P} .ce-body { grid-area: body; min-height: 0; overflow-y: auto !important; overscroll-behavior: contain; padding: 6px 14px 12px; background: none; box-shadow: none; scrollbar-width: thin; scrollbar-color: #4b3f6b transparent; }
+    .ceu-grid { display: grid; gap: 7px; } .ceu-grid.head { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); } .ceu-grid.full { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+    .ceu-t { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 6px 3px 8px; font: inherit; font-size: 7px; line-height: 1.35; color: #c9c0de; background: #1a1626; border: 2px solid #2a2340; cursor: pointer; text-align: center; }
+    .ceu-t canvas { width: auto; height: 84px; image-rendering: pixelated; pointer-events: none; } .ceu-grid.full .ceu-t canvas { height: 96px; } .ceu-t span { max-width: 100%; overflow-wrap: anywhere; min-height: 1.35em; }
+    .ceu-t span.long { font-size: .84em; letter-spacing: -.09em; overflow-wrap: normal; }
+    .ceu-t:hover { border-color: #8b7ab8; background: #241e35; } .ceu-t.on { border-color: #fbbf24; background: #3d2a12; box-shadow: 0 0 0 2px #fb923c; color: #fed7aa; } .ceu-t.on::after { content: ''; position: absolute; right: 4px; top: 4px; width: 8px; height: 8px; background: #34d399; border: 2px solid #064e3b; }
+    .ceu-grid.many { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; } .ceu-grid.many .ceu-t { padding: 1px; justify-content: center; }   .ceu-grid.many .ceu-t canvas { height: 80px; } .ceu-grid.many .ceu-t span { display: none; }
+    .ceu-grid.lock .ceu-t:not(.on) { opacity: .28; }
+    .ceu-why { display: block; font-style: normal; font-size: 8px; line-height: 1.6; color: #c4b5fd; margin: 2px 0 10px; }
+    ${P} .trans-panel { margin: 2px 0 10px; }
+    .ceu-col { grid-area: col; border-top: 2px solid #2a2340; background: #15111f; padding: 9px 14px 11px; min-width: 0; } .ceu-ch { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; } .ceu-gap { flex: 1; } .ceu-ch .ceu-keep { margin: 0 4px 0 0; } .ceu-cl { font-size: 9px; color: #b8b0cc; }
+    .ceu-more { font: inherit; font-size: 8px; min-height: 34px; padding: 6px 11px; color: #e9e3ff; background: #1d1830; border: 2px solid #4b3f6b; cursor: pointer; } .ceu-more.on { border-color: #fb923c; color: #fed7aa; }
+    .ceu-sw { display: flex; flex-wrap: wrap; gap: 8px; padding: 3px; } ${P} .ceu-sw .sw-btn { flex: none; width: 30px; height: 30px; } ${P} .ceu-sw .sw-auto { width: 44px; } ${P} .ceu-sw .sw-custom { flex: none; height: 30px; width: 44px; }
+    .ceu-col:not(.fine) .ceu-sec > :not(.ceu-sw), .ceu-col:not(.fine) .sw-custom { display: none; } .ceu-col.fine .ceu-sec { max-height: 34vh; overflow-y: auto; }
+    .ceu-b { position: relative; font: inherit; font-size: 8px; min-height: 40px; padding: 8px 11px; color: #e9e3ff; background: rgba(21,17,31,.88); border: 2px solid #4b3f6b; cursor: pointer; } .ceu-b.ico { width: 40px; padding: 0; font: 20px/1 system-ui, sans-serif; } .ceu-b:hover:not(:disabled) { border-color: #fbbf24; } .ceu-b:disabled { opacity: .4; cursor: default; }
+    #ceu-tools { position: absolute; left: 8px; top: 8px; z-index: 5; display: flex; gap: 5px; } #ceu-rnd { position: absolute; right: 8px; top: 8px; z-index: 5; display: none; } #ceu-turn { position: absolute; right: 8px; bottom: 8px; z-index: 5; }
+    #ceu-views { position: absolute; right: 8px; top: 8px; z-index: 5; display: flex; gap: 5px; } .ceu-v { font: inherit; font-size: 6px; color: #c9c0de; background: rgba(21,17,31,.88); border: 2px solid #4b3f6b; padding: 5px 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; } .ceu-v canvas { width: 42px; height: 51px; image-rendering: pixelated; } .ceu-v.on { border-color: #fb923c; color: #fed7aa; }
+    #ceu-hot { position: absolute; z-index: 3; pointer-events: none; border: 3px solid #fbbf24; box-shadow: 0 0 0 2px rgba(10,10,14,.7); opacity: 0; box-sizing: border-box; } #ceu-hot.go { animation: ceu-hot 1.5s ease-out; } @keyframes ceu-hot { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+    ${P} #creator-stat-rows.ce-sheet { grid-area: stage; align-self: end; justify-self: start; margin: 0 0 8px 8px !important; width: 104px; padding: 4px 6px; background: rgba(10,10,14,.8); z-index: 4; pointer-events: none; } ${P}:not([data-area="species"]) #creator-stat-rows { display: none !important; }
+    ${P} #creator-stat-rows.ce-sheet .ce-sh-r { height: 19px !important; font-size: 7px !important; grid-template-columns: 46px 1fr !important; } ${P} #creator-stat-rows.ce-sheet .ce-sh-r b { font-size: 9px !important; } ${P} #creator-stat-rows .ce-sh-l { color: #b8b0cc; }
+    .ceu-menu { z-index: 190; display: flex; align-items: center; justify-content: center; background: rgba(5,3,12,.8); padding: 12px; font-family: "Press Start 2P", monospace; }
+    .ceu-mbox { width: min(620px, 100%); max-height: 100%; overflow: auto; background: #120e20; border: 3px solid #4b3f6b; outline: 2px solid #0a0812; padding: 14px; color: #e9e3ff; } .ceu-mbox h4 { margin: 14px 0 8px; font-size: 9px; font-weight: normal; color: #fbbf24; letter-spacing: .1em; } .ceu-mbox h4:first-child { margin-top: 0; }
+    .ceu-mg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .ceu-mi { font: inherit; font-size: 8px; line-height: 1.5; text-align: left; min-height: 44px; padding: 8px 10px; color: #e9e3ff; background: #1d1830; border: 2px solid #3a2f52; cursor: pointer; } .ceu-mi:hover { border-color: #fbbf24; } .ceu-mi.on { border-color: #fb923c; background: #3a2114; } .ceu-mi.close { width: 100%; text-align: center; margin-top: 14px; }
+    .ceu-mh { display: flex; gap: 5px; overflow-x: auto; } .ceu-mh button { flex: none; padding: 3px; background: #0a0a0e; border: 2px solid #2e2e3a; cursor: pointer; } .ceu-mh button.on { border-color: #34d399; } .ceu-mh canvas { display: block; width: 36px; height: 48px; image-rendering: pixelated; }
+    /* the phone, upright: the hero on top, the tiles, the colour, the areas under the thumb */
+    ${H}:not(.hidden) { grid-template: "top" auto "stage" clamp(170px, 33dvh, 300px) "panel" minmax(0, 1fr) / minmax(0, 1fr) !important; }
+    ${H} #ceu-top { padding: 5px 6px; padding-top: calc(5px + env(safe-area-inset-top, 0px)); gap: 6px; } ${H} .ce-title, ${H} .ce-sub { display: none; } ${H} .ce-plate { display: block; } ${H} .ce-name-row { width: 100%; } ${H} #monster-name-input { font-size: 11px; padding: 12px 38px 12px 9px; }
+    ${H} .ce-foot { gap: 5px; } ${H} .ce-foot button { font-size: 7px; padding: 6px 8px; min-height: 40px; max-width: 104px; letter-spacing: .04em; } ${H} .ce-foot .ce-rnd { display: none; }
+    ${H} .ce-stage { border: 0; border-bottom: 2px solid #2a2340; } ${H} #ceu-rnd { display: block; } ${H} #ceu-views { display: none; }
+    ${H} .ce-stage > #ceu-menu-b { position: absolute; left: 8px; bottom: 8px; z-index: 5; min-height: 40px; font-size: 8px; padding: 8px 11px; background: rgba(21,17,31,.88) !important; border: 2px solid #4b3f6b !important; box-shadow: none !important; color: #e9e3ff; }
+    ${H} #look-rows { grid-template: "chips" auto "head" auto "body" minmax(0, 1fr) "col" auto "cats" auto / minmax(0, 1fr); } ${H} #look-rows.ceu-one { grid-template: "body" minmax(0, 1fr) "cats" auto / minmax(0, 1fr); }
+    ${H} .ceu-cats { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; padding: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); border: 0; border-top: 2px solid #2a2340; overflow: hidden; } ${H} .ceu-cat { min-height: 52px; font-size: 7px; gap: 4px; padding: 3px 0; letter-spacing: -.02em; } ${H} .ceu-cat canvas { height: 26px; } ${H} .ceu-dye { width: 18px; height: 18px; }
+    ${H} .ceu-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 7px 7px 2px; gap: 5px; } ${H} .ceu-chips::-webkit-scrollbar { display: none; } ${H} .ceu-chips .ce-chip { min-height: 38px; }
+    ${H} .ceu-head { padding: 3px 9px; min-height: 32px; } ${H} .ceu-head b { font-size: 10px; } ${H} .ce-body { padding: 4px 8px 8px; } ${H} .ceu-grid { gap: 5px; } ${H} .ceu-grid.head { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); } ${H} .ceu-grid.full { grid-template-columns: repeat(3, minmax(0, 1fr)); } ${H} .ceu-grid.full.many { grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); }
+    ${H} .ceu-t { padding: 4px 1px 6px; gap: 4px; font-size: 6.5px; letter-spacing: -.02em; } ${H} .ceu-t canvas { height: 62px; } ${H} .ceu-grid.full .ceu-t canvas { height: 84px; } ${H} .ceu-grid.many .ceu-t canvas { height: 68px; }
+    ${H} .ceu-col { padding: 6px 8px 7px; } ${H} .ceu-ch { margin-bottom: 5px; gap: 4px; } ${H} .ceu-ch .ce-chip { padding: 8px 7px; } ${H} .ceu-ch .ceu-keep span { display: none; } ${H} .ceu-sw { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 9px; } ${H} .ceu-sw::-webkit-scrollbar { display: none; } ${H} .ceu-sw .sw-btn, ${H} .ceu-sw .sw-custom { height: 34px; } ${H} .ceu-sw .sw-btn:not(.sw-auto) { width: 34px; }
+    ${H} #creator-stat-rows.ce-sheet { align-self: center; width: 84px; margin: 0 0 0 8px !important; padding: 2px 5px; } ${H} #creator-stat-rows.ce-sheet .ce-sh-r { height: 14px !important; font-size: 6px !important; grid-template-columns: 40px 1fr !important; } ${H} #creator-stat-rows.ce-sheet .ce-sh-r b { font-size: 7px !important; }
+    @media (max-height: 700px) { ${H}:not(.hidden) { grid-template-rows: auto clamp(150px, 29dvh, 220px) minmax(0, 1fr) !important; } ${H} #creator-stat-rows.ce-sheet { display: none !important; } ${H} .ceu-cat { min-height: 44px; } ${H} .ceu-cat canvas { height: 20px; } }
+    ${H} .ceu-cat[data-area=dye] span { font-size: 6px; letter-spacing: -.1em; }
+    @media (max-width: 375px) { ${H} .ceu-ch .ce-chip, ${H} .ceu-more { font-size: 7px; padding-left: 5px; padding-right: 5px; letter-spacing: -.04em; } }
+    /* the phone lying down: the hero on the left */
+    @media (orientation: landscape) {
+        ${H}:not(.hidden) { grid-template: "top top" auto "stage panel" minmax(0, 1fr) / minmax(190px, 33vw) minmax(0, 1fr) !important; } ${H} .ce-stage { border-bottom: 0; border-right: 2px solid #2a2340; }
+        ${H} #look-rows { grid-template: "cats chips" auto "cats head" auto "cats body" minmax(0, 1fr) "cats col" auto / 74px minmax(0, 1fr); } ${H} #look-rows.ceu-one { grid-template: "cats body" minmax(0, 1fr) / 74px minmax(0, 1fr); }
+        ${H} .ceu-cats { display: flex; border-top: 0; border-right: 2px solid #2a2340; overflow-y: auto; } ${H} .ceu-cat { min-height: 40px; } ${H} .ceu-cat canvas { height: 20px; } ${H} .ceu-grid.full { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+        ${H} .ceu-chips .ce-chip, ${H} .ceu-ch .ce-chip, ${H} .ceu-more { min-height: 30px; padding-top: 5px; padding-bottom: 5px; } ${H} .ceu-head { min-height: 26px; padding-top: 0; padding-bottom: 0; } ${H} .ceu-ch { margin-bottom: 2px; }
+    }
+    body.cx-mode #cx-bar { display: none !important; } body.cx-mode ${P} #creator-stat-rows { display: none !important; } body.cx-mode ${P} .ce-foot button:first-child { display: none; } body.cx-mode ${P} .ce-title { display: block; }  body.cx-mode ${H} .ce-title { display: none; }
+    ${P}.mm .ce-title { font-size: 9px; }
+    `;
+    const sty = el('style'); sty.id = 'bm-ce-ui-css'; sty.textContent = css; document.head.append(sty);
+    { const _l = layout; layout = function () { _l(); const cs = $('creator-screen'); if (cs) cs.dataset.area = dyeOn() ? 'dye' : currentLookTab; }; }
 })();
 </script>
 <script id="bm-fixes88">
