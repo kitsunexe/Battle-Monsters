@@ -6200,6 +6200,12 @@ KB.real = (() => {
                 `<div class="lvt">DIE SOUL ROOTS SIND DA</div><p style="text-align:left">Deine alten Attributpunkte sind in den Soul Roots aufgegangen: Jede Stufe staerkt deine Seele. Deine Werte kommen jetzt aus Klasse und Stufe, und alle ${kp} Soul Points von LV.${L} sind frei.</p><p style="text-align:left">Bosse geben jetzt Boss-Marken und ihre Beute statt Punkten. Ein gelerntes Feld laesst sich per Doppelklick kostenlos wieder verlernen.</p><div class="row"><button class="gbtn go" data-m="ok">ZU DEN WURZELN</button></div>`));
         }
         function treeRecompute() { if (!playerMonster) return; recomputeStats(); clampVitals(); }
+        // a level-up fills HP and MP to the new maximum (after a fight and after a quest). Call it after treeRecompute; gives the line for the log, or '' if both were full already
+        function levelUpRefill() {
+            const hp = getEffectiveMaxHp(), mp = getEffectiveMaxMp(), full = playerMonster.hp >= hp && playerMonster.mp >= mp;
+            playerMonster.hp = hp; playerMonster.mp = mp;
+            return full ? '' : TM_L(' HP and MP are full again!', ' HP und MP sind wieder voll!');
+        }
 
         // every hero can use these, whatever the class (so even the Fool has a way to hit harder)
         const GENERAL_SKILLS = [];   // the 'ALL CLASSES' skills (Power Attack) were removed: only class skills remain
@@ -23165,7 +23171,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "24 DEC 2026", "title": "ATTRIBUTE POTIONS AND REBIRTH", "items": ["Eight new potions raise an attribute by 5 points for good (Vigor 15 HP, Intelligence 10 MP). A hero can drink two of each kind. Trophy-Keeper Margit in the arena trades them for 50 boss tokens, and very rarely one lies in a great chest.", "The Potion of Rebirth: from LV.60 on, the potion shops sell it for 1000G. You go back to LV.1 and keep your gear, gold, spells, journey and attribute potions. You choose one attribute potion as a gift and may drink one more of each kind from then on. It works three times."]},
             {"date": "24 DEC 2026", "title": "A NEW POTION BAG", "items": ["The potions on the map (MENU, POTIONS or the key I) have a new window: bigger bottles, a list to pick from and one DRINK button. Your HP and MP bars show what the picked potion will do before you drink it.", "A potion that would do nothing right now is dim, and DRINK is locked for it. The bag opens on the healing potion that fits best."]},
             {"date": "24 DEC 2026", "title": "A NEW HERO CREATOR", "items": ["Every option is a picture you can pick at once: no more stepping through with arrows. The colours of a part are right under it, and MIX opens the sliders.", "Tap the hair, the face or the clothes of your hero to change them. On a phone the areas are at the bottom, under your thumb. The Magic Mirror works the same way.", "Variations, your looks, the hero code and the preview are in the MENU of the creator now. KEEP protects a part from RANDOM."]},
-            {"date": "24 DEC 2026", "title": "A MAP YOU CAN ZOOM", "items": ["The map (MAP or the key M) fills almost the whole screen now, and you can zoom it: mouse wheel, two fingers, double tap, or the + and - buttons. Drag to move it. The red button takes you to where you stand, the frame shows the whole map.", "The places have their names. From afar you see the towns, the dungeons and the Descent; come closer and the shops, inns and houses appear. Tap a name to go there on the map.", "The big rings are painted sharply on the map, as in the game. The plans of the dungeons can be zoomed too, and the stairs say where they lead."]}
+            {"date": "24 DEC 2026", "title": "A MAP YOU CAN ZOOM", "items": ["The map (MAP or the key M) fills almost the whole screen now, and you can zoom it: mouse wheel, two fingers, double tap, or the + and - buttons. Drag to move it. The red button takes you to where you stand, the frame shows the whole map.", "The places have their names. From afar you see the towns, the dungeons and the Descent; come closer and the shops, inns and houses appear. Tap a name to go there on the map.", "The big rings are painted sharply on the map, as in the game. The plans of the dungeons can be zoomed too, and the stairs say where they lead."]},
+            {"date": "24 DEC 2026", "title": "A LEVEL-UP HEALS YOU", "items": ["Every level-up fills your HP and MP completely, after a fight and after a quest."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -28100,6 +28107,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     msg += ` LEVEL UP! LV.${playerMonster.level}!`;
                     { const learned = grantClassSpells(); if (learned.length) msg += ` Learned ${learned.join(' and ')}!`; }
                     treeRecompute();   // (SOUL ROOTS)
+                    msg += levelUpRefill();
                     msg += ' ' + treeLvMsg(); setTimeout(() => { try { fxLevelUp(); } catch (e) {} }, VICT.modalIn || 800);   // (SOUL ROOTS: no window for points, only the level-up light)
                 }
 
@@ -30741,6 +30749,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (!lvUp) return '';
             try { audio.sfxLevelUp(); } catch (e) {}
             let txt = ` LEVEL UP! LV.${playerMonster.level}!`; try { const learned = grantClassSpells(); if (learned.length) txt += ` Learned ${learned.join(' and ')}!`; } catch (e) {}
+            txt += levelUpRefill();
             txt += ' ' + treeLvMsg();   // (SOUL ROOTS)
             const wait = () => { if (typeof owMsg !== 'undefined' && (owMsg || owBusy)) { setTimeout(wait, 300); return; } try { fxLevelUp(); } catch (e) {} };
             setTimeout(wait, 600);
