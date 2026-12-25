@@ -23303,7 +23303,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     `DEFEATED: ${lwins} &middot; ${lucyOpen ? 'HER LEVEL: ' + llv : '<span class="text-orange-300">' + bossLockReason(lucy) + '</span>'}`)}
                 <div class="text-[9px] text-fuchsia-100 leading-relaxed" style="opacity:.85">The ruler of the Ring of Lust, who dances through her neon halls, and whoever watches her too long forgets to ever leave.</div>
                 ${sec(`STATS (her level = yours, LV.${LUCY_MIN_LEVEL} to ${LUCY_MAX_LEVEL})`, tbl(['Level', 'HP', 'ATK', 'DEF', 'SPD', 'Fee'], lucyRows))}
-                ${sec('REWARD', chipRow(['+2 TO 4 SOUL POINTS', 'FULL HEAL', '50% POTION', 'NO EXP']))}
+                ${sec('REWARD', chipRow(['FULL HEAL', '50% POTION', 'NO EXP']))}
                 ${legend(hat, HATHOR_DROP_CHANCE, ownedHat, [`+${hat.bonusAtk} STR`, `+${hat.bonus.dex} DEX`, `+${hat.bonus.spd} SPD`, `+${hat.bonus.luck} LUCK`, `${pct(hat.lifesteal)} LIFESTEAL`], 'Fills both hands and strikes twice, but is one item. It drinks from skills too.')}
                 ${sec('HER MOVES', moves([
                     ['Dagger Dance', 'She strikes twice with her daggers. Each dagger can be dodged or blocked on its own.'],
@@ -23335,7 +23335,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     `DEFEATED: ${mwins} &middot; ${mariOpen ? 'HIS LEVEL: ' + mlv : '<span class="text-orange-300">' + bossLockReason(mari) + '</span>'}`)}
                 <div class="text-[9px] text-amber-100 leading-relaxed" style="opacity:.85">The ruler of the Ring of Pride. He crowned himself, and in his hall every mirror shows only him.</div>
                 ${sec(`STATS (his level = yours, LV.${MARI_MIN_LEVEL} to ${MARI_MAX_LEVEL})`, tbl(['Level', 'HP', 'ATK', 'DEF', 'SPD', 'Fee'], mariRows))}
-                ${sec('REWARD', chipRow(['+3 TO 5 SOUL POINTS', 'FULL HEAL', '60% BIG POTION', 'NO EXP']))}
+                ${sec('REWARD', chipRow(['FULL HEAL', '60% BIG POTION', 'NO EXP']))}
                 ${legend(ra, RA_DROP_CHANCE, ownedRa, [`+${ra.bonusDef} DEF`, `${ra.block}% BLOCK`, `+${ra.bonus.hp} HP`, `+${ra.bonus.luck} LUCK`], 'A heavy shield that blocks more often than any other.')}
                 ${sec('HIS MOVES', moves([
                     ['Sovereign Strike', 'A heavy cut of his longsword.'],
@@ -23392,7 +23392,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     ['The Drawers', 'Every third round of the last act he pushes an open drawer shut again.'],
                     ['All the Hours', 'Once, below a quarter of his HP, he tears out every drawer at once. Then he stands there with empty hands.']]))}
                 ${capRule}
-                ${sec('REWARD', chipRow(['+3 TO 5 SOUL POINTS', 'FULL HEAL', '50% POTION', 'THE RING OF GREED IS FREED', 'OUTFIT: GILDED DON', 'OSIRIS: ' + Math.round(OSIRIS_DROP_CHANCE * 100) + '% CHANCE', 'ARENA REMATCH: NO GOLD, NO EXP']))}
+                ${sec('REWARD', chipRow(['FULL HEAL', '50% POTION', 'THE RING OF GREED IS FREED', 'OUTFIT: GILDED DON', 'OSIRIS: ' + Math.round(OSIRIS_DROP_CHANCE * 100) + '% CHANCE', 'ARENA REMATCH: NO GOLD, NO EXP']))}
                 ${lose}
               </div>`;
             const fynnHtml = `
@@ -23414,7 +23414,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     ['Wing Beat', 'A gust full of bats that hits your companion too.'],
                     ['The Green-Eyed Monster', 'Once, below a quarter of his HP: he moves less, but every cut goes half again as deep.']]))}
                 ${capRule}
-                ${sec('REWARD', chipRow(['+3 TO 5 SOUL POINTS', 'FULL HEAL', '50% POTION', 'THE RING OF ENVY IS FREED', 'OUTFIT: GREEN-EYED REGENT', 'SET: ' + Math.round(SET_DROP_CHANCE * 100) + '% CHANCE', 'ARENA REMATCH: NO GOLD, NO EXP']))}
+                ${sec('REWARD', chipRow(['FULL HEAL', '50% POTION', 'THE RING OF ENVY IS FREED', 'OUTFIT: GREEN-EYED REGENT', 'SET: ' + Math.round(SET_DROP_CHANCE * 100) + '% CHANCE', 'ARENA REMATCH: NO GOLD, NO EXP']))}
                 ${lose}
               </div>`;
             const willHtml = `
@@ -23437,7 +23437,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     ['Overheat', 'After three big attacks the dome flips open: for a round your blows hit William directly, twice as hard.'],
                     ['Autopilot', 'Below 30% of its HP: two attacks a round, but no more blocking.']]))}
                 ${capRule}
-                ${sec('REWARD', chipRow(['+4 TO 6 SOUL POINTS', 'FULL HEAL', '50% POTION', 'THE RING OF SLOTH IS FREED', 'OUTFIT: IDLE GENIUS', 'PTAH: ' + Math.round(PTAH_DROP_CHANCE * 100) + '% CHANCE', 'ARENA REMATCH: NO GOLD, NO EXP']))}
+                ${sec('REWARD', chipRow(['FULL HEAL', '50% POTION', 'THE RING OF SLOTH IS FREED', 'OUTFIT: IDLE GENIUS', 'PTAH: ' + Math.round(PTAH_DROP_CHANCE * 100) + '% CHANCE', 'ARENA REMATCH: NO GOLD, NO EXP']))}
                 ${lose}
               </div>`;
             const brutusHtml = `
@@ -23462,7 +23462,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     ['Void Rain', 'He rises on his wings and spits orbs of void down on you like rain. It can weaken you.'],
                     ['Void Claws', 'He needs no axe any more. His claws of void hit you harder the more wounded you are, and they can weaken you.'],
                     ['Insatiable', 'Below half his HP Brutus grows hungrier still, and his blows grow heavier for the rest of the fight.']]))}
-                ${sec('REWARD', chipRow(['+3 TO 5 SOUL POINTS', 'FULL HEAL', '50% POTION', 'THE RING OF GLUTTONY IS FREED', 'MONTU: ' + Math.round(MONTU_DROP_CHANCE * 100) + '% CHANCE', 'ARENA REMATCH: NO GOLD, NO EXP']))}
+                ${sec('REWARD', chipRow(['FULL HEAL', '50% POTION', 'THE RING OF GLUTTONY IS FREED', 'MONTU: ' + Math.round(MONTU_DROP_CHANCE * 100) + '% CHANCE', 'ARENA REMATCH: NO GOLD, NO EXP']))}
               </div>`;
             const godwynHtml = `
               <div id="lex-boss-godwyn" class="bg-slate-950 border-2 border-stone-600 p-3 space-y-3">
@@ -23497,7 +23497,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 ${head('kamarkos', '<canvas id="pedia-kam-blade" width="96" height="128" class="pixel-art shrink-0" style="width:60px;height:80px"></canvas><canvas id="pedia-kam-violin" width="96" height="128" class="pixel-art shrink-0" style="width:60px;height:80px"></canvas>', 'KAMARKOS', '#fca5a5', `DEFEATED: ${wins} &middot; HIS LEVEL: ${Math.max(BOSS_MIN_LEVEL, lv)}`)}
                 <div class="text-[9px] text-red-100 leading-relaxed" style="opacity:.85">The ruler of the Ring of Wrath, who answers every insult with his greatblade and every silence with a burning violin solo.</div>
                 ${sec(`STATS (his level = yours, LV.${BOSS_MIN_LEVEL} to ${BOSS_MAX_LEVEL})`, tbl(['Level', 'HP', 'ATK', 'DEF', 'SPD', 'Fee'], statRows))}
-                ${sec('REWARD', chipRow(['+1 TO 3 SOUL POINTS', 'FULL HEAL', '50% POTION', 'NO EXP']))}
+                ${sec('REWARD', chipRow(['FULL HEAL', '50% POTION', 'NO EXP']))}
                 ${legend(anubis, ANUBIS_DROP_CHANCE, owned, [`+${anubis.bonusAtk} STR`, `+${anubis.bonus.hp} HP`, `+${anubis.bonus.mp} MP`, `+${anubis.bonus.luck} LUCK`, `${pct(anubis.burn)} BURN`, `HITS ALL ENEMIES`], 'Two-handed.')}
                 ${sec('HIS MOVES', moves([
                     ['Greatblade Slash', 'A heavy swing of his sword.'],
@@ -24032,6 +24032,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "25 DEC 2026", "title": "AILMENTS YOU CAN SEE", "items": ["Burn and poison no longer show an old icon in a black box on the figure. Flames now lick up the body and poison bubbles.", "Stun, bleed, drowsy, weakened, gilded and covet are drawn on the figure too: circling stars, falling drops, rising Zs and more.", "The labels under the name carry a small matching picture."]},
             {"date": "25 DEC 2026", "title": "AN APPOINTMENT WITH THE DIRECTOR", "items": ["The main quest of the Ring of Greed tells the new story now: you want to see the director, and the next free appointment is in 340 years. The quest log, the door of the Gilded Vault, the Vault Warden, Clerk Sixpence and what happens after each guardian have new texts, in English and German.", "Fix: the Directorate in the north of the ring was still drawn as the old golden vault. The office tower stands there now.", "The steps, the places and the rewards are the same, so a quest you have begun goes on where it was. After Murdoc has fallen, talk to him again: there is a new entry in his honest book."]},
             {"date": "25 DEC 2026", "title": "LUNCH BREAK", "items": ["New side quest in Ledgerton: a grey clerk stands in front of the inn every noon and does not know why. What he is missing lies in the Mint, and it is worth 5,000 gold. Give it back or keep it: both are allowed."]},
+            {"date": "25 DEC 2026", "title": "HONEST BOSS PAGES", "items": ["The boss pages in the lexicon no longer promise Soul Points. Bosses have not given any since the Soul Roots came: Soul Points come from your level."]},
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -45609,7 +45610,6 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             'Montu burns, and it hits you harder the more wounded you are.': 'Montu brennt, und je verwundeter du bist, desto haerter trifft er dich.',
             'Devourer\'s Breath / Bite / Stomp': 'Atem / Biss / Stampfer des Verschlingers',
             'The last form breathes fire, bites to heal itself and drops its whole weight on you.': 'Die letzte Form speit Feuer, beisst, um sich zu heilen, und laesst ihr ganzes Gewicht auf dich fallen.',
-            '+3 SOUL POINTS': '+3 SOUL POINTS',
             'THE RING OF GLUTTONY IS FREED': 'DER RING DER VOELLEREI IST BEFREIT',
             'Last Course': 'Letzter Gang',
             'Free the Ring of Gluttony on your journey.': 'Befreie auf deiner Reise den Ring der Voellerei.',
@@ -46388,7 +46388,6 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             'DROPPED BY KAMARKOS': 'BEUTE VON KAMARKOS', 'DROPPED BY LUCY': 'BEUTE VON LUCY', 'DROPPED BY ALUCIPHER': 'BEUTE VON ALUCIPHER', 'LEGENDARIES: 3': 'LEGENDAERE: 3',
             'IF YOU LOSE': 'WENN DU VERLIERST', '-1 LEVEL': '-1 STUFE', '-2 TO 5 POINTS IN YOUR HIGHEST STAT': '-2 BIS 5 PUNKTE IM HOECHSTEN ATTRIBUT', '-50% GOLD': '-50% GOLD (DIE HAELFTE IST WEG)', 'FULL HEAL': 'VOLLE HEILUNG',
             'HER LEVEL:': 'IHRE STUFE:', 'HIS LEVEL:': 'SEINE STUFE:', 'REWARD': 'BELOHNUNG', 'FEE BACK': 'GEBUEHR ZURUECK', 'NO EXP': 'KEINE EP', '50% POTION': '50% TRANK', '60% BIG POTION': '60% GROSSER TRANK',
-            '+2 TO 4 SOUL POINTS': '+2 BIS 4 SOUL POINTS', '+3 TO 5 SOUL POINTS': '+3 BIS 5 SOUL POINTS', '+1 TO 3 SOUL POINTS': '+1 BIS 3 SOUL POINTS',
             'HER MOVES': 'IHRE ANGRIFFE', 'HIS MOVES': 'SEINE ANGRIFFE', 'THEIR MOVES': 'IHRE ANGRIFFE', 'HER MOVE': 'IHR ANGRIFF', 'RULES': 'REGELN', 'SUMMONS': 'BESCHWOERUNGEN', 'DEFEATED:': 'BESIEGT:',
             'Dagger Dance': 'Dolchtanz', 'She strikes twice with her daggers. Each dagger can be dodged or blocked on its own.': 'Sie sticht zweimal zu. Jedem Dolch kann man einzeln ausweichen oder ihn blocken.',
             'Heartpiercer': 'Herzbrecher', 'One deep thrust that hurts more and can leave you weakened.': 'Ein tiefer Stoss, der mehr wehtut und dich schwaechen kann.',
@@ -48137,7 +48136,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             'SIN OF GREED': 'SUENDE DER GIER', 'SIN OF ENVY': 'SUENDE DES NEIDS', 'SIN OF SLOTH': 'SUENDE DER TRAEGHEIT', 'RING OF GREED': 'RING DER GIER', 'RING OF ENVY': 'RING DES NEIDS', 'RING OF SLOTH': 'RING DER TRAEGHEIT',
             'THE GILDED VAULT': 'DER GOLDENE TRESOR', 'THE OFFICE ON THE TOP FLOOR': 'DIE BUEHNE AUF DEM DACH', 'THE THRONE UNDER THE BROKEN DOME': 'DER THRON UNTER DER ZERSPRUNGENEN KUPPEL', 'THE REST HALL': 'DER RUHESAAL',
             'THREE ACTS IN ONE MEETING': 'DREI AKTE IN EINER SHOW', 'HE CANNOT FALL BEFORE HIS LAST STAGE': 'VOR SEINER LETZTEN STUFE FAELLT ER NICHT', 'NO HIT TAKES MORE THAN 13 / 15 / 18% OF YOUR MAX HP': 'KEIN TREFFER NIMMT MEHR ALS 13 / 15 / 18% DEINER MAX. LP',
-            'BIG MOVES ARE ANNOUNCED A ROUND BEFORE': 'GROSSE ANGRIFFE KOMMEN EINE RUNDE VORHER ANGEKUENDIGT', '+4 TO 6 SOUL POINTS': '+4 BIS 6 SOUL POINTS',
+            'BIG MOVES ARE ANNOUNCED A ROUND BEFORE': 'GROSSE ANGRIFFE KOMMEN EINE RUNDE VORHER ANGEKUENDIGT',
             'THE RING OF GREED IS FREED': 'DER RING DER GIER IST BEFREIT', 'THE RING OF ENVY IS FREED': 'DER RING DES NEIDS IST BEFREIT', 'THE RING OF SLOTH IS FREED': 'DER RING DER TRAEGHEIT IST BEFREIT',
             'OUTFIT: GILDED DON': 'OUTFIT: GOLDENER PATE', 'OUTFIT: GREEN-EYED REGENT': 'OUTFIT: GRUENAEUGIGER REGENT', 'OUTFIT: IDLE GENIUS': 'OUTFIT: FAULES GENIE',
             'The director of Murdoc and Sons. The firm buys hours. An hour you did not live is forgotten, and what is left of it is gold. He never shouts. He counts, he weighs, he divides, and he has never once spent an hour himself.': 'Der Showmaster von Babel. Ihm gehoert alles im Ring der Gier, und was ihm nicht gehoert, steht unter Vertrag. Jede Nacht laeuft seine Show Das grosse Wiegen auf dem Dach des Goldenen Tresors, und jede Nacht wird jemand gewogen und fuer zu leicht befunden.',
