@@ -71658,5 +71658,172 @@ const alle = () => { if (bauen()) alleOrte().forEach(t => stadt(t.vid)); return 
 window.bmRoutinen = { wo: t => { alle(); const c = t === undefined ? owClock() : typeof t === 'string' ? min(t) : t, r = {}; Object.values(RT.P).forEach(P => { if (!dabei(P)) return; const w = rtWo(planVon(P), c); r[P.id] = { karte: w.f.m, x: w.f.x, y: w.f.y, ort: w.da ? w.s.ort : 'unterwegs', tut: w.s.tut || '' }; }); return r; }, rt: () => alle(), rtWo, planVon, uhr, stellen, ORTE, SATZ, SCHLAF, LADEN, PLAENE, alleOrte, stadt: v => bauen() && stadt(v) };
 })();
 </script>
+<script id="bm-buch">
+// ===== THE RESIDENT BOOK (25 DEC 2026): a second page in the quest log =====
+// Everybody you have spoken to stands in it, by ring and town, with the place where they are right now. Their day is written down as you come across
+// them: a station of the plan shows its place once you have seen them there, until then it reads ???.
+// Where someone is comes from the routines (bm-routinen: bmRoutinen, n._rt). The save only keeps st.buch = { who: [names of the places seen] }.
+// Key B, MENU > RESIDENT BOOK, or the tab in the quest log. SHOW THE WAY puts the marker of the quests on the person (st.track = 'wer:<id>').
+(function () {
+if (typeof openQuestLog !== 'function' || typeof bmRoutinen === 'undefined' || typeof OW_TOWNS === 'undefined') return;
+const B = bmRoutinen, $ = id => document.getElementById(id), L = (en, de) => LANG === 'de' ? de : en, esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+const RINGE = [['pride', 'PRIDE', 'STOLZ'], ['wrath', 'WRATH', 'ZORN'], ['lust', 'LUST', 'WOLLUST'], ['gluttony', 'GLUTTONY', 'VOELLEREI'], ['greed', 'GREED', 'GIER'], ['envy', 'ENVY', 'NEID'], ['sloth', 'SLOTH', 'TRAEGHEIT'], ['abyss', 'ABYSS', 'ABGRUND']];
+// one person under several ids (one for each ring, or before and after a turn of the story)
+const wer = id => /^k_wick/.test(id) ? 'k_wick' : /^lift_ferrol/.test(id) ? 'ferrol' : id === 'af_fynn2' ? 'af_fynn' : id === 'g_traveler' ? 'traveler' : id;
+const zaehlt = n => n && n.id && n.look && !n.loreObj && n.name && n.name !== '...' && !/^guard_d/.test(n.id) && !(/^nc_.*_npc_/.test(n.id) && !B.PLAENE[n.id]);   // (the prisoners of the dungeons are gone once they are free)
+const da = n => { try { return !n.cond || !!n.cond(); } catch (e) { return true; } };
+
+// ---------- what the save knows ----------
+function buch() {
+    const st = owState(); if (st.buch) return st.buch; const K = st.buch = {};
+    if (!st.intro) return K;   // a save from before the book: whoever you must have met. Quest givers, the people of the story, the keepers of the shops and inns you were in
+    const v = st.visited || {}, s = st.story || {}, zu = id => { K[wer(id)] = K[wer(id)] || []; };
+    ['mayor', 'warden'].forEach(zu); if (s.greta) zu('bk_n_nightshift_greta'); if (s.wickSeal) zu('k_wick'); if (s.ashT3) zu('k_ashgrave'); if (s.moendTold) zu('af_kamarkos'); if (s.brutusPlate) zu('af_brutus'); if (s.murdocScale) zu('af_murdoc');
+    Object.values(owMaps || owBuildMaps() || {}).forEach(m => (m.allNpcs || m.npcs || []).forEach(n => { if (zaehlt(n) && ((n.sq && owSq(n.sq)) || ((n.shop || n.inn) && v[m.id]))) zu(n.id); }));
+    return K;
+}
+function kennen(n) { if (!zaehlt(n)) return; const K = buch(), k = wer(n.id); if (!K[k]) K[k] = []; gesehen(n); }
+function gesehen(n) {   // he is at a place of his day: write it down
+    const P = n._rt, s = P && P.a.an && P.a.fest && P.plan ? P.plan.S[P.a.s] : null, o = s && buch()[wer(n.id)]; if (o && !o.includes(s.ort)) o.push(s.ort);
+}
+setInterval(() => { try { if (!owActive || battleInProgress || document.hidden || !owMap) return;
+    const K = buch(); (owMap.npcs || []).forEach(n => { if (n._rt && K[wer(n.id)] && Math.abs(n.x - owHero.x) <= 7 && Math.abs(n.y - owHero.y) <= 6) gesehen(n); }); } catch (e) {} }, 1000);
+
+// ---------- who lives where ----------
+function raeume(T) {   // the maps of a town: its houses and their upper floors
+    const L = []; (owMaps[T.ring].buildings || []).forEach(b => { if (b._town === T.i && b.room && owMaps[b.room]) L.push(b.room); });
+    L.slice().forEach(id => Object.values(owMaps[id].triggers || {}).forEach(t => { if (t.to && owMaps[t.to] && owMaps[t.to].style === 'interior' && !L.includes(t.to)) L.push(t.to); })); return L;
+}
+function leute(ring) {   // [{ t: heading, p: [{ k, n }] }]: the towns of the ring, then those who live outside
+    owMaps || owBuildMaps(); B.alleOrte().filter(t => owMaps[t.ring] && owRingOf(t.ring) === ring).forEach(t => B.stadt(t.vid));
+    const orte = B.alleOrte().filter(t => owMaps[t.ring] && owRingOf(t.ring) === ring), G = {}, wo = {}, K = buch(); orte.forEach(t => { if (!t.draussen) raeume(t).forEach(id => { wo[id] = t.vid; }); });
+    const dazu = (t, n) => { const g = G[t] = G[t] || new Map(), k = wer(n.id), alt = g.get(k); if (!alt || (!da(alt) && da(n))) g.set(k, n); };
+    Object.values(owMaps).forEach(m => (m.allNpcs || m.npcs || []).forEach(n => { if (!zaehlt(n)) return; const P = n._rt;
+        if (P) { if (owRingOf(P.T.ring) === ring) dazu(P.T.draussen ? '' : P.T.vid, n); return; }
+        if (B.PLAENE[n.id]) return;   // (somebody of another ring)
+        if (wo[m.id]) { dazu(wo[m.id], n); return; }
+        if (m.style === 'field' && owRingOf(m.id) === ring) { const T = OW_TOWNS.find(t => t.ring === m.id && n.x >= t.ox && n.y >= t.oy && n.x < t.ox + t.W && n.y < t.oy + t.H); dazu(T ? T.vid : '', n); } }));
+    return orte.filter(t => !t.draussen).concat([{ vid: '' }]).map(t => ({ t: t.vid ? T(t.cityName || t.V.name) : L('OUTSIDE THE TOWNS', 'AUSSERHALB DER DOERFER'),
+        p: [...(G[t.vid] || new Map())].map(([k, n]) => ({ k, n })).filter(q => /^(k_wick|af_fynn|traveler)$/.test(q.k) ? da(q.n) && person(q.k) === q.n : da(q.n) || K[q.k]) })).filter(s => s.p.length);   // (nobody is given away who has not turned up yet; those who move from ring to ring stand where they are now)
+}
+
+// ---------- where they are, in words ----------
+const PLATZ = { village: [[19, 7, 'THE STATUE', 'DIE STATUE']] };   // (landmarks of a town that have no name in the game yet, in the fields of the town)
+const nahCache = new WeakMap();
+function marken(m) {   // the named places of a map in the open
+    if (nahCache.has(m)) return nahCache.get(m); const A = [], zu = (x, y, t, cond) => { if (t && t !== '...') A.push({ x, y, t, cond }); };
+    (m.buildings || []).forEach(b => { const r = owMaps[b.room]; if (b.door && r && r.name) zu(b.door[0], b.door[1], r.name); });
+    ((m.kit && m.kit.k && m.kit.k.m.places) || []).forEach(p => { if (p.name) zu(p.x + p.w / 2, p.y + p.h, p.name); });
+    if (typeof OW_LOREOBJ !== 'undefined') OW_LOREOBJ.forEach(o => { if (o.map === m.id) zu(o.at[0], o.at[1], o.name, o.cond); });
+    OW_TOWNS.forEach(t => { if (t.ring === m.id) (PLATZ[t.vid] || []).forEach(([x, y, en, de]) => A.push({ x: x + t.ox, y: y + t.oy, get t() { return L(en, de); } })); });
+    nahCache.set(m, A); return A;
+}
+function ort(o, heim) {   // a field of a map -> its name
+    const m = owMaps[o.m]; if (!m) return '???';
+    if (m.style !== 'field') { const oben = /_up$/.test(o.m), et = m.style === 'dungeon' && m.sub ? ', ' + T(m.sub) : ''; return T(m.name) + et + (oben ? L(' (upstairs)', ' (oben)') : ''); }
+    const S = OW_TOWNS.find(t => t.ring === m.id && o.x >= t.ox && o.y >= t.oy && o.x < t.ox + t.W && o.y < t.oy + t.H), stadt = S && S.vid !== heim ? T(S.cityName || S.V.name) + ', ' : '';
+    let best = null, bd = 1e9; marken(m).forEach(q => { try { if (q.cond && !q.cond()) return; } catch (e) { return; } const d = Math.hypot(q.x - o.x, q.y - o.y); if (d < bd) { bd = d; best = q; } });
+    if (!S) OW_TOWNS.forEach(t => { if (t.ring !== m.id) return; const dx = Math.max(t.ox - o.x, 0, o.x - t.ox - t.W), dy = Math.max(t.oy - o.y, 0, o.y - t.oy - t.H), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = { t: t.cityName || t.V.name }; } });
+    return stadt + (best && bd < 40 ? L('outside, near ', 'draussen, nahe ') + '"' + T(best.t) + '"' : T(m.name));
+}
+const heimVon = n => n._rt ? (n._rt.T.draussen ? '' : n._rt.T.vid) : (OW_TOWNS.find(t => (owMaps[t.ring].npcs || []).concat(owMaps[t.ring].allNpcs || []).includes(n) && n.x >= t.ox && n.y >= t.oy && n.x < t.ox + t.W && n.y < t.oy + t.H) || {}).vid || '';
+const zielVon = s => s.tut === 'weg' ? (() => { const m = owMaps[s.o.m], t = (m.triggers || {})[m.grid[s.o.y][s.o.x]]; return t && owMaps[t.to] ? T(owMaps[t.to].name) : T(m.name); })() : null;
+function stand(n) {   // -> { c: colour, a: what, w: where }
+    if (!da(n)) return { c: '#64748b', a: L('NOT AROUND ANY MORE', 'NICHT MEHR HIER'), w: '' };
+    if (/^lift_ferrol/.test(n.id)) return { c: '#6ee7b7', a: L('AT WORK', 'BEI DER ARBEIT'), w: L('at the great lift, in every ring', 'am grossen Aufzug, in jedem Ring') };
+    const P = n._rt, heim = heimVon(n); if (!P) { const m = Object.values(owMaps).find(q => (q.allNpcs || q.npcs || []).includes(n)); return { c: '#6ee7b7', a: L('ALWAYS HERE', 'IMMER HIER'), w: ort({ m: m.id, x: n.x, y: n.y }, heim) }; }
+    const w = B.rtWo(B.planVon(P), owClock()), s = w.s, nah = P.a.an && owMap;   // (whoever walks on this map stands where you see them, even when a little late)
+    if (!w.da || (nah && !P.a.fest)) return { c: '#7dd3fc', a: L('ON THE WAY', 'UNTERWEGS'), w: L('to: ', 'nach: ') + (zielVon(s) || ort(s.o, heim)) };
+    if (s.tut === 'weg') return { c: '#c4b5fd', a: L('AWAY', 'FORT'), w: zielVon(s) };
+    if (s.tut === 'schlafen') return { c: '#94a3b8', a: L('ASLEEP', 'SCHLAEFT'), w: ort(s.o, heim) };
+    return { c: '#6ee7b7', a: L('HERE NOW', 'GERADE HIER'), w: ort(s.o, heim) };
+}
+function tag(n) {   // the day of a person: [{ von, bis, t, jetzt, neu }]
+    const P = n._rt; if (!P) return null; const pl = B.planVon(P), S = pl.S, w = B.rtWo(pl, owClock()), k = buch()[wer(n.id)] || [], heim = heimVon(n);
+    const R = S.length > 1 ? S.slice(1) : S.slice(), nun = w.k ? w.k - 1 : R.length - 1;   // (the day begins where it ended)
+    return R.map((s, i) => { const jetzt = i === nun, auf = jetzt || k.includes(s.ort); return { von: S.length > 1 ? B.uhr(s.an) : '', jetzt, auf, t: !auf ? '???' : (s.tut === 'schlafen' ? L('sleeps: ', 'schlaeft: ') : s.tut === 'weg' ? L('away: ', 'fort: ') : '') + (zielVon(s) || ort(s.o, heim)) }; });
+}
+
+// ---------- the faces ----------
+const gesicht = {}; let malListe = [];
+function gesichtMalen() {   // one after the other, so that the page opens at once
+    const q = malListe.shift(); if (!q) return; try { if (q.cv.isConnected) { let c = gesicht[q.n.id];
+        if (!c) { const f = owHeroFrame('down', -1, {}, q.n.B || owBuildBases(q.n.look, q.n.eq || null, null)), d = f.getContext('2d').getImageData(0, 0, f.width, f.height).data, mx = f.width >> 1; let y0 = 0;
+            o: for (let y = 0; y < f.height; y++) for (let x = mx - 7; x < mx + 7; x++) if (d[(y * f.width + x) * 4 + 3] > 40) { y0 = y; break o; }
+            c = gesicht[q.n.id] = document.createElement('canvas'); c.width = c.height = 20; c.getContext('2d').drawImage(f, mx - 10, Math.max(0, y0 - 1), 20, 20, 0, 0, 20, 20); }
+        q.cv.getContext('2d').drawImage(c, 0, 0); } } catch (e) { console.warn('book: face', q.n.id, e); }
+    if (malListe.length) setTimeout(gesichtMalen, 0);
+}
+
+// ---------- the page ----------
+let seite = 'q', ring = null, offen = null, zeilen = [], letzte = '';
+// (the last line of the style: on a narrow phone the clock goes under the name of the place, it used to push the MENU button off the screen)
+const css = document.createElement('style'); css.textContent = `
+#qb-tabs{display:flex;gap:6px;min-width:0}#qb-tabs button{background:none;border:0;border-bottom:3px solid transparent;color:#94a3b8;font:inherit;font-weight:bold;padding:6px 4px;min-height:32px;cursor:pointer}#qb-tabs button.on{color:#facc15;border-color:#facc15}
+#quest-modal.buch #quest-body,#quest-modal.buch #quest-reset-btn,#quest-modal.buch #quest-reset-confirm{display:none}#quest-modal.buch #quest-close-btn{grid-column:1/-1}#quest-modal:not(.buch) #book-page{display:none}
+#book-page{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px}#book-rings{display:flex;flex-wrap:wrap;gap:5px}#book-rings button{font:inherit;font-size:8px;padding:6px 7px;min-height:30px;background:#0f172a;border:2px solid #475569;color:#cbd5e1;cursor:pointer}#book-rings button.on{background:#78350f;border-color:#fbbf24;color:#fde68a}
+#book-list{flex:1 1 0;min-height:0;overflow-y:auto;padding-right:4px}
+.bk-h{display:flex;justify-content:space-between;gap:8px;color:#facc15;font-size:9px;letter-spacing:.1em;border-bottom:2px solid #34343e;padding:10px 0 5px}.bk-h span:last-child{color:#94a3b8;letter-spacing:0;white-space:nowrap}
+.bk-p{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #22222b;padding:7px 2px;min-height:52px;font:inherit;color:#e2e8f0;cursor:pointer}.bk-p:hover,.bk-p[aria-expanded=true]{background:rgba(250,204,21,.06)}
+.bk-p canvas{flex:none;width:40px;height:40px;image-rendering:pixelated;background:#0a0a0e;border:2px solid #4a4a56}.bk-p>span{min-width:0;flex:1}.bk-n{display:block;font-size:10px;line-height:1.4}.bk-w{display:block;font-size:8px;line-height:1.6;color:#cbd5e1;margin-top:3px;overflow-wrap:anywhere}
+.bk-d{padding:8px 4px 12px 54px;border-bottom:1px solid #22222b}.bk-d div{display:flex;gap:10px;font-size:8px;line-height:1.5;padding:3px 0;color:#cbd5e1}.bk-d div b{flex:none;width:44px;font-weight:normal;color:#94a3b8}.bk-d div.un{color:#64748b}.bk-d div.jt,.bk-d div.jt b{color:#fde68a}
+.bk-d>button{font:inherit;font-size:8px;margin-top:8px;padding:8px 10px;min-height:34px;border:2px solid #475569;background:#0f172a;color:#e2e8f0;cursor:pointer}.bk-d>button.on{background:#78350f;border-color:#fbbf24;color:#fde68a}
+.bk-u{font-size:8px;line-height:1.6;color:#64748b;padding:8px 2px}
+@media(max-width:480px){.bk-d{padding-left:6px}}
+#ow-top>div:first-child{min-width:0}#ow-top>div:first-child>div:has(>#ow-uhr){flex-wrap:wrap}#ow-top>div:last-child{flex:none}
+@media(max-width:480px){#ow-top .rpg-btn{padding-left:7px!important;padding-right:7px!important}#ow-top>div:last-child{gap:6px!important}}`;
+document.head.appendChild(css);
+function bauen() {
+    if ($('book-page')) return; const body = $('quest-body'), kopf = body.parentElement.firstElementChild, t = kopf.firstElementChild, zu = body.parentElement.lastElementChild.lastElementChild; zu.id = 'quest-close-btn';
+    const tabs = document.createElement('div'); tabs.id = 'qb-tabs'; tabs.innerHTML = '<button type="button" data-s="q">QUEST LOG</button><button type="button" data-s="b">RESIDENTS</button>'; t.replaceWith(tabs);
+    tabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { try { SFX.ui.tick(); } catch (e) {} zeig(b.dataset.s); }));
+    const p = document.createElement('div'); p.id = 'book-page'; p.setAttribute('data-noi18n', '1'); p.innerHTML = '<div id="book-rings"></div><div id="book-list"></div>'; body.after(p);
+}
+function zeig(s) {
+    seite = s; const m = $('quest-modal'); m.classList.toggle('buch', s === 'b'); document.querySelectorAll('#qb-tabs button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+    if (s === 'b') { questResetAsk(false); malen(true); }
+}
+function malen(neu) {
+    const K = buch(), v = owState().visited || {}, hier = owMap ? owRingOf(owMap.id) : 'pride', T0 = owMap && owMap.style === 'interior' && OW_TOWNS.find(t => raeume(t).includes(owMap.id)), jetzt = T0 ? owRingOf(T0.ring) : hier;   // (the houses of the lower towns do not know their ring)
+    const auf = RINGE.filter(([r]) => r === jetzt || r === 'pride' || B.alleOrte().some(t => owRingOf(t.ring) === r && (v[t.ring] || v[t.vid]))); if (!auf.some(([r]) => r === ring)) ring = auf.some(([r]) => r === jetzt) ? jetzt : 'pride';
+    const R = $('book-rings'); R.innerHTML = ''; auf.forEach(([r, en, de]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = L(en, de); b.className = r === ring ? 'on' : ''; b.addEventListener('click', () => { ring = r; offen = null; malen(true); }); R.appendChild(b); });
+    const box = $('book-list'), y = box.scrollTop; box.innerHTML = ''; zeilen = []; malListe = [];
+    leute(ring).forEach(s => { const P = s.p.filter(q => K[q.k]), h = document.createElement('div'); h.className = 'bk-h'; h.innerHTML = `<span>${esc(s.t)}</span><span>${P.length}/${s.p.length}</span>`; box.appendChild(h);
+        P.forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bk-p'; b.setAttribute('aria-expanded', offen === q.k); b.innerHTML = `<canvas width="20" height="20"></canvas><span><span class="bk-n">${esc(T(q.n.name))}</span><span class="bk-w"></span></span>`;
+            b.addEventListener('click', () => { offen = offen === q.k ? null : q.k; malen(); }); box.appendChild(b); malListe.push({ cv: b.firstChild, n: q.n }); zeilen.push({ n: q.n, w: b.querySelector('.bk-w'), t: '' });
+            if (offen === q.k) box.appendChild(einzeln(q.n)); });
+        const f = s.p.length - P.length; if (f) { const u = document.createElement('div'); u.className = 'bk-u'; u.textContent = f === 1 ? L('1 more you have not talked to yet.', 'Mit 1 weiteren Person hast du noch nicht gesprochen.') : L(f + ' more you have not talked to yet.', 'Mit ' + f + ' weiteren hast du noch nicht gesprochen.'); box.appendChild(u); } });
+    box.scrollTop = neu ? 0 : y; letzte = uhrKey(); stellen(); gesichtMalen();
+}
+function einzeln(n) {
+    const d = document.createElement('div'); d.className = 'bk-d'; const Z = da(n) ? tag(n) : null;
+    if (Z) Z.forEach(z => { const r = document.createElement('div'); r.className = z.jetzt ? 'jt' : z.auf ? '' : 'un'; r.innerHTML = `<b>${z.von || L('always', 'immer')}</b><span>${esc(z.t)}</span>`; d.appendChild(r); });
+    if (Z && Z.some(z => !z.auf)) { const u = document.createElement('div'); u.className = 'un'; u.textContent = L('Meet them there to fill in the ???.', 'Triff die Person dort, dann fuellt sich das ???.'); d.appendChild(u); }
+    if (da(n)) { const an = owQTrack() === 'wer:' + wer(n.id), b = document.createElement('button'); b.type = 'button'; b.className = an ? 'on' : ''; b.textContent = an ? L('STOP SHOWING THE WAY', 'WEG NICHT MEHR ZEIGEN') : L('SHOW THE WAY', 'WEG ZEIGEN'); b.addEventListener('click', () => { folgen(an ? null : wer(n.id)); if (an) malen(); else closeQuestLog(); }); d.appendChild(b); }
+    return d;
+}
+const uhrKey = () => ring + offen + (offen ? (() => { const z = zeilen.find(q => wer(q.n.id) === offen), P = z && z.n._rt; return P && da(z.n) ? B.rtWo(B.planVon(P), owClock()).k : ''; })() : '');
+function stellen() { zeilen.forEach(z => { let s; try { s = stand(z.n); } catch (e) { return; } const t = s.a + s.w; if (t === z.t) return; z.t = t; z.w.innerHTML = `<span style="color:${s.c}">${s.a}</span>${s.w ? ' &middot; ' + esc(s.w) : ''}`; }); }
+setInterval(() => { try { if (seite !== 'b' || $('quest-modal').classList.contains('hidden')) return; if (uhrKey() !== letzte) malen(); else stellen(); } catch (e) {} }, 1000);   // (the clock goes on while you read)
+
+const _oq = openQuestLog; openQuestLog = function () { bauen(); const zu = $('quest-modal').classList.contains('hidden'), r = _oq.apply(this, arguments); if (zu) zeig('q'); return r; };
+window.openResidentBook = () => { ring = null; offen = null; openQuestLog(); zeig('b'); };
+
+// ---------- the way to a person: the marker of the quests ----------
+function person(k) { const A = []; Object.values(owMaps || owBuildMaps() || {}).forEach(m => (m.allNpcs || m.npcs || []).forEach(n => { if (n.id && wer(n.id) === k) A.push([n, m.id]); })); const H = A.filter(q => da(q[0])); return (H.find(q => owMap && q[1] === owMap.id) || H.find(q => q[0].cond) || H[0] || [])[0] || null; }
+function folgen(k) { const st = owState(); if (k) { if (!/^wer:/.test(st.track || '')) st.trackVor = st.track || 'main'; owQSetTrack('wer:' + k); } else { owQSetTrack(st.trackVor || 'main'); delete st.trackVor; } }
+const _qe = owQEntry; owQEntry = function (key) { if (!/^wer:/.test(key)) return _qe.apply(this, arguments); const n = person(key.slice(4)); return n ? { t: n.name, done: false, key, hint: '' } : null; };
+const _qt = owQTarget; owQTarget = function (key) { if (!/^wer:/.test(key || '')) return _qt.apply(this, arguments); const n = person(key.slice(4)); return n ? owQFind('npc', n.id) : null; };
+const _tk = owTalk; owTalk = function (n) { try { kennen(n); if (n && n.id && owState().track === 'wer:' + wer(n.id)) folgen(null); } catch (e) { console.warn('book', e); } return _tk.apply(this, arguments); };   // (found: the marker goes back to the quest)
+
+// ---------- the ways in ----------
+{ const q = $('menu-quest-btn'); if (q) { const b = document.createElement('button'); b.id = 'menu-book-btn'; b.className = q.className; b.innerHTML = '&gt; RESIDENT BOOK'; b.addEventListener('click', () => openResidentBook()); q.after(b); } }
+document.addEventListener('keydown', e => { if (e.code !== 'KeyB' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !owActive || !owIsVisible() || owMsg || /^(input|textarea|select)$/i.test((e.target && e.target.tagName) || '')) return;
+    if (!$('quest-modal').classList.contains('hidden')) { if (seite === 'b') { e.preventDefault(); closeQuestLog(); } return; }
+    if ([...document.querySelectorAll('[id$="-modal"]')].some(m => !m.classList.contains('hidden'))) return; e.preventDefault(); openResidentBook(); });
+try { Object.assign(DE_EXACT, { 'RESIDENTS': 'BEWOHNER', 'RESIDENT BOOK': 'BEWOHNERBUCH' }); deMemo.clear(); } catch (e) {}
+window.bmBuch = { leute, stand, tag, person, ort, buch, wer, RINGE };
+})();
+</script>
 </body>
 </html>
