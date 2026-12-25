@@ -27966,7 +27966,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         }
         const ARENA_MINI_CHANCE = 0.12;   // in the arena: now and then one of the mini-bosses beaten on the journey
         function arenaMiniPool() {
-            const out = []; try { Object.keys(owMaps || {}).forEach(id => (owMaps[id].minis || []).forEach(d => { if (owMiniDown(d.id) && d.special && MINI_ART[d.special]) out.push(d); }));
+            const out = []; try { const lords = new Set(Object.values(HF_BOSSES).map(q => q.mini));   // (the lords of hell, the beasts and Osric stand on their maps as mini-bosses too, but they belong to the boss mode)
+                Object.keys(owMaps || {}).forEach(id => (owMaps[id].minis || []).forEach(d => { if (owMiniDown(d.id) && !lords.has(d.id) && d.special && MINI_ART[d.special]) out.push(d); }));
                 [OW_DESCENT_CAPTAIN, OW_BRAKKA].forEach(d => { if (d && owMiniDown(d.id)) out.push(d); }); } catch (e) {}
             return out;
         }
