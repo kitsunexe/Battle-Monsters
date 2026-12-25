@@ -43617,8 +43617,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 if (qe) qe.textContent = ql ? T('ACTIVE QUEST') + ': ' + ql + (M ? (M.goal ? '' : ' (' + T('the way there is marked') + ')') : (owQLocked() ? ' (' + T('not reachable yet') + ')' : '')) : '';
             } catch (e) {}
             document.getElementById('ow-map-title').textContent = m.name + ((m.showSub || m.id.indexOf('shrine') === 0) ? ' - ' + m.sub.toUpperCase() : '');
-            const keys = Object.keys(m.chestAt), opened = keys.filter(k => { const [x, y] = k.split(',').map(Number); return owChestOpen(m, x, y); }).length;
-            let all = 0, allOpen = 0; Object.values(owMaps).forEach(mm => Object.keys(mm.chestAt).forEach(k => { all++; const [x, y] = k.split(',').map(Number); if (owChestOpen(mm, x, y)) allOpen++; }));
+            const keys = Object.keys(m.chestAt || {}), opened = keys.filter(k => { const [x, y] = k.split(',').map(Number); return owChestOpen(m, x, y); }).length;
+            let all = 0, allOpen = 0; Object.values(owMaps).forEach(mm => Object.keys(mm.chestAt || {}).forEach(k => { all++; const [x, y] = k.split(',').map(Number); if (owChestOpen(mm, x, y)) allOpen++; }));
             document.getElementById('ow-map-info').textContent = (keys.length ? `TREASURE HERE ${opened}/${keys.length} · ` : '') + `IN THIS RING ${allOpen}/${all}` + (m.encounter ? ' · MONSTERS ROAM HERE' : ' · SAFE FROM MONSTERS');
             const rl = document.getElementById('ow-map-rings');
             if (rl) rl.textContent = OW_RINGS.map((r, i) => { const nm = (LANG === 'de' ? r.de : r.sin).toUpperCase(); return i === 0 ? (owPrideFreed() ? nm + (LANG === 'de' ? ' (BEFREIT)' : ' (FREED)') : '> ' + nm) : nm + (LANG === 'de' ? ' (VERSIEGELT)' : ' (SEALED)'); }).join(' · ') + (LANG === 'de' ? ' · DER ABGRUND' : ' · THE ABYSS');
