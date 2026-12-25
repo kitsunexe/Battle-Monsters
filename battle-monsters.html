@@ -24033,6 +24033,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "25 DEC 2026", "title": "AN APPOINTMENT WITH THE DIRECTOR", "items": ["The main quest of the Ring of Greed tells the new story now: you want to see the director, and the next free appointment is in 340 years. The quest log, the door of the Gilded Vault, the Vault Warden, Clerk Sixpence and what happens after each guardian have new texts, in English and German.", "Fix: the Directorate in the north of the ring was still drawn as the old golden vault. The office tower stands there now.", "The steps, the places and the rewards are the same, so a quest you have begun goes on where it was. After Murdoc has fallen, talk to him again: there is a new entry in his honest book."]},
             {"date": "25 DEC 2026", "title": "LUNCH BREAK", "items": ["New side quest in Ledgerton: a grey clerk stands in front of the inn every noon and does not know why. What he is missing lies in the Mint, and it is worth 5,000 gold. Give it back or keep it: both are allowed."]},
             {"date": "25 DEC 2026", "title": "HONEST BOSS PAGES", "items": ["The boss pages in the lexicon no longer promise Soul Points. Bosses have not given any since the Soul Roots came: Soul Points come from your level."]},
+            {"date": "25 DEC 2026", "title": "EIGHT NEW SIDE QUESTS", "items": ["Every dungeon with a boss is part of a quest now. New quests from Ashworker Nell, Old Gilbert, Sister Halcyon and Lute Lars in Cinderhollow, Old Varga in Embacam, the Retired Suitor and Lamplighter Fenn in Velvetine and Pickler Brine in Bonefire.", "Nell, Varga, the Suitor, Fenn and Brine can be asked right away. Gilbert waits until William has fallen, Halcyon and Lars until the last shaft is open.", "Bosses you have already beaten and prisoners you have already freed count at once."]},
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -69988,7 +69989,8 @@ const PLAENE = {
         { da: '13:00', ort: 'gasthaus_unten', satz: 'nell_mittag' },
         { da: '15:00', ort: 'platz_nell', satz: 'nell_frei' },
         { da: '18:15', ort: 'gasthaus_unten', satz: 'nell_abend_frei' },
-        { da: '21:30', ort: 'haus_nell_bett', tut: 'schlafen' }] }],
+        { da: '21:30', ort: 'haus_nell_bett', tut: 'schlafen' }] },
+    { wenn: () => owSq('q8_whistle') === 1 || owSq('q8_whistle') === 2, stationen: [{ da: '06:00', ort: 'platz_nell' }] }],
     drunk: [{ stationen: [
         { da: '06:00', ort: 'gasthaus_bett1', tut: 'schlafen' },
         { da: '09:45', ort: 'lavabach', satz: 'borin_bach' },
@@ -70012,7 +70014,8 @@ const PLAENE = {
         { da: '13:00', ort: 'gasthaus_rechts', satz: 'lars_essen' },
         { da: '14:45', ort: 'vor_dem_boot', satz: 'lars_ost' },
         { da: '18:30', ort: 'gasthaus_buehne', satz: 'lars_abend' },
-        { da: '00:45', ort: 'gasthaus_bett2', tut: 'schlafen' }] }],
+        { da: '00:45', ort: 'gasthaus_bett2', tut: 'schlafen' }] },
+    { wenn: () => owSq('q8_lars') === 1 || owSq('q8_lars') === 2, stationen: [{ da: '06:00', ort: 'gasthaus_buehne' }] }],
     elder: [{ stationen: [
         { da: '06:00', ort: 'boot_bett', tut: 'schlafen' },
         { da: '07:30', ort: 'platz_teodor' },
@@ -70081,7 +70084,8 @@ const PLAENE = {
         { da: '13:00', ort: 'brunnen', satz: 'halcyon_brunnen' },
         { da: '15:00', ort: 'platz_halcyon' },
         { da: '18:30', ort: 'bibliothek', satz: 'halcyon_buch' },
-        { da: '21:45', ort: 'stall_halcyon', tut: 'schlafen' }] }, { wenn: () => owGodwynDown() && !owDescentOpen(), stationen: [{ da: '06:00', ort: 'platz_halcyon' }] }]   /* (she tells the way to the Seraph) */,
+        { da: '21:45', ort: 'stall_halcyon', tut: 'schlafen' }] }, { wenn: () => owGodwynDown() && !owDescentOpen(), stationen: [{ da: '06:00', ort: 'platz_halcyon' }] },
+    { wenn: () => owSq('q8_song') === 1 || owSq('q8_song') === 2, stationen: [{ da: '06:00', ort: 'platz_halcyon' }] }]   /* (she tells the way to the Seraph) */,
     k_embrin: [{ stationen: [
         { da: '06:00', ort: 'esse_embrin', tut: 'schlafen' },
         { da: '08:00', ort: 'platz_embrin', satz: 'embrin_platz' },
@@ -70178,7 +70182,8 @@ const PLAENE = {
         { da: '13:30', ort: 'gilbert_werk' },
         { da: '17:45', ort: 'gilbert_tuer', satz: 'gilbert_tuer' },
         { da: '19:00', ort: 'boot_f', satz: 'gilbert_abend' },
-        { da: '21:00', ort: 'gilbert_bett', tut: 'schlafen' }] }],
+        { da: '21:00', ort: 'gilbert_bett', tut: 'schlafen' }] },
+    { wenn: () => owSq('q8_moon') === 1 || owSq('q8_moon') === 2, stationen: [{ da: '06:00', ort: 'gilbert_werk' }] }],
     bk_n_glimmer_giver: [{ stationen: [
         { da: '06:00', ort: 'lisette_bett', tut: 'schlafen' },
         { da: '07:00', ort: 'lisette_werk' },
@@ -70406,7 +70411,7 @@ T_('wcamp', {
     w_luyang: ['06:00 kohle_bett4 z; 07:15 schule_vor; 09:00 platz_luyang; 19:00 himmel_luyang; 00:30 kohle_bett4 z', [laufend('school', 'gum', 'drawing'), '06:00 platz_luyang']],
     w_cinderverse: ['06:00 kohle_bett6 z; 11:00 krug_dichter; 16:00 dichter_vor ember_vor; 18:30 krug_dichter ember_abend; 00:15 kohle_bett6 z', [() => owFreed('wrath'), '06:00 kohle_bett6 z; 11:00 krug_dichter; 16:00 dichter_vor ember_vor; 18:30 krug_dichter ember_lieder; 00:15 kohle_bett6 z']],
     bk_n_slagholm_f1: ['06:00 brann_lager z; 07:00 schlacke; 12:15 brann_ecke spim_mittag; 14:00 schlacke; 18:00 balg_pim spim_balg; 20:30 brann_lager z'],
-    bk_n_slagholm_f2: ['06:00 varga_bett z; 08:15 platz_varga; 13:00 trog_1 varga_mittag; 15:00 varga_abend; 18:30 varga_stube varga_stube; 21:30 varga_bett z'],
+    bk_n_slagholm_f2: ['06:00 varga_bett z; 08:15 platz_varga; 13:00 trog_1 varga_mittag; 15:00 varga_abend; 18:30 varga_stube varga_stube; 21:30 varga_bett z', [laufend('q8_loud'), '06:00 platz_varga']],
     bk_n_slagholm_h1: ['06:00 corra_bett z; 07:30 corra_tisch; 11:00 corra_asche corra_asche; 13:15 corra_tisch; 19:30 trog_2 corra_abend; 21:30 corra_bett z'],
     bk_n_slagholm_giver: ['06:00 brann_bett z; 06:45 brann_werk; 12:00 trog_3 brann_mittag; 13:30 brann_werk; 19:30 trog_3 brann_mittag; 21:45 brann_bett z', [laufend('nc_hammer'), '06:00 brann_werk']],
     bk_n_slagholm_h2: ['06:00 balg_bett z; 06:30 balg; 19:30 trog_4; 21:00 balg_bett z']
@@ -70420,14 +70425,14 @@ T_('lvill', {
     l_glint: ['06:00 kissen_bett4 z; 11:30 platz_glint ~; 19:30 abend_glint glint_abend; 03:00 kissen_bett4 z'],
     k_smoulder: ['06:00 kissen_bett3 z; 09:00 platz_smoulder; 13:00 hut_smoulder smoulder_hut; 18:00 ost_smoulder smoulder_ost; 23:00 kissen_bett3 z'],
     bk_n_rosewick_f1: ['06:00 briar_bett z; 08:00 platz_briar ~; 13:00 briar_treibhaus briar_treibhaus; 17:00 platz_briar ~; 20:00 briar_stube briar_abend; 21:00 briar_bett z'],
-    bk_n_rosewick_f2: ['06:00 kissen_bett5 z; 10:00 platz_freier; 16:00 freier_karten freier_karten; 18:00 abend_freier; 23:00 kissen_1 freier_nacht; 01:00 kissen_bett5 z'],
+    bk_n_rosewick_f2: ['06:00 kissen_bett5 z; 10:00 platz_freier; 16:00 freier_karten freier_karten; 18:00 abend_freier; 23:00 kissen_1 freier_nacht; 01:00 kissen_bett5 z', [laufend('q8_ring'), '06:00 platz_freier']],
     l_quill: ['06:00 quill_lager z; 11:00 quill_pult; 15:00 quill_buch quill_buch; 17:30 quill_pult; 22:30 hotel_sofa3 quill_hotel; 02:00 quill_lager z', [laufend('sable'), '06:00 quill_pult']],
     l_rivet: ['06:00 rivet_lager z; 08:30 rivet_werk; 14:00 rivet_spiel rivet_spiel; 16:00 rivet_werk; 21:00 rivet_luft rivet_luft; 23:00 rivet_lager z', [laufend('rust'), '06:00 rivet_werk']],
     l_folio: ['06:00 kissen_bett2 z; 10:00 folio_theke; 20:00 folio_sofa mfolio_sofa; 00:00 kissen_bett2 z'],
     l_sigh: ['06:00 kissen_bett1 z; 11:00 sorrel_sofa; 19:00 kissen_3 sorrel_kissen; 01:00 kissen_bett1 z'],
     bk_n_rosewick_h1: ['06:00 veil_bett z; 10:00 veil_stube; 20:00 veil_tisch; 23:30 veil_bett z'],
     bk_n_rosewick_giver: ['06:00 ama_bett z; 07:30 ama_werk; 14:00 ama_beet ama_beet; 17:00 ama_werk; 22:00 ama_bett z', [laufend('nc_rose'), '06:00 ama_werk']],
-    bk_n_rosewick_h2: ['06:00 fenn_bett z; 12:00 fenn_stube; 19:00 fenn_1 fenn_an; 19:20 fenn_2 fenn_an; 19:45 fenn_3 fenn_an; 20:15 fenn_4 fenn_an; 21:00 kissen_2 fenn_kissen; 03:30 fenn_4 fenn_aus; 04:00 fenn_1 fenn_aus; 04:40 fenn_bett z'],
+    bk_n_rosewick_h2: ['06:00 fenn_bett z; 12:00 fenn_stube; 19:00 fenn_1 fenn_an; 19:20 fenn_2 fenn_an; 19:45 fenn_3 fenn_an; 20:15 fenn_4 fenn_an; 21:00 kissen_2 fenn_kissen; 03:30 fenn_4 fenn_aus; 04:00 fenn_1 fenn_aus; 04:40 fenn_bett z', [laufend('q8_lamps'), '06:00 fenn_stube']],
     regular: ['06:00 jorris_lager z; 11:00 jorris_spiel ~; 17:00 jorris_luft jorris_luft; 18:30 jorris_spiel ~; 03:00 jorris_lager z']
 });
 // ---- Bonefire: three meals a day, and everybody comes to the fire; Stiltwater: one family, one swamp ----
@@ -70446,7 +70451,7 @@ T_('gvill', {
     bk_n_honey_f2: ['06:00 sorrow_bett z; 07:15 platz_sorrow; 12:00 kelle_2 sorrow_mittag; 13:45 baum_sorrow sorrow_baum; 18:00 abend_sorrow; 19:30 kelle_2 sorrow_mittag; 22:00 sorrow_bett z'],
     bk_n_honey_h1: ['06:00 thrum_bett z; 07:00 thrum_stube; 19:00 kelle_3; 20:45 thrum_bett z'],
     bk_n_honey_giver: ['06:00 comb_bett z; 06:30 comb_topf comb_topf; 08:30 comb_tisch; 18:30 kelle_4 comb_abend; 20:30 comb_bett z', [laufend('nc_spoon'), '06:00 comb_tisch']],
-    bk_n_honey_h2: ['06:00 brine_bett z; 07:30 brine_werk; 12:00 brine_zelt brine_zelt; 14:00 brine_werk; 19:15 kelle_5 brine_abend; 22:00 brine_bett z']
+    bk_n_honey_h2: ['06:00 brine_bett z; 07:30 brine_werk; 12:00 brine_zelt brine_zelt; 14:00 brine_werk; 19:15 kelle_5 brine_abend; 22:00 brine_bett z', [laufend('q8_jar'), '06:00 brine_werk']]
 });
 T_('gvill2', {
     g_ladle: ['06:00 tarn_bett z; 07:00 platz_tarn; 12:30 tarn_essen tarn_essen; 14:00 tarn_steg tarn_steg; 18:30 tarn_essen tarn_essen; 21:00 tarn_bett z', [laufend('hook'), '06:00 platz_tarn']],
@@ -70895,6 +70900,7 @@ function RT_kopf(s) {   // the head in the picture of a person, from the hair do
 const wach = f => { RT.wach = 1; try { f(); } finally { RT.wach = 0; } };
 function eigen(n) {   // those with a talk of their own (a quest, the flame, the stable) have a line for the place too, every other time, but never while they want something from you
     const P = n._rt, s = P && P.a.fest && P.plan ? P.plan.S[P.a.s] : null, z = s && SATZ[s.satz]; if (!z || n.shop || n.inn) return null;
+    if ((n.id === 'bard' && owStory('larsTorn')) || (s.satz === 'freier_nacht' && owSq('q8_ring') >= 3)) return null;   // (he has all his songs again; proposal 301 has been made)
     const q = { w_tobin: 'letter', w_kid_grizzle: 'gum', w_kid_fen: 'drawing' }[n.id];   // (they have a part in a quest of somebody else)
     if (q ? owSq(q) < 2 : n.sq ? owSq(n.sq) < 3 : !n.talk) return null; if (n.id === 'k_kindle' && owStory('moendTold') && !owStory('kindleTold') && !owStory('kindleSpared')) return null;
     if (P.sk !== s.ort) { P.sk = s.ort; P.sn = 0; } return P.sn++ % 2 ? z[0] : null;
@@ -70946,6 +70952,332 @@ const _hu = owHud; owHud = function () { const r = _hu.apply(this, arguments); t
 const alle = () => { if (bauen()) OW_TOWNS.forEach(t => stadt(t.vid)); return RT; };
 window.bmRoutinen = { wo: t => { alle(); const c = t === undefined ? owClock() : typeof t === 'string' ? min(t) : t, r = {}; Object.values(RT.P).forEach(P => { if (!dabei(P)) return; const w = rtWo(planVon(P), c); r[P.id] = { karte: w.f.m, x: w.f.x, y: w.f.y, ort: w.da ? w.s.ort : 'unterwegs', tut: w.s.tut || '' }; }); return r; }, rt: () => alle(), rtWo, planVon, uhr, stellen, ORTE, SATZ, SCHLAF, LADEN, PLAENE, stadt: v => bauen() && stadt(v) };
 })();
+</script>
+<script id="bm-quests8">
+// ===== EIGHT SIDE QUESTS FOR THE DUNGEONS NOBODY SENT YOU TO (25 DEC 2026) =====
+// Every giver is a person who already lived in a town of the upper rings; none of them stands in the Abyss. Concept: "Neue Side Quests – Konzept.md".
+// State as with every side quest: owState().sq[id] 0 not asked, 1 taken, 2 the thing is found, 3 done. The steps in between are story flags (q8…), so
+// whatever an old save has done already (a boss beaten, a prisoner freed) counts at once.
+{
+const D = (en, de) => { DE_EXACT[en] = de; return en; };   // a text of the game: English in the code, German in the table
+const late = f => setTimeout(f, 30), save = () => { try { saveGameToSlot(currentSaveSlot); } catch (e) {} };
+const lastShaft = () => owStory('lastShaft'), sloth = () => owFreed('sloth');
+
+// ---- who gives what ----
+const GIVER = { worker: 'q8_whistle', bk_n_slagholm_f2: 'q8_loud', bk_n_rosewick_f2: 'q8_ring', bk_n_rosewick_h2: 'q8_lamps', bk_n_honey_h2: 'q8_jar', bk_n_glimmer_h1: 'q8_moon', v_halcyon: 'q8_song', bard: 'q8_lars' };
+const GNEISS = 'nc_quarry_1_5_15', WARDEN = 'nc_chains_1_7_6', MUSE = 'nc_violet_1_6_9', WANST = 'nc_larder_1_7_17', SAMAEL = 'nc_duat_0_15_4', ASTAROTH = 'nc_foundry_0_15_4';
+const CAPTIVES = ['Brask the Bitter', 'Sela Grudge', 'Young Tarn', 'Mother Cinder'], CELLS = 'bk_nc_chains_2';
+const isFree = name => { try { return !!owBmdS()['j:' + CELLS + ':' + name]; } catch (e) { return false; } };
+const freed = () => CAPTIVES.filter(isFree).length;
+const LINES = ['q8_line1', 'q8_line2', 'q8_line3'], lines = () => LINES.filter(q => owSq(q) >= 2).length;
+const LAMPS = ['q8lampStair', 'q8lampUnder', 'q8lampTower', 'q8lampCircle'], lamps = () => LAMPS.filter(owStory).length;
+
+Object.assign(OW_SQ, {
+    q8_whistle: { t: D('KNOCKING OFF', 'FEIERABEND'), town: 'CINDERHOLLOW', map: 'village', mini: GNEISS,
+        offer: [D('Twelve hours a day I dig. My brother in the Marble Quarry digs until the overseer blows his whistle. The overseer never blows his whistle.', 'Zwoelf Stunden grabe ich am Tag. Mein Bruder im Marmorbruch graebt, bis der Aufseher pfeift. Der Aufseher pfeift nie.'),
+            D('Get me that whistle. Not because I feel sorry for him, of course. I only want to prove that I am better than anyone at taking a break, too.', 'Hol mir diese Pfeife. Nicht aus Mitleid, natuerlich. Ich will nur beweisen, dass ich auch im Pausemachen die Beste bin.')],
+        log: D('Ashworker Nell wants the whistle of Overseer Gneiss, who lets nobody rest in the Marble Quarry.', 'Aschenarbeiterin Nell will die Pfeife von Aufseher Gneis, der im Marmorbruch keinem eine Pause goennt.'),
+        remind: D('Overseer Gneiss, at the bottom of the Marble Quarry. The one with the whistle. You will hear him. Not the whistle. Him.', 'Aufseher Gneis, ganz unten im Marmorbruch. Der mit der Pfeife. Du wirst ihn hoeren. Nicht die Pfeife. Ihn.'),
+        ready: () => owMiniDown(GNEISS),
+        turn: [{ sys: D('(You give Nell the whistle. She turns it over twice, wipes it on her sleeve and blows.)', '(Du gibst Nell die Pfeife. Sie dreht sie zweimal um, wischt sie am Aermel ab und pfeift.)') },
+            { sys: D('(All over Cinderhollow the hammers stop. A broom falls over. For a moment there is no sound but the wind over the pit.)', '(In ganz Cinderhollow verstummen die Haemmer. Ein Besen faellt um. Einen Moment lang hoert man nur den Wind ueber der Grube.)') },
+            D('So that is what it sounds like. ...Sit down. I will show you how to take a break properly. I am very good at it.', 'So klingt das also. ...Setz dich. Ich zeige dir, wie man richtig Pause macht. Ich bin sehr gut darin.')],
+        reward: { gold: 250, items: [['itm3', 2]] }, dlog: D('You brought Nell the whistle of the Marble Quarry. She blew it, and the whole town took a break.', 'Du hast Nell die Pfeife aus dem Marmorbruch gebracht. Sie hat gepfiffen, und das ganze Dorf hat Pause gemacht.'),
+        done: [D('I blow it every evening now. Then nobody works any more. Not even the ones who would like to.', 'Ich pfeife jetzt jeden Abend. Dann arbeitet keiner mehr. Nicht mal die, die gern wuerden.'), D('My brother has been asleep for three days. I timed him. A record.', 'Mein Bruder schlaeft seit drei Tagen. Ich habe ihn gestoppt. Rekord.')],
+        h: [D('Defeat Overseer Gneiss at the bottom of the Marble Quarry and take his whistle.', 'Besiege Aufseher Gneis ganz unten im Marmorbruch und nimm ihm die Pfeife ab.'), D('You have the whistle. Bring it to Ashworker Nell in Cinderhollow.', 'Du hast die Pfeife. Bring sie Aschenarbeiterin Nell in Cinderhollow.')] },
+
+    q8_loud: { t: D('LOUD JUST ONCE', 'NUR EINMAL LAUT'), town: 'EMBACAM', map: 'wcamp',
+        offer: [D('There are four people in the Chain Pits. Get them out.', 'In den Kettengruben sitzen vier Leute. Hol sie raus.'),
+            D('Do not ask why. I will get angry, and this time about something real. The Warden of Chains carries the keys.', 'Frag nicht, warum. Ich werde sonst wuetend, und diesmal ueber etwas Echtes. Die Schluessel hat der Kettenwaechter.')],
+        log: D('Old Varga asked you to free the four prisoners of the Chain Pits. He would not say why.', 'Der alte Varga bat dich, die vier Gefangenen aus den Kettengruben zu befreien. Warum, wollte er nicht sagen.'),
+        get remind() { return freed() ? TM_L(`${freed()} of four. And the others? Do not look at me like that.`, `${freed()} von vier. Und die anderen? Sieh mich nicht so an.`) : D('The Chain Pits. Four cells. The Warden of Chains has the keys on his belt. And I still will not tell you why.', 'Die Kettengruben. Vier Zellen. Der Kettenwaechter hat die Schluessel am Guertel. Und ich sage dir immer noch nicht, warum.'); },
+        ready: () => freed() >= 4,
+        turn: [D('All four? The boy too?', 'Alle vier? Der Junge auch?'),
+            D('He shouted at me once. A hundred years ago, one single time. I went to the wardens and reported him, and they put him in chains. I have never told that to anybody.', 'Er hat mich einmal angeschrien. Vor hundert Jahren, ein einziges Mal. Ich bin zu den Waechtern gegangen und habe ihn gemeldet, und sie haben ihn in Ketten gelegt. Das habe ich nie jemandem erzaehlt.'),
+            D('He was right, you know. I had jumped the queue.', 'Er hatte recht, weisst du. Ich hatte mich vorgedraengelt.')],
+        reward: { gold: 300, items: [['itm4', 1]] }, dlog: D('You freed the four prisoners of the Chain Pits. Old Varga told you what he did to Young Tarn a hundred years ago.', 'Du hast die vier Gefangenen der Kettengruben befreit. Der alte Varga hat dir erzaehlt, was er dem jungen Tarn vor hundert Jahren angetan hat.'),
+        done: [D('I stand at the back of every queue now. It is interesting back there. People talk.', 'Ich stelle mich jetzt immer hinten an. Es ist interessant da hinten. Die Leute reden miteinander.'), D('Tarn was here. He shouted at me for a whole hour. It was wonderful.', 'Tarn war hier. Er hat mich angeschrien, eine Stunde lang. Es war sehr schoen.')],
+        h: { get 0() { return owMiniDown(WARDEN) || freed() ? TM_L(`Open the cells of the Chain Pits and free the prisoners (${freed()}/4).`, `Oeffne die Zellen der Kettengruben und befreie die Gefangenen (${freed()}/4).`)
+                : TM_L('Defeat the Warden of Chains in the Chain Pits, take his keys and free the prisoners (0/4).', 'Besiege den Kettenwaechter in den Kettengruben, nimm seine Schluessel und befreie die Gefangenen (0/4).'); },
+             1: D('All four prisoners are free (4/4). Go back to Old Varga in Embacam.', 'Alle vier Gefangenen sind frei (4/4). Geh zurueck zum alten Varga in Embacam.') } },
+
+    q8_ring: { t: D('PROPOSAL NUMBER 301', 'ANTRAG NUMMER 301'), town: 'VELVETINE', map: 'lvill', mini: MUSE,
+        offer: [D('Three hundred times I asked. Once somebody said yes. To the ring.', 'Dreihundert Mal habe ich gefragt. Einmal hat jemand Ja gesagt. Zum Ring.'),
+            D('That was the last one, at the top of the Violet Tower. The Thorned Muse took the ring and hung it on her collar. Me she tried as a footstool. I was not suitable.', 'Das war der letzte Antrag, oben im Violetten Turm. Die Dornenmuse nahm den Ring und haengte ihn an ihr Halsband. Mich hat sie als Fussschemel ausprobiert. Ich war ungeeignet.'),
+            D('I would like to have it back. I still have a proposal to make.', 'Ich haette ihn gern zurueck. Einen Antrag habe ich noch vor mir.')],
+        log: D('The Retired Suitor in Velvetine wants his ring back. The Thorned Muse in the Violet Tower wears it on her collar.', 'Der pensionierte Verehrer in Velvetine will seinen Ring zurueck. Die Dornenmuse im Violetten Turm traegt ihn am Halsband.'),
+        remind: D('The Thorned Muse sits at the top of the Violet Tower. Do not tell her she is beautiful. She will ask you to go on.', 'Die Dornenmuse sitzt oben im Violetten Turm. Sag ihr nicht, dass sie schoen ist. Sie wird verlangen, dass du weiterredest.'),
+        ready: () => owMiniDown(MUSE),
+        turn: [{ sys: D('(You give him the ring. He gets down on one knee, very slowly. You are already looking for a kind way to say no.)', '(Du gibst ihm den Ring. Er geht auf ein Knie, sehr langsam. Du suchst schon nach einem freundlichen Nein.)') },
+            { sys: D('(He is only tying his shoe. Then he gets up and puts the ring on his own finger.)', '(Er bindet sich nur den Schuh. Dann steht er auf und steckt sich den Ring selbst an.)') },
+            D('It fits me. All those years, and I never once tried it on.', 'Er passt mir. All die Jahre, und ich habe ihn nie anprobiert.')],
+        reward: { gold: 350, items: [['itm4', 2], ['mpt3', 1]] }, dlog: D('You brought the Retired Suitor his ring. He made proposal number 301 to himself, and he said yes.', 'Du hast dem pensionierten Verehrer seinen Ring gebracht. Antrag Nummer 301 hat er sich selbst gemacht, und er hat Ja gesagt.'),
+        done: [D('Lust is easy. Patience is the rare thing down here. I was patient with everybody except me.', 'Lust ist leicht. Geduld ist hier unten das Seltene. Ich hatte sie mit allen, nur nicht mit mir.'), D('Tonight I am having dinner with myself. I am a little nervous.', 'Heute Abend esse ich mit mir allein. Ich bin ein wenig aufgeregt.')],
+        h: [D('Defeat the Thorned Muse at the top of the Violet Tower and take the ring from her collar.', 'Besiege die Dornenmuse oben im Violetten Turm und nimm den Ring von ihrem Halsband.'), D('You have the ring. Bring it to the Retired Suitor in Velvetine.', 'Du hast den Ring. Bring ihn dem pensionierten Verehrer in Velvetine.')] },
+
+    q8_lamps: { t: D('CANDLES, NOT NEON', 'KERZEN STATT NEON'), town: 'VELVETINE', map: 'lvill',
+        offer: [D('There are four lanterns out there, and all four are dark. Nobody has noticed. That is the sad part.', 'Vier Laternen stehen da draussen, und alle vier sind aus. Niemand hat es bemerkt. Genau das ist das Traurige.'),
+            D('I used to light them every evening. My knee does not manage the way any more. Here are four candles. Would you?', 'Frueher habe ich sie jeden Abend angezuendet. Mein Knie macht den Weg nicht mehr mit. Hier sind vier Kerzen. Wuerdest du?')],
+        log: D('Lamplighter Fenn gave you four candles for the old lanterns of the Ring of Lust: at the Pink Stair, at the Undercroft, at the Violet Tower and at the Ward Circle.', 'Laternenanzuender Fenn gab dir vier Kerzen fuer die alten Laternen im Ring der Wollust: an der Rosa Treppe, an der Unterwelt, am Violetten Turm und am Bannkreis.'),
+        remind: D('One at the Pink Stair, one at the Undercroft, one at the foot of the Violet Tower, one at the Ward Circle. In any order you like. And do not run. The flame does not like that.', 'Eine an der Rosa Treppe, eine am Eingang der Unterwelt, eine am Fuss des Violetten Turms, eine am Bannkreis. Die Reihenfolge ist egal. Und renn nicht. Das mag die Flamme nicht.'),
+        ready: () => lamps() >= 4,
+        turn: [D('I saw them from the window. One after the other. Thank you for not running.', 'Ich habe sie vom Fenster aus gesehen. Eine nach der anderen. Danke, dass du nicht gerannt bist.')],
+        reward: { gold: 250, items: [['mpt3', 2]] }, dlog: D('You lit the four old lanterns of the Ring of Lust for Lamplighter Fenn. They stay lit.', 'Du hast fuer Laternenanzuender Fenn die vier alten Laternen im Ring der Wollust angezuendet. Sie brennen weiter.'),
+        done: [D('Neon wants to be looked at. Candles just want to be useful. Now there are four more of them.', 'Neon will angesehen werden. Kerzen wollen nur nuetzlich sein. Jetzt sind es vier mehr.'), D('Yesterday somebody stood under the lantern at the Undercroft. Then somebody else came. Too late, but they came.', 'Gestern stand jemand unter der Laterne an der Unterwelt. Dann kam noch jemand. Zu spaet, aber er kam.')],
+        h: { get 0() { const W = [['the Pink Stair', 'Rosa Treppe'], ['the Undercroft', 'Unterwelt'], ['the Violet Tower', 'Violetter Turm'], ['the Ward Circle', 'Bannkreis']].filter((w, i) => !owStory(LAMPS[i])); return TM_L(`Light the old lanterns of the Ring of Lust (${lamps()}/4). Still dark: ${W.map(w => w[0]).join(', ')}.`, `Zuende die alten Laternen im Ring der Wollust an (${lamps()}/4). Noch dunkel: ${W.map(w => w[1]).join(', ')}.`); },
+             1: D('All four lanterns are burning (4/4). Go back to Lamplighter Fenn in Velvetine.', 'Alle vier Laternen brennen (4/4). Geh zurueck zu Laternenanzuender Fenn in Velvetine.') } },
+
+    q8_jar: { t: D('THE LAST GOOD JAR', 'DAS LETZTE GUTE GLAS'), town: 'BONEFIRE', map: 'gvill', spot: true,
+        offer: [D('I learned my trade from Old Gutbucket, when the Rotting Larder was still cold and clean. At the end I made my masterpiece: one jar of pears.', 'Ich habe beim Alten Wanst gelernt, als die Faulende Speisekammer noch kalt und sauber war. Am Ende machte ich mein Gesellenstueck: ein Glas Birnen.'),
+            D('He put it away, for later. Then he started to eat his own stores, and he never stopped.', 'Er stellte es weg, fuer spaeter. Dann fing er an, seine eigenen Vorraete zu essen, und hoerte nie wieder auf.'),
+            D('He never tried it. For thirty years I have been wondering what was wrong with it. If he has not swallowed it, the jar is still down there. Will you look?', 'Er hat es nie probiert. Dreissig Jahre denke ich darueber nach, was falsch daran war. Wenn er es nicht verschluckt hat, steht das Glas noch da unten. Siehst du nach?')],
+        log: D('Pickler Brine asked you to find his masterpiece in the Rotting Larder: a jar of pears that Old Gutbucket never tried.', 'Einleger Brine bat dich, in der Faulenden Speisekammer sein Gesellenstueck zu suchen: ein Glas Birnen, das der Alte Wanst nie probiert hat.'),
+        remind: D('Old Gutbucket sits at the brine vats, deep in the Rotting Larder. What he likes, he keeps behind him. What he does not like, he eats too.', 'Der Alte Wanst sitzt bei den Lakebottichen, tief in der Faulenden Speisekammer. Was er mag, stellt er hinter sich. Was er nicht mag, isst er auch.'),
+        ready: s => s >= 2,
+        turn: [{ sys: D('(You put the jar on the counter and turn the label towards him.)', '(Du stellst das Glas auf die Theke und drehst ihm das Etikett hin.)') },
+            D('Too good to eat? He wrote that? ...Then we eat it. Now. Get yourself a spoon.', 'Zu gut zum Essen? Das hat er geschrieben? ...Dann essen wir es. Jetzt. Hol dir einen Loeffel.')],
+        reward: { gold: 400, items: [['itm4', 2], ['rem1', 1]] }, dlog: D('You brought Pickler Brine his jar of pears. You ate it together. Nothing was wrong with it.', 'Du hast Einleger Brine sein Glas Birnen gebracht. Ihr habt es zusammen gegessen. Es war nichts falsch daran.'),
+        done: [D('I pickle what the hunters bring. And on Sundays, pears.', 'Ich lege ein, was die Jaeger bringen. Und sonntags Birnen.'), D('The empty jar stands on the shelf. It is my best one.', 'Das leere Glas steht im Regal. Es ist mein bestes.')],
+        h: { get 0() { return owMiniDown(WANST) ? D('Old Gutbucket has fallen. Look for the jar of pears behind his place in the Rotting Larder.', 'Der Alte Wanst ist gefallen. Such das Glas Birnen hinter seinem Platz in der Faulenden Speisekammer.')
+                : D('Defeat Old Gutbucket at the brine vats in the Rotting Larder, then look for the jar of pears.', 'Besiege den Alten Wanst bei den Lakebottichen in der Faulenden Speisekammer und such dann das Glas Birnen.'); },
+             1: D('You have the jar of pears. Bring it to Pickler Brine in Bonefire.', 'Du hast das Glas Birnen. Bring es Einleger Brine in Bonefire.') } },
+
+    q8_moon: { t: D('THE CRESCENT IN THE MIRROR', 'DIE SICHEL IM SPIEGEL'), town: 'CINDERHOLLOW', map: 'village', xpTier: 'high', avail: sloth,
+        offer: [D('The King has fallen, and nobody forbids me anything now. So I looked into a mirror, for the first time in my life.', 'Der Koenig ist gefallen, und keiner verbietet mir mehr etwas. Also habe ich in einen Spiegel gesehen, zum ersten Mal im Leben.'),
+            D('Forty years I waited. And now a moon is looking at me. A small crescent, in the corner. My face is not in there at all.', 'Vierzig Jahre habe ich gewartet. Und jetzt schaut mich ein Mond an. Eine kleine Sichel, in der Ecke. Mein Gesicht ist gar nicht darin.'),
+            D('Take the mirror with you and have it weighed under the town, in the Duat Vault behind the well. The old people say that no scale lies down there. And ask in the Mirror Foundry in the Aurum Spire who lives in it.', 'Nimm den Spiegel mit und lass ihn unter der Stadt wiegen, im Duat-Gewoelbe hinter dem Brunnen. Die Alten sagen, dort luege keine Waage. Und frag in der Spiegelgiesserei in der Aurum-Spitze, wer darin wohnt.')],
+        log: D('Old Gilbert gave you his mirror. A crescent moon looks out of it instead of his face. Have it weighed in the Duat Vault and ask about it in the Mirror Foundry.', 'Der alte Gilbert gab dir seinen Spiegel. Statt seines Gesichts schaut eine Mondsichel heraus. Lass ihn im Duat-Gewoelbe wiegen und frag in der Spiegelgiesserei danach.'),
+        get remind() { return owStory('q8feather') ? D('A feather? For the one who lives in there? Then take it to her. The Mirror Foundry, deep in the Aurum Spire.', 'Eine Feder? Fuer die, die darin wohnt? Dann bring sie ihr. Die Spiegelgiesserei, tief in der Aurum-Spitze.') : D('The narrow stair behind the well leads to the scale. The Mirror Foundry lies deep in the Aurum Spire. Carry the mirror carefully. She seems to be small.', 'Die schmale Treppe hinter dem Brunnen fuehrt zur Waage. Die Spiegelgiesserei liegt tief in der Aurum-Spitze. Trag den Spiegel vorsichtig. Sie scheint klein zu sein.'); },
+        ready: () => owStory('q8mirror'),
+        turn: [{ sys: D('(Gilbert holds the mirror with both hands. For a while he says nothing.)', '(Gilbert haelt den Spiegel mit beiden Haenden. Eine Weile sagt er nichts.)') },
+            D('That is me? So old. ...And so friendly. Somebody could have told me that.', 'Das bin ich? So alt. ...Und so freundlich. Das haette mir ruhig jemand sagen koennen.'),
+            D('They used to leave cakes on the roofs for her, you say? I have an oven. And I have a roof.', 'Frueher hat man ihr Kuchen auf die Daecher gestellt, sagst du? Ich habe einen Ofen. Und ein Dach habe ich auch.')],
+        reward: { gold: 1200, items: [['itm5', 2], ['mpt4', 1]] }, dlog: D('Old Gilbert saw his own face for the first time. Then he put a cake on the roof for the Queen of Heaven.', 'Der alte Gilbert hat zum ersten Mal sein eigenes Gesicht gesehen. Dann stellte er der Himmelskoenigin einen Kuchen aufs Dach.'),
+        done: [D('I say good morning to the mirror now. So far he has always answered.', 'Ich sage dem Spiegel jetzt Guten Morgen. Bisher hat er immer geantwortet.'), D('The cake is gone every morning. Birds, probably. I keep baking anyway.', 'Der Kuchen ist jeden Morgen weg. Vermutlich Voegel. Ich backe trotzdem weiter.')],
+        h: { get 0() { return owStory('q8feather') ? D('Samael gave you a grey feather. Bring it to Astaroth in the Mirror Foundry, deep in the Aurum Spire.', 'Samael gab dir eine graue Feder. Bring sie Astaroth in die Spiegelgiesserei, tief in der Aurum-Spitze.')
+                : D('Defeat Samael in the Duat Vault under Cinderhollow and have the mirror weighed. Then ask Astaroth in the Mirror Foundry about the crescent.', 'Besiege Samael im Duat-Gewoelbe unter Cinderhollow und lass den Spiegel wiegen. Frag dann Astaroth in der Spiegelgiesserei nach der Sichel.'); },
+             1: D('The crescent has left the mirror. Bring it back to Old Gilbert in Cinderhollow.', 'Die Sichel hat den Spiegel verlassen. Bring ihn zurueck zum alten Gilbert in Cinderhollow.') } },
+
+    q8_song: { t: D('THE OTHER HALF OF THE SONG', 'DIE ZWEITE HAELFTE DES LIEDES'), town: 'CINDERHOLLOW', map: 'village', xpTier: 'high', avail: lastShaft,
+        offer: [D('Since the last shaft is open, I hear voices at night. From far below. They sing our pilgrim song.', 'Seit der letzte Schacht offen ist, hoere ich nachts Stimmen. Von tief unten. Sie singen unser Pilgerlied.'),
+            D('We only ever sing it as far as the middle. Then everybody looks at the floor. Nobody knows where it goes.', 'Wir singen es immer nur bis zur Mitte. Dann schauen alle zu Boden. Keiner weiss, wohin es geht.'),
+            D('They are singing the half I do not know. There are cells down there, in the Shaft into the Dark, where pilgrims were kept. Will you look for the missing lines?', 'Sie singen die Haelfte, die ich nicht kenne. Im Schacht ins Dunkel gibt es Zellen, in denen Pilger sassen. Suchst du dort die fehlenden Zeilen?')],
+        log: D('Sister Halcyon asked you to find the missing lines of the pilgrim song in the Cells of the Pilgrims, in the Shaft into the Dark.', 'Schwester Halcyon bat dich, in den Zellen der Pilger im Schacht ins Dunkel die fehlenden Zeilen des Pilgerlieds zu suchen.'),
+        get remind() { return owStory('q8whole') ? D('To the top step of the Pilgrim Steps, at the rim of the pit. Sing it there. It does not have to be beautiful. It only has to be whole.', 'Auf die oberste Stufe der Pilgertreppe, am Rand der Grube. Sing es dort. Es muss nicht schoen sein. Nur ganz.') : TM_L(`The Cells of the Pilgrims, in the Shaft into the Dark. Somebody will have scratched it into the wall. (${lines()}/3)`, `Die Zellen der Pilger, im Schacht ins Dunkel. Irgendwer wird es in die Wand geritzt haben. (${lines()}/3)`); },
+        ready: () => owStory('q8sung') || (lines() >= 3 && !owStory('q8whole')),
+        turn: [D('Many voices? From below? And then quiet, all at once?', 'Viele Stimmen? Von unten? Und dann still, alle auf einmal?'),
+            D('So there was a door at the top. For three hundred years all I knew was that it went uphill.', 'Also gab es oben eine Tuer. Dreihundert Jahre lang habe ich nur gewusst, dass es bergauf ging.')],
+        reward: { gold: 1000, items: [['itm7', 2], ['mpt4', 1]] }, dlog: D('You sang the whole pilgrim song on the top step, and voices from below answered. Sister Halcyon knows the second half now.', 'Du hast auf der obersten Stufe das ganze Pilgerlied gesungen, und von unten haben Stimmen geantwortet. Schwester Halcyon kennt jetzt die zweite Haelfte.'),
+        done: [D('It has been quiet at night since then. A good kind of quiet. As if somebody had put down something heavy.', 'Seitdem ist es nachts still. Eine gute Stille. Als haette jemand etwas Schweres abgestellt.'), D('I sing all of it now. Wrong, but all of it.', 'Ich singe es jetzt ganz. Falsch, aber ganz.')],
+        h: { get 0() { return owStory('q8whole') ? D('Sing the whole song on the top step of the Pilgrim Steps, at the rim of the pit in the Ring of Pride.', 'Sing das ganze Lied auf der obersten Stufe der Pilgertreppe, am Rand der Grube im Ring des Hochmuts.')
+                : TM_L(`Look for the missing lines of the pilgrim song on the walls of the Cells of the Pilgrims, in the Shaft into the Dark (${lines()}/3).`, `Such die fehlenden Zeilen des Pilgerlieds an den Waenden der Zellen der Pilger im Schacht ins Dunkel (${lines()}/3).`); },
+             get 1() { return owStory('q8sung') ? D('Voices answered from below. Tell Sister Halcyon in Cinderhollow about it.', 'Von unten haben Stimmen geantwortet. Erzaehl Schwester Halcyon in Cinderhollow davon.') : D('You have all three lines (3/3). Bring them to Sister Halcyon in Cinderhollow.', 'Du hast alle drei Zeilen (3/3). Bring sie Schwester Halcyon in Cinderhollow.'); } } },
+
+    q8_lars: { t: D('EVERY SONG BUT ONE', 'ALLE LIEDER AUSSER EINEM'), town: 'CINDERHOLLOW', map: 'village', xpTier: 'high', spot: true, avail: lastShaft,
+        offer: [D('Do you want to know why I only know one song? Sit down. This one is not a song.', 'Willst du wissen, warum ich nur eins kenne? Setz dich. Das hier ist kein Lied.'),
+            D('I wanted to be the best bard in Hell. There was a polite man with ink on his fingers. The price was all my songs but one, and I was allowed to choose. I took the one with the slime that wanted to become a dragon, because it made me laugh.', 'Ich wollte der beste Barde der Hoelle sein. Da war ein hoeflicher Mann mit Tinte an den Fingern. Der Preis waren alle meine Lieder bis auf eins, und ich durfte waehlen. Ich nahm das mit dem Schleim, der ein Drache werden wollte, weil ich lachen musste.'),
+            D('He did not lie to me. He just did not say anything. My contract must be in his castle, in the Hall of the Ledgers. If you go down there anyway... would you bring it to me?', 'Er hat mich nicht belogen. Er hat nur nichts gesagt. Mein Vertrag muss in seinem Schloss liegen, im Saal der Vertraege. Wenn du sowieso hinuntergehst... bringst du ihn mir mit?')],
+        log: D("Lute Lars sold all his songs but one to Mephisto. He asked you to find his contract in the Hall of the Ledgers, in Mephisto's Castle.", 'Lauten-Lars hat alle seine Lieder bis auf eines an Mephisto verkauft. Er bat dich, im Saal der Vertraege in Mephistos Schloss seinen Vertrag zu suchen.'),
+        remind: D("The Hall of the Ledgers, in Mephisto's Castle. Look under L. Or under B, for bard. Or under F, for fool.", 'Der Saal der Vertraege, in Mephistos Schloss. Schau unter L. Oder unter B wie Barde. Oder unter D wie Dummkopf.'),
+        ready: s => s >= 2, turn: ['...'], reward: { gold: 1500, items: [['itm5', 2], ['mpt4', 2]] }, dlog: '...', done: ['...'],
+        h: [D("Find the contract of Lute Lars in the Hall of the Ledgers, in Mephisto's Castle.", 'Finde den Vertrag von Lauten-Lars im Saal der Vertraege in Mephistos Schloss.'), D('You have the contract. Bring it to Lute Lars in the inn of Cinderhollow.', 'Du hast den Vertrag. Bring ihn Lauten-Lars ins Gasthaus von Cinderhollow.')] }
+});
+OW_SQ_ORDER.push(...Object.values(GIVER));
+
+// ---- things to find ----
+const spots = (map, L) => { OW_SQ_SPOTS[map] = (OW_SQ_SPOTS[map] || []).concat(L); };
+spots('bk_nc_larder_2', [{ x: 18, y: 3, q: 'q8_jar', need: () => owMiniDown(WANST), say: D('Behind the place where Old Gutbucket sat stands a single clean jar: pears, golden yellow, not one of them spoiled. On the label it says in greasy handwriting: TOO GOOD TO EAT.', 'Hinter dem Platz, an dem der Alte Wanst sass, steht ein einziges sauberes Glas: Birnen, goldgelb, keine davon verdorben. Auf dem Etikett steht in fettiger Schrift: ZU GUT ZUM ESSEN.'), log: D("You found Pickler Brine's jar of pears in the Rotting Larder.", 'Du hast das Glas Birnen von Einleger Brine in der Faulenden Speisekammer gefunden.') }]);
+spots('bk_nc_cradle_2', [{ x: 28, y: 9, q: 'q8_lars', say: D('Between two ledgers sticks a yellowed sheet. LUTE LARS, BARD. ALL SONGS BUT ONE. The signature takes up half the page, with three flourishes. Below it, small and very neat, there is another one.', 'Zwischen zwei Hauptbuechern steckt ein vergilbtes Blatt. LAUTEN-LARS, BARDE. ALLE LIEDER AUSSER EINEM. Die Unterschrift nimmt die halbe Seite ein, mit drei Schnoerkeln. Darunter steht klein und sehr ordentlich eine zweite.'), log: D('You found the contract of Lute Lars in the Hall of the Ledgers.', 'Du hast im Saal der Vertraege den Vertrag von Lauten-Lars gefunden.') }]);
+const wall = (x, y, q, en, de) => ({ x, y, q, get say() { return TM_L(`Somebody scratched a line into the wall, with something blunt and a lot of time: "${en}" (${lines()}/3)`, `Jemand hat eine Zeile in die Wand geritzt, mit etwas Stumpfem und sehr viel Zeit: "${de}" (${lines()}/3)`); },
+    get log() { return TM_L(`You found a line of the pilgrim song: "${en}"`, `Du hast eine Zeile des Pilgerlieds gefunden: "${de}"`); } });
+spots('bk_nc_darkshaft_2', [wall(6, 6, 'q8_line1', 'Whoever is tired walks in twos.', 'Wer muede ist, der geht zu zweit.'), wall(42, 6, 'q8_line2', 'The last step carries you itself.', 'Die letzte Stufe traegt dich selbst.'), wall(6, 25, 'q8_line3', 'And at the top the door stands open.', 'Und oben steht die Tuer schon auf.')]);
+Object.assign(OW_SQ_SPOT_DRAW, {
+    q8_jar: (P, a, b) => { P(a + 3, b + 13, 10, 2, 'rgba(0,0,0,0.35)'); P(a + 4, b + 3, 8, 11, '#2a3a34'); P(a + 5, b + 4, 6, 9, '#d8a838'); P(a + 5, b + 5, 3, 3, '#f0d068'); P(a + 8, b + 7, 3, 3, '#f0d068'); P(a + 5, b + 10, 3, 2, '#f0d068'); P(a + 4, b + 1, 8, 2, '#8a5a2a'); P(a + 4, b + 1, 8, 1, '#c08a4a'); P(a + 6, b + 8, 4, 3, '#efe6cc'); P(a + 7, b + 9, 2, 1, '#6a5a4a'); P(a + 5, b + 4, 1, 7, '#fff4c8'); },
+    q8_lars: (P, a, b) => { P(a + 3, b + 13, 10, 2, 'rgba(0,0,0,0.35)'); P(a + 2, b + 10, 12, 4, '#3a1a20'); P(a + 2, b + 10, 12, 1, '#6a2a34'); P(a + 4, b + 1, 8, 10, '#c8b88a'); P(a + 4, b + 1, 7, 9, '#efe2b8'); [3, 5].forEach(y => P(a + 5, b + y, 5, 1, '#8a7a58')); P(a + 5, b + 7, 2, 1, '#2a1a3a'); P(a + 7, b + 8, 2, 1, '#2a1a3a'); P(a + 9, b + 7, 1, 1, '#2a1a3a'); P(a + 10, b + 9, 2, 2, '#a01c2c'); }
+});
+const scratch = (P, a, b) => { const y = b - 12; [[1, 0, 1, 4], [3, 1, 2, 1], [3, 3, 2, 1], [6, 0, 1, 4], [8, 0, 1, 3], [10, 1, 1, 3], [12, 0, 2, 1], [12, 2, 1, 2], [1, 6, 3, 1], [5, 5, 1, 3], [7, 6, 2, 1], [10, 5, 1, 3], [12, 6, 3, 1]].forEach(([x, dy, w, h]) => { P(a + x, y + dy + 1, w, h, 'rgba(0,0,0,0.55)'); P(a + x, y + dy, w, h, '#e6dcc0'); }); };
+LINES.forEach(q => { OW_SQ_SPOT_DRAW[q] = scratch; });
+{ const base = owSqSet; owSqSet = function (id, v) { base(id, v); if (id === 'q8_song' && v === 1) LINES.forEach(q => { if (!owSq(q)) base(q, 1); }); }; }
+
+// ---- the four lanterns: they stand in the ring from the start, dark; once lit they burn for good ----
+OW_LOREDRAW.q8lamp = (g, X, Y, t, lit) => { const P = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x, Y + y, w, h); };
+    P(3, 14, 10, 2, 'rgba(0,0,0,0.35)'); P(5, 12, 6, 3, '#2a2230'); P(5, 12, 6, 1, '#5a4c62'); P(7, -6, 2, 18, '#3a3042'); P(7, -6, 1, 18, '#6a5a74'); P(6, 3, 4, 1, '#5a4c62');
+    P(4, -18, 8, 12, '#241c2a'); P(3, -7, 10, 2, '#4a3e52'); P(3, -7, 10, 1, '#6a5a74'); P(3, -19, 10, 2, '#4a3e52'); P(5, -21, 6, 2, '#5a4c62'); P(7, -23, 2, 2, '#6a5a74');
+    P(5, -17, 6, 10, lit ? '#f7c65a' : '#141018'); P(7, -11, 2, 4, lit ? '#fff4d8' : '#8a8070');
+    if (lit) { const f = Math.sin(t * 7 + X) > 0 ? 1 : 0; P(6, -15, 4, 4, '#ffe08a'); P(7, -14 - f, 2, 3 + f, '#fffbe8'); g.globalAlpha = 0.14 + 0.03 * Math.sin(t * 5); P(1, -21, 14, 17, '#ffd36a'); P(-2, -18, 20, 11, '#ffd36a'); g.globalAlpha = 1; }
+    P(4, -18, 1, 12, '#5a4c62'); P(11, -18, 1, 12, '#3a3042'); };
+const LAMP_AT = { q8lampStair: [74, 65], q8lampUnder: [132, 55], q8lampTower: [20, 37], q8lampCircle: [76, 20] };
+const LAMP_SAY = {
+    q8lampStair: D('The wick catches. In the candlelight you can see how many footprints lead down the Pink Stair. None of them leads back up.', 'Der Docht faengt Feuer. Im Kerzenlicht siehst du, wie viele Fussspuren die Rosa Treppe hinabfuehren. Keine fuehrt herauf.'),
+    q8lampUnder: D('The wick catches. Somebody has scratched into the lantern: I AM WAITING HERE. DO NOT BE LATE.', 'Der Docht faengt Feuer. Jemand hat in die Laterne geritzt: ICH WARTE HIER. KOMM NICHT ZU SPAET.'),
+    q8lampTower: D('The wick catches. There are two names in the metal. One was crossed out, and later somebody traced it again.', 'Der Docht faengt Feuer. Zwei Namen stehen im Metall. Einer wurde durchgestrichen und spaeter wieder nachgezogen.'),
+    q8lampCircle: D('The wick catches. The flame leans towards the middle of the Ward Circle, although there is no wind.', 'Der Docht faengt Feuer. Die Flamme neigt sich zur Mitte des Bannkreises, obwohl kein Wind geht.') };
+D('An old lantern', 'Eine alte Laterne'); D('LIGHT IT', 'ANZUENDEN'); D('LEAVE IT', 'LASSEN');
+const lampUse = k => {
+    if (owStory(k)) { owSay(D('The candle burns with a small, steady flame. Nobody looks at it. It is useful.', 'Die Kerze brennt mit einer kleinen, ruhigen Flamme. Keiner sieht sie an. Sie ist nuetzlich.')); return; }
+    if (owSq('q8_lamps') !== 1) { owSay(D('An old lantern on an iron post. It is dark, and the candle in it burned down long ago.', 'Eine alte Laterne auf einem Eisenpfosten. Sie ist dunkel, und die Kerze darin ist laengst heruntergebrannt.')); return; }
+    owSay(D("An old lantern on an iron post. One of Fenn's candles fits exactly.", 'Eine alte Laterne auf einem Eisenpfosten. Eine von Fenns Kerzen passt genau hinein.'), [{ label: 'LIGHT IT', fn: () => late(() => {
+        owStorySet(k); const n = lamps(); owLog(TM_L(`You lit an old lantern of the Ring of Lust (${n}/4).`, `Du hast eine alte Laterne im Ring der Wollust angezuendet (${n}/4).`)); try { SFX.ui.item(); } catch (e) {} save();
+        owSayNpcChain([{ sys: LAMP_SAY[k] }, { sys: n < 4 ? TM_L(`(${n} of 4 lanterns are burning.)`, `(${n} von 4 Laternen brennen.)`) : D('(All four lanterns are burning. Far off, in a window of Velvetine, somebody pulls the curtain aside.)', '(Alle vier Laternen brennen. Weit weg, in einem Fenster von Velvetine, schiebt jemand den Vorhang zur Seite.)') }], null); }) }, { label: 'LEAVE IT' }]);
+};
+LAMPS.forEach(k => OW_LOREOBJ.push({ id: 'lo_' + k, map: 'lust', at: LAMP_AT[k], draw: 'q8lamp', lit: () => owStory(k), name: 'An old lantern', use: () => lampUse(k) }));
+{ const base = owTodLights; owTodLights = function (m) { const L = base.apply(this, arguments); if (!m || m.id !== 'lust') return L;
+    const k = LAMPS.filter(owStory).join(); if (!k) return L; if (m._q8L && m._q8K === k && m._q8B === L) return m._q8L;
+    m._q8K = k; m._q8B = L; m._q8L = L.concat((m.allNpcs || []).filter(n => n.loreObj && LAMPS.includes(n.id.slice(3)) && owStory(n.id.slice(3))).map(n => [n.x * OW_T + 8, n.y * OW_T - 10, 56, 0.6])); return m._q8L; }; }
+
+// ---- Samael and Astaroth after the fight: they stay for as long as Gilbert's mirror needs them ----
+const lord = art => (g, X, Y) => { try { hfArtInit(); g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(X - 2, Y + 13, 20, 3); miniArtFit(g, 'hf_' + art, X - 10, Y - 26, 36, 42); } catch (e) {} };
+OW_LOREDRAW.q8samael = lord('samael'); OW_LOREDRAW.q8astaroth = lord('astaroth');
+const moon = () => owSq('q8_moon') === 1;
+const meetSamael = () => owSayNpcChain([
+    { sys: D('(Samael is still sitting at the scale. You put the mirror in front of him. He looks at it for a long time, and then he lays it on the pan.)', '(Samael sitzt noch immer an der Waage. Du legst den Spiegel vor ihn. Er sieht ihn lange an und legt ihn dann auf die Schale.)') },
+    { sys: D('(The scale moves. Only a little. It is the first time in three hundred years.)', '(Die Waage bewegt sich. Nur ein wenig. Es ist das erste Mal seit dreihundert Jahren.)') },
+    { sys: D('Samael: "Somebody lives in there. She was never entered. They forgot her, and forgotten is not the same as weighed."', 'Samael: "Darin wohnt jemand. Sie wurde nie eingetragen. Man hat sie vergessen, und vergessen ist nicht dasselbe wie gewogen."') },
+    { sys: D('Samael: "Take this feather. It is for the one who lives in there. She should know that somebody has counted her."', 'Samael: "Nimm diese Feder. Sie ist fuer die, die darin wohnt. Sie soll wissen, dass jemand sie gezaehlt hat."') }], null,
+    () => { owStorySet('q8feather', D("Samael weighed Gilbert's mirror and gave you a grey feather for the one who lives in it.", 'Samael hat Gilberts Spiegel gewogen und dir eine graue Feder fuer die gegeben, die darin wohnt.')); try { SFX.ui.item(); } catch (e) {} refresh(); });
+const meetAstaroth = () => {
+    if (!owStory('q8feather')) { owSayNpcChain([{ sys: D('(In the mirror in your hand the crescent turns towards Astaroth. She has the same one in her hair.)', '(Im Spiegel in deiner Hand dreht sich die Sichel zu Astaroth um. Sie traegt dieselbe im Haar.)') },
+        { sys: D('Astaroth: "The frame-maker\'s mirror. I like it in there. He is the only one who waited for somebody to appear."', 'Astaroth: "Der Spiegel des Rahmenmachers. Mir gefaellt es darin. Er ist der Einzige, der darauf gewartet hat, dass jemand erscheint."') },
+        { sys: D('Astaroth: "They forgot me. Bring me proof that somebody still knows I am here, and he may have his mirror back. Under the well there is a scale that does not lie."', 'Astaroth: "Man hat mich vergessen. Bring mir einen Beweis, dass noch jemand von mir weiss, dann bekommt er seinen Spiegel zurueck. Unter dem Brunnen steht eine Waage, die nicht luegt."') }], null, () => {}); return; }
+    owSayNpcChain([{ sys: D('(You show Astaroth the grey feather. She does not touch it at first.)', '(Du zeigst Astaroth die graue Feder. Erst ruehrt sie sie nicht an.)') },
+        { sys: D('Astaroth: "Counted? Me? ...They used to put cakes on the roofs for me, little ones, with honey. Then one year the roofs were empty."', 'Astaroth: "Gezaehlt? Mich? ...Frueher stellten sie mir Kuchen auf die Daecher, kleine, mit Honig. Und in einem Jahr waren die Daecher leer."') },
+        { sys: D('Astaroth: "Tell the old man I only wanted to see who was looking. He has a kind face. I kept it warm for him."', 'Astaroth: "Sag dem Alten, ich wollte nur sehen, wer da schaut. Er hat ein freundliches Gesicht. Ich habe es ihm warm gehalten."') },
+        { sys: D('(She takes the feather. The crescent in the corner of the mirror goes out, and the glass is only glass.)', '(Sie nimmt die Feder. Die Sichel in der Ecke des Spiegels erlischt, und das Glas ist nur noch Glas.)') }], null,
+        () => { owStorySet('q8mirror', D("Astaroth took the grey feather and let go of Gilbert's mirror.", 'Astaroth hat die graue Feder genommen und Gilberts Spiegel losgelassen.')); try { SFX.ui.item(); } catch (e) {} refresh(); });
+};
+const LORDS = [
+    { id: 'lo_q8samael', map: 'bk_nc_duat_1', at: [15, 4], draw: 'q8samael', name: 'Samael', cond: () => moon() && owMiniDown(SAMAEL) && !owStory('q8feather'), use: meetSamael },
+    { id: 'lo_q8astaroth', map: 'bk_nc_foundry_1', at: [15, 4], draw: 'q8astaroth', name: 'Astaroth', cond: () => moon() && owMiniDown(ASTAROTH) && !owStory('q8mirror'), use: meetAstaroth }];
+OW_LOREOBJ.push(...LORDS);
+function refresh() {   // someone of these two comes or goes while the hero stands in the room
+    if (!owMap || !owMap.npcs) return; LORDS.forEach(o => { if (o.map !== owMap.id) return; const n = (owMap.allNpcs || []).find(q => q.id === o.id); if (!n) return;
+        const da = owMap.npcs.includes(n), soll = o.cond(); if (soll && !da) { Object.assign(n, { fx: n.x, fy: n.y, px: n.x * OW_T, py: n.y * OW_T, t: 1, moving: false }); owMap.npcs.push(n); } else if (!soll && da) owMap.npcs = owMap.npcs.filter(q => q !== n); }); }
+
+// ---- after a boss: what he leaves behind for the quest ----
+const after = (id, f) => { const base = OW_MINI_AFTER[id]; OW_MINI_AFTER[id] = () => { const t = f(); return t || (base ? base() : ''); }; };
+const taken = (q, t) => () => owSq(q) === 1 ? t : '';
+after(GNEISS, taken('q8_whistle', D('His whistle rolls across the stone. All over the quarry people look up, and nobody blows it. You take it for Nell.', 'Seine Pfeife rollt ueber den Stein. Im ganzen Bruch sehen Leute auf, und keiner pfeift. Du nimmst sie fuer Nell mit.')));
+after(MUSE, taken('q8_ring', D('A ring comes loose from her collar of thorns and rolls to your feet. On the inside it says: PLEASE. You take it for the Retired Suitor.', 'Von ihrem Dornenhalsband loest sich ein Ring und rollt dir vor die Fuesse. Innen steht: BITTE. Du nimmst ihn fuer den pensionierten Verehrer mit.')));
+after(WANST, taken('q8_jar', D('Behind the place where he sat something glints. A jar, and it is clean.', 'Hinter dem Platz, an dem er sass, blitzt etwas. Ein Glas, und es ist sauber.')));
+after(SAMAEL, () => { setTimeout(refresh, 50); return moon() && !owStory('q8feather') ? D('Samael sits down again as if nothing had happened, and holds out his hand. He has seen the mirror in your bag.', 'Samael setzt sich wieder, als waere nichts gewesen, und streckt die Hand aus. Er hat den Spiegel in deiner Tasche gesehen.') : ''; });
+after(ASTAROTH, () => { setTimeout(refresh, 50); return moon() ? D('Astaroth straightens her crown and does not leave. She is looking at the mirror in your bag.', 'Astaroth rueckt ihre Krone zurecht und geht nicht. Sie sieht auf den Spiegel in deiner Tasche.') : ''; });
+
+// ---- the top step ----
+D('SING', 'SINGEN'); D('BE SILENT', 'SCHWEIGEN');
+{ const o = OW_LOREOBJ.find(q => q.id === 'lo_steps_top'), say = o.say, use = o.use;
+    o.use = () => {
+        if (owSq('q8_song') !== 1 || !owStory('q8whole') || owStory('q8sung')) { if (use) use(); else owSay(say()); return; }
+        owSay(D('The top step. Above it there is only rock. You know the whole song now.', 'Die oberste Stufe. Darueber ist nur Fels. Du kennst jetzt das ganze Lied.'), [{ label: 'SING', fn: () => late(() => owSayNpcChain([
+            { sys: D('(You sing the half that everybody knows. Your voice sounds very small in here.)', '(Du singst die Haelfte, die alle kennen. Deine Stimme klingt sehr klein hier drin.)') },
+            { sys: D('"Whoever is tired walks in twos. The last step carries you itself. And at the top the door stands open."', '"Wer muede ist, der geht zu zweit. Die letzte Stufe traegt dich selbst. Und oben steht die Tuer schon auf."') },
+            { sys: D('(From below somebody answers. Then many. The stair hums under your feet, all the way down.)', '(Von unten antwortet jemand. Dann viele. Die Treppe summt unter deinen Fuessen, bis ganz hinab.)') },
+            { sys: D('(Then it is quiet.)', '(Dann ist es still.)') }], null, () => owStorySet('q8sung', D('You sang the whole pilgrim song on the top step of the Pilgrim Steps. Many voices answered from below, and then it was quiet.', 'Du hast auf der obersten Stufe der Pilgertreppe das ganze Pilgerlied gesungen. Von unten haben viele Stimmen geantwortet, dann war es still.')))) }, { label: 'BE SILENT' }]);
+    }; }
+
+// ---- Sister Halcyon keeps her own words: with the quest she says both by turns ----
+OW_SQ_HOOK.v_halcyon = n => {
+    const s = owSq('q8_song'); if (!s && !lastShaft()) return false;
+    if (s === 1 && lines() >= 3 && !owStory('q8whole')) {
+        owSayNpcChain([D('Three lines? Read them to me. Slowly.', 'Drei Zeilen? Lies sie mir vor. Langsam.'),
+            { sys: D('(You read. Her lips move with you. At the last line she stops.)', '(Du liest. Ihre Lippen bewegen sich mit. Bei der letzten Zeile haelt sie inne.)') },
+            D('It belongs up there, not in here. At the rim of the pit the old Pilgrim Steps begin. Sing it on the top step, all of it. I would go myself, but I am afraid that nobody would answer.', 'Es gehoert nach oben, nicht hierher. Am Rand der Grube beginnt die alte Pilgertreppe. Sing es auf der obersten Stufe, das ganze. Ich wuerde selbst gehen, aber ich habe Angst, dass keiner antwortet.')], n,
+            () => owStorySet('q8whole', D('Sister Halcyon asked you to sing the whole song on the top step of the Pilgrim Steps.', 'Schwester Halcyon bat dich, das ganze Lied auf der obersten Stufe der Pilgertreppe zu singen.')));
+        return true;
+    }
+    if (s === 1 && owStory('q8sung')) { owSqTalk(n); return true; }
+    n._q8 = !n._q8; if (n._q8 || !n.talk) owSqTalk(n); else n.talk(n); return true;
+};
+
+// ---- Lute Lars: tear it or keep it. Both are allowed, both pay the same ----
+D('TEAR IT UP', 'ZERREISSEN'); D('KEEP IT', 'BEHALTEN');
+const LARS = {
+    torn: [D('That was terrible, wasn\'t it? I have not played it in a hundred years. Once more!', 'Das war schrecklich, oder? Ich hab es seit hundert Jahren nicht gespielt. Noch mal!'),
+        D('(He plays a song about a ferryman. The third string is a little flat. He is beaming.)', '(Er spielt ein Lied ueber einen Faehrmann. Die dritte Saite ist etwas zu tief. Er strahlt.)'),
+        D('This one is about my mother. I had forgotten that I had written it. ...I had forgotten a few other things, too.', 'Das hier ist ueber meine Mutter. Ich hatte vergessen, dass ich es geschrieben habe. ...Ich hatte noch ein paar andere Sachen vergessen.'),
+        D('Somebody booed yesterday. Do you know how long it is since anybody booed? I bought them a drink.', 'Gestern hat jemand gebuht. Weisst du, wie lange mich keiner mehr ausgebuht hat? Ich habe ihm einen ausgegeben.')],
+    kept: [D('Verse forty-one. The slime meets a hero. You come off well.', 'Strophe einundvierzig. Der Schleim trifft einen Helden. Du kommst gut weg.'),
+        D('Verse seventeen. The slime practises breathing fire. It hiccups. The audience always claps here.', 'Strophe siebzehn. Der Schleim uebt Feuerspeien. Er bekommt Schluckauf. An der Stelle klatschen immer alle.'),
+        D('Verse twenty-nine. The slime asks a dragon how one becomes a dragon. The dragon does not know either.', 'Strophe neunundzwanzig. Der Schleim fragt einen Drachen, wie man ein Drache wird. Der Drache weiss es auch nicht.'),
+        D('Verse forty. The slime signs a contract. It reads it first. I am proud of that slime.', 'Strophe vierzig. Der Schleim unterschreibt einen Vertrag. Vorher liest er ihn durch. Ich bin stolz auf diesen Schleim.')]
+};
+OW_SQ_HOOK.bard = n => {
+    const s = owSq('q8_lars'), q = OW_SQ.q8_lars;
+    if (s >= 3) { const L = owStory('larsTorn') ? LARS.torn : LARS.kept; n._q8 = ((n._q8 === undefined ? -1 : n._q8) + 1) % L.length; owSay(L[n._q8], null, n); return true; }
+    if (s !== 2) return false;
+    const finish = (flag, chain, log) => late(() => owSayNpcChain(chain, n, () => late(() => { owStorySet(flag); owSqSet('q8_lars', 3); const got = owSqGive(q.reward); owLog(log); save(); owSay(`${playerMonster.name} receives: ${got}!`); })));
+    owSayNpcChain([D('My signature. Look at that flourish. I was so proud of it.', 'Meine Unterschrift. Schau, wie schwungvoll. Ich war so stolz auf sie.'),
+        D('If I tear it up, I get my songs back. All of them. But then I am not the best any more. Then I am just some bard.', 'Wenn ich ihn zerreisse, bekomme ich meine Lieder zurueck. Alle. Aber dann bin ich nicht mehr der Beste. Dann bin ich irgendein Barde.')], n,
+        () => owSay(D('You read it down there. You know what it says. What should I do?', 'Du hast ihn da unten gelesen. Du weisst, was darin steht. Was soll ich tun?'), [
+            { label: 'TEAR IT UP', fn: () => finish('larsTorn', [{ sys: D('(He tears the sheet in two, then in four, then he keeps going. The ink runs off the paper like water.)', '(Er reisst das Blatt in zwei Teile, dann in vier, und dann hoert er nicht mehr auf. Die Tinte laeuft vom Papier wie Wasser.)') },
+                D('Oh. There they are. There are so many of them. Quick, sit down, I have to play this one before I...', 'Oh. Da sind sie. Es sind so viele. Schnell, setz dich, das hier muss ich spielen, bevor ich...'), { sys: D('(He plays it wrong. He laughs and starts again.)', '(Er verspielt sich. Er lacht und faengt von vorn an.)') }],
+                D('Lute Lars tore up his contract. He has all his songs back, and he is no longer the best.', 'Lauten-Lars hat seinen Vertrag zerrissen. Er hat alle seine Lieder zurueck und ist nicht mehr der Beste.')) },
+            { label: 'KEEP IT', fn: () => finish('larsKept', [{ sys: D('(He folds the contract very small and puts it under the strings of his lute.)', '(Er faltet den Vertrag ganz klein und schiebt ihn unter die Saiten seiner Laute.)') },
+                D('One song, then. But nobody ever said how long it is allowed to be. That is not in here. I just looked.', 'Dann eben ein Lied. Aber keiner hat gesagt, wie lang es sein darf. Das steht hier nicht. Ich habe gerade nachgesehen.')],
+                D('Lute Lars kept his contract. He still has only one song, but it gets a new verse every day.', 'Lauten-Lars hat seinen Vertrag behalten. Er hat noch immer nur ein Lied, aber es bekommt jeden Tag eine neue Strophe.')) },
+            { label: 'NOT YET', fn: () => late(() => owSay(D('Take your time. It has been lying there for a hundred years.', 'Lass dir Zeit. Er liegt seit hundert Jahren da.'), null, n)) }], n));
+    return true;
+};
+
+// ---- where the quest log points while a quest is running ----
+{ const base = owQSideTarget; owQSideTarget = function (id) {
+    try { if (OW_SQ[id] && /^q8_/.test(id) && owSq(id) === 1 && !OW_SQ[id].ready(1)) {
+        let t = null; const at = (map, n) => { const m = owMaps[map], p = m && (m.allNpcs || m.npcs || []).find(n); return p ? { map, x: p.x, y: p.y } : null; };
+        if (id === 'q8_loud') t = !owMiniDown(WARDEN) && !freed() ? owQFind('mini', WARDEN) : at(CELLS, p => CAPTIVES.includes(p.name) && !isFree(p.name));
+        if (id === 'q8_lamps') t = at('lust', p => LAMPS.includes(String(p.id).slice(3)) && !owStory(p.id.slice(3)));
+        if (id === 'q8_jar' && !owMiniDown(WANST)) t = owQFind('mini', WANST);
+        if (id === 'q8_moon') t = owQFind('mini', owStory('q8feather') ? ASTAROTH : SAMAEL);
+        if (id === 'q8_song') t = owStory('q8whole') ? at('bk_nc_steps_1', p => p.id === 'lo_steps_top') : owQFind('spot', LINES.find(q => owSq(q) < 2));
+        if (t) return t; } } catch (e) {}
+    return base.apply(this, arguments); }; }
+
+// ---- names and prisoners in German: the captives of the pits, the tower, the cellar and the hall only ever spoke English ----
+Object.assign(DE_NAMES, { 'Ashworker Nell': 'Aschenarbeiterin Nell', 'Old Varga': 'Der alte Varga', 'Retired Suitor': 'Pensionierter Verehrer', 'Lamplighter Fenn': 'Laternenanzuender Fenn', 'Pickler Brine': 'Einleger Brine', 'Old Gilbert': 'Der alte Gilbert',
+    'Brask the Bitter': 'Brask der Bittere', 'Young Tarn': 'Der junge Tarn', 'Mother Cinder': 'Mutter Cinder', 'Marla Pledge': 'Marla Pfand', 'Brother Lien': 'Bruder Lien', 'The Underwriter': 'Der Versicherer', 'Vintner Gaspard': 'Winzer Gaspard', 'Little Wren': 'Die kleine Wren', 'Tinker Mott': 'Kesselflicker Mott' });
+D('GO FREE', 'DU BIST FREI');
+D('I hit a man for stepping on my foot. Down here, they said, I could stay angry for ever. I am so tired of it.', 'Ich habe einen Mann geschlagen, weil er mir auf den Fuss getreten ist. Hier unten, sagten sie, koennte ich fuer immer wuetend bleiben. Ich bin es so leid.');
+D('The warden counts his links with his back to the door. Remember that.', 'Der Waechter zaehlt seine Kettenglieder mit dem Ruecken zur Tuer. Merk dir das.');
+D('I kept a list of everyone who ever wronged me. The list grew into a chain. The chain grew into this.', 'Ich fuehrte eine Liste mit allen, die mir je unrecht getan haben. Aus der Liste wurde eine Kette. Aus der Kette wurde das hier.');
+D('Here. I will not need to buy any more ink.', 'Hier. Tinte muss ich keine mehr kaufen.');
+D('I only shouted once. Just once! It has been echoing for a hundred years.', 'Ich habe nur einmal geschrien. Nur einmal! Seit hundert Jahren hallt es nach.');
+D('Take it. And whisper, out there. Please.', 'Nimm das. Und fluestere, da draussen. Bitte.');
+D('Anger keeps you warm down here. Forgiveness keeps you alive.', 'Wut haelt dich hier unten warm. Vergeben haelt dich am Leben.');
+D('Take this, child, and be kinder than I was.', 'Nimm das, Kind, und sei freundlicher, als ich es war.');
+D('I borrowed a loaf of bread my first winter down here. Forty winters on, the loaf owns me.', 'In meinem ersten Winter hier unten habe ich mir einen Laib Brot geliehen. Vierzig Winter spaeter gehoere ich dem Brot.');
+D('A word for your trouble: the cracked wall in the hall is hollow. I heard rats behind it for years.', 'Ein Hinweis fuer deine Muehe: Die rissige Wand in der Halle ist hohl. Ich habe jahrelang Ratten dahinter gehoert.');
+D('I pawned my shadow for a warm coat. Now the coat is gone and I cast nothing at all.', 'Ich habe meinen Schatten fuer einen warmen Mantel verpfaendet. Jetzt ist der Mantel weg, und ich werfe gar nichts mehr.');
+D('Take this. The last coins I ever hid from the ledger.', 'Nimm das. Die letzten Muenzen, die ich je vor dem Hauptbuch versteckt habe.');
+D('They locked me up for owing one copper. One! The paperwork alone cost a hundred.', 'Sie haben mich eingesperrt, weil ich ein Kupferstueck schuldete. Eins! Allein der Papierkram hat hundert gekostet.');
+D('Here, a copper. No, two. Call it interest.', 'Hier, ein Kupferstueck. Nein, zwei. Nenn es Zinsen.');
+D('I lent at ten in the hundred and called it charity. The Collector lends at a hundred and calls it justice.', 'Ich verlieh zu zehn Prozent und nannte es Naechstenliebe. Der Eintreiber verleiht zu hundert und nennt es Gerechtigkeit.');
+D('He counts aloud when he fights. Strike between the numbers.', 'Er zaehlt laut mit, wenn er kaempft. Schlag zwischen den Zahlen zu.');
+D('I insured this tower against fire, against flood, against the Collector. That last claim I could never pay out.', 'Ich habe diesen Turm gegen Feuer versichert, gegen Hochwasser und gegen den Eintreiber. Den letzten Schaden konnte ich nie auszahlen.');
+D('My final premium. Spend it before someone writes it down.', 'Meine letzte Praemie. Gib sie aus, bevor sie jemand aufschreibt.');
+D('He keeps us like bottles. One sip a night. He says I am a young vintage, that I need time.', 'Er haelt uns wie Flaschen. Ein Schluck pro Nacht. Er sagt, ich sei ein junger Jahrgang und brauche noch Zeit.');
+D('Behind the racks in the east the wall is cracked. He never looks there. He only looks at us.', 'Hinter den Regalen im Osten hat die Wand einen Riss. Da sieht er nie hin. Er sieht nur uns an.');
+D('I envied my sister her voice. Now I am down here, and she is singing somewhere I will never hear.', 'Ich habe meine Schwester um ihre Stimme beneidet. Jetzt bin ich hier unten, und sie singt irgendwo, wo ich sie nie hoeren werde.');
+D('Take this. I sewed it into my hem the day they brought me.', 'Nimm das. Ich habe es in meinen Saum genaeht, an dem Tag, als sie mich herbrachten.');
+D('Forty years I corked bottles for a living. Now I am the bottle.', 'Vierzig Jahre lang habe ich Flaschen verkorkt. Jetzt bin ich die Flasche.');
+D('Silver corks. Worth something to someone. Not to me, not any more.', 'Silberne Korken. Fuer irgendwen sind sie etwas wert. Fuer mich nicht mehr.');
+D('I only looked at the wine. Looking was enough.', 'Ich habe den Wein nur angesehen. Ansehen hat gereicht.');
+D('Thank you. I will wait outside, near the door. Where it is light.', 'Danke. Ich warte draussen, bei der Tuer. Wo es hell ist.');
+D('They told me to rest for five minutes. That was eleven years ago.', 'Sie sagten, ich solle mich fuenf Minuten ausruhen. Das war vor elf Jahren.');
+D('The test track wall up north has a crack. I filled it with paper once. It is still paper.', 'Die Wand der Teststrecke im Norden hat einen Riss. Ich habe ihn mal mit Papier gestopft. Es ist immer noch Papier.');
+D('They plugged us in to recharge. Nobody ever came to unplug us.', 'Sie haben uns zum Aufladen eingesteckt. Es kam nie jemand, um uns wieder auszustecken.');
+D('Here. My last pay. Nobody ever cashed it either.', 'Hier. Mein letzter Lohn. Den hat auch nie jemand eingeloest.');
+D('I built half the machines in this hall. Then they built one to replace me, and it needed a nap too.', 'Ich habe die Haelfte der Maschinen in dieser Halle gebaut. Dann bauten sie eine, die mich ersetzen sollte, und die brauchte auch ein Nickerchen.');
+D('Take this. Buy something that works.', 'Nimm das. Kauf dir etwas, das funktioniert.');
+D('Is it Monday? It feels like Monday. It has felt like Monday for years.', 'Ist Montag? Es fuehlt sich an wie Montag. Es fuehlt sich seit Jahren an wie Montag.');
+D('My lunchbox. There is still a sandwich in it. Do not eat the sandwich.', 'Meine Brotdose. Da ist noch ein Brot drin. Iss das Brot nicht.');
+
+// ---- the givers get their quest when the maps are built; until it is open they say what they always said ----
+{ const base = owBuildMaps; owBuildMaps = function () { const M = base.apply(this, arguments);
+    if (M && !M._q8) { try { Object.defineProperty(M, '_q8', { value: 1, enumerable: false }); } catch (e) {}
+        Object.values(M).forEach(m => [...(m.allNpcs || []), ...(m.npcs || [])].forEach(n => { const q = GIVER[n.id]; if (!q || n._q8sq) return; n._q8sq = q;
+            Object.defineProperty(n, 'sq', { configurable: true, enumerable: true, get: () => { const d = OW_SQ[q]; return d.avail && !d.avail() && !owSq(q) ? undefined : q; }, set: () => {} }); })); }
+    return M; }; }
+if (owMaps) owMaps = null;   // (built while the page was still loading: build them again, with the lanterns and the givers)
+try { deMemo.clear(); deNameRe = null; } catch (e) {}
+}
 </script>
 </body>
 </html>
