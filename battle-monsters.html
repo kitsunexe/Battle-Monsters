@@ -22017,8 +22017,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         function statusBadges(tg) {
             const st = Object.assign({}, tg === playerMonster ? playerStatus : (tg.status || {}));
             if (tg === playerMonster && typeof playerProvoked === 'function' && playerProvoked()) st.provoked = { turns: enemyGroup.filter(e => e && e.taunts && e.hp > 0).length };   // provoked is derived from the Luvils still alive
-            const icon = {};   // no emojis anywhere in the game: the badges are text only
-            return buffBadges(tg) + Object.keys(st).map(k => `<span style="display:inline-block;background:${k === 'burn' ? 'rgba(249,115,22,.28)' : k === 'gilded' ? 'rgba(224,176,48,.26)' : k === 'bleed' ? 'rgba(239,68,68,.28)' : k === 'drowsy' ? 'rgba(96,165,250,.26)' : k === 'covet' ? 'rgba(74,222,128,.24)' : k === 'bloodring' ? 'rgba(220,38,38,.3)' : k === 'stun' ? 'rgba(250,204,21,.24)' : (k === 'provoked' ? 'rgba(232,121,249,.26)' : (k === 'weakened' ? 'rgba(148,163,184,.26)' : 'rgba(34,197,94,.28)'))};border:1px solid ${STATUS_DEFS[k].color};color:${STATUS_DEFS[k].color};font-size:9px;line-height:1.3;padding:0 4px;border-radius:2px;font-weight:bold;white-space:nowrap">${icon[k] ? icon[k] + ' ' : ''}${STATUS_DEFS[k].label}${st[k].n > 1 ? ' x' + st[k].n : ''} ${st[k].turns}</span>`).join('');
+            return buffBadges(tg) + Object.keys(st).map(k => `<span style="display:inline-block;background:${k === 'burn' ? 'rgba(249,115,22,.28)' : k === 'gilded' ? 'rgba(224,176,48,.26)' : k === 'bleed' ? 'rgba(239,68,68,.28)' : k === 'drowsy' ? 'rgba(96,165,250,.26)' : k === 'covet' ? 'rgba(74,222,128,.24)' : k === 'bloodring' ? 'rgba(220,38,38,.3)' : k === 'stun' ? 'rgba(250,204,21,.24)' : (k === 'provoked' ? 'rgba(232,121,249,.26)' : (k === 'weakened' ? 'rgba(148,163,184,.26)' : 'rgba(34,197,94,.28)'))};border:1px solid ${STATUS_DEFS[k].color};color:${STATUS_DEFS[k].color};font-size:9px;line-height:1.3;padding:0 4px;border-radius:2px;font-weight:bold;white-space:nowrap">${stIcon(k)}${STATUS_DEFS[k].label}${st[k].n > 1 ? ' x' + st[k].n : ''} ${st[k].turns}</span>`).join('');
         }
         // BUFFS shown like the ailments, but in their own colours with a little rising arrow: your spells and stances, a boss's guard and veil. The number is the rounds left.
         function buffBadges(tg) {
@@ -22039,38 +22038,72 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             }
             return list.map(([label, col, n]) => `<span style="display:inline-block;background:rgba(15,23,42,.6);border:1px solid ${col};color:${col};font-size:9px;line-height:1.3;padding:0 4px;border-radius:2px;font-weight:bold;white-space:nowrap">&#9650; ${label} ${n}</span>`).join('');
         }
-        // flames, bubbles and a tint on the sprite itself: drawn on every redraw, so it also shows with animations off (Brain Rot mode)
+        // AILMENTS ON THE BODY (25 DEC 2026): no icon in a black box any more. Flames lick up the figure, poison bubbles, blood drips, stars circle a stunned head.
+        // Everything sits where the figure really is (statusBox), and it also shows with animations off (Brain Rot mode).
+        const ST_PAL = { r: '#b91c1c', o: '#f97316', y: '#fde047', w: '#fff7d6', g: '#22c55e', G: '#14532d', l: '#bbf7d0', b: '#ef4444', B: '#7f1d1d', p: '#fecaca', s: '#facc15', S: '#a16207', z: '#bfdbfe', Z: '#1e3a8a', a: '#cbd5e1', A: '#475569', c: '#f0abfc', C: '#86198f' };
+        const ST_ART = {
+            flame0: ['...r...', '...r...', '..rr...', '..ror..', '.rroor.', '.rooor.', 'rrooorr', 'rooyoor', 'royyyor', 'royywor', '.oywyo.'],
+            flame1: ['....r..', '..r....', '..rr...', '.rror..', '.roor..', '.rooorr', 'rroooor', 'rooyyor', 'royyyor', 'rowyyor', '.oywyo.'],
+            flame2: ['.......', '..r....', '...r...', '...rr..', '..roor.', '.rooor.', '.rooorr', 'rroyoor', 'royyoor', 'royywor', '.oywyo.'],
+            bub3: ['.GGG.', 'Gglg.', 'GgggG', 'GgggG', '.GGG.'], bub2: ['.GG.', 'GlgG', 'GggG', '.GG.'], pop: ['g.g', '...', 'g.g'],
+            drop: ['..B..', '..B..', '.BbB.', '.BbB.', 'BpbbB', 'BbbbB', '.BBB.'], star: ['..S..', '.SsS.', 'SswsS', '.SsS.', '..S..'],
+            zz: ['zzzzz', 'ZZZzZ', '..zZ.', '.zZ..', 'zzzzz', 'ZZZZZ'], down: ['.AAA.', '.AaA.', 'AAaAA', 'AaaaA', '.AaA.', '..A..'],
+            glint: ['..s..', '..s..', 'sswss', '..s..', '..s..'], glim: ['..g..', '..g..', 'gglgg', '..g..', '..g..'],
+            skull: ['.GGGGG.', 'GgggggG', 'GgGgGgG', 'GgGgGgG', 'GgggggG', '.GgGgG.', '.GGGGG.'], taunt: ['.CCC.', '.CcC.', '.CcC.', '.CcC.', '.CCC.', '.CcC.', '.CCC.']
+        };
+        const ST_ICON = { burn: 'flame1', poison: 'skull', stun: 'star', weakened: 'down', bleed: 'drop', drowsy: 'zz', gilded: 'glint', covet: 'glim', provoked: 'taunt' };
+        const stCv = {}, stUrl = {};
+        function stArt(k) {
+            if (stCv[k]) return stCv[k];
+            const R = ST_ART[k], c = document.createElement('canvas'); c.width = R[0].length; c.height = R.length; const g = c.getContext('2d');
+            R.forEach((r, y) => [...r].forEach((ch, x) => { if (ST_PAL[ch]) { g.fillStyle = ST_PAL[ch]; g.fillRect(x, y, 1, 1); } }));
+            return stCv[k] = c;
+        }
+        function stIcon(kind) {   // the same little drawing in front of the name of the ailment
+            const k = ST_ICON[kind]; if (!k) return ''; const c = stArt(k); if (!stUrl[k]) stUrl[k] = c.toDataURL();
+            return `<img src="${stUrl[k]}" alt="" style="display:inline-block;height:9px;width:${Math.round(9 * c.width / c.height)}px;image-rendering:pixelated;vertical-align:-1px;margin-right:3px">`;
+        }
+        const stBoxes = new WeakMap();
+        function statusBox(ctx, x, y, w, h) {   // where the figure stands inside its area, measured now and then: [left, top, right, bottom] as shares of the area
+            const m = ctx.getTransform(), c = ctx.canvas, X = Math.round(m.a * x + m.e), Y = Math.round(m.d * y + m.f), W = Math.round(m.a * w), H = Math.round(m.d * h), old = stBoxes.get(c), key = X + ',' + Y + ',' + W + ',' + H, t = performance.now();
+            if (old && old.key === key && t - old.t < 700) return old.b;
+            let b = [0.15, 0.1, 0.85, 1];
+            try {
+                const d = ctx.getImageData(X, Y, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+                for (let j = 0; j < H; j++) { let n = 0; for (let i = 0; i < W; i++) if (d[(j * W + i) * 4 + 3] > 200) { n++; if (i < x0) x0 = i; if (i > x1) x1 = i; } if (n > 1) { if (j < y0) y0 = j; y1 = j; } }
+                if (x1 - x0 > W * 0.1 && y1 - y0 > H * 0.1) b = [x0 / W, y0 / H, (x1 + 1) / W, (y1 + 1) / H];
+            } catch (e) {}
+            stBoxes.set(c, { key, t, b }); return b;
+        }
         function drawStatusOverlay(ctx, st, now, area) {
-            if (!st || (!st.burn && !st.poison && !st.weakened)) return;
-            const W = area ? area.w : ctx.canvas.width, H = area ? area.h : ctx.canvas.height, big = !area && W === 80, k = (big ? 64 : W) / 64, t = ANIM_ON ? now / 1000 : 0;
-            ctx.save();
-            if (area) { ctx.translate(area.x, area.y); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); }   // inside the sprite area of a padded canvas
-            const pulse = ANIM_ON ? 0.24 + 0.10 * Math.sin(t * 6) : 0.28;
-            ctx.globalCompositeOperation = 'source-atop';
-            if (st.burn) { ctx.fillStyle = `rgba(255,90,20,${pulse})`; ctx.fillRect(0, 0, W, H); }
-            if (st.poison) { ctx.fillStyle = `rgba(60,220,90,${pulse})`; ctx.fillRect(0, 0, W, H); }
-            if (st.weakened) { ctx.fillStyle = `rgba(90,80,120,${pulse * 0.9})`; ctx.fillRect(0, 0, W, H); }   // weakened: a grey shadow over the figure
-            ctx.globalCompositeOperation = 'source-over';
-            if (big) ctx.translate(8, 16);   // the 80x80 hero canvas has its sprite at (16,16)
-            const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x * k), Math.round(y * k), Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))); };
-            if (st.burn) for (let i = 0; i < 7; i++) {
-                const ph = (t * 0.9 + i * 0.37) % 1, x = 8 + i * 8 + Math.sin(t * 3 + i) * 2, y = 52 - ph * 38;
-                px(x, y, 3, 4, '#f97316'); px(x + 0.5, y - 1.5, 2, 3, '#fde047'); px(x + 1, y - 3.5, 1, 2, '#ef4444');
+            if (!st || !Object.keys(ST_ICON).some(k => st[k])) return;
+            const big = !area && ctx.canvas.width === 80, A = area || (big ? { x: 8, y: 16, w: 64, h: 64 } : { x: 0, y: 0, w: ctx.canvas.width, h: ctx.canvas.height });   // (the 80x80 hero canvas has its sprite further down)
+            const W = A.w, H = A.h, t = ANIM_ON ? now / 1000 : 0.35, B = statusBox(ctx, A.x, A.y, W, H);
+            const x0 = B[0] * W, y0 = B[1] * H, x1 = B[2] * W, y1 = B[3] * H, bw = x1 - x0, bh = y1 - y0, cx = (x0 + x1) / 2, k = Math.min(W / 64, Math.max(1, bh / 46));   // (k: one pixel of the drawings; the lords stand small on a very large canvas)
+            ctx.save(); ctx.translate(A.x, A.y); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); ctx.imageSmoothingEnabled = false;
+            const put = (name, x, y, s = 1, al = 1) => { const a = stArt(name), w = a.width * k * s, h = a.height * k * s; ctx.globalAlpha = Math.max(0, Math.min(1, al)); ctx.drawImage(a, Math.round(x - w / 2), Math.round(y - h / 2), Math.round(w), Math.round(h)); ctx.globalAlpha = 1; };
+            const dot = (x, y, c, al = 1) => { ctx.globalAlpha = Math.max(0, al); ctx.fillStyle = c; const q = Math.max(1, Math.round(k)); ctx.fillRect(Math.round(x), Math.round(y), q, q); ctx.globalAlpha = 1; };
+            const glow = (rgb, low, high) => { const g = ctx.createLinearGradient(0, y1, 0, y0); g.addColorStop(0, `rgba(${rgb},${low})`); g.addColorStop(1, `rgba(${rgb},${high})`); ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; };   // a light on the figure itself, never around it
+            if (st.weakened) glow('90,80,120', 0.3, 0.22);
+            if (st.gilded) glow('250,204,21', 0.42, 0.12);
+            if (st.poison) glow('50,200,80', 0.42 + 0.06 * Math.sin(t * 3), 0.08);
+            if (st.burn) glow('255,96,20', 0.55 + 0.1 * Math.sin(t * 9), 0.04);
+            if (st.poison) for (let i = 0; i < 6; i++) {   // bubbles rise and burst
+                const ph = (t * 0.45 + i * 0.29) % 1, x = x0 + bw * (0.12 + 0.76 * ((i * 0.38) % 1)) + Math.sin(t * 2 + i * 2) * 1.5 * k, y = y1 - 4 * k - ph * bh * 0.75;
+                if (ph > 0.9) put('pop', x, y); else put(i % 2 ? 'bub2' : 'bub3', x, y, 1, 0.95);
             }
-            if (st.poison) for (let i = 0; i < 6; i++) {
-                const ph = (t * 0.6 + i * 0.29) % 1, x = 10 + i * 9 + Math.sin(t * 2 + i * 2) * 3, y = 56 - ph * 44, r = 2 + (i % 2);
-                px(x, y, r, r, '#bbf7d0'); px(x + 0.5, y + 0.5, 1, 1, '#14532d');
-            }
-            let ix = 2;   // icons in the corner
             if (st.burn) {
-                px(ix - 1, 1, 10, 11, 'rgba(0,0,0,.6)');
-                px(ix + 3, 2, 2, 2, '#fde047'); px(ix + 2, 4, 4, 3, '#f97316'); px(ix + 1, 6, 6, 4, '#ef4444'); px(ix + 3, 8, 2, 2, '#fde047');
-                ix += 12;
+                const n = Math.max(3, Math.min(6, Math.round(bw / (8 * k))));   // tongues of fire along the feet, embers above
+                for (let i = 0; i < n; i++) { const s = i % 2 ? 1.5 : 1.1, f = Math.floor(t * 9 + i * 1.7) % 3; put('flame' + f, x0 + bw * (i + 0.5) / n, y1 - 5.5 * k * s, s, 0.96); }
+                for (let i = 0; i < 7; i++) { const ph = (t * 0.7 + i * 0.37) % 1; dot(x0 + bw * ((i * 0.31 + 0.1) % 1) + Math.sin(t * 3 + i) * 2 * k, y1 - 10 * k - ph * bh * 0.8, ph < 0.4 ? '#fde047' : '#f97316', 1.2 - ph); }
             }
-            if (st.poison) {
-                px(ix - 1, 1, 10, 11, 'rgba(0,0,0,.6)');
-                px(ix + 1, 2, 6, 5, '#e2e8f0'); px(ix + 2, 4, 1, 2, '#14532d'); px(ix + 5, 4, 1, 2, '#14532d'); px(ix + 2, 7, 4, 2, '#e2e8f0'); px(ix + 3, 7, 1, 2, '#14532d'); px(ix + 5, 7, 1, 1, '#14532d');
-            }
+            if (st.bleed) for (let i = 0; i < 2 + Math.min(3, st.bleed.n || 1); i++) { const ph = (t * 0.8 + i * 0.41) % 1; put('drop', x0 + bw * (0.22 + 0.56 * ((i * 0.38) % 1)), y0 + bh * 0.4 + ph * ph * bh * 0.52, 0.9, ph > 0.85 ? (1 - ph) * 6 : 1); }
+            if (st.gilded) for (let i = 0; i < 4; i++) { const ph = (t * 0.6 + i * 0.25) % 1; put('glint', x0 + bw * (0.2 + 0.6 * ((i * 0.62) % 1)), y0 + bh * (0.15 + 0.7 * ((i * 0.38) % 1)), 1, Math.sin(ph * Math.PI)); }
+            if (st.covet) for (let i = 0; i < 4; i++) { const ph = (t * 0.6 + i * 0.25) % 1; put('glim', x0 + bw * (0.15 + 0.7 * ((i * 0.38) % 1)), y0 + bh * (0.8 - 0.6 * ph), 1, Math.sin(ph * Math.PI)); }
+            if (st.weakened) for (let i = 0; i < 3; i++) { const ph = (t * 0.5 + i * 0.33) % 1; put('down', x0 + bw * (0.2 + 0.3 * i), y0 + bh * (0.25 + 0.5 * ph), 1, Math.sin(ph * Math.PI)); }
+            const hy = Math.max(4 * k, y0 + 2 * k);   // just above the head
+            if (st.stun) for (let i = 0; i < 3; i++) { const an = t * 3 + i * 2.09; put('star', cx + Math.cos(an) * Math.min(bw * 0.4, 14 * k), hy + Math.sin(an) * 2.5 * k, Math.sin(an) > 0 ? 1.1 : 0.85, Math.sin(an) > -0.6 ? 1 : 0.6); }
+            if (st.drowsy) for (let i = 0; i < 3; i++) { const ph = (t * 0.35 + i * 0.33) % 1; put('zz', cx - bw * 0.1 - ph * 16 * k + i * 2 * k, Math.max(16 * k, y0 + bh * 0.22) - ph * 13 * k, 0.8 + ph * 0.7, Math.sin(ph * Math.PI) * 1.4); }
             ctx.restore();
         }
         // damage over time at the start of the afflicted one's turn
@@ -23996,6 +24029,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "24 DEC 2026", "title": "BRUTUS BEFORE THE NEW GEAR", "items": ["Below LV.30 Brutus was close to hopeless. He is weaker now for a hero who comes to him early. Kamarkos grows a little with a hero who comes late.", "The Berserker has a better chance against Godwyn. In normal arena fights from LV.50 heroes without a legendary weapon are stronger, above all the Knight and the Berserker."]},
             {"date": "24 DEC 2026", "title": "NO MORE GETTING STUCK", "items": ["Fix: the travel scroll to Cinderhollow put you inside a house, and there was no way out. The scroll to Velvetine and the ways out of two dungeons also ended in a wall, a house or in water.", "Whoever would arrive somewhere he cannot leave is now put on the nearest open ground. Saves in which the hero is already stuck are freed when you load them."]},
             {"date": "25 DEC 2026", "title": "FAIRER ARENA MONSTERS", "items": ["The normal monsters of the arena were far too strong. On every level they now hit much softer and have less HP.", "Elites and champions of the arena were weakened the most. They are still tougher than the rest, but no longer a wall.", "Bosses and the roads of the journey are unchanged."]},
+            {"date": "25 DEC 2026", "title": "AILMENTS YOU CAN SEE", "items": ["Burn and poison no longer show an old icon in a black box on the figure. Flames now lick up the body and poison bubbles.", "Stun, bleed, drowsy, weakened, gilded and covet are drawn on the figure too: circling stars, falling drops, rising Zs and more.", "The labels under the name carry a small matching picture."]},
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
