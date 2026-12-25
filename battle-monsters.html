@@ -69925,7 +69925,7 @@ function tfSignsKick() {
 </script>
 
 <script id="bm-routinen">
-// ===== DAILY ROUTINES (24 DEC 2026): the people of Cinderhollow have a day =====
+// ===== DAILY ROUTINES (24 DEC 2026, the other eight towns 25 DEC 2026): the people of the towns have a day =====
 // They get up, walk to work, sit in the inn in the evening and sleep in their own beds. Nobody is simulated: rtWo(P, minute) works out from the plan,
 // the clock and the story where someone is. So nothing is kept in the save, old saves go on working, and both heroes of a pair see the same.
 // The clock of the map runs one minute a second and starts at 06:00 (owClock 0). Only on the map you see do people really walk, field by field.
@@ -70322,6 +70322,387 @@ const WECKBAR = { v_marga: 1 };   // (she keeps your beasts: you may wake her, l
 // beds of straw for those who have none of their own: [map, x, y (the upper field), blanket]
 const LAGER = [['glimmer_4', 1, 2, 0], ['mayor', 1, 9, 1], ['mayor', 12, 5, 0], ['cinder_stable', 3, 6, 2], ['cinder_stable', 8, 6, 3], ['weapons', 3, 7, 1], ['weapons', 5, 7, 3], ['accessories', 11, 3, 2], ['scrolls', 9, 6, 0], ['v_corvin', 13, 2, 3]];
 const DECKE = [['#5a4a8a', '#7a68ac', '#463a70', '#a8683a'], ['#7a3226', '#a04a38', '#5e241c', '#c8a050'], ['#3c6a72', '#5a8c94', '#2c5058', '#c8b890'], ['#7a5a2a', '#a07c40', '#5c421c', '#5a6a8a']];
+// ===== THE OTHER EIGHT TOWNS (25 DEC 2026) =====
+// The same rules as in Cinderhollow, written shorter: T('town', { who: ['06:00 place z; 07:00 place line; ...', [condition, plan], ...] }).
+// Behind the place: z = asleep, ~ = walks about, anything else = the key of what they say there (SATZ). In ORTE and WANDER the id of the town stands for its fields.
+const WOHNT = {};   // (who lives in which town; those who are not in here live in Cinderhollow)
+const lesen = s => s.split(';').map(t => { const [da, ort, ...r] = t.trim().split(/\s+/), o = { da, ort }; r.forEach(k => { if (k === 'z') o.tut = 'schlafen'; else if (k === '~') o.tut = 'umher'; else o.satz = k; }); return o; });
+const T_ = (vid, L) => Object.keys(L).forEach(id => { WOHNT[id] = vid; PLAENE[id] = L[id].map((p, i) => i ? { wenn: p[0], stationen: lesen(p[1]) } : { stationen: lesen(p) }); });
+const laufend = (...q) => () => q.some(k => owSq(k) === 1 || owSq(k) === 2);   // (a quest of theirs is running: they wait at their usual place, day and night)
+Object.assign(ORTE, {
+    // Embacam (Wrath)
+    vela_bett: ['wcamp_smith_up', 14, 3], vela_tresen: ['wcamp_smith', 11, 5, 'down'], oska_bett: ['wcamp_armor_up', 14, 3], oska_tresen: ['wcamp_armor', 13, 4, 'left'],
+    thole_bett: ['wcamp_scroll_up', 10, 3], thole_tresen: ['wcamp_scroll', 5, 6, 'down'], garnet_bett: ['wcamp_jewel_up', 11, 3], garnet_tresen: ['wcamp_jewel', 5, 4, 'down'], skarn_bett: ['wcamp_trader_up', 9, 3], skarn_tresen: ['wcamp_trader', 5, 4, 'down'],
+    krug_l: ['wcamp_tavern', 3, 7], krug_r: ['wcamp_tavern', 5, 7], krug_1: ['wcamp_tavern', 9, 6], krug_2: ['wcamp_tavern', 10, 6], krug_3: ['wcamp_tavern', 11, 6], krug_4: ['wcamp_tavern', 13, 6], krug_5: ['wcamp_tavern', 14, 6], krug_6: ['wcamp_tavern', 15, 6], krug_dichter: ['wcamp_tavern', 8, 8, 'right'],
+    kohle_1: ['wcamp_inn', 7, 8], kohle_2: ['wcamp_inn', 8, 8], kohle_3: ['wcamp_inn', 9, 8], kohle_4: ['wcamp_inn', 12, 8], kohle_5: ['wcamp_inn', 13, 8], kohle_6: ['wcamp_inn', 14, 8],
+    kohle_bett1: ['wcamp_inn_up', 1, 3], kohle_bett2: ['wcamp_inn_up', 3, 3], kohle_bett3: ['wcamp_inn_up', 5, 3], kohle_bett4: ['wcamp_inn_up', 7, 3], kohle_bett5: ['wcamp_inn_up', 10, 3], kohle_bett6: ['wcamp_inn_up', 12, 3], kohle_bett7: ['wcamp_inn_up', 14, 3], kohle_bett8: ['wcamp_inn_up', 16, 3],
+    morv_lager: ['wcamp_morv', 1, 6], morv_pult: ['wcamp_morv', 5, 3], morv_grube: ['wcamp', 26, 11, 'left'], tobin_bett: ['wcamp_tobin', 1, 3], tobin_stube: ['wcamp_tobin', 5, 5, 'down'], tobin_baum: ['wcamp', 37, 16, 'right'],
+    schule_pult: ['wcamp_school', 7, 2, 'down'], schule_ash: ['wcamp_school', 3, 6, 'up'], schule_brand: ['wcamp_school', 6, 6, 'up'], schule_fen: ['wcamp_school', 9, 9, 'up'], schule_grizzle: ['wcamp_school', 12, 9, 'up'], schule_vor: ['wcamp', 18, 20, 'left'], schule_malen: ['wcamp', 15, 21, 'up'],
+    platz_grull: ['wcamp', 21, 8, 'down'], platz_brakka: ['wcamp', 18, 11, 'right'], grube: ['wcamp', 22, 11, 'down'], grube_mott: ['wcamp', 24, 14, 'up'], grube_grizzle: ['wcamp', 20, 13, 'up'], grube_brand: ['wcamp', 23, 13, 'up'],
+    platz_cinder: ['wcamp', 24, 15, 'left'], taverne_vor: ['wcamp', 28, 22, 'left'], dichter_vor: ['wcamp', 30, 22, 'down'], platz_hask: ['wcamp', 13, 8, 'down'], hask_abend: ['wcamp', 10, 21, 'down'], platz_luyang: ['wcamp', 19, 22, 'right'], himmel_luyang: ['wcamp', 30, 14, 'up'],
+    schlacke: ['wcamp', 19, 31, 'down'], brann_lager: ['slagholm_1', 5, 6], brann_ecke: ['slagholm_1', 7, 5, 'up'], balg_pim: ['slagholm_2', 5, 5, 'up'], brann_bett: ['slagholm_1', 10, 3], brann_werk: ['slagholm_1', 8, 4],
+    platz_varga: ['wcamp', 23, 33, 'down'], varga_abend: ['wcamp', 26, 32, 'left'], varga_bett: ['slagholm_4', 10, 3], varga_stube: ['slagholm_4', 4, 6, 'up'], kinder_1: ['slagholm_4', 7, 4], kinder_2: ['slagholm_4', 9, 4], kinder_3: ['slagholm_4', 5, 6, 'right'], kinder_lager1: ['slagholm_4', 1, 5], kinder_lager2: ['slagholm_4', 3, 5], kinder_lager3: ['slagholm_4', 5, 5],
+    corra_bett: ['slagholm_0', 10, 3], corra_tisch: ['slagholm_0', 4, 4], ash_tisch: ['slagholm_0', 2, 4], ash_lager: ['slagholm_0', 8, 6], corra_asche: ['wcamp', 11, 30, 'down'], ash_hof: ['wcamp', 7, 30, 'down'],
+    balg_bett: ['slagholm_2', 1, 3], balg: ['slagholm_2', 5, 4, 'down'], trog_1: ['slagholm_3', 5, 5], trog_2: ['slagholm_3', 7, 5], trog_3: ['slagholm_3', 9, 5], trog_4: ['slagholm_3', 11, 5],
+    // Velvetine (Lust)
+    lace_bett: ['lvill_jewel_up', 12, 3], lace_tresen: ['lvill_jewel', 6, 3, 'down'], satin_bett: ['lvill_potion_up', 11, 3], satin_tresen: ['lvill_potion', 6, 2, 'down'],
+    hotel_bett1: ['lvill_hotel_up', 6, 3], hotel_bett2: ['lvill_hotel_up', 10, 3], hotel_sofa1: ['lvill_hotel', 7, 9], hotel_sofa2: ['lvill_hotel', 8, 9], hotel_sofa3: ['lvill_hotel', 12, 9], hotel_sofa4: ['lvill_hotel', 13, 9],
+    kissen_bett1: ['rosewick_3_up', 1, 3], kissen_bett2: ['rosewick_3_up', 5, 3], kissen_bett3: ['rosewick_3_up', 8, 3], kissen_bett4: ['rosewick_3_up', 13, 3], kissen_bett5: ['rosewick_3_up', 14, 3], kissen_1: ['rosewick_3', 5, 5], kissen_2: ['rosewick_3', 7, 5], kissen_3: ['rosewick_3', 9, 5],
+    platz_dulce: ['lvill', 6, 13, 'down'], dulce_abend: ['lvill', 12, 7, 'down'], post_quill: ['lvill_quill', 5, 5, 'up'], post_ost: ['lvill', 29, 6, 'up'], platz_velour: ['lvill', 10, 9, 'down'], laterne_velour: ['lvill', 19, 12, 'down'], platz_glint: ['lvill', 18, 11, 'left'], abend_glint: ['lvill', 35, 13, 'down'],
+    platz_smoulder: ['lvill', 17, 12, 'right'], hut_smoulder: ['lvill', 23, 6, 'up'], ost_smoulder: ['lvill', 29, 13, 'down'], platz_briar: ['lvill', 27, 11, 'down'], briar_bett: ['rosewick_4', 10, 3], briar_stube: ['rosewick_4', 5, 5, 'down'], briar_treibhaus: ['rosewick_1', 6, 5, 'right'],
+    platz_freier: ['lvill', 33, 13, 'down'], abend_freier: ['lvill', 31, 18, 'down'], freier_karten: ['rosewick_0', 2, 4], quill_lager: ['lvill_quill', 1, 6], quill_pult: ['lvill_quill', 6, 4, 'down'], quill_buch: ['lvill_library', 9, 7, 'left'],
+    rivet_lager: ['lvill_rivet', 1, 6], rivet_werk: ['lvill_rivet', 7, 5, 'down'], rivet_spiel: ['arcade', 10, 6, 'up'], rivet_luft: ['lvill', 12, 19, 'down'], folio_theke: ['lvill_library', 7, 7, 'down'], folio_sofa: ['lvill_library', 3, 6], sorrel_sofa: ['lvill_library', 12, 6],
+    veil_bett: ['rosewick_0', 10, 3], veil_stube: ['rosewick_0', 6, 4, 'down'], veil_tisch: ['rosewick_0', 4, 4], ama_bett: ['rosewick_1', 10, 3], ama_werk: ['rosewick_1', 8, 4], ama_beet: ['lvill', 30, 11, 'right'],
+    fenn_bett: ['rosewick_2', 1, 3], fenn_stube: ['rosewick_2', 7, 4], fenn_1: ['lvill', 25, 6, 'up'], fenn_2: ['lvill', 32, 6, 'up'], fenn_3: ['lvill', 27, 13, 'up'], fenn_4: ['lvill', 24, 19, 'up'], jorris_lager: ['arcade', 1, 8], jorris_spiel: ['arcade', 7, 6, 'up'], jorris_luft: ['lvill', 28, 18, 'down'],
+    // Bonefire and Stiltwater (Gluttony)
+    flint_bett: ['gvill_weapon_up', 11, 3], flint_tresen: ['gvill_weapon', 6, 4, 'down'], saffra_bett: ['gvill_potion_up', 9, 3], saffra_tresen: ['gvill_potion', 5, 5, 'down'], brisk_bett: ['gvill_armor_up', 13, 3], brisk_tresen: ['gvill_armor', 12, 4, 'left'],
+    feuer_rhenna: ['gvill', 14, 13, 'right'], feuer_gnaw: ['gvill', 17, 13, 'up'], feuer_nib: ['gvill', 18, 13, 'up'], feuer_flint: ['gvill', 19, 11, 'left'], feuer_saffra: ['gvill', 19, 12, 'left'], feuer_brisk: ['gvill', 15, 10, 'down'], feuer_notch: ['gvill', 16, 10, 'down'], feuer_wren: ['gvill', 18, 10, 'down'], feuer_kesh: ['gvill', 14, 11, 'right'],
+    platz_rhenna: ['gvill', 13, 15, 'down'], halle_bett1: ['gvill_inn_up', 1, 3], halle_bett2: ['gvill_inn_up', 4, 3], halle_bett3: ['gvill_inn_up', 6, 3], halle_bett4: ['gvill_inn_up', 10, 3], platz_gnaw: ['gvill', 19, 15, 'left'], platz_nib: ['gvill', 8, 11, 'right'],
+    halle_wren: ['gvill_inn', 14, 6, 'down'], ausblick_wren: ['gvill', 16, 8, 'up'], platz_kesh: ['gvill', 12, 7, 'down'], kesh_bett: ['honey_tent', 1, 3], notch_lager: ['gvill_rennet', 1, 7], notch_stube: ['gvill_rennet', 5, 5, 'down'],
+    burr_lager: ['honey_1', 1, 5], burr_tisch: ['honey_1', 6, 5, 'right'], platz_burr: ['gvill', 47, 12, 'down'], burr_salbe: ['honey_0', 4, 5, 'right'], sorrow_bett: ['honey_4', 10, 3], platz_sorrow: ['gvill', 55, 16, 'down'], baum_sorrow: ['gvill', 57, 16, 'right'], abend_sorrow: ['gvill', 42, 21, 'down'],
+    kelle_1: ['honey_3', 5, 5], kelle_2: ['honey_3', 9, 5], kelle_3: ['honey_3', 11, 5], kelle_4: ['honey_3', 6, 7], kelle_5: ['honey_3', 10, 7], thrum_bett: ['honey_0', 10, 3], thrum_stube: ['honey_0', 6, 4, 'down'], comb_bett: ['honey_1', 10, 3], comb_topf: ['honey_1', 5, 2, 'up'], comb_tisch: ['honey_1', 8, 4], brine_bett: ['honey_2', 1, 3], brine_werk: ['honey_2', 7, 4], brine_zelt: ['gvill', 36, 15, 'up'],
+    tarn_bett: ['gvill2_hut', 1, 3], platz_tarn: ['gvill2', 7, 9, 'right'], tarn_essen: ['gvill2_hut', 5, 4, 'up'], tarn_steg: ['gvill2', 6, 12, 'left'], pebble_lager: ['gvill2_hut', 1, 6], pebble_stube: ['gvill2_hut', 4, 4, 'down'], pebble_steg: ['gvill2', 9, 8, 'left'], pebble_baum: ['gvill2', 8, 16, 'left'],
+    oma_lager: ['gvill2_hut', 7, 6], platz_oma: ['gvill2', 16, 13, 'left'], oma_essen: ['gvill2_hut', 3, 5, 'right'], oma_besuch: ['gvill2_scroll', 6, 7, 'right'], ember_lager: ['gvill2_scroll', 1, 8], ember_platz: ['gvill2_scroll', 8, 7, 'left'], ember_bruecke: ['gvill2', 13, 16, 'down'],
+    ilsa_bett: ['gvill2_jewel_up', 1, 3], ilsa_tresen: ['gvill2_jewel', 5, 3, 'down'], ilsa_besuch: ['gvill2_hut', 5, 5, 'up'], moss_bett: ['gvill2_scroll_up', 10, 3], moss_tresen: ['gvill2_scroll', 5, 4, 'down'], moss_steg: ['gvill2', 17, 8, 'down'],
+    // Ledgerton (Greed)
+    crake_bett: ['ledgerton_0', 1, 3], crake_tisch: ['ledgerton_0', 7, 4], penny_bett: ['ledgerton_1', 1, 3], penny_tisch: ['ledgerton_1', 3, 4], sixpence_bett: ['ledgerton_2', 10, 3], sixpence_tisch: ['ledgerton_2', 4, 4], anteil_1: ['ledgerton_3', 4, 5], anteil_2: ['ledgerton_3', 6, 5], anteil_3: ['ledgerton_3', 8, 5], anteil_4: ['ledgerton_3', 10, 5], anteil_5: ['ledgerton_3', 3, 7], anteil_6: ['ledgerton_3', 5, 7], anteil_7: ['ledgerton_3', 9, 7],
+    reihe_1: ['v_ledgerton', 20, 12, 'up'], reihe_2: ['v_ledgerton', 22, 12, 'up'], reihe_3: ['v_ledgerton', 24, 12, 'up'], dot_bett: ['ledgerton_4', 1, 3], dot_tisch: ['ledgerton_4', 2, 4], platz_dot: ['v_ledgerton', 12, 12, 'down'], dot_penny: ['ledgerton_1', 6, 5, 'left'], dot_crake: ['ledgerton_0', 5, 5, 'right'], dot_sixpence: ['ledgerton_2', 6, 5, 'left'], dot_abend: ['v_ledgerton', 31, 25, 'down'],
+    platz_bettler: ['v_ledgerton', 22, 26, 'left'], nacht_bettler: ['v_ledgerton', 24, 25, 'left'], duft_bettler: ['v_ledgerton', 16, 23, 'left'], anteil_bett: ['ledgerton_3_up', 7, 3],
+    // Brinewake (Envy)
+    laterne_nell: ['v_brinewake', 22, 13, 'right'], laterne_1: ['v_brinewake', 23, 12, 'down'], laterne_2: ['v_brinewake', 24, 12, 'down'], laterne_3: ['v_brinewake', 24, 13, 'left'], laterne_4: ['v_brinewake', 24, 14, 'up'], laterne_5: ['v_brinewake', 23, 14, 'up'], laterne_6: ['v_brinewake', 22, 12, 'down'], laterne_7: ['v_brinewake', 25, 14, 'left'], laterne_8: ['v_brinewake', 25, 12, 'left'],
+    steg: ['v_brinewake', 12, 7, 'up'], lampe_bett: ['brinewake_1', 10, 3], lampe_tisch: ['brinewake_1', 8, 4], zwei_bett: ['brinewake_2', 1, 3], zwei_tisch: ['brinewake_2', 7, 4], zwei_west: ['v_brinewake', 4, 8, 'up'], zwei_ost: ['v_brinewake', 30, 8, 'up'], morrow_bett: ['brinewake_0', 10, 3], morrow_tisch: ['brinewake_0', 4, 4], morrow_steg: ['v_brinewake', 17, 7, 'up'],
+    iva_bett: ['brinewake_4', 10, 3], platz_iva: ['v_brinewake', 13, 21, 'down'], iva_essen: ['brinewake_3', 5, 5], treib_lager: ['brinewake_4', 1, 5], platz_treib: ['v_brinewake', 10, 8, 'up'], treib_moor: ['v_brinewake', 11, 27, 'down'],
+    // Idlehaven and Night Shift (Sloth)
+    mabel_bett: ['idlehaven_0', 1, 3], mabel_tisch: ['idlehaven_0', 7, 4], mabel_platz: ['v_idlehaven', 15, 12, 'down'], bo_1: ['v_idlehaven', 14, 16, 'down'], bo_2: ['v_idlehaven', 28, 12, 'left'], bo_3: ['v_idlehaven', 22, 24, 'down'], bo_4: ['v_idlehaven', 9, 17, 'right'], nick_bett1: ['idlehaven_3_up', 1, 3], nick_bett2: ['idlehaven_3_up', 7, 3], nick_1: ['idlehaven_3', 4, 5], nick_2: ['idlehaven_3', 6, 5], nick_3: ['idlehaven_3', 8, 5], nick_4: ['idlehaven_3', 10, 5], nick_5: ['idlehaven_3', 3, 7], nick_6: ['idlehaven_3', 5, 7], nick_7: ['idlehaven_3', 9, 7],
+    platz_ida: ['v_idlehaven', 24, 12, 'down'], bot_1: ['v_idlehaven', 17, 26, 'up'], bot_2: ['v_idlehaven', 26, 13, 'down'], bot_3: ['v_idlehaven', 12, 12, 'down'], doze_bett: ['idlehaven_1', 1, 3], doze_tisch: ['idlehaven_1', 3, 4], doze_wache: ['v_idlehaven', 19, 7, 'down'], fitch_tisch: ['idlehaven_2', 4, 4], fitch_bett: ['idlehaven_2', 10, 3], fitch_holz: ['v_idlehaven', 26, 23, 'right'], fitch_ofen: ['idlehaven_0', 6, 3, 'up'],
+    oswin_bett: ['idlehaven_4_up', 10, 3], oswin_tresen: ['idlehaven_4', 6, 4, 'down'],
+    hob_tor: ['v_nightshift', 23, 2, 'right'], hob_platz: ['v_nightshift', 13, 16, 'right'], kaffee_1: ['nightshift_2', 7, 4], kaffee_2: ['nightshift_2', 9, 4], pim_werk: ['v_nightshift', 29, 9, 'up'], pim_maschine: ['v_nightshift', 20, 13, 'left'], eule_bett1: ['nightshift_3_up', 1, 3], eule_bett2: ['nightshift_3_up', 5, 3], eule_1: ['nightshift_3', 5, 5], eule_2: ['nightshift_3', 7, 5], eule_3: ['nightshift_3', 9, 5],
+    sprocket_bett: ['nightshift_0_up', 1, 3], sprocket_tresen: ['nightshift_0', 6, 4, 'down'], sprocket_schrott: ['v_nightshift', 29, 13, 'up'], bean_bett: ['nightshift_2_up', 10, 3], bean_tresen: ['nightshift_2', 5, 4, 'down'], bean_greta: ['nightshift_1', 6, 4, 'right'], greta_tisch: ['nightshift_1', 8, 4], greta_bett: ['nightshift_1', 10, 3], greta_platz: ['v_nightshift', 19, 8, 'down'],
+    tilly_bett: ['nightshift_4', 10, 3], tilly_tisch: ['nightshift_4', 7, 4], tilly_uhr: ['nightshift_0', 4, 4]
+});
+// (the shops of the three deep rings are built alike: a counter below, a bed above)
+[['ledgerton', 'brass', 'hollis', 'dimes', 'vesna'], ['brinewake', 'rook', 'coral', 'odile', 'isko'], ['idlehaven', 'hilde2', 'bertram', 'winnow', 'ysolde']].forEach(([v, ...L]) => L.forEach((k, i) => { ORTE[k + '_tresen'] = [v + '_s' + i, i < 2 ? 5 : 6, 4, 'down']; ORTE[k + '_bett'] = [v + '_s' + i + '_up', 10, 3]; }));
+Object.assign(WANDER, { tobin_stube: [3, 4, 8, 6], platz_cinder: [20, 15, 26, 16], platz_glint: [18, 10, 20, 13], platz_briar: [24, 9, 30, 13], jorris_spiel: [3, 3, 11, 7], platz_gnaw: [18, 15, 20, 16], platz_nib: [6, 10, 10, 12], notch_stube: [3, 4, 7, 6], pebble_stube: [3, 4, 6, 6], platz_oma: [15, 12, 18, 14], platz_dot: [10, 11, 29, 17] });
+// ---- Embacam: school in the morning, the pit in the afternoon, the tavern in the evening ----
+T_('wcamp', {
+    w_vela: ['06:00 vela_bett z; 07:00 vela_tresen; 20:00 krug_l; 22:00 vela_bett z'],
+    w_oska: ['06:00 oska_bett z; 07:15 oska_tresen; 20:15 krug_r; 22:15 oska_bett z'],
+    w_thole: ['06:00 thole_bett z; 08:00 thole_tresen; 19:30 kohle_1; 21:30 thole_bett z'],
+    w_garnet: ['06:00 garnet_bett z; 07:30 garnet_tresen; 19:45 kohle_2; 21:45 garnet_bett z'],
+    w_skarn: ['06:00 skarn_bett z; 06:45 skarn_tresen; 21:00 kohle_4; 22:30 skarn_bett z'],
+    w_morv: ['06:00 morv_lager z; 07:30 morv_pult; 14:00 morv_grube morv_grube; 18:00 morv_pult; 20:30 krug_3 morv_krug; 23:00 morv_lager z',
+        [() => owFreed('wrath'), '06:00 morv_lager z; 07:30 morv_pult; 14:00 morv_grube morv_grube; 18:00 morv_pult; 20:30 krug_3 morv_frei; 23:00 morv_lager z'], [laufend('complaint'), '06:00 morv_pult']],
+    w_tobin: ['06:00 tobin_bett z; 08:00 tobin_stube ~; 11:00 tobin_baum tobin_baum; 13:00 tobin_stube ~; 17:00 krug_1 tobin_krug; 20:30 tobin_stube ~; 22:00 tobin_bett z', [laufend('letter'), '06:00 tobin_stube ~']],
+    w_grinda: ['06:00 kohle_bett7 z; 07:20 schule_pult; 13:00 kohle_6 grinda_mittag; 14:15 schule_pult grinda_hefte; 19:30 kohle_6 grinda_abend; 21:30 kohle_bett7 z'],
+    w_kid_ash: ['06:00 ash_lager z; 07:40 schule_ash; 13:00 ash_tisch ash_mittag; 15:00 ash_hof ash_hof; 18:30 ash_tisch; 20:30 ash_lager z'],
+    w_kid_brand: ['06:00 kinder_lager1 z; 07:40 schule_brand; 13:00 kinder_2 brand_mittag; 14:45 grube_brand brand_grube; 18:45 kinder_2; 20:45 kinder_lager1 z'],
+    w_kid_grizzle: ['06:00 kinder_lager2 z; 07:40 schule_grizzle; 13:00 kinder_1 grizzle_mittag; 14:45 grube_grizzle grizzle_grube; 18:45 kinder_1; 20:45 kinder_lager2 z'],
+    w_kid_fen: ['06:00 kinder_lager3 z; 07:40 schule_fen; 13:00 schule_malen fen_malt; 18:45 kinder_3 fen_abend; 20:45 kinder_lager3 z'],
+    w_grull: ['06:00 platz_grull', [() => owFreed('wrath'), '06:00 kohle_bett1 z; 08:00 platz_grull; 19:30 krug_6 grull_krug; 23:15 kohle_bett1 z']],
+    w_brakka: ['06:00 kohle_bett2 z; 09:00 platz_brakka; 14:30 grube brakka_grube; 19:00 krug_4 brakka_krug; 23:30 kohle_bett2 z', [() => owFreed('wrath') && owSq('pit') < 3, '06:00 platz_brakka']],
+    w_mott: ['06:00 kohle_bett5 z; 10:00 krug_5; 15:00 grube_mott mott_grube; 18:00 krug_5; 01:00 kohle_bett5 z'],
+    w_cinder: ['06:00 kohle_bett3 z; 08:30 platz_cinder ~; 13:00 kohle_3 cinder_mittag; 15:00 taverne_vor; 20:00 krug_2 cinder_krug; 23:00 kohle_bett3 z'],
+    w_hask: ['06:00 kohle_bett8 z; 07:30 platz_hask; 16:30 hask_abend hask_sand; 20:30 kohle_5 hask_abend; 22:30 kohle_bett8 z'],
+    w_luyang: ['06:00 kohle_bett4 z; 07:15 schule_vor; 09:00 platz_luyang; 19:00 himmel_luyang; 00:30 kohle_bett4 z', [laufend('school', 'gum', 'drawing'), '06:00 platz_luyang']],
+    w_cinderverse: ['06:00 kohle_bett6 z; 11:00 krug_dichter; 16:00 dichter_vor ember_vor; 18:30 krug_dichter ember_abend; 00:15 kohle_bett6 z', [() => owFreed('wrath'), '06:00 kohle_bett6 z; 11:00 krug_dichter; 16:00 dichter_vor ember_vor; 18:30 krug_dichter ember_lieder; 00:15 kohle_bett6 z']],
+    bk_n_slagholm_f1: ['06:00 brann_lager z; 07:00 schlacke; 12:15 brann_ecke spim_mittag; 14:00 schlacke; 18:00 balg_pim spim_balg; 20:30 brann_lager z'],
+    bk_n_slagholm_f2: ['06:00 varga_bett z; 08:15 platz_varga; 13:00 trog_1 varga_mittag; 15:00 varga_abend; 18:30 varga_stube varga_stube; 21:30 varga_bett z'],
+    bk_n_slagholm_h1: ['06:00 corra_bett z; 07:30 corra_tisch; 11:00 corra_asche corra_asche; 13:15 corra_tisch; 19:30 trog_2 corra_abend; 21:30 corra_bett z'],
+    bk_n_slagholm_giver: ['06:00 brann_bett z; 06:45 brann_werk; 12:00 trog_3 brann_mittag; 13:30 brann_werk; 19:30 trog_3 brann_mittag; 21:45 brann_bett z', [laufend('nc_hammer'), '06:00 brann_werk']],
+    bk_n_slagholm_h2: ['06:00 balg_bett z; 06:30 balg; 19:30 trog_4; 21:00 balg_bett z']
+});
+// ---- Velvetine: up late, and full from seven in the evening on; Fenn lights the lamps one after the other ----
+T_('lvill', {
+    l_lace: ['06:00 lace_bett z; 10:30 lace_tresen; 22:00 hotel_sofa2; 00:30 lace_bett z'],
+    l_satin: ['06:00 satin_bett z; 10:00 satin_tresen; 23:30 hotel_sofa4; 01:30 satin_bett z'],
+    l_dulce: ['06:00 platz_dulce; 22:00 dulce_abend; 05:30 platz_dulce', [() => owFreed('lust'), '06:00 hotel_bett2 z; 08:30 platz_dulce; 13:00 post_quill dulce_quill; 15:00 post_ost dulce_ost; 17:00 platz_dulce; 21:00 dulce_abend dulce_abend; 00:00 hotel_bett2 z']],
+    l_velour: ['06:00 hotel_bett1 z; 11:00 platz_velour; 16:00 hotel_sofa1 velour_sofa; 19:00 laterne_velour velour_laterne; 02:30 hotel_bett1 z', [() => owFreed('lust'), '06:00 hotel_bett1 z; 08:30 platz_velour velour_tag; 16:00 hotel_sofa1 velour_sofa; 19:00 laterne_velour velour_laterne; 00:30 hotel_bett1 z']],
+    l_glint: ['06:00 kissen_bett4 z; 11:30 platz_glint ~; 19:30 abend_glint glint_abend; 03:00 kissen_bett4 z'],
+    k_smoulder: ['06:00 kissen_bett3 z; 09:00 platz_smoulder; 13:00 hut_smoulder smoulder_hut; 18:00 ost_smoulder smoulder_ost; 23:00 kissen_bett3 z'],
+    bk_n_rosewick_f1: ['06:00 briar_bett z; 08:00 platz_briar ~; 13:00 briar_treibhaus briar_treibhaus; 17:00 platz_briar ~; 20:00 briar_stube briar_abend; 21:00 briar_bett z'],
+    bk_n_rosewick_f2: ['06:00 kissen_bett5 z; 10:00 platz_freier; 16:00 freier_karten freier_karten; 18:00 abend_freier; 23:00 kissen_1 freier_nacht; 01:00 kissen_bett5 z'],
+    l_quill: ['06:00 quill_lager z; 11:00 quill_pult; 15:00 quill_buch quill_buch; 17:30 quill_pult; 22:30 hotel_sofa3 quill_hotel; 02:00 quill_lager z', [laufend('sable'), '06:00 quill_pult']],
+    l_rivet: ['06:00 rivet_lager z; 08:30 rivet_werk; 14:00 rivet_spiel rivet_spiel; 16:00 rivet_werk; 21:00 rivet_luft rivet_luft; 23:00 rivet_lager z', [laufend('rust'), '06:00 rivet_werk']],
+    l_folio: ['06:00 kissen_bett2 z; 10:00 folio_theke; 20:00 folio_sofa mfolio_sofa; 00:00 kissen_bett2 z'],
+    l_sigh: ['06:00 kissen_bett1 z; 11:00 sorrel_sofa; 19:00 kissen_3 sorrel_kissen; 01:00 kissen_bett1 z'],
+    bk_n_rosewick_h1: ['06:00 veil_bett z; 10:00 veil_stube; 20:00 veil_tisch; 23:30 veil_bett z'],
+    bk_n_rosewick_giver: ['06:00 ama_bett z; 07:30 ama_werk; 14:00 ama_beet ama_beet; 17:00 ama_werk; 22:00 ama_bett z', [laufend('nc_rose'), '06:00 ama_werk']],
+    bk_n_rosewick_h2: ['06:00 fenn_bett z; 12:00 fenn_stube; 19:00 fenn_1 fenn_an; 19:20 fenn_2 fenn_an; 19:45 fenn_3 fenn_an; 20:15 fenn_4 fenn_an; 21:00 kissen_2 fenn_kissen; 03:30 fenn_4 fenn_aus; 04:00 fenn_1 fenn_aus; 04:40 fenn_bett z'],
+    regular: ['06:00 jorris_lager z; 11:00 jorris_spiel ~; 17:00 jorris_luft jorris_luft; 18:30 jorris_spiel ~; 03:00 jorris_lager z']
+});
+// ---- Bonefire: three meals a day, and everybody comes to the fire; Stiltwater: one family, one swamp ----
+const keshRuhe = () => ['tame1', 'tame2', 'tame3', 'tame4'].some(q => owSq(q) === 1 || owSq(q) === 2);
+T_('gvill', {
+    g_cleaver: ['06:00 flint_bett z; 07:00 feuer_flint; 08:00 flint_tresen; 12:30 feuer_flint; 13:30 flint_tresen; 18:30 feuer_flint; 21:00 flint_bett z'],
+    g_broth: ['06:00 saffra_bett z; 07:00 feuer_saffra; 08:00 saffra_tresen; 12:30 feuer_saffra; 13:30 saffra_tresen; 18:30 feuer_saffra; 21:15 saffra_bett z'],
+    g_apron: ['06:00 brisk_bett z; 07:00 feuer_brisk; 08:00 brisk_tresen; 12:30 feuer_brisk; 13:30 brisk_tresen; 18:30 feuer_brisk; 20:45 brisk_bett z'],
+    g_rennet: ['06:00 feuer_rhenna; 07:45 platz_rhenna; 18:30 feuer_rhenna', [() => owFreed('gluttony'), '06:00 halle_bett1 z; 07:00 feuer_rhenna rhenna_frueh; 08:15 platz_rhenna; 12:30 feuer_rhenna rhenna_mahl; 13:45 platz_rhenna; 18:30 feuer_rhenna rhenna_mahl; 22:30 halle_bett1 z']],
+    g_tripe: ['06:00 halle_bett2 z; 07:00 feuer_gnaw gnaw_essen; 08:00 platz_gnaw ~; 12:30 feuer_gnaw gnaw_essen; 13:30 platz_gnaw ~; 18:30 feuer_gnaw gnaw_abend; 21:30 halle_bett2 z'],
+    g_nibs: ['06:00 halle_bett3 z; 07:00 feuer_nib nib_essen; 08:15 platz_nib ~; 12:30 feuer_nib nib_essen; 13:30 platz_nib ~; 18:30 feuer_nib nib_abend; 20:15 halle_bett3 z'],
+    g_parsley: ['06:00 halle_bett4 z; 07:15 feuer_wren; 08:30 halle_wren; 11:00 ausblick_wren wren_ausblick; 12:30 feuer_wren; 13:30 halle_wren; 18:30 feuer_wren wren_feuer; 21:00 halle_bett4 z', [laufend('basil'), '06:00 halle_wren']],
+    g_kesh: ['06:00 kesh_bett z; 07:30 platz_kesh; 12:30 feuer_kesh kesh_feuer; 13:45 platz_kesh; 18:30 feuer_kesh kesh_feuer; 22:00 kesh_bett z', [keshRuhe, '06:00 platz_kesh']],
+    g_scribe: ['06:00 notch_lager z; 07:00 feuer_notch notch_schuesseln; 08:00 notch_stube ~; 12:30 feuer_notch notch_schuesseln; 13:30 notch_stube ~; 18:30 feuer_notch notch_schuesseln; 20:30 notch_stube ~; 22:00 notch_lager z', [laufend('feast'), '06:00 notch_stube ~']],
+    bk_n_honey_f1: ['06:00 burr_lager z; 07:30 burr_tisch burr_frueh; 09:00 platz_burr; 14:00 burr_salbe burr_salbe; 16:00 platz_burr; 19:00 kelle_1 burr_abend; 20:30 burr_lager z'],
+    bk_n_honey_f2: ['06:00 sorrow_bett z; 07:15 platz_sorrow; 12:00 kelle_2 sorrow_mittag; 13:45 baum_sorrow sorrow_baum; 18:00 abend_sorrow; 19:30 kelle_2 sorrow_mittag; 22:00 sorrow_bett z'],
+    bk_n_honey_h1: ['06:00 thrum_bett z; 07:00 thrum_stube; 19:00 kelle_3; 20:45 thrum_bett z'],
+    bk_n_honey_giver: ['06:00 comb_bett z; 06:30 comb_topf comb_topf; 08:30 comb_tisch; 18:30 kelle_4 comb_abend; 20:30 comb_bett z', [laufend('nc_spoon'), '06:00 comb_tisch']],
+    bk_n_honey_h2: ['06:00 brine_bett z; 07:30 brine_werk; 12:00 brine_zelt brine_zelt; 14:00 brine_werk; 19:15 kelle_5 brine_abend; 22:00 brine_bett z']
+});
+T_('gvill2', {
+    g_ladle: ['06:00 tarn_bett z; 07:00 platz_tarn; 12:30 tarn_essen tarn_essen; 14:00 tarn_steg tarn_steg; 18:30 tarn_essen tarn_essen; 21:00 tarn_bett z', [laufend('hook'), '06:00 platz_tarn']],
+    g_pip: ['06:00 pebble_lager z; 08:00 pebble_stube ~; 10:00 pebble_steg pebble_steg; 12:30 pebble_stube ~; 15:00 pebble_baum pebble_baum; 18:00 pebble_stube ~; 20:00 pebble_lager z', [laufend('gerald'), '06:00 pebble_stube ~']],
+    g_marrow: ['06:00 oma_lager z; 07:30 platz_oma ~; 12:15 oma_essen oma_essen; 14:00 platz_oma ~; 19:00 oma_besuch oma_besuch; 21:30 oma_lager z'],
+    g_ginger: ['06:00 ember_lager z; 08:00 ember_platz; 15:00 ember_bruecke oember_bruecke; 17:30 ember_platz; 22:00 ember_lager z', [laufend('maw'), '06:00 ember_platz']],
+    g_truffle: ['06:00 ilsa_bett z; 07:30 ilsa_tresen; 19:00 ilsa_besuch; 21:00 ilsa_bett z'],
+    g_recipe: ['06:00 moss_tresen', [() => owReedSoles() || owFreed('gluttony'), '06:00 moss_bett z; 08:00 moss_tresen; 19:30 moss_steg; 21:00 moss_bett z']]
+});
+// ---- Ledgerton: to the minute, nobody dawdles; when Murdoc has fallen, the marching in step comes apart ----
+const gierFrei = () => owFreed('greed');
+T_('v_ledgerton', {
+    bk_n_ledgerton_h2: ['06:00 sixpence_bett z; 07:00 sixpence_tisch; 12:15 anteil_1 takt_mittag; 13:00 sixpence_tisch; 18:15 reihe_1 sixpence_reihe; 19:00 sixpence_tisch; 22:00 sixpence_bett z', [gierFrei, '06:00 sixpence_bett z; 09:20 sixpence_tisch; 12:40 anteil_1 sixpence_frei; 15:10 reihe_1 sixpence_steht; 18:25 anteil_1 sixpence_frei; 23:05 sixpence_bett z'],
+        [() => !owStory('sixpence') && !owFreed('greed'), '06:00 sixpence_tisch'], [laufend('r4_sixpence'), '06:00 sixpence_tisch']],
+    bk_n_ledgerton_giver: ['06:00 penny_bett z; 07:00 penny_tisch; 12:15 anteil_2 takt_mittag; 13:00 penny_tisch; 18:15 reihe_2 penny_reihe; 19:00 penny_tisch; 22:00 penny_bett z', [gierFrei, '06:00 penny_bett z; 08:10 penny_tisch; 13:05 anteil_2 penny_frei; 16:00 penny_tisch; 19:30 anteil_2 penny_frei; 22:40 penny_bett z'], [laufend('nc_penny'), '06:00 penny_tisch']],
+    bk_n_ledgerton_h1: ['06:00 crake_bett z; 07:00 crake_tisch; 12:15 anteil_3 takt_mittag; 13:00 crake_tisch; 18:15 reihe_3 crake_reihe; 19:00 crake_tisch; 22:00 crake_bett z', [gierFrei, '06:00 crake_bett z; 08:45 crake_tisch; 14:00 reihe_3 crake_frei; 17:00 crake_tisch; 20:00 anteil_3 crake_wein; 23:30 crake_bett z'], [() => !!owState().r5loan || laufend('r4_crake')(), '06:00 crake_tisch']],
+    bk_n_ledgerton_f1: ['06:00 dot_bett z; 07:00 platz_dot ~; 09:30 dot_penny dot_bote; 10:15 dot_crake dot_bote; 11:00 dot_sixpence dot_bote; 12:30 dot_tisch dot_mittag; 13:30 platz_dot ~; 18:00 dot_abend dot_abend; 20:00 dot_bett z', [laufend('r4_dot'), '06:00 platz_dot']],
+    bk_n_ledgerton_f2: ['06:00 nacht_bettler bettler_nacht; 08:00 platz_bettler; 12:00 duft_bettler bettler_duft; 14:00 platz_bettler; 20:00 nacht_bettler bettler_nacht', [gierFrei, '06:00 anteil_bett z; 09:00 platz_bettler bettler_frei; 12:30 anteil_6 bettler_suppe; 14:30 platz_bettler bettler_frei; 19:30 anteil_6 bettler_suppe; 22:30 anteil_bett z'], [laufend('r4_beggar'), '06:00 platz_bettler']],
+    bk_n_ledgerton_weapons: ['06:00 brass_bett z; 07:00 brass_tresen; 19:30 anteil_4; 20:30 brass_bett z', [gierFrei, '06:00 brass_bett z; 08:20 brass_tresen; 19:10 anteil_4; 22:15 brass_bett z']],
+    bk_n_ledgerton_armors: ['06:00 hollis_bett z; 07:00 hollis_tresen; 19:30 anteil_5; 20:30 hollis_bett z', [gierFrei, '06:00 hollis_bett z; 07:40 hollis_tresen; 20:05 anteil_5; 23:00 hollis_bett z']],
+    bk_n_ledgerton_items: ['06:00 dimes_bett z; 07:00 dimes_tresen; 20:30 dimes_bett z', [gierFrei, '06:00 dimes_bett z; 08:00 dimes_tresen; 21:30 dimes_bett z']],
+    bk_n_ledgerton_accessories: ['06:00 vesna_bett z; 07:00 vesna_tresen; 19:30 anteil_7; 20:30 vesna_bett z', [gierFrei, '06:00 vesna_bett z; 09:00 vesna_tresen; 19:45 anteil_7; 21:50 vesna_bett z']]
+});
+// ---- Brinewake: everybody does what the neighbour did, one hour later; in the evening they all sit at Nell's lantern ----
+const neidFrei = () => owFreed('envy');
+T_('v_brinewake', {
+    bk_n_brinewake_weapons: ['06:00 rook_bett z; 07:00 rook_tresen; 12:00 steg; 12:40 rook_tresen; 19:30 laterne_5; 21:30 rook_bett z'],
+    bk_n_brinewake_armors: ['06:00 coral_bett z; 08:00 coral_tresen; 13:00 steg; 13:40 coral_tresen; 19:35 laterne_6; 22:30 coral_bett z'],
+    bk_n_brinewake_items: ['06:00 odile_bett z; 09:00 odile_tresen; 14:00 steg; 14:40 odile_tresen; 19:40 laterne_7; 23:30 odile_bett z'],
+    bk_n_brinewake_accessories: ['06:00 isko_bett z; 10:00 isko_tresen; 15:00 steg; 15:40 isko_tresen; 19:45 laterne_8; 00:30 isko_bett z'],
+    bk_n_brinewake_giver: ['06:00 lampe_bett z; 07:30 lampe_tisch; 19:00 laterne_nell nell_laterne; 23:00 lampe_bett z', [laufend('nc_lantern'), '06:00 lampe_tisch']],
+    bk_n_brinewake_h2: ['06:00 zwei_bett z; 08:00 zwei_tisch; 10:30 zwei_west ebb_weg; 12:30 zwei_tisch; 16:00 zwei_ost ebb_weg; 19:30 laterne_4 ebb_laterne; 22:00 zwei_bett z', [neidFrei, '06:00 zwei_bett z; 08:00 zwei_tisch; 10:30 zwei_west ebb_frei; 12:30 zwei_tisch; 16:00 zwei_ost ebb_frei; 19:30 laterne_4 ebb_laterne; 22:00 zwei_bett z'], [laufend('r4_twins'), '06:00 zwei_tisch']],
+    bk_n_brinewake_h1: ['06:00 morrow_bett z; 08:00 morrow_tisch; 11:00 morrow_steg morrow_steg; 15:00 morrow_tisch; 19:30 laterne_3 morrow_laterne; 21:30 morrow_bett z', [laufend('r4_morrow'), '06:00 morrow_tisch']],
+    bk_n_brinewake_f2: ['06:00 iva_bett z; 08:15 platz_iva; 13:00 iva_essen iva_essen; 14:30 platz_iva; 19:15 laterne_1 iva_laterne; 22:00 iva_bett z', [laufend('r4_iva'), '06:00 platz_iva']],
+    bk_n_brinewake_f1: ['06:00 treib_lager z; 08:00 platz_treib; 12:30 treib_moor treib_moor; 16:00 platz_treib; 19:15 laterne_2 treib_laterne; 21:00 treib_lager z', [laufend('r4_letters'), '06:00 platz_treib']]
+});
+// ---- Idlehaven: hardly anybody moves, until William has fallen and the sleepers wake up; Night Shift: nobody has slept for eleven years, until then ----
+const wachFrei = () => owFreed('sloth');
+T_('v_idlehaven', {
+    bk_n_idlehaven_h1: ['06:00 mabel_bett z; 11:00 mabel_tisch; 13:00 mabel_bett z; 17:00 mabel_tisch; 18:30 mabel_bett z', [wachFrei, '06:00 mabel_bett z; 08:00 mabel_tisch; 10:30 mabel_platz mabel_wach; 13:00 nick_1 mabel_nick; 15:00 mabel_tisch; 19:00 nick_1 mabel_nick; 21:30 mabel_bett z']],
+    bk_n_idlehaven_f1: ['06:00 bo_1; 10:00 bo_2; 14:00 bo_3; 18:00 bo_4; 22:00 bo_2; 02:00 bo_3; 05:30 bo_1', [wachFrei, '06:00 nick_bett2 z; 09:00 bo_1 bo_wach; 13:00 nick_2 bo_nick; 15:00 bo_2 bo_wach; 19:15 nick_2 bo_nick; 22:00 nick_bett2 z']],
+    bk_n_idlehaven_f2: ['06:00 nick_bett1 z; 12:00 platz_ida; 13:15 nick_bett1 z', [wachFrei, '06:00 nick_bett1 z; 07:30 platz_ida ida_wach; 13:15 nick_3 ida_nick; 15:00 platz_ida ida_wach; 19:00 nick_3 ida_nick; 23:30 nick_bett1 z']],
+    bk_n_idlehaven_bot: ['06:00 bot_1; 09:00 bot_3; 13:00 bot_1; 17:00 bot_2; 23:00 bot_1'],
+    bk_n_idlehaven_giver: ['06:00 doze_bett z; 09:00 doze_tisch; 15:00 doze_bett z; 20:00 doze_tisch; 23:00 doze_wache doze_wache; 03:00 doze_tisch; 05:30 doze_bett z', [laufend('nc_bell'), '06:00 doze_tisch']],
+    bk_n_idlehaven_h2: ['06:00 fitch_tisch; 09:00 fitch_holz fitch_holz; 10:30 fitch_tisch; 16:00 fitch_ofen fitch_ofen; 17:30 fitch_tisch', [wachFrei, '06:00 fitch_bett z; 10:00 fitch_tisch fitch_schlaf; 14:00 fitch_holz fitch_holz; 15:30 fitch_tisch fitch_schlaf; 19:00 nick_4 fitch_nick; 21:00 fitch_bett z']],
+    bk_n_idlehaven_scribe: ['06:00 oswin_bett z; 10:00 oswin_tresen; 16:00 oswin_bett z', [wachFrei, '06:00 oswin_bett z; 08:30 oswin_tresen; 20:00 nick_5; 22:00 oswin_bett z']],
+    bk_n_idlehaven_weapons: ['06:00 hilde2_bett z; 12:00 hilde2_tresen; 15:00 hilde2_bett z', [wachFrei, '06:00 hilde2_bett z; 09:00 hilde2_tresen; 19:30 nick_6; 21:30 hilde2_bett z']],
+    bk_n_idlehaven_armors: ['06:00 bertram_bett z; 11:00 bertram_tresen; 16:00 bertram_bett z', [wachFrei, '06:00 bertram_bett z; 08:00 bertram_tresen; 19:45 nick_7; 21:45 bertram_bett z']],
+    bk_n_idlehaven_items: ['06:00 winnow_bett z; 09:00 winnow_tresen; 18:00 winnow_bett z', [wachFrei, '06:00 winnow_bett z; 07:30 winnow_tresen; 21:00 winnow_bett z']],
+    bk_n_idlehaven_accessories: ['06:00 ysolde_bett z; 10:30 ysolde_tresen; 17:00 ysolde_bett z', [wachFrei, '06:00 ysolde_bett z; 08:15 ysolde_tresen; 21:00 ysolde_bett z']]
+});
+T_('v_nightshift', {
+    bk_n_nightshift_f1: ['06:00 hob_tor; 07:00 kaffee_2; 10:00 hob_platz; 19:00 hob_tor', [wachFrei, '06:00 eule_bett1 z; 10:00 kaffee_2; 12:00 hob_platz; 19:00 eule_1; 22:00 eule_bett1 z']],
+    bk_n_nightshift_f2: ['06:00 pim_maschine; 07:15 kaffee_1; 09:00 pim_werk; 21:00 pim_maschine', [wachFrei, '06:00 eule_bett2 z; 08:00 kaffee_1; 09:30 pim_werk; 19:30 eule_2; 23:00 eule_bett2 z']],
+    bk_n_nightshift_sprocket: ['06:00 sprocket_tresen; 13:00 sprocket_schrott; 15:00 sprocket_tresen', [wachFrei, '06:00 sprocket_bett z; 08:00 sprocket_tresen; 13:00 sprocket_schrott; 15:00 sprocket_tresen; 20:00 eule_3; 22:00 sprocket_bett z']],
+    bk_n_nightshift_bean: ['06:00 bean_tresen; 14:00 bean_greta; 15:00 bean_tresen; 02:00 bean_greta; 03:00 bean_tresen', [wachFrei, '06:00 bean_bett z; 07:00 bean_tresen; 14:00 bean_greta; 15:00 bean_tresen; 21:30 bean_bett z'], [laufend('r5_coffee'), '06:00 bean_tresen']],
+    bk_n_nightshift_greta: ['06:00 greta_tisch', [wachFrei, '06:00 greta_bett z; 09:00 greta_tisch; 11:00 greta_platz; 14:00 greta_tisch; 23:00 greta_bett z']],
+    bk_n_nightshift_tilly: ['06:00 tilly_bett z; 09:00 tilly_tisch; 14:00 tilly_uhr tilly_uhr; 17:00 tilly_tisch; 21:00 tilly_bett z', [laufend('r4_tilly'), '06:00 tilly_tisch']]
+});
+// what they say at their places in the other towns (English, German)
+Object.assign(SATZ, {
+    // Embacam
+    morv_grube: ["Two shoves, one insult, one tooth. A slow afternoon. I write it down anyway.", "Zwei Schubser, eine Beleidigung, ein Zahn. Ein ruhiger Nachmittag. Ich schreibe es trotzdem auf."],
+    morv_krug: ["In here I need a second pencil.", "Hier drin brauche ich einen zweiten Stift."],
+    morv_frei: ["Nobody has shouted for an hour. I have written: SUSPICIOUS.", "Seit einer Stunde hat keiner gebruellt. Ich habe notiert: VERDAECHTIG."],
+    tobin_baum: ["Shh. I am shouting at this tree. In a minute. I want to be fair to it first.", "Psst. Ich schreie diesen Baum an. Gleich. Erst will ich fair zu ihm sein."],
+    tobin_krug: ["I slammed my mug on the table. Then I wiped the table.", "Ich habe den Krug auf den Tisch geknallt. Danach habe ich den Tisch abgewischt."],
+    grinda_mittag: ["Lunch break. If you hear screaming from the school, that is the choir.", "Mittagspause. Wenn du Geschrei aus der Schule hoerst: Das ist der Chor."],
+    grinda_hefte: ["I am marking essays. MY ANGRIEST HOLIDAY. Fen handed in a drawing. It is crooked. Full marks.", "Ich korrigiere Aufsaetze. MEIN WUETENDSTES FERIENERLEBNIS. Fen hat ein Bild abgegeben. Es ist schief. Volle Punktzahl."],
+    grinda_abend: ["After six I am not a teacher. After six I am only loud.", "Nach sechs bin ich keine Lehrerin. Nach sechs bin ich nur noch laut."],
+    ash_mittag: ["Corra read my ash today. It said I have to eat up. I do not believe that was the ash.", "Corra hat heute meine Asche gelesen. Da stand, ich soll aufessen. Ich glaube nicht, dass das die Asche war."],
+    ash_hof: ["Homework: shout at something bigger than you. Can you hold still?", "Hausaufgabe: etwas anschreien, das groesser ist als du. Kannst du kurz stillhalten?"],
+    brand_mittag: ["The soup is hot. I AM HOTTER.", "Die Suppe ist heiss. ICH BIN HEISSER."],
+    brand_grube: ["When Brakka swings, I swing too. From here. It is safer from here.", "Wenn Brakka zuschlaegt, schlage ich mit. Von hier aus. Von hier aus ist es sicherer."],
+    grizzle_mittag: ["This is my chair. That is my spoon. The soup is everybody's, but I was here first.", "Das ist mein Stuhl. Das ist mein Loeffel. Die Suppe gehoert allen, aber ich war zuerst da."],
+    grizzle_grube: ["I am learning how to fight. So far I have learned how to sit.", "Ich lerne kaempfen. Bis jetzt habe ich gelernt, wie man zuschaut."],
+    fen_malt: ["I am drawing the school again. The school is not crooked. The ground is.", "Ich male die Schule noch mal. Die Schule ist nicht schief. Der Boden ist schief."],
+    fen_abend: ["Old Varga hung my picture over the stove. It fell in. He said it was my warmest work.", "Der alte Varga hat mein Bild ueber den Herd gehaengt. Es ist reingefallen. Er sagt, es war mein waermstes Werk."],
+    grull_krug: ["Somebody has to toast the champion. The champion is never here. So I drink for two.", "Jemand muss auf den Champion trinken. Der Champion ist nie da. Also trinke ich fuer zwei."],
+    brakka_grube: ["Warming up. I am always warm. I do it for the audience.", "Ich waerme mich auf. Mir ist immer warm. Ich mache das fuers Publikum."],
+    brakka_krug: ["Mott says I cannot beat an arm that does not move. I say I can beat the table.", "Mott sagt, einen Arm, der sich nicht bewegt, kann ich nicht besiegen. Ich sage: den Tisch schon."],
+    mott_grube: ["Those two fight with their whole body. What a waste. All you need is one elbow.", "Die kaempfen mit dem ganzen Koerper. Was fuer eine Verschwendung. Ein Ellbogen reicht."],
+    cinder_mittag: ["Mother Coal's stew. It is so hot that you forget what you were angry about. Then you remember: the stew.", "Der Eintopf von Mutter Kohle. So heiss, dass man vergisst, worauf man wuetend war. Dann faellt es einem ein: auf den Eintopf."],
+    cinder_krug: ["We fought over who pays. I won. Now I have to pay.", "Wir haben uns darum gepruegelt, wer zahlt. Ich habe gewonnen. Jetzt muss ich zahlen."],
+    hask_sand: ["In the afternoon the sand is worst. It has had all day to think of something.", "Nachmittags ist der Sand am schlimmsten. Er hatte den ganzen Tag Zeit, sich etwas auszudenken."],
+    hask_abend: ["There was sand in my soup. I ate it. Now it knows who is stronger.", "In meiner Suppe war Sand. Ich habe ihn gegessen. Jetzt weiss er, wer staerker ist."],
+    ember_vor: ["I come out here for fresh air. There is none. That makes line three.", "Ich komme wegen der frischen Luft raus. Es gibt keine. Das wird Zeile drei."],
+    ember_abend: ["Tonight's poem is called SHUT UP, I AM READING. It has never been heard to the end.", "Das Gedicht von heute Abend heisst RUHE, ICH LESE. Bis zum Ende hat es noch keiner gehoert."],
+    ember_lieder: ["They sing along now. All of them. Off key and very loud. I had to go outside for a moment. Dust in my eye.", "Sie singen jetzt mit. Alle. Schief und sehr laut. Ich musste kurz rausgehen. Staub im Auge."],
+    spim_mittag: ["Brann says a sweeper has to eat like a smith. I am at bowl three.", "Brann sagt, wer fegt, muss essen wie ein Schmied. Ich bin bei Schuessel drei."],
+    spim_balg: ["Ruk says left, Raka says right. I sweep in the middle.", "Ruk sagt links, Raka sagt rechts. Ich fege in der Mitte."],
+    varga_mittag: ["The young ones are at school shouting. This is my quiet hour. LISTEN HOW QUIET IT IS!", "Die Jungen sind noch beim Mittag und bruellen. Das hier ist meine stille Stunde. HOER MAL, WIE STILL!"],
+    varga_stube: ["Three children, one pot. In my day we were angry about having no pot.", "Drei Kinder, ein Topf. Zu meiner Zeit waren wir wuetend, weil wir keinen Topf hatten."],
+    corra_asche: ["Fresh ash, still warm. It says: do not stand there. ...Too late, you are standing there.", "Frische Asche, noch warm. Sie sagt: Stell dich nicht dahin. ...Zu spaet, du stehst da."],
+    corra_abend: ["I read the ashtray, too. It is more honest than the volcano.", "Den Aschenbecher lese ich auch. Er ist ehrlicher als der Vulkan."],
+    brann_mittag: ["You hear that? Nothing. My arm is resting. My ears still ring. That is how you know it was a good day.", "Hoerst du das? Nichts. Mein Arm hat Pause. Die Ohren klingeln noch. Daran merkt man, dass der Tag gut war."],
+    // Velvetine
+    dulce_quill: ["Forty letters today. Thirty-nine are from Quill to Quill. For practice.", "Heute vierzig Briefe. Neununddreissig davon hat Quill an Quill geschrieben. Zum Ueben."],
+    dulce_ost: ["Madame Veil already knows what is in her letters. I still have to deliver them. Rules are rules.", "Madame Veil weiss schon, was in ihren Briefen steht. Zustellen muss ich sie trotzdem. Vorschrift ist Vorschrift."],
+    dulce_abend: ["The last delivery is always for me. I write it in the morning so that I am surprised.", "Die letzte Zustellung ist immer fuer mich. Ich schreibe sie morgens, damit ich ueberrascht bin."],
+    velour_sofa: ["I am resting my face. It works harder than you think.", "Ich ruhe mein Gesicht aus. Es arbeitet haerter, als du denkst."],
+    velour_laterne: ["Seven o'clock, this lamp, from the left. I have tried every other lamp in the city.", "Sieben Uhr, diese Laterne, von links. Ich habe jede andere Laterne der Stadt ausprobiert."],
+    velour_tag: ["I went out in the morning. By daylight, darling! One can see EVERYTHING. I have decided to like it.", "Ich war am Morgen draussen. Bei Tageslicht! Man sieht ALLES. Ich habe beschlossen, dass mir das gefaellt."],
+    glint_abend: ["Evening prices! The same as the day prices, but I whisper them.", "Abendpreise! Dieselben wie am Tag, aber ich fluestere sie."],
+    smoulder_hut: ["I am only looking at the window. The hat happens to be behind it.", "Ich schaue mir nur das Fenster an. Der Hut steht zufaellig dahinter."],
+    smoulder_ost: ["The candles over here listen better than the people over there. Some of them even nod.", "Die Kerzen hier hoeren besser zu als die Leute da drueben. Manche nicken sogar."],
+    briar_treibhaus: ["Amaranth waters the rose. I water Amaranth's boots. By accident, mostly.", "Amaranth giesst die Rose. Ich giesse Amaranths Stiefel. Meistens aus Versehen."],
+    briar_abend: ["I have to wash my hands. But then the weeds do not recognise me.", "Ich soll mir die Haende waschen. Aber dann erkennt mich das Unkraut nicht."],
+    freier_karten: ["Madame Veil says someone is waiting for me. I asked who. She turned over the bill.", "Madame Veil sagt, jemand wartet auf mich. Ich fragte, wer. Sie drehte die Rechnung um."],
+    freier_nacht: ["Three hundred and one would be a nice number. ...No. I am only having tea.", "Dreihunderteins waere eine schoene Zahl. ...Nein. Ich trinke nur Tee."],
+    quill_buch: ["I am not copying. I am being inspired, word for word.", "Ich schreibe nicht ab. Ich lasse mich inspirieren, Wort fuer Wort."],
+    quill_hotel: ["In a hotel lobby everyone is waiting for someone. I write down what for.", "In einer Hotelhalle wartet jeder auf jemanden. Ich schreibe auf, worauf."],
+    rivet_spiel: ["Zeno pays me to fix the machines. I fix them so that I lose less.", "Zeno bezahlt mich, damit ich die Automaten repariere. Ich repariere sie so, dass ich seltener verliere."],
+    rivet_luft: ["Iron rusts in this rain. So do I, but slower.", "In diesem Regen rostet Eisen. Ich auch, aber langsamer."],
+    mfolio_sofa: ["Closed. I am on the last page. They kiss. Now I can start with the first.", "Geschlossen. Ich bin auf der letzten Seite. Sie kuessen sich. Jetzt kann ich vorne anfangen."],
+    sorrel_kissen: ["Chapter forty-one. She has written him a letter. IT IS RAINING ON THE LETTER.", "Kapitel einundvierzig. Sie hat ihm einen Brief geschrieben. ES REGNET AUF DEN BRIEF."],
+    ama_beet: ["Something black came up between the stones. Do not look so hard. ...I said, do not look.", "Zwischen den Steinen kam etwas Schwarzes hoch. Schau nicht so genau hin. ...Ich sagte, schau nicht."],
+    fenn_an: ["Seven o'clock. One after the other. A lamp does not like to be the last.", "Sieben Uhr. Eine nach der anderen. Keine Lampe ist gern die letzte."],
+    fenn_kissen: ["Now I sit down and somebody else's light burns. That is the best hour.", "Jetzt sitze ich, und das Licht brennt ohne mich. Das ist die beste Stunde."],
+    fenn_aus: ["Out they go. They have been up longer than all of us. Sleep well, number four.", "Jetzt gehen sie aus. Sie waren laenger wach als wir alle. Schlaf gut, Nummer vier."],
+    jorris_luft: ["Fresh air. Doctor's orders. Ten minutes. I count them like a high score.", "Frische Luft. Hat der Doktor verordnet. Zehn Minuten. Ich zaehle sie wie Punkte."],
+    // Bonefire and Stiltwater
+    rhenna_frueh: ["First the children eat, then the old, then the hunters. Then I. Brutus did it the other way round.", "Erst essen die Kinder, dann die Alten, dann die Jaeger. Dann ich. Brutus hat es andersherum gemacht."],
+    rhenna_mahl: ["Look. Nobody counts. There is enough, and nobody counts. Sit down.", "Schau. Keiner zaehlt. Es reicht, und keiner zaehlt. Setz dich."],
+    gnaw_essen: ["Three teeth, three meals. One tooth for each. That is planning.", "Drei Zaehne, drei Mahlzeiten. Ein Zahn fuer jede. Das nennt man Planung."],
+    gnaw_abend: ["...and THEN the raptor looked at ME. The little one asks every evening how it ends. Every evening it ends differently.", "...und DANN hat der Raptor MICH angeschaut. Der Kleine fragt jeden Abend, wie es ausgeht. Jeden Abend geht es anders aus."],
+    nib_essen: ["I eat like a Hornback. No hands! ...Mum says hands.", "Ich esse wie ein Hornback. Ohne Haende! ...Mama sagt, mit Haenden."],
+    nib_abend: ["If I sit very still, they forget that it is my bedtime.", "Wenn ich ganz still sitze, vergessen sie, dass ich ins Bett muss."],
+    wren_ausblick: ["I still look at the jungle every morning at eleven. He is back. My eyes have not noticed yet.", "Ich schaue immer noch jeden Vormittag um elf in den Dschungel. Er ist zurueck. Meine Augen haben es noch nicht gemerkt."],
+    wren_feuer: ["He tells the story with the leaf every evening. The leaf gets bigger every time.", "Er erzaehlt jeden Abend die Geschichte mit dem Blatt. Das Blatt wird jedes Mal groesser."],
+    kesh_feuer: ["Tribute has eaten already. Twice. The second time it was mine.", "Tribut hat schon gegessen. Zweimal. Beim zweiten Mal war es meins."],
+    notch_schuesseln: ["Nine bowls, nine notches. This is my break. I only count for fun now.", "Neun Schuesseln, neun Kerben. Ich habe gerade Pause. Jetzt zaehle ich nur zum Spass."],
+    burr_frueh: ["Granny stirs, I lick the spoon. That is also work.", "Oma ruehrt, ich lecke den Loeffel ab. Das ist auch Arbeit."],
+    burr_salbe: ["Thrum puts honey on every sting. Now I am sticky AND stung.", "Thrum macht Honig auf jeden Stich. Jetzt bin ich zerstochen UND klebrig."],
+    burr_abend: ["My sleeve is stuck to the table. I live here now.", "Mein Aermel klebt am Tisch fest. Ich wohne jetzt hier."],
+    sorrow_mittag: ["I ordered something salty. They laughed for quite a while.", "Ich habe etwas Salziges bestellt. Die haben ziemlich lange gelacht."],
+    sorrow_baum: ["This one climbed two arms' lengths yesterday. I am waiting until it is tired.", "Der hier ist gestern zwei Armlaengen geklettert. Ich warte, bis er muede ist."],
+    comb_topf: ["Clockwise, until it sings. Shh. ...There. Hear it?", "Im Uhrzeigersinn, bis er singt. Psst. ...Da. Hoerst du?"],
+    comb_abend: ["Mother Mead stirs hers with a wooden spoon. I say nothing. I only sit here and say nothing.", "Mutter Mead ruehrt ihren mit einem Holzloeffel. Ich sage nichts. Ich sitze nur hier und sage nichts."],
+    brine_zelt: ["I ask at the tent what is left over from the hunt. Today: an ear. An ear pickles well.", "Ich frage am Zelt, was von der Jagd uebrig ist. Heute: ein Ohr. Ohren lassen sich gut einlegen."],
+    brine_abend: ["Everything here is sweet. I have a gherkin in my pocket. For emergencies.", "Hier ist alles suess. Ich habe eine Gurke in der Tasche. Fuer Notfaelle."],
+    tarn_essen: ["Fish soup. Without fish. Willa says one has to taste the hope.", "Fischsuppe. Ohne Fisch. Willa sagt, man muss die Hoffnung herausschmecken."],
+    tarn_steg: ["In the afternoon I change sides. Then the boots come from the left.", "Nachmittags wechsle ich die Seite. Dann kommen die Stiefel von links."],
+    pebble_steg: ["Dad says I have to be quiet or the boots will not bite.", "Papa sagt, ich muss leise sein, sonst beissen die Stiefel nicht."],
+    pebble_baum: ["I measure myself on this tree every day. It cheats. It grows too.", "Ich messe mich jeden Tag an diesem Baum. Der schummelt. Der waechst auch."],
+    oma_essen: ["Everyone at the table? Good. Then the swamp did not get anybody today.", "Alle am Tisch? Gut. Dann hat der Sumpf heute keinen bekommen."],
+    oma_besuch: ["Old Ember tells me about the maw. I tell him about my knee. The knee is worse.", "Der alte Glut erzaehlt mir vom Schlund. Ich erzaehle ihm von meinem Knie. Das Knie ist schlimmer."],
+    oember_bruecke: ["From here I used to hear it breathe. Now I only hear frogs. Frogs are all right.", "Von hier aus habe ich ihn frueher atmen gehoert. Jetzt hoere ich nur Froesche. Froesche sind in Ordnung."],
+    // Ledgerton
+    takt_mittag: ["Lunch. We chew in step. It saves four seconds.", "Mittag. Wir kauen im Takt. Das spart vier Sekunden."],
+    sixpence_reihe: ["Six fifteen: closing count. We stand in line and are counted. I count along, just in case.", "Achtzehn Uhr fuenfzehn: Kassenschluss. Wir stehen in einer Reihe und werden gezaehlt. Ich zaehle mit, sicherheitshalber."],
+    sixpence_frei: ["I ate a soup and did not write it down. My hand is shaking a little.", "Ich habe eine Suppe gegessen und sie nicht eingetragen. Meine Hand zittert ein bisschen."],
+    sixpence_steht: ["I am standing here. No reason. Nobody has asked for a form. It is the most beautiful quarter of an hour of my life.", "Ich stehe hier. Ohne Grund. Keiner wollte ein Formular. Das ist die schoenste Viertelstunde meines Lebens."],
+    penny_reihe: ["Do not talk to me now. If I lose count, we all have to go back in.", "Sprich mich jetzt nicht an. Wenn ich mich verzaehle, muessen wir alle noch mal rein."],
+    penny_frei: ["I was four minutes late today. I waited for someone to notice. Then I had cake.", "Ich war heute vier Minuten zu spaet. Ich habe gewartet, ob es jemand merkt. Dann habe ich Kuchen gegessen."],
+    crake_reihe: ["Standing here costs me eleven coins a minute. I shall send someone the bill.", "Hier zu stehen kostet mich elf Muenzen pro Minute. Irgendjemand bekommt die Rechnung."],
+    crake_frei: ["I am looking at the square. It yields nothing. I look anyway. It must be an illness.", "Ich schaue mir den Platz an. Er wirft nichts ab. Ich schaue trotzdem. Das muss eine Krankheit sein."],
+    crake_wein: ["I bought a round. Zero per cent. Please do not tell anybody.", "Ich habe eine Runde ausgegeben. Null Prozent. Bitte sag es keinem."],
+    dot_bote: ["No time! I have forty seconds in every house. Now it is thirty-eight.", "Keine Zeit! Ich habe vierzig Sekunden pro Haus. Jetzt sind es achtunddreissig."],
+    dot_mittag: ["Mum charges me for the bread and pays me for eating it. In the end we are even.", "Mama berechnet mir das Brot und bezahlt mich fuers Essen. Am Ende sind wir quitt."],
+    dot_abend: ["I count my coins where nobody sees me. You did not see me. That costs one coin.", "Ich zaehle meine Muenzen da, wo mich keiner sieht. Du hast mich nicht gesehen. Das kostet eine Muenze."],
+    bettler_nacht: ["Cobble four hundred and twelve is the warmest. I used to own it.", "Pflasterstein vierhundertzwoelf ist der waermste. Der hat mal mir gehoert."],
+    bettler_duft: ["Smelling is free until one o'clock.", "Riechen ist bis ein Uhr umsonst."],
+    bettler_frei: ["People simply stop and talk to me now. Without a contract. I do not know where to look.", "Die Leute bleiben jetzt einfach stehen und reden mit mir. Ohne Vertrag. Ich weiss gar nicht, wohin ich schauen soll."],
+    bettler_suppe: ["Tally put the soup down and walked away. She did not even hold out her hand. I checked twice.", "Tally hat die Suppe hingestellt und ist gegangen. Ohne die Hand aufzuhalten. Ich habe zweimal hingeschaut."],
+    // Brinewake
+    nell_laterne: ["Lit. Now count to ten, then they come. They always come one after the other, as if by chance.", "Sie brennt. Jetzt zaehl bis zehn, dann kommen sie. Immer einer nach dem anderen, wie zufaellig."],
+    ebb_weg: ["We always go for a walk at the same time. By accident. On the same road. By accident.", "Wir gehen immer zur gleichen Zeit spazieren. Zufaellig. Auf demselben Weg. Zufaellig."],
+    ebb_frei: ["We talked today. About the weather. She was right about it. I told her so. It did not hurt.", "Wir haben heute geredet. Ueber das Wetter. Sie hatte recht. Ich habe es ihr gesagt. Es tat gar nicht weh."],
+    ebb_laterne: ["She has the better seat. ...No. It is the same seat. The light does that.", "Sie hat den besseren Platz. ...Nein. Es ist derselbe Platz. Das macht das Licht."],
+    morrow_steg: ["Two boats lie down there, side by side. They get on better than we did.", "Da unten liegen zwei Boote nebeneinander. Die vertragen sich besser als wir damals."],
+    morrow_laterne: ["Nell's light is yellow. The other one is green. I look only at the yellow one.", "Nells Licht ist gelb. Das andere ist gruen. Ich schaue nur ins gelbe."],
+    iva_essen: ["Marrow gave my neighbour the bigger bowl. I noticed. I ate my own soup. That is how it is done, dearie.", "Marrow hat dem Nachbartisch die groessere Schuessel gegeben. Ich habe es gesehen. Ich habe meine eigene gegessen. So macht man das."],
+    iva_laterne: ["Every net has a hole. Every evening should have a light. The rest you can mend.", "Jedes Netz hat ein Loch. Jeder Abend braucht ein Licht. Den Rest kann man flicken."],
+    treib_moor: ["The bog gave back a left boot today. The right one it keeps. It wants a pair too.", "Das Moor hat heute einen linken Stiefel hergegeben. Den rechten behaelt es. Es will auch ein Paar."],
+    treib_laterne: ["Here nobody asks what I have found. They ask whether I am cold.", "Hier fragt keiner, was ich gefunden habe. Sie fragen, ob mir kalt ist."],
+    // Idlehaven and Night Shift
+    mabel_wach: ["I remember it again! The important thing! It was: good morning.", "Jetzt weiss ich es wieder! Das Wichtige! Es war: Guten Morgen."],
+    mabel_nick: ["I yawned, and it was only a yawn. Nothing was missing afterwards.", "Ich habe gegaehnt, und es war nur ein Gaehnen. Danach hat nichts gefehlt."],
+    bo_wach: ["I am awake. I have looked at my boots. I must have walked to the moon.", "Ich bin wach. Ich habe mir meine Stiefel angesehen. Ich muss bis zum Mond gelaufen sein."],
+    bo_nick: ["So this is what the soup tastes like. For years I only dreamed that I was eating.", "So schmeckt also die Suppe. Jahrelang habe ich nur getraeumt, dass ich esse."],
+    ida_wach: ["It is hour number four today and I am still here. I have run out of things to say. Wonderful!", "Heute ist schon Stunde vier, und ich bin immer noch da. Mir gehen die Saetze aus. Herrlich!"],
+    ida_nick: ["I have been told that there is an afternoon. Nobody ever mentioned it.", "Man hat mir gesagt, es gibt einen Nachmittag. Den hat nie jemand erwaehnt."],
+    doze_wache: ["Eleven o'clock, and all's asleep. ...I say that every hour. Somebody might want to know.", "Elf Uhr, und alles schlaeft. ...Das sage ich jede Stunde. Es koennte ja jemand wissen wollen."],
+    fitch_holz: ["Nine stoves. This is the wood for number one to number three.", "Neun Oefen. Das hier ist das Holz fuer Nummer eins bis Nummer drei."],
+    fitch_ofen: ["Shh. I only put some wood on. Forty years, and she has never once seen me do it.", "Psst. Ich lege nur Holz nach. Vierzig Jahre, und sie hat mich noch nie dabei gesehen."],
+    fitch_schlaf: ["I slept. Eight hours. The stoves went on burning. All of them. Someone had put wood on.", "Ich habe geschlafen. Acht Stunden. Die Oefen haben weitergebrannt. Alle. Jemand hatte nachgelegt."],
+    fitch_nick: ["They bought me a drink. Everybody at once. I did not know that they knew.", "Sie haben mir einen ausgegeben. Alle auf einmal. Ich wusste nicht, dass sie es wissen."],
+    tilly_uhr: ["Sprocket oils Grandpa's alarm clock for me. Every day at two. It has never been late.", "Sprocket oelt mir Opas Wecker. Jeden Tag um zwei. Er ging noch nie nach."]
+});
+// asleep
+Object.assign(SCHLAF, {
+    w_vela: ["Zzz... hotter... HOTTER...", "Zzz... heisser... HEISSER..."], w_oska: ["Zzz... hold still, drake...", "Zzz... halt still, Drache..."], w_thole: ["Zzz... read it louder...", "Zzz... lies es lauter..."], w_garnet: ["Zzz... it glows... so I am still angry...", "Zzz... er gluet... also bin ich noch wuetend..."], w_skarn: ["Zzz... no refunds...", "Zzz... kein Umtausch..."],
+    w_morv: ["Zzz... page nine hundred... still not forgiven...", "Zzz... Seite neunhundert... immer noch nicht verziehen..."], w_tobin: ["Zzz... GRRR... sorry... zzz...", "Zzz... GRRR... Entschuldigung... zzz..."], w_grinda: ["Zzz... LOUDER, children...", "Zzz... LAUTER, Kinder..."],
+    w_kid_ash: ["Zzz... I am the best at sleeping...", "Zzz... ich bin die Beste im Schlafen..."], w_kid_brand: ["ZZZ! ZZZ!", "ZZZ! ZZZ!"], w_kid_grizzle: ["Zzz... my blanket...", "Zzz... meine Decke..."], w_kid_fen: ["Zzz... crooked... so what...", "Zzz... schief... na und..."],
+    w_grull: ["Zzz... champion... next...", "Zzz... Champion... der Naechste..."], w_brakka: ["Zzz... you call that a pillow... come here...", "Zzz... das soll ein Kissen sein... komm her..."], w_mott: ["Mott sleeps with one elbow on the edge of the bed.", "Mott schlaeft mit dem Ellbogen auf der Bettkante."], w_cinder: ["Zzz... mine... the well is mine...", "Zzz... meiner... der Brunnen gehoert mir..."], w_hask: ["Zzz... sand... in the BED...", "Zzz... Sand... im BETT..."],
+    w_luyang: ["Zzz... click... did you hear that... click...", "Zzz... klick... hast du das gehoert... klick..."], w_cinderverse: ["Zzz... rhymes with... rage... cage... page... zzz...", "Zzz... reimt sich auf... Wut... Glut... Hut... zzz..."],
+    bk_n_slagholm_f1: ["Zzz... under the anvil too...", "Zzz... unterm Amboss auch noch..."], bk_n_slagholm_f2: ["Zzz... in my day we slept standing up...", "Zzz... zu meiner Zeit schliefen wir im Stehen..."], bk_n_slagholm_h1: ["Zzz... the ash says... good night...", "Zzz... die Asche sagt... gute Nacht..."], bk_n_slagholm_giver: ["Zzz... clang... zzz... clang...", "Zzz... kling... zzz... klang..."], bk_n_slagholm_h2: ["Zzz... left arm... zzz... right arm...", "Zzz... linker Arm... zzz... rechter Arm..."],
+    l_lace: ["Zzz... real ones, darling... all of them...", "Zzz... alles echte Steine... alle..."], l_satin: ["Zzz... three drops... or was it thirty...", "Zzz... drei Tropfen... oder waren es dreissig..."], l_dulce: ["Zzz... return to sender...", "Zzz... zurueck an den Absender..."], l_velour: ["Even asleep, Velour keeps the good side up.", "Sogar im Schlaf liegt Velour mit der guten Seite nach oben."], l_glint: ["Zzz... sold out... but for you...", "Zzz... ausverkauft... aber fuer dich..."],
+    k_smoulder: ["Zzz... the flame... with a little feather on it...", "Zzz... die Flamme... mit einer kleinen Feder dran..."], bk_n_rosewick_f1: ["Zzz... grow, weed...", "Zzz... wachs, Unkraut..."], bk_n_rosewick_f2: ["Zzz... will you... oh, never mind...", "Zzz... willst du... ach, schon gut..."], l_quill: ["Zzz... yours, for ever... comma... no, full stop...", "Zzz... auf ewig dein... Komma... nein, Punkt..."], l_rivet: ["Zzz... quarter turn... to the left...", "Zzz... Vierteldrehung... nach links..."],
+    l_folio: ["Zzz... and they fainted... all of them...", "Zzz... und dann fielen sie in Ohnmacht... alle..."], l_sigh: ["*sigh* ...zzz... *sigh*", "*seufz* ...zzz... *seufz*"], bk_n_rosewick_h1: ["Zzz... I knew you would come...", "Zzz... ich wusste, dass du kommst..."], bk_n_rosewick_giver: ["Zzz... do not look... it is opening...", "Zzz... nicht hinsehen... sie geht auf..."], bk_n_rosewick_h2: ["Fenn sleeps by the light of a single candle. It is burning very quietly.", "Fenn schlaeft bei einer einzigen Kerze. Sie brennt sehr leise."], regular: ["Zzz... one more coin... one more life...", "Zzz... noch eine Muenze... noch ein Leben..."],
+    g_cleaver: ["Zzz... point it... the OTHER way...", "Zzz... die Spitze... ANDERSRUM..."], g_broth: ["Zzz... for claws... mostly...", "Zzz... gegen Krallen... meistens..."], g_apron: ["Zzz... good hide... does not even bite...", "Zzz... gutes Fell... beisst gar nicht..."], g_rennet: ["Zzz... enough... there is enough...", "Zzz... es reicht... es reicht fuer alle..."], g_tripe: ["Zzz... stand still... look big...", "Zzz... stillstehen... gross aussehen..."], g_nibs: ["Zzz... rooaar... zzz...", "Zzz... roooar... zzz..."], g_parsley: ["Zzz... basil... no, thyme...", "Zzz... Basilikum... nein, Thymian..."],
+    g_kesh: ["Zzz... get off my leg, Tribute...", "Zzz... runter von meinem Bein, Tribut..."], g_scribe: ["Zzz... one hundred and four... one hundred and five...", "Zzz... hundertvier... hundertfuenf..."], bk_n_honey_f1: ["Zzz... bzzz... zzz...", "Zzz... bzzz... zzz..."], bk_n_honey_f2: ["Zzz... climb down again... please...", "Zzz... kletter wieder runter... bitte..."], bk_n_honey_h1: ["Zzz... hush, bees...", "Zzz... pst, Bienen..."], bk_n_honey_giver: ["Zzz... clockwise, Alfred...", "Zzz... im Uhrzeigersinn, Alfred..."], bk_n_honey_h2: ["Zzz... more vinegar...", "Zzz... mehr Essig..."],
+    g_ladle: ["Zzz... a big one... size forty-four...", "Zzz... ein grosser... Groesse vierundvierzig..."], g_pip: ["Zzz... taller... than a raptor...", "Zzz... groesser... als ein Raptor..."], g_marrow: ["Zzz... eat, child...", "Zzz... iss, Kind..."], g_ginger: ["Zzz... I can hear it... no... that is me...", "Zzz... ich hoere ihn... nein... das bin ich..."], g_truffle: ["Zzz... a fly in it... beautiful...", "Zzz... mit Fliege drin... wunderschoen..."], g_recipe: ["Zzz... the fire answers... tell it to call back...", "Zzz... das Feuer antwortet... es soll spaeter wiederkommen..."],
+    bk_n_ledgerton_h2: ["Zzz... copy... of the copy... of the dream...", "Zzz... Abschrift... der Abschrift... des Traums..."], bk_n_ledgerton_giver: ["Zzz... carry the one...", "Zzz... eins im Sinn..."], bk_n_ledgerton_h1: ["Zzz... ninety per cent... of the blanket...", "Zzz... neunzig Prozent... der Decke..."], bk_n_ledgerton_f1: ["Zzz... express... costs extra...", "Zzz... Eilbote... kostet extra..."], bk_n_ledgerton_f2: ["Zzz... all mine... no... all right as it is...", "Zzz... alles meins... nein... ist gut so..."],
+    bk_n_ledgerton_weapons: ["Zzz... receipt...", "Zzz... Quittung..."], bk_n_ledgerton_armors: ["Zzz... not covered... by the policy...", "Zzz... nicht... mitversichert..."], bk_n_ledgerton_items: ["Zzz... fair... for me...", "Zzz... fair... fuer mich..."], bk_n_ledgerton_accessories: ["Zzz... shinier...", "Zzz... noch glaenzender..."],
+    bk_n_brinewake_weapons: ["Zzz... finders, keepers...", "Zzz... wer es findet, dem gehoert es..."], bk_n_brinewake_armors: ["Zzz... it floats... it floats... glug...", "Zzz... sie schwimmt... sie schwimmt... blubb..."], bk_n_brinewake_items: ["Zzz... one more tear... then it is done...", "Zzz... noch eine Traene... dann ist er fertig..."], bk_n_brinewake_accessories: ["Isko holds a breath in this sleep. A long one. ...There. Zzz.", "Isko haelt im Schlaf die Luft an. Sehr lange. ...Da. Zzz."],
+    bk_n_brinewake_giver: ["Zzz... leave it on... for the others...", "Zzz... lass sie an... fuer die anderen..."], bk_n_brinewake_h2: ["One snores. The other snores louder. On purpose.", "Einer schnarcht. Der andere schnarcht lauter. Mit Absicht."], bk_n_brinewake_h1: ["Zzz... my boat... your boat... no boat...", "Zzz... mein Boot... dein Boot... kein Boot..."], bk_n_brinewake_f2: ["Zzz... over, under, through...", "Zzz... drueber, drunter, durch..."], bk_n_brinewake_f1: ["Zzz... dear nobody...", "Zzz... lieber Niemand..."],
+    bk_n_idlehaven_h1: ["Zzz... it was... something with... zzz...", "Zzz... es war... irgendwas mit... zzz..."], bk_n_idlehaven_f1: ["Bo is lying down. The boots stand by the bed and are not going anywhere.", "Bo liegt. Die Stiefel stehen neben dem Bett und gehen nirgendwohin."], bk_n_idlehaven_f2: ["Zzz... is it noon yet... zzz...", "Zzz... ist schon Mittag... zzz..."], bk_n_idlehaven_giver: ["Zzz... all's well... zzz... all's well...", "Zzz... alles ruhig... zzz... alles ruhig..."], bk_n_idlehaven_h2: ["The first sleep in forty years. You walk on tiptoe.", "Der erste Schlaf seit vierzig Jahren. Du gehst auf Zehenspitzen."],
+    bk_n_idlehaven_scribe: ["Zzz... write that down... write that down...", "Zzz... schreib das auf... schreib das auf..."], bk_n_idlehaven_weapons: ["Zzz... whatever is less work...", "Zzz... was weniger Arbeit macht..."], bk_n_idlehaven_armors: ["Zzz... softer... one more goose...", "Zzz... weicher... noch eine Gans..."], bk_n_idlehaven_items: ["Zzz... one spoonful... zzz... two...", "Zzz... ein Loeffel... zzz... zwei..."], bk_n_idlehaven_accessories: ["Zzz... no hurry... it does not melt...", "Zzz... keine Eile... es schmilzt nicht..."],
+    bk_n_nightshift_f1: ["Hob is asleep. Somebody else is standing at the gate tonight. Nothing ever happens.", "Hob schlaeft. Heute Nacht steht jemand anders am Tor. Es passiert nie etwas."], bk_n_nightshift_f2: ["Zzz... weld... the pillow... to the bed...", "Zzz... das Kissen... ans Bett... schweissen..."], bk_n_nightshift_sprocket: ["Zzz... still works... mostly...", "Zzz... geht noch... meistens..."], bk_n_nightshift_bean: ["Zzz... decaf... NEVER...", "Zzz... koffeinfrei... NIEMALS..."], bk_n_nightshift_greta: ["Eleven years, out of spite. Now she sleeps. Also a little out of spite.", "Elf Jahre, aus Trotz. Jetzt schlaeft sie. Auch ein bisschen aus Trotz."], bk_n_nightshift_tilly: ["Zzz... tick... tock... Grandpa...", "Zzz... tick... tack... Opa..."]
+});
+// the shops of the other towns: [map, place, the bell on the counter, called at night (or out of bed), met elsewhere]; called by day they say the line of their ring
+const RUF = {
+    wcamp: ["You rang. I heard it. EVERYBODY heard it. What do you want?", "Du hast gelaeutet. Ich habe es gehoert. ALLE haben es gehoert. Was willst du?"],
+    lvill: ["You rang? How flattering. I came as fast as one can without looking hurried.", "Du hast gelaeutet? Wie schmeichelhaft. Ich kam so schnell, wie es geht, ohne gehetzt auszusehen."],
+    gvill: ["You rang. My bowl is still by the fire. Be quick, or the old one will eat it.", "Du hast gelaeutet. Meine Schuessel steht noch am Feuer. Mach schnell, sonst isst der Alte sie auf."],
+    gvill2: ["I heard the bell across the water. What do you need?", "Ich habe die Glocke uebers Wasser gehoert. Was brauchst du?"],
+    v_ledgerton: ["One ring of the bell: one coin. I shall let it pass if you buy something.", "Einmal laeuten: eine Muenze. Ich sehe darueber hinweg, wenn du etwas kaufst."],
+    v_brinewake: ["You rang. The neighbours are looking. They would like to be rung for, too.", "Du hast gelaeutet. Die Nachbarn schauen schon. Die moechten auch, dass jemand fuer sie laeutet."],
+    v_idlehaven: ["Somebody rang. In Idlehaven. I walked. I actually walked.", "Jemand hat gelaeutet. In Idlehaven. Ich bin gelaufen. Richtig gelaufen."],
+    v_nightshift: ["That bell means: machine down or customer. I had hoped for the machine.", "Diese Glocke heisst: Maschine kaputt oder Kundschaft. Ich hatte auf die Maschine gehofft."]
+};
+const LADEN_ = {
+    w_vela: ['wcamp_smith', 'vela_tresen', [9, 6], "You woke me. Good. Now I am in the right mood to sell blades.", "Du hast mich geweckt. Gut. Jetzt bin ich in der richtigen Stimmung, um Klingen zu verkaufen.", "I am drinking. Angrily. But I always have a blade with me.", "Ich trinke. Wuetend. Aber eine Klinge habe ich immer dabei."],
+    w_oska: ['wcamp_armor', 'oska_tresen', [12, 3], "Out of bed for a customer. Without armour. Remember that when I name the price.", "Fuer Kundschaft aus dem Bett. Ohne Ruestung. Denk daran, wenn ich den Preis nenne.", "Off duty. The hide does not get softer from waiting, though. Look at it.", "Feierabend. Aber vom Warten wird das Leder auch nicht weicher. Schau es dir an."],
+    w_thole: ['wcamp_scroll', 'thole_tresen', [7, 7], "At night the spells are even louder. Whisper, please.", "Nachts sind die Zauber noch lauter. Bitte fluestern.", "I carry a few scrolls on me. Not near the fire. Never near the fire.", "Ein paar Rollen habe ich dabei. Nicht ans Feuer. Nie ans Feuer."],
+    w_garnet: ['wcamp_jewel', 'garnet_tresen', [7, 5], "You see how brightly the ring glows? That is because you woke me.", "Siehst du, wie hell der Ring gluet? Das kommt davon, dass du mich geweckt hast.", "I am sitting down. My rings are not. Here.", "Ich sitze gerade. Meine Ringe nicht. Hier."],
+    w_skarn: ['wcamp_trader', 'skarn_tresen', [6, 5], "Night prices are the same as day prices. I am too tired to be greedy.", "Nachts kostet es dasselbe wie am Tag. Ich bin zu muede, um gierig zu sein.", "You are standing in my evening. Buy something.", "Du stehst in meinem Feierabend. Kauf etwas."],
+    l_lace: ['lvill_jewel', 'lace_tresen', [8, 4], "Without my make-up, darling. Look at the jewels, not at me.", "Ungeschminkt. Schau die Juwelen an, nicht mich.", "I wear my shop, darling. Point at something.", "Ich trage meinen Laden am Koerper. Zeig einfach auf etwas."],
+    l_satin: ['lvill_potion', 'satin_tresen', [8, 3], "Is it an emergency? In Velvetine it is always an emergency. Come.", "Ist es ein Notfall? In Velvetine ist es immer ein Notfall. Komm.", "The doctor is in. In the hotel, but in.", "Der Doktor ist da. Im Hotel, aber da."],
+    g_cleaver: ['gvill_weapon', 'flint_tresen', [8, 5], "Raptors? No? Then why do you ring like that? ...Fine. Choose.", "Raptoren? Nein? Warum laeutest du dann so? ...Na gut. Such dir was aus.", "I eat with a spear within reach. You may buy it.", "Beim Essen liegt der Speer neben mir. Du kannst ihn kaufen."],
+    g_broth: ['gvill_potion', 'saffra_tresen', [6, 6], "Show me the bite. ...No bite? Then you simply want to shop. At this hour.", "Zeig mir den Biss. ...Kein Biss? Dann willst du nur einkaufen. Um diese Zeit.", "The soup is not for sale. The bottles in my bag are.", "Die Suppe ist nicht zu verkaufen. Die Flaschen in meiner Tasche schon."],
+    g_apron: ['gvill_armor', 'brisk_tresen', [11, 3], "I sleep under the best hide I have. Now you have seen it. It is not for sale.", "Ich schlafe unter dem besten Fell, das ich habe. Jetzt hast du es gesehen. Das verkaufe ich nicht.", "After the meal. ...All right, during the meal.", "Nach dem Essen. ...Na gut, beim Essen."],
+    g_truffle: ['gvill2_jewel', 'ilsa_tresen', [6, 4], "Something bit you at night? Here, a charm against that. It would have helped before.", "Hat dich nachts etwas gebissen? Hier, ein Amulett dagegen. Vorher haette es geholfen.", "I am visiting. But the teeth are on a string round my neck.", "Ich bin zu Besuch. Aber die Zaehne haengen an der Schnur um meinen Hals."],
+    g_recipe: ['gvill2_scroll', 'moss_tresen', [6, 5], "The spirits said somebody would ring. They did not say so late.", "Die Geister sagten, dass jemand laeutet. Sie sagten nicht, wie spaet.", "The swamp and I are having a talk. It can wait. What do you need?", "Der Sumpf und ich unterhalten uns gerade. Er kann warten. Was brauchst du?"],
+    bk_n_ledgerton_weapons: ['ledgerton_s0', 'brass_tresen', [6, 5], "Night surcharge: none. I checked the rules. I am as disappointed as you are surprised.", "Nachtzuschlag: keiner. Ich habe in der Vorschrift nachgesehen. Ich bin enttaeuscht.", "I have the price list in my head. The goods are in my coat.", "Die Preisliste habe ich im Kopf. Die Ware im Mantel."],
+    bk_n_ledgerton_armors: ['ledgerton_s1', 'hollis_tresen', [6, 5], "An emergency at night is exactly what one insures against. Come in.", "Ein Notfall in der Nacht: Genau dafuer versichert man sich. Komm rein.", "You are talking to me outside business hours. That is a risk. I sell against risks.", "Du sprichst mich ausserhalb der Geschaeftszeit an. Das ist ein Risiko. Gegen Risiken verkaufe ich etwas."],
+    bk_n_ledgerton_items: ['ledgerton_s2', 'dimes_tresen', [7, 5], "Sleep is the only thing here that is free, and you wake me. Well then. Pay for something.", "Schlaf ist hier das Einzige, was nichts kostet, und du weckst mich. Dann bezahl wenigstens etwas.", "I never go anywhere without stock.", "Ohne Ware gehe ich nirgendwohin."],
+    bk_n_ledgerton_accessories: ['ledgerton_s3', 'vesna_tresen', [7, 5], "By candlelight gold looks more expensive. It is not. Yet.", "Bei Kerzenlicht sieht Gold teurer aus. Ist es nicht. Noch nicht.", "I polish even while I eat. Would you like to see?", "Ich poliere sogar beim Essen. Willst du mal sehen?"],
+    bk_n_brinewake_weapons: ['brinewake_s0', 'rook_tresen', [6, 5], "Is there a wreck? No? Pity. Then buy something.", "Ein Wrack? Nein? Schade. Dann kauf etwas.", "I carry the best piece on me. So that nobody else has it.", "Das beste Stueck trage ich bei mir. Damit es kein anderer hat."],
+    bk_n_brinewake_armors: ['brinewake_s1', 'coral_tresen', [6, 5], "Did you wake Rook too? No? Only me? ...Good.", "Hast du Rook auch geweckt? Nein? Nur mich? ...Gut.", "I only came here because Rook was here. What do you need?", "Ich bin nur hier, weil Rook auch hier war. Was brauchst du?"],
+    bk_n_brinewake_items: ['brinewake_s2', 'odile_tresen', [7, 5], "The kettle never sleeps. I do. Did. What will it be?", "Der Kessel schlaeft nie. Ich schon. Bis eben. Was darf es sein?", "A bottle for the road? I have more of them than the others.", "Eine Flasche fuer unterwegs? Ich habe mehr davon als die anderen."],
+    bk_n_brinewake_accessories: ['brinewake_s3', 'isko_tresen', [7, 5], "I was dreaming of deep water. You are a bad swap. But come.", "Ich habe von tiefem Wasser getraeumt. Du bist ein schlechter Tausch. Aber komm.", "The pearls are in my pocket. They like fresh air.", "Die Perlen sind in meiner Tasche. Sie moegen frische Luft."],
+    bk_n_idlehaven_scribe: ['idlehaven_4', 'oswin_tresen', [7, 5], "Wait. Let me finish the dream. ...It was about you. You wanted a scroll.", "Warte. Ich traeume das noch zu Ende. ...Es ging um dich. Du wolltest eine Schriftrolle.", "Awake and away from my desk. Both at once. I ought to write that down.", "Wach und nicht am Pult. Beides auf einmal. Das muesste ich aufschreiben."],
+    bk_n_idlehaven_weapons: ['idlehaven_s0', 'hilde2_tresen', [6, 5], "Stairs. For one customer. You had better buy two.", "Treppen. Fuer einen einzigen Kunden. Kauf lieber gleich zwei Sachen.", "You could have waited at the shop. ...No. This is less work for me.", "Du haettest im Laden warten koennen. ...Nein. So habe ich weniger Arbeit."],
+    bk_n_idlehaven_armors: ['idlehaven_s1', 'bertram_tresen', [6, 5], "I am wearing the blanket. The blanket is for sale. Everything is a blanket here.", "Ich habe die Decke noch um. Die Decke ist zu verkaufen. Hier ist alles eine Decke.", "I have my sewing with me. Hold out your arm.", "Mein Naehzeug habe ich dabei. Streck mal den Arm aus."],
+    bk_n_idlehaven_items: ['idlehaven_s2', 'winnow_tresen', [7, 5], "Cannot sleep? I can. I could. What do you need?", "Kannst du nicht schlafen? Ich schon. Bis eben. Was brauchst du?", "A nurse is never off duty. Only slower.", "Eine Pflegerin hat nie frei. Sie wird nur langsamer."],
+    bk_n_idlehaven_accessories: ['idlehaven_s3', 'ysolde_tresen', [7, 5], "No hurry. The ice has waited a thousand years. I needed two minutes.", "Keine Eile. Das Eis hat tausend Jahre gewartet. Ich habe zwei Minuten gebraucht.", "Take your time. I do.", "Lass dir Zeit. Ich tue es auch."],
+    bk_n_nightshift_sprocket: ['nightshift_0', 'sprocket_tresen', [7, 5], "I was asleep! A real one! With a dream! ...What needs fixing?", "Ich habe geschlafen! Richtig! Mit Traum! ...Was ist kaputt?", "I am looking for spare parts. You are not one. But I have some with me.", "Ich suche Ersatzteile. Du bist keins. Aber ich habe welche dabei."],
+    bk_n_nightshift_bean: ['nightshift_2', 'bean_tresen', [6, 5], "Coffee at this hour? You are my kind of customer.", "Kaffee um diese Zeit? Du gefaellst mir.", "Room service. Greta first. Then you.", "Lieferdienst. Erst Greta. Dann du."]
+};
+Object.keys(LADEN_).forEach(id => { const [m, ort, glocke, n1, n2, w1, w2] = LADEN_[id]; LADEN[id] = { m, ort, glocke, nacht: [n1, n2], tag: RUF[WOHNT[id]], weg: [w1, w2] }; });
+Object.assign(WECKBAR, { g_kesh: 1 });
+LAGER.push(['wcamp_morv', 1, 5, 1], ['slagholm_1', 5, 5, 0], ['slagholm_4', 1, 4, 1], ['slagholm_4', 3, 4, 3], ['slagholm_4', 5, 4, 2], ['slagholm_0', 8, 5, 3], ['lvill_quill', 1, 5, 0], ['lvill_rivet', 1, 5, 2], ['arcade', 1, 7, 0], ['gvill_rennet', 1, 6, 3], ['honey_1', 1, 4, 3], ['gvill2_hut', 1, 5, 2], ['gvill2_hut', 7, 5, 1], ['gvill2_scroll', 1, 7, 1], ['brinewake_4', 1, 4, 2]);
+
 const TXK = { 'WAKE UP': 'WECKEN', 'LET SLEEP': 'SCHLAFEN LASSEN',  'RING THE BELL': 'LAEUTEN', 'LEAVE IT': 'LASSEN', 'WAIT A WHILE': 'EINE WEILE WARTEN', 'UNTIL MORNING': 'BIS ZUM MORGEN', 'UNTIL NOON': 'BIS MITTAG', 'UNTIL EVENING': 'BIS ZUM ABEND', 'UNTIL NIGHT': 'BIS ZUR NACHT', 'NEVER MIND': 'DOCH NICHT' };
 try { [SATZ, SCHLAF, TX, ...Object.values(LADEN).map(l => ({ a: l.nacht, b: l.tag, c: l.weg }))].forEach(O => Object.values(O).forEach(([e, d]) => { DE_EXACT[e] = d; })); Object.assign(DE_EXACT, TXK); if (typeof deMemo !== 'undefined' && deMemo.clear) deMemo.clear(); } catch (e) { console.warn('routines: words', e); }
 
@@ -70330,21 +70711,24 @@ const min = s => { const [a, b] = s.split(':').map(Number); return (a * 60 + b -
 const uhr = c => { const t = (Math.floor(c) + 360) % 1440; return String(t / 60 | 0).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
 let RT = null;   // { maps, T, P: { id: person } }, made once for the maps of the game
 const nah = new Set();   // the maps they walk on: the ring, the houses of the village and their upper floors (cellars and tunnels are shut to them)
-const zu = new Set(['cinder_canal', 'cinder_vault', 'glimmer_cellar']);
+const zu = { has: id => /_(canal|vault|cellar|tunnel|pipes|boiler|duct|hold|larder|pit|deck)$/.test(id) };
+const dorfVon = o => o[0] === 'dorf' ? RT.T : OW_TOWNS.find(t => t.vid === o[0]);   // (a place in the open, in the fields of its town)
 function ortVon(name) {   // -> { m, x, y, dir } in fields of the real map
     const o = ORTE[name], M = RT.maps; if (!o) return null;
-    if (o[0] === 'dorf') return { m: RT.T.ring, x: o[1] + RT.T.ox, y: o[2] + RT.T.oy, dir: o[3] };
+    const D = dorfVon(o); if (D) return { m: D.ring, x: o[1] + D.ox, y: o[2] + D.oy, dir: o[3] };
     if (o[0] === 'tor') { const R = M[RT.T.ring]; for (let y = 0; y < R.H; y++) for (let x = 0; x < R.W; x++) { const t = (R.triggers || {})[R.grid[y][x]]; if (t && t.to === o[1]) return { m: R.id, x, y, dir: 'down' }; } return null; }
     return M[o[0]] ? { m: o[0], x: o[1], y: o[2], dir: o[3] } : null;
 }
 function netz(id) {   // the fields of a map: what a step costs (0: shut), and the ways out of it
-    const N = RT.netz; if (N[id]) return N[id]; const m = RT.maps[id], w = m.W, h = m.H, c = new Uint8Array(w * h), aus = [];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const t = owTile(m, x, y); if (((m.triggers || {})[t]) || (owBlocked(m, x, y) && !owIsInDoor(m, x, y))) continue;
+    const N = RT.netz; if (N[id]) return N[id]; const m = RT.maps[id], w = m.W, h = m.H, c = new Uint8Array(w * h), aus = [], ring = m.style === 'field';
+    const B = ring ? OW_TOWNS.filter(t => t.ring === id && RT.da[t.vid]).map(t => [Math.max(0, t.ox - 4), Math.max(0, t.oy - 4), Math.min(w, t.ox + t.W + 4), Math.min(h, t.oy + t.H + 4)]) : [[0, 0, w, h]];   // (on a ring they stay in and around their town)
+    if (ring && id === RT.T.ring && B.length) Object.keys(ORTE).forEach(k => { const g = ORTE[k][0] === 'tor' && ortVon(k); if (g) { const b = B[0]; b[0] = Math.min(b[0], g.x - 4); b[1] = Math.max(0, Math.min(b[1], g.y - 4)); b[2] = Math.min(w, Math.max(b[2], g.x + 5)); b[3] = Math.max(b[3], g.y + 4); } });   // (Cinderhollow also reaches to the gate of the mines)
+    for (const [x0, y0, x1, y1] of B) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const t = owTile(m, x, y); if (((m.triggers || {})[t]) || (owBlocked(m, x, y) && !owIsInDoor(m, x, y))) continue;
         c[y * w + x] = m.style === 'field' && !'=sB'.includes(t) ? 3 : 2; }
     (m.allNpcs || m.npcs || []).forEach(n => { if (PLAENE[n.id] || n.wander) return; [[n.x, n.y], ...Object.values(n.at || {})].forEach(p => { if (p && c[p[1] * w + p[0]]) c[p[1] * w + p[0]] = 60; }); });   // (round those who always stand there)
     RT.steh.forEach(o => { if (o.m === id && c[o.y * w + o.x]) c[o.y * w + o.x] = 40; });
-    (m.buildings || []).forEach(b => { if (b._town === RT.T.i && b.door && b.room && nah.has(b.room)) aus.push({ x: b.door[0], y: b.door[1], to: b.room, tx: b.arrive ? b.arrive[0] : 6, ty: b.arrive ? b.arrive[1] : 8 }); });
-    if (m.triggers) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const t = m.triggers[m.grid[y][x]]; if (t && t.to && t.to !== id && nah.has(t.to)) aus.push({ x, y, to: t.to, tx: t.x, ty: t.y }); }
+    (m.buildings || []).forEach(b => { if (b._town !== undefined && b.door && b.room && nah.has(b.room)) aus.push({ x: b.door[0], y: b.door[1], to: b.room, tx: b.arrive ? b.arrive[0] : 6, ty: b.arrive ? b.arrive[1] : 8 }); });
+    if (m.triggers) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const t = m.triggers[m.grid[y][x]]; if (t && t.to && t.to !== id && nah.has(t.to) && !(ring && RT.maps[t.to].style === 'field')) aus.push({ x, y, to: t.to, tx: t.x, ty: t.y }); }
     return (N[id] = { w, h, c, aus });
 }
 const NB = [[0, -1], [0, 1], [-1, 0], [1, 0]];
@@ -70372,20 +70756,27 @@ function planBauen(id, pl) {   // the stations with their ways and the minute th
         s.weg = route(S[i - 1].o, s.o); if (!s.weg) return null; s.los = s.an - (s.weg.length - 1) / TEMPO; if (s.los < S[i - 1].an) return null; }
     return S;
 }
-function bauen() {   // once for the maps of the game
+function bauen() {   // once for the maps of the game; the people of a town only when somebody comes near it
     const M = owMaps, T = OW_TOWNS.find(t => t.vid === VID); if (!M || !T) return null;
     if (RT && RT.maps === M) return RT;
-    RT = { maps: M, T, P: {}, netz: {}, feld: {}, steh: [], lastC: null, tC: 0 };
-    try {
-        nah.clear(); nah.add(T.ring); (M[T.ring].buildings || []).forEach(b => { if (b._town === T.i && b.room && M[b.room] && !zu.has(b.room)) nah.add(b.room); });
-        [...nah].forEach(id => { if (id !== T.ring) Object.values(M[id].triggers || {}).forEach(t => { if (t.to && M[t.to] && M[t.to].style === 'interior' && !zu.has(t.to)) nah.add(t.to); }); });
-        Object.keys(ORTE).forEach(k => { const o = ortVon(k); if (o && ORTE[k][0] !== 'tor') RT.steh.push(o); });
-        Object.keys(PLAENE).forEach(id => { let n = null, hm = null; for (const m of Object.values(M)) { n = (m.allNpcs || m.npcs || []).find(q => q.id === id); if (n) { hm = m; break; } } if (!n) return;
-            const L = PLAENE[id].map(p => { let S = null; try { S = planBauen(id, p); } catch (e) { console.warn('routine', id, e); } if (!S) console.warn('routine left out:', id); return S && { wenn: p.wenn, S }; });
-            if (!L[0]) return; n.home0 = null; delete n.at; n.wander = null; n._rt = { id, n, L, plan: null, a: { an: false, s: 0, i: 0 } }; RT.P[id] = n._rt; });
-    } catch (e) { console.warn('routines', e); RT.P = {}; }
-    RT.feld = {}; return RT;
+    RT = { maps: M, T, P: {}, hier: [], netz: {}, feld: {}, steh: [], da: {}, karte: {}, lastC: null, tC: 0 }; nah.clear();
+    OW_TOWNS.forEach(t => { const R = M[t.ring]; if (!R) return; const L = [t.ring]; (R.buildings || []).forEach(b => { if (b._town === t.i && b.room && M[b.room] && !zu.has(b.room)) L.push(b.room); });
+        [...L].forEach(id => { if (id !== t.ring) Object.values(M[id].triggers || {}).forEach(q => { if (q.to && M[q.to] && M[q.to].style === 'interior' && !zu.has(q.to)) L.push(q.to); }); });
+        new Set(L).forEach(id => { (RT.karte[id] = RT.karte[id] || []).push(t.vid); }); });   // (map -> the towns it belongs to)
+    Object.keys(ORTE).forEach(k => { const o = ortVon(k); if (o && ORTE[k][0] !== 'tor') RT.steh.push(o); });
+    return RT;
 }
+function stadt(vid) {   // the people of one town get their ways
+    const M = RT.maps, T = OW_TOWNS.find(t => t.vid === vid); if (RT.da[vid] || !T || !M[T.ring]) return; RT.da[vid] = 1;
+    try {
+        Object.keys(RT.karte).forEach(id => { if (RT.karte[id].includes(vid)) nah.add(id); }); delete RT.netz[T.ring]; RT.feld = {};
+        Object.keys(PLAENE).forEach(id => { if ((WOHNT[id] || VID) !== vid) return; let n = null; for (const m of Object.values(M)) { n = (m.allNpcs || m.npcs || []).find(q => q.id === id); if (n) break; } if (!n) return;
+            const L = PLAENE[id].map(p => { let S = null; try { S = planBauen(id, p); } catch (e) { console.warn('routine', id, e); } if (!S) console.warn('routine left out:', id); return S && { wenn: p.wenn, S }; });
+            if (!L[0]) return; n.home0 = null; delete n.at; n.wander = null; n._rt = { id, n, L, T, plan: null, a: { an: false, s: 0, i: 0 } }; RT.P[id] = n._rt; });
+    } catch (e) { console.warn('routines', e); }
+    RT.feld = {};
+}
+const naehe = id => { if (!RT) return; (RT.karte[id] || []).forEach(stadt); RT.hier = Object.values(RT.P).filter(P => (RT.karte[id] || []).includes(P.T.vid)); };   // (whoever could walk onto this map)
 const planVon = P => { for (let i = P.L.length - 1; i > 0; i--) { try { if (P.L[i] && P.L[i].wenn()) return P.L[i]; } catch (e) {} } return P.L[0]; };
 const dabei = P => { try { return !P.n.cond || !!P.n.cond(); } catch (e) { return true; } };   // (Magister Folio travels on one day)
 // ---- where is someone at a minute? { s: station, i: how far on the way to it, da: is there }
@@ -70409,11 +70800,11 @@ function festmachen(P, s) {   // arrived: sit down, lie down, look about
     if (s.tut === 'schlafen') { n._schlaf = true; n.dir = n.home = 'down'; return; }
     const sd = owSeatDir(owMap, n.x, n.y); if (sd) { n.seat = owNpcSeatOf(owMap, n.x, n.y, sd); n.dir = n.home = sd; return; }
     n.dir = n.home = s.o.dir || 'down';
-    if (s.tut === 'umher' && WANDER[s.ort]) { const w = WANDER[s.ort], d = ORTE[s.ort][0] === 'dorf' ? [RT.T.ox, RT.T.oy] : [0, 0]; n.wander = [w[0] + d[0], w[1] + d[1], w[2] + d[0], w[3] + d[1]]; n.wait = 1; }
+    if (s.tut === 'umher' && WANDER[s.ort]) { const w = WANDER[s.ort], D = dorfVon(ORTE[s.ort]), d = D ? [D.ox, D.oy] : [0, 0]; n.wander = [w[0] + d[0], w[1] + d[1], w[2] + d[0], w[3] + d[1]]; n.wait = 1; }
 }
 function stellen() {   // everybody to where the clock has them (a map is entered, the night is slept through)
     if (!bauen() || !owMap || !owMap.npcs) return; const c = jetzt(); RT.c0 = owClock();
-    Object.values(RT.P).forEach(P => { const n = P.n, a = P.a; owMap.npcs = owMap.npcs.filter(q => q !== n); a.an = false; a.um = null; a.ruf = null; a.neu = null; P.plan = planVon(P); const w = rtWo(P.plan, c); a.s = w.k; a.i = w.i;
+    RT.hier.forEach(P => { const n = P.n, a = P.a; owMap.npcs = owMap.npcs.filter(q => q !== n); a.an = false; a.um = null; a.ruf = null; a.neu = null; P.plan = planVon(P); const w = rtWo(P.plan, c); a.s = w.k; a.i = w.i;
         n._schlaf = false; n.seat = null; n.wander = null; if (!dabei(P) || w.f.m !== owMap.id || (w.da && w.s.tut === 'weg')) { hin(n, w.f.x, w.f.y); return; }
         let f = w.f; if (f.x === owHero.x && f.y === owHero.y && !w.da && w.i > 0 && w.s.weg[w.i - 1].m === owMap.id) { a.i--; f = w.s.weg[a.i]; }
         zeigen(P, f); if (w.da) festmachen(P, w.s); else if (w.s.weg[a.i + 1]) blick(n, w.s.weg[a.i + 1]); });
@@ -70467,7 +70858,7 @@ function einer(P, c, dt) {
 function losgehen(P) { const n = P.n; P.a.fest = false; n.wander = null; n.seat = null; n._schlaf = false; }
 
 const _up = owNpcUpdate; owNpcUpdate = function (dt) {
-    const L = RT && owMaps === RT.maps ? Object.values(RT.P) : [], W = L.map(P => P.n.walk);
+    const L = RT && owMaps === RT.maps ? RT.hier : [], W = L.map(P => P.n.walk);
     L.forEach(P => { const n = P.n; if (P.a.an && n.moving && P.a.eile) n.t = Math.min(1, n.t + dt * TEMPO * 0.4); });   // (late: he hurries)
     _up.apply(this, arguments);
     L.forEach((P, i) => { const n = P.n; if (laeuft(P) && !n.moving && W[i]) n.walk = W[i]; });   // (the legs go on from step to step)
@@ -70475,7 +70866,7 @@ const _up = owNpcUpdate; owNpcUpdate = function (dt) {
     try { const c = owClock(), d = ((c - (RT.c0 === undefined ? c : RT.c0)) % 1440 + 1440) % 1440; RT.c0 = c; if (d > 20 && d < 1420) { stellen(); return; }
         const t = jetzt(); L.forEach(P => einer(P, t, dt)); } catch (e) { if (!RT.err) { RT.err = 1; console.warn('routines', e); } }
 };
-const _lm = owLoadMap; owLoadMap = function () { try { if (RT && RT.maps !== owMaps) RT = null; owBuildMaps(); bauen(); } catch (e) { console.warn('routines', e); }
+const _lm = owLoadMap; owLoadMap = function (id) { try { if (RT && RT.maps !== owMaps) RT = null; owBuildMaps(); bauen(); naehe(id); } catch (e) { console.warn('routines', e); }
     const r = _lm.apply(this, arguments); RT_ob(); return r; };
 const _sp = owSetPos; owSetPos = function () { const r = _sp.apply(this, arguments); try { if (owMap && RT && RT.stand !== owMap) { RT.stand = owMap; stellen(); } } catch (e) { console.warn('routines', e); } return r; };   // (once the hero stands on the new map)
 const _tr = owTodRefresh; owTodRefresh = function () { const L = RT ? Object.values(RT.P).filter(P => P.a.an && owMap && owMap.npcs && owMap.npcs.includes(P.n)).map(P => P.n) : [], S = L.map(n => [n.seat, n.wander]), r = _tr.apply(this, arguments);
@@ -70504,7 +70895,8 @@ function RT_kopf(s) {   // the head in the picture of a person, from the hair do
 const wach = f => { RT.wach = 1; try { f(); } finally { RT.wach = 0; } };
 function eigen(n) {   // those with a talk of their own (a quest, the flame, the stable) have a line for the place too, every other time, but never while they want something from you
     const P = n._rt, s = P && P.a.fest && P.plan ? P.plan.S[P.a.s] : null, z = s && SATZ[s.satz]; if (!z || n.shop || n.inn) return null;
-    if (n.sq ? owSq(n.sq) < 3 : !n.talk) return null; if (n.id === 'k_kindle' && owStory('moendTold') && !owStory('kindleTold') && !owStory('kindleSpared')) return null;
+    const q = { w_tobin: 'letter', w_kid_grizzle: 'gum', w_kid_fen: 'drawing' }[n.id];   // (they have a part in a quest of somebody else)
+    if (q ? owSq(q) < 2 : n.sq ? owSq(n.sq) < 3 : !n.talk) return null; if (n.id === 'k_kindle' && owStory('moendTold') && !owStory('kindleTold') && !owStory('kindleSpared')) return null;
     if (P.sk !== s.ort) { P.sk = s.ort; P.sn = 0; } return P.sn++ % 2 ? z[0] : null;
 }
 const _tk = owTalk; owTalk = function (n) { if (!n || !n._rt) return _tk.apply(this, arguments);
@@ -70525,8 +70917,8 @@ const _ts = owTryStep; owTryStep = function () { const m = owMap, L = m && m.npc
 // ---- the bell of the forge: a shop never shuts you out ----
 function laeuten(id) { const P = RT && RT.P[id], l = LADEN[id]; if (!P || !owMap || owMap.id !== l.m) return;
     try { const t = audioCtx.currentTime; [1568, 3136, 4186].forEach((f, i) => { const o = audioCtx.createOscillator(), v = audioCtx.createGain(); o.type = 'sine'; o.frequency.value = f; v.gain.setValueAtTime(0.12 / (i + 1), t); v.gain.exponentialRampToValueAtTime(0.0008, t + 1.1 - i * 0.25); o.connect(v); v.connect(sfxGain); o.start(t); o.stop(t + 1.2); }); } catch (e) {}
-    const z = ortVon(l.ort), w = rtWo(P.plan, jetzt()), auf = netz(l.m).aus.find(o => o.to !== RT.T.ring), oben = !!auf && w.f.m === auf.to; let von = P.a.an ? { m: l.m, x: P.n.x, y: P.n.y } : null;
-    if (!von) { const t = netz(oben ? auf.to : RT.T.ring).aus.find(o => o.to === l.m); if (!t) return; von = { m: l.m, x: t.tx, y: t.ty }; }
+    const z = ortVon(l.ort), w = rtWo(P.plan, jetzt()), auf = netz(l.m).aus.find(o => o.to !== P.T.ring), oben = !!auf && w.f.m === auf.to; let von = P.a.an ? { m: l.m, x: P.n.x, y: P.n.y } : null;
+    if (!von) { const t = netz(oben ? auf.to : P.T.ring).aus.find(o => o.to === l.m); if (!t) return; von = { m: l.m, x: t.tx, y: t.ty }; }
     const L = route(von, z); if (!L || L.some(f => f.m !== l.m)) return; losgehen(P); P.a.nacht = oben; P.a.wt = oben ? -1.5 : -0.5; P.a.ri = 0; P.a.ruf = L; P.a.um = null; }
 const _ia = owInteract; owInteract = function (x, y, bump) {
     try { const id = !bump && owMap && RT && Object.keys(LADEN).find(k => LADEN[k].m === owMap.id && RT.P[k]); if (id && owTile(owMap, x, y) === 'K') { const P = RT.P[id], z = ORTE[LADEN[id].ort], da = P.a.an && P.n.x === z[1] && P.n.y === z[2] && !P.n.moving;
@@ -70540,7 +70932,7 @@ const _in = owInn; owInn = function () { const r = _in.apply(this, arguments);
     try { if (!(typeof COOP !== 'undefined' && COOP.playing) && owMsg && owMsg.choices && owMsg.choices.some(c => c.label === T('REST')) && !owMsg.choices.some(c => c.wart)) owMsg.choices.splice(owMsg.choices.length - 1, 0, { label: T('WAIT A WHILE'), wart: 1, fn: () => setTimeout(warten, 30) }); } catch (e) {} return r; };
 
 // ---- the quest marker finds them where they are ----
-const jetztBei = r => { try { const P = r && r.npc && r.npc._rt; if (!P || !RT) return r; if (P.a.an) return Object.assign({}, r, { map: owMap.id, x: P.n.x, y: P.n.y }); const f = rtWo(planVon(P), owClock()).f; return Object.assign({}, r, { map: f.m, x: f.x, y: f.y }); } catch (e) { return r; } };
+const jetztBei = r => { try { const q = r && r.npc; if (q && !q._rt && PLAENE[q.id] && bauen()) stadt(WOHNT[q.id] || VID); const P = r && r.npc && r.npc._rt; if (!P || !RT) return r; if (P.a.an) return Object.assign({}, r, { map: owMap.id, x: P.n.x, y: P.n.y }); const f = rtWo(planVon(P), owClock()).f; return Object.assign({}, r, { map: f.m, x: f.x, y: f.y }); } catch (e) { return r; } };
 const _qf = owQFind; owQFind = function () { return jetztBei(_qf.apply(this, arguments)); };
 const _qn = owQFindName; owQFindName = function () { return jetztBei(_qn.apply(this, arguments)); };
 
@@ -70551,7 +70943,8 @@ function uhrZeigen() { const l = document.getElementById('ow-loc'); if (!l) retu
 const _hu = owHud; owHud = function () { const r = _hu.apply(this, arguments); try { uhrZeigen(); } catch (e) {} return r; };
 
 // for tests and for the Baukasten: who is where at a minute of the day ('08:00')
-window.bmRoutinen = { wo: t => { bauen(); const c = t === undefined ? owClock() : typeof t === 'string' ? min(t) : t, r = {}; Object.values(RT.P).forEach(P => { if (!dabei(P)) return; const w = rtWo(planVon(P), c); r[P.id] = { karte: w.f.m, x: w.f.x, y: w.f.y, ort: w.da ? w.s.ort : 'unterwegs', tut: w.s.tut || '' }; }); return r; }, rt: () => bauen(), rtWo, planVon, uhr, stellen, ORTE };
+const alle = () => { if (bauen()) OW_TOWNS.forEach(t => stadt(t.vid)); return RT; };
+window.bmRoutinen = { wo: t => { alle(); const c = t === undefined ? owClock() : typeof t === 'string' ? min(t) : t, r = {}; Object.values(RT.P).forEach(P => { if (!dabei(P)) return; const w = rtWo(planVon(P), c); r[P.id] = { karte: w.f.m, x: w.f.x, y: w.f.y, ort: w.da ? w.s.ort : 'unterwegs', tut: w.s.tut || '' }; }); return r; }, rt: () => alle(), rtWo, planVon, uhr, stellen, ORTE, SATZ, SCHLAF, LADEN, PLAENE, stadt: v => bauen() && stadt(v) };
 })();
 </script>
 </body>
