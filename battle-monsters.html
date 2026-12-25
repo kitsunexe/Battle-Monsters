@@ -71224,7 +71224,7 @@ Object.assign(WECKBAR, { g_kesh: 1 });
 LAGER.push(['wcamp_morv', 1, 5, 1], ['slagholm_1', 5, 5, 0], ['slagholm_4', 1, 4, 1], ['slagholm_4', 3, 4, 3], ['slagholm_4', 5, 4, 2], ['slagholm_0', 8, 5, 3], ['lvill_quill', 1, 5, 0], ['lvill_rivet', 1, 5, 2], ['arcade', 1, 7, 0], ['gvill_rennet', 1, 6, 3], ['honey_1', 1, 4, 3], ['gvill2_hut', 1, 5, 2], ['gvill2_hut', 7, 5, 1], ['gvill2_scroll', 1, 7, 1], ['brinewake_4', 1, 4, 2]);
 
 // ===== THE PEOPLE OUTSIDE THE TOWNS, AND THE MAYOR (25 DEC 2026) =====
-// Out there every map is a region of its own ('r_greed', 'd_mint'); places are written in fields of the map. Who has a bed in the next town walks home in the evening, the others sleep on straw where they work.
+// Out there every map is a region of its own ('r_greed', 'd_mint'); places are written in fields of the map. Who has a bed in the next town walks home in the evening, the others doze on the ground where they work.
 // Without a plan on purpose: Ferrol (the lift must run), the knights of the Descent, the prisoners in their cells.
 const DRAUS = [['r_wrath', 'wrath'], ['r_lust', 'lust'], ['r_glut', 'glut'], ['r_greed', 'greed'], ['r_envy', 'envy'], ['r_sloth', 'sloth'], ['d_yard', 'gyard'], ['d_mint', 'bk_nc_mint_1'], ['d_debt', 'bk_nc_debt_1'], ['d_tongues', 'bk_nc_tongues_1'], ['d_arena', 'arena']].map(([vid, ring]) => ({ vid, ring, ox: 0, oy: 0, draussen: 1 }));
 const frei_ = k => () => owFreed(k);
@@ -71393,16 +71393,14 @@ Object.assign(SCHLAF, {
     g_grist: ["Zzz... too light... zzz... too light...", "Zzz... zu leicht... zzz... zu leicht..."], g_fcguard1: ["Zzz... just one spoon...", "Zzz... nur einen Loeffel..."], g_fcguard2: ["Zzz... still warm...", "Zzz... noch warm..."], g_bram: ["Zzz... whoa... easy, boy...", "Zzz... brrr... ruhig, mein Guter..."],
     bk_ntsqapv: ["Zzz... breathing at night: half price... zzz...", "Zzz... Atmen bei Nacht: halber Preis... zzz..."], bk_n3binn2: ["Zzz... closed... zzz... closed...", "Zzz... geschlossen... zzz... geschlossen..."],
     bk_n_gk_q1: ["Zzz... next, please... that is me... zzz...", "Zzz... der Naechste, bitte... das bin ich... zzz..."], bk_n_gk_q2: ["Zzz... what day is it... zzz...", "Zzz... welcher Tag ist heute... zzz..."], bk_n_gk_q3: ["Zzz... not for sale... this one is mine...", "Zzz... unverkaeuflich... die hier gehoert mir..."], bk_n_gk_q4: ["Zzz... I wanted to ask... zzz...", "Zzz... ich wollte noch fragen... zzz..."],
-    bk_n_gk_c1: ["Zzz... sign here... and here...", "Zzz... hier unterschreiben... und hier..."], bk_n_gk_c2: ["(Her feet are still running under the blanket.)", "(Ihre Fuesse laufen unter der Decke weiter.)"], bk_n_gk_a1: ["Zzz... straight on... zzz...", "Zzz... geradeaus... zzz..."], bk_n_gk_a2: ["Zzz... he wrote it down... zzz...", "Zzz... er hat es aufgeschrieben... zzz..."], bk_n_gk_a3: ["Zzz... no sons... zzz...", "Zzz... keine Soehne... zzz..."], bk_n_gk_f1: ["Zzz... under L... no... under M...", "Zzz... unter L... nein... unter M..."],
+    bk_n_gk_c1: ["Zzz... sign here... and here...", "Zzz... hier unterschreiben... und hier..."], bk_n_gk_c2: ["(Her feet are still running in her sleep.)", "(Ihre Fuesse laufen im Schlaf weiter.)"], bk_n_gk_a1: ["Zzz... straight on... zzz...", "Zzz... geradeaus... zzz..."], bk_n_gk_a2: ["Zzz... he wrote it down... zzz...", "Zzz... er hat es aufgeschrieben... zzz..."], bk_n_gk_a3: ["Zzz... no sons... zzz...", "Zzz... keine Soehne... zzz..."], bk_n_gk_f1: ["Zzz... under L... no... under M...", "Zzz... unter L... nein... unter M..."],
     bk_n9gas6y: ["Zzz... rising... still rising...", "Zzz... steigt... steigt immer noch..."], bk_nseu26q: ["(The night porter sleeps by day. By night too, but then he is on duty.)", "(Der Nachtportier schlaeft am Tag. In der Nacht auch, aber dann hat er Dienst.)"], bk_nomau78: ["(Foreman Lull sleeps like somebody who worked today. He looks proud.)", "(Vorarbeiter Lull schlaeft wie einer, der heute gearbeitet hat. Er sieht stolz aus.)"],
     bk_n_gy_linger: ["Zzz... no hurry... zzz...", "Zzz... keine Eile... zzz..."], bk_n_gy_bram: ["Zzz... double or nothing... two buttons...", "Zzz... doppelt oder nichts... zwei Knoepfe..."], bk_n_gy_suri: ["Zzz... another hour... zzz...", "Zzz... noch eine Stunde... zzz..."], bk_n_gy_pip: ["Zzz... all aboard... zzz...", "Zzz... alle an Bord... zzz..."],
     nc_mint_npc_0_0: ["Zzz... one... one... one...", "Zzz... eins... eins... eins..."], nc_debt_npc_0_0: ["Zzz... thirty... to pay forty... zzz...", "Zzz... dreissig... fuer die vierzig... zzz..."], nc_tongues_npc_0_0: ["Zzz... brick... he said brick... zzz...", "Zzz... Ziegel... er hat Ziegel gesagt... zzz..."]
 });
 ['wrath', 'lust', 'gluttony', 'greed', 'envy', 'sloth'].forEach((r, i) => { SCHLAF['k_wick_' + r] = ["(Wick sleeps with both hands on the prayer book.)", "(Docht schlaeft mit beiden Haenden auf dem Gebetbuch.)"]; });
 DECKE.push(['#6a1f4a', '#c89a2c', '#4a1434', '#f0d070'], ['#4a4e58', '#6a7080', '#343842', '#8a9098']);
-LAGER.push(['mayor', 9, 5, 4], ['wrath', 63, 15, 1], ['wrath', 57, 60, 3], ['wrath', 53, 41, 1, 'k_wick_wrath'], ['lust', 51, 50, 1, 'k_wick_lust'], ['glut', 53, 51, 1, 'k_wick_gluttony'], ['greed', 85, 76, 1, 'k_wick_greed'], ['envy', 85, 76, 1, 'k_wick_envy'], ['sloth', 85, 78, 1, 'k_wick_sloth'],
-    ['glut', 93, 46, 0], ['glut', 66, 15, 3], ['glut', 91, 15, 1], ['glut', 88, 21, 3], ['greed', 69, 15, 5], ['greed', 73, 57, 5, 'bk_n_gk_q1'], ['greed', 72, 57, 5, 'bk_n_gk_q2'], ['greed', 71, 57, 5, 'bk_n_gk_q3'], ['greed', 70, 57, 5, 'bk_n_gk_q4'], ['greed', 68, 30, 5], ['greed', 69, 30, 5], ['greed', 70, 30, 5], ['greed', 24, 58, 5],
-    ['gyard', 12, 22, 2], ['gyard', 14, 22, 1], ['gyard', 25, 22, 0], ['gyard', 27, 22, 3], ['bk_nc_mint_1', 11, 16, 5], ['bk_nc_debt_1', 13, 21, 5], ['bk_nc_tongues_1', 11, 19, 3]);
+LAGER.push(['mayor', 9, 5, 4]);   // (kami, 25 DEC 2026: no beds out in the open; those who live there doze where they sit, see imFreien)
 const alleOrte = () => OW_TOWNS.concat(DRAUS);   // (the towns are only there once the game has built its maps)
 
 // ===== THE FREED RULERS (25 DEC 2026): people like all the others now, built from the parts of the Avatar Editor, and with a day of their own =====
@@ -72019,7 +72017,15 @@ const _bo = owBuildObjects; owBuildObjects = function (m) { const o = _bo.apply(
 
 // ---- asleep: the head on the pillow, the blanket over the rest ----
 const zzz = (g, n, X, Y) => { const t = ANIM_ON ? (owTime * 0.45 + (n.ph || 0)) % 1 : 0.4; g.globalAlpha = Math.min(1, (1 - t) * 1.6); g.fillStyle = '#e8ecff'; const zx = X + 13 + Math.round(t * 5), zy = Y - 2 - Math.round(t * 10); g.fillRect(zx, zy, 4, 1); g.fillRect(zx + 2, zy + 1, 1, 1); g.fillRect(zx + 1, zy + 2, 1, 1); g.fillRect(zx, zy + 3, 4, 1); g.globalAlpha = 1; };
-const _dn = owDrawNpc; owDrawNpc = function (n) { if (sitztImSessel(n)) return (g, ox, oy) => { sesselMalen(g, n.px - ox, n.py - oy, n._schlaf ? 'zu' : 'wach'); if (n._schlaf) zzz(g, n, Math.round(n.px - ox), Math.round(n.py - oy) - OW_T); };
+// out in the open nobody has a bed: they sit on the ground with their eyes shut
+const imFreien = n => n && n._schlaf && !n.art && owMap && DRAUS.some(d => d.ring === owMap.id);
+function doesen(n) {
+    if (!n._doest || n._doest.B !== n.B) { const c = {}, bild = b => { owSitPose = true; try { return owHeroFrame('down', -1, { blink: true, breath: b }, n.B); } finally { owSitPose = false; } }; c['Sdown-1'] = c['Sdown-1k'] = bild(false); c['Sdown-1b'] = c['Sdown-1bk'] = bild(true); n._doest = { B: n.B, c }; }
+    return Object.assign({}, n, { _schlaf: false, moving: false, dir: 'down', cache: n._doest.c, seat: { dir: 'down', kind: 'street', dx: 0, dy: 3 } });
+}
+const _dn = owDrawNpc; owDrawNpc = function (n) {
+    if (imFreien(n) && n.B) return (g, ox, oy) => { const f = _dn(doesen(n)); if (f) f(g, ox, oy); zzz(g, n, Math.round(n.px - ox), Math.round(n.py - oy) - 9); };
+    if (sitztImSessel(n)) return (g, ox, oy) => { sesselMalen(g, n.px - ox, n.py - oy, n._schlaf ? 'zu' : 'wach'); if (n._schlaf) zzz(g, n, Math.round(n.px - ox), Math.round(n.py - oy) - OW_T); };
     if (!n || !n._schlaf) return _dn.apply(this, arguments);
     return (g, ox, oy) => { if (!n.B) return; let s = n.cache['down-1k']; if (!s) s = n.cache['down-1k'] = owHeroFrame('down', -1, { blink: true }, n.B);
         const X = Math.round(n.px - ox) + (owMap && ((owMap.id === 'inn_up' && n.x === 13) || (owMap.id === 'lvill_hotel_up' && n.x === 2)) ? 4 : owMap && owMap._herr ? 8 : 0), Y = Math.round(n.py - oy) - OW_T, K = RT_kopf(s), dy = Math.sin(owTime * 1.6 + (n.ph || 0)) > 0.3 ? 1 : 0;
