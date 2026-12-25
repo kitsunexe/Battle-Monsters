@@ -71400,6 +71400,12 @@ const _dr = owDrawRuler; owDrawRuler = function (m) { const rb = m && m.ruler; i
     return (g, ox, oy) => { if (!(m.npcs || []).some(sitztImSessel)) sesselMalen(g, rb.x * OW_T - ox, rb.y * OW_T - oy, 'leer'); }; };
 const _rc = owRulerCheck; owRulerCheck = function () { if (owMap && owMap.ruler && owMap.ruler.id === 'william' && owFreed('sloth')) r4WillAt = owTime; return _rc.apply(this, arguments); };   // (he no longer speaks up by himself from the empty chair: you talk to him)
 
+// ===== WHAT THE ULTRA-BAUKASTEN CHANGED (25 DEC 2026): its page "Tagesablauf" writes into the world block (bm-welt) =====
+// tage = { p: { who: { n: plans of theirs in the game, i: { '0': [['06:00', place, 'z' asleep | '~' walks about | 'weg' | '', line], ...] } } }, o: { place: [map, x, y, dir] }, w: { place: [x0, y0, x1, y1] }, s: { line: [en, de] } }
+// The conditions stay those of the game. If a changed plan does not work here (a house was moved), the plan of the game counts (alt).
+try { const W = owWelt(), t = W && W.tage; if (t) { Object.assign(ORTE, t.o); Object.assign(WANDER, t.w); Object.keys(t.s || {}).forEach(k => { const [e, d] = t.s[k]; if (e || d) SATZ[k] = [e || d, d || e]; });
+    Object.keys(t.p || {}).forEach(id => { const L = PLAENE[id], q = t.p[id]; if (!L || q.n !== L.length) return; Object.keys(q.i).forEach(i => { if (L[i]) L[i] = { wenn: L[i].wenn, alt: L[i].stationen, stationen: q.i[i].map(([da, ort, k, satz]) => { const o = { da, ort }; if (k) o.tut = k === 'z' ? 'schlafen' : k === '~' ? 'umher' : k; if (satz) o.satz = satz; return o; }) }; }); }); } } catch (e) { console.warn('routines: Baukasten', e); }
+
 const TXK = { 'WAKE UP': 'WECKEN', 'LET SLEEP': 'SCHLAFEN LASSEN',  'RING THE BELL': 'LAEUTEN', 'LEAVE IT': 'LASSEN', 'WAIT A WHILE': 'EINE WEILE WARTEN', 'UNTIL MORNING': 'BIS ZUM MORGEN', 'UNTIL NOON': 'BIS MITTAG', 'UNTIL EVENING': 'BIS ZUM ABEND', 'UNTIL NIGHT': 'BIS ZUR NACHT', 'NEVER MIND': 'DOCH NICHT' };
 try { [SATZ, SCHLAF, TX, ...Object.values(LADEN).map(l => ({ a: l.nacht, b: l.tag, c: l.weg }))].forEach(O => Object.values(O).forEach(([e, d]) => { DE_EXACT[e] = d; })); Object.assign(DE_EXACT, TXK); if (typeof deMemo !== 'undefined' && deMemo.clear) deMemo.clear(); } catch (e) { console.warn('routines: words', e); }
 
@@ -71478,7 +71484,7 @@ function stadt(vid) {   // the people of one town get their ways
     try {
         Object.keys(RT.karte).forEach(id => { if (RT.karte[id].includes(vid)) nah.add(id); }); if (T.draussen) raumVon(T); delete RT.netz[T.ring]; RT.feld = {};
         Object.keys(PLAENE).forEach(id => { if ((WOHNT[id] || VID) !== vid) return; let n = null; for (const m of Object.values(M)) { n = (m.allNpcs || m.npcs || []).find(q => q.id === id); if (n) break; } if (!n) return;
-            const L = PLAENE[id].map(p => { let S = null; try { S = planBauen(id, p); } catch (e) { console.warn('routine', id, e); } if (!S) console.warn('routine left out:', id); return S && { wenn: p.wenn, S }; });
+            const L = PLAENE[id].map(p => { let S = null; try { S = planBauen(id, p) || (p.alt && planBauen(id, { stationen: p.alt })); } catch (e) { console.warn('routine', id, e); } if (!S) console.warn('routine left out:', id); return S && { wenn: p.wenn, S }; });
             if (!L[0]) return; n.home0 = null; delete n.at; n.wander = null; n._rt = { id, n, L, T, plan: null, a: { an: false, s: 0, i: 0 } }; RT.P[id] = n._rt; });
     } catch (e) { console.warn('routines', e); }
     RT.feld = {};
