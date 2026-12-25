@@ -28007,7 +28007,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 const namesList = prideKnight ? ['Pride Knight', 'Gilded Squire', 'Mirror Guard'] : (enemyNames[randSpecies] || ['Monster']);
                 const randName = kamK ? KAM_TYPES[kamK].name : (mini ? mini.name : namesList[Math.floor(Math.random() * namesList.length)]);
                 let enemyLv = am ? Math.max(1, playerMonster.level + (Math.random() < 0.5 ? 1 : 0)) : Math.max(1, playerMonster.level + Math.floor(Math.random() * 2) - 1 + (owEnabled() ? owBattleLevel : 0) + (mini ? mini.lv || 0 : 0));   // (in the arena a mini-boss is the hero's level or one above, like a Luvil)
-                if (owEnabled() && owMap && !(owMiniFight && owMiniFight.noCap)) { const cap = OW_RING_LV[owRingOf(owMap.id)]; if (cap) enemyLv = Math.max(cap[0], Math.min(cap[1], enemyLv)); }   // every ring keeps its monsters within its own levels   // the shrine on the island has stronger monsters
+                if (owEnabled() && owMap && !(owMiniFight && owMiniFight.noCap)) { const cap = owLvCap(owMap.id); if (cap) enemyLv = Math.max(cap[0], Math.min(cap[1], enemyLv)); }   // every ring keeps its monsters within its own levels   // the shrine on the island has stronger monsters
 
                 const es = rollEnemyStats(enemyLv, randSpecies);
                 if (kamK) { const ks = KAM_TYPES[kamK].st; es.hp = Math.round(es.hp * ks.hp); es.atk = Math.round(es.atk * ks.atk); es.def = Math.round(es.def * ks.def); es.spd = Math.round(es.spd * ks.spd); }
@@ -28300,6 +28300,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             document.getElementById('battle-log-text').textContent = (statusMsg ? statusMsg + ' ' : '') + logMsg;
             updateBattleUI();
 
+            // (25 DEC 2026: his counter felled the last enemy with the same blow that would have felled him: he stays on his feet, it is a win)
+            if (playerMonster.hp <= 0 && allEnemiesDown() && !enemyGroup.some(e => e.stagePending || e.transformPending)) { playerMonster.hp = 1; document.getElementById('battle-log-text').textContent += TM_L(' You stay on your feet by a hair.', ' Du haeltst dich gerade noch auf den Beinen.'); updateBattleUI(); }
             if (playerMonster.hp <= 0 && !longinusFate()) { playerDefeated(); return; }
 
             // A counter may have just killed the last enemy: end the battle instead of continuing the turn order
@@ -30296,7 +30298,12 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         // which rings are free: kept with the journey on the map (owState().freed), not taken from the arena wins
         // which ring a map belongs to, and the levels its monsters stay within (Pride up to 25, Wrath 5 to 15, Lust 10 to 20)
         const OW_RING_LV = { pride: [1, 25], wrath: [5, 15], lust: [10, 20], gluttony: [20, 30], greed: [25, 35], envy: [30, 40], sloth: [35, 45], abyss: [45, 60] };
-        function owRingOf(id) { if (/^(wrath|wcamp|wkeep|wcrater|wtower|v_slagholm|slagholm_|bk_nc_storm)/.test(id || '')) return 'wrath'; if (/^(lust|lvill|lpal|lsewer|v_rosewick|rosewick_|bk_nc_grooms)/.test(id || '')) return 'lust'; if (/^(glut|gvill|ggul|glard|gfort|v_honey|honey_|bk_nc_waste)/.test(id || '')) return 'gluttony'; if (/^(greed|gyard|v_ledgerton|bk_nc_mint|bk_nc_debt|bk_nc_ophir|bk_nc_tongues|bk_nc_vault|bk_nc_under)/.test(id || '')) return 'greed'; if (/^(envy|v_brinewake|bk_nc_covet|bk_nc_greenlight|bk_nc_crypt|bk_nc_cellar|bk_nc_court|bk_nc_coils)/.test(id || '')) return 'envy'; if (/^(abyss|bk_nc_darkshaft|bk_nc_keyfields|bk_nc_cradle)/.test(id || '')) return 'abyss'; if (/^(sloth|v_idlehaven|v_nightshift|bk_nc_coldworks|bk_nc_vaultzero|bk_nc_assembly|bk_nc_recycling|bk_nc_humhall|bk_nc_icegrave|bk_nc_darkshaft|bk_nc_keyfields|bk_nc_cradle)/.test(id || '')) return 'sloth'; return 'pride'; }
+        // WHERE A DUNGEON REALLY LIES (25 DEC 2026): owRingOf counts the dungeons of the Baukasten without an entry of their own as Pride. For the level and the strength
+        // of the monsters the ring of their entrance counts; the halls of the lords (open once William has fallen) grow with the hero.
+        const OW_LV_RING = { chains: 'wrath', forge: 'wrath', violet: 'lust', baths: 'lust', hive: 'gluttony', larder: 'gluttony', foundry: 'lords', maw: 'lords', duat: 'lords', storm: 'lords', grooms: 'lords', waste: 'lords', under: 'lords', icegrave: 'lords' };
+        function owLvRing(id) { const k = /^bk_nc_([a-z]+)_\d+$/.exec(id || ''); return (k && OW_LV_RING[k[1]]) || owRingOf(id); }
+        function owLvCap(id) { const R = owLvRing(id); if (R !== 'lords') return OW_RING_LV[R]; return [42, Math.max(43, Math.min(56, ((playerMonster && playerMonster.level) || 1) + 2))]; }
+        function owRingOf(id) { if (/^(wrath|wcamp|wkeep|wcrater|wtower|v_slagholm|slagholm_|bk_nc_storm)/.test(id || '')) return 'wrath'; if (/^(lust|lvill|lpal|lsewer|v_rosewick|rosewick_|bk_nc_grooms)/.test(id || '')) return 'lust'; if (/^(glut|gvill|ggul|glard|gfort|v_honey|honey_|bk_nc_waste)/.test(id || '')) return 'gluttony'; if (/^(greed|gyard|v_ledgerton|bk_nc_mint|bk_nc_debt|bk_nc_ophir|bk_nc_tongues|bk_nc_vault(?!zero)|bk_nc_under)/.test(id || '')) return 'greed'; if (/^(envy|v_brinewake|bk_nc_covet|bk_nc_greenlight|bk_nc_crypt|bk_nc_cellar|bk_nc_court|bk_nc_coils)/.test(id || '')) return 'envy'; if (/^(abyss|bk_nc_darkshaft|bk_nc_keyfields|bk_nc_cradle)/.test(id || '')) return 'abyss'; if (/^(sloth|v_idlehaven|v_nightshift|bk_nc_coldworks|bk_nc_vaultzero|bk_nc_assembly|bk_nc_recycling|bk_nc_humhall|bk_nc_icegrave|bk_nc_darkshaft|bk_nc_keyfields|bk_nc_cradle)/.test(id || '')) return 'sloth'; return 'pride'; }
         const owFreed = id => { try { return !!((owState().freed || {})[id]); } catch (e) { return false; } };
         const owPrideFreed = () => owFreed('pride');
         // until Godwyn falls, knights of Pride guard the arena of Cinderhollow and the Descent to the Ring of Wrath
@@ -37017,6 +37024,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function owBmdRulerKeyMsg(id) {
             for (const m of Object.values(owMaps || {})) { if (!m.bmdRules || !m.ruler || m.ruler.id !== id) continue;
                 const sp = m.bmdRules.spec, mn = sp.floors[m.bmdRules.fi].minis.find(q => q.boss === id); if (!mn || !mn.key) return null; const L = (sp.locks || []).find(l => l.id === mn.key); if (!L) return null;
+                const own = { murdoc: 'Murdoc', fynn: 'Fynn', william: 'William' }[id]; if (own) return PL(`${own} leaves a key behind. It opens: ${L.n}.`, `${own} hinterlaesst einen Schluessel. Er oeffnet: ${T(L.n)}.`);
                 return PL(`${id === 'brutus' ? 'Brutus' : 'Kamarkos'} leaves something behind: the ${L.n}.`, `${id === 'brutus' ? 'Brutus' : 'Kamarkos'} hinterlaesst etwas: ${T(L.n)}.`); }
             return null;
         }
@@ -42388,7 +42396,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function owMonTopLv(m, o) {   // the highest level a fight with this monster here could give
             const pl = (playerMonster && playerMonster.level) || 1; let lv = pl + (m.lv || 0);
             if (m.weltZ) { const z = owWeltZoneAt(m, o.x, o.y); if (z && z.lv) lv = z.lv[1] + 1; }
-            const cap = OW_RING_LV[owRingOf(m.id)]; if (cap) lv = Math.max(cap[0], Math.min(cap[1], lv));
+            const cap = owLvCap(m.id); if (cap) lv = Math.max(cap[0], Math.min(cap[1], lv));
             return Math.max(1, lv);
         }
         const owMonWeak = (m, o) => !o.mini && owMonTopLv(m, o) <= ((playerMonster && playerMonster.level) || 1) - 5;
@@ -42616,7 +42624,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 let gift = n.gift | 0; if (done === all.length) gift += 150 + 50 * ((owMap.lv || 0) + 1);
                 if (gift) playerMonster.gold += gift; for (let i = 0; i < 10; i++) owPuffs.push({ x: n.px + 2 + Math.random() * 12, y: n.py + 4 + Math.random() * 10, t: -Math.random() * 0.2 });
                 m.npcs = m.npcs.filter(o => o !== n); try { SFX.ui.item(); } catch (e) {} owHud(); try { checkAchievements(); saveGameToSlot(currentSaveSlot); } catch (e) {}
-                owSay((LANG === 'de' ? done + ' von ' + all.length + ' befreit.' : 'Freed ' + done + ' of ' + all.length + '.') + (done === all.length ? (LANG === 'de' ? ' Die Befreiten legen zusammen, was sie noch haben: ' + gift + ' Gold.' : ' The freed prisoners pool what they have left: ' + gift + ' gold.') : (gift ? (LANG === 'de' ? ' Er gibt dir ' + gift + ' Gold.' : ' He gives you ' + gift + ' gold.') : ''))); };
+                owSay((LANG === 'de' ? done + ' von ' + all.length + ' befreit.' : 'Freed ' + done + ' of ' + all.length + '.') + (done === all.length ? (LANG === 'de' ? ' Die Befreiten legen zusammen, was sie noch haben: ' + gift + ' Gold.' : ' The freed prisoners pool what they have left: ' + gift + ' gold.') : (gift ? (LANG === 'de' ? ' Zum Dank bekommst du ' + gift + ' Gold.' : ' You get ' + gift + ' gold as thanks.') : ''))); };
                 if (rest.length) owSay(rest.join(' '), [{ label: 'GO FREE', fn: go }], n); else go(); } }], n);
         }
         // THE COLLAPSE (H): when a ruler has fallen in his Baukasten dungeon, the hall starts to shake once his story is told. Stones fall (their shadow first; a hit
@@ -42777,12 +42785,12 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (o.mini && o.mini.hfBoss && HF_DEFS[o.mini.hfBoss]) {   // (THE LORDS OF HELL: a boss)
                 const def = HF_DEFS[o.mini.hfBoss];
                 owBusy = true; owKeysDown = []; owPadDir = null; owExclaim = owTime; audio.sfxHit(); try { SFX.cry(o.mini.special); } catch (e) {}
-                setTimeout(() => { owBusy = false; owSay(o.mini.name.toUpperCase() + ': "' + T(o.mini.say) + '"', [{ label: 'FIGHT', fn: () => { owMonGrace = 3; owStartBoss(def); } }, { label: 'BACK OFF', fn: () => { owMonGrace = 2.5; owPushBack(o); } }]); }, 500);
+                setTimeout(() => { owBusy = false; owSay(T(o.mini.name).toUpperCase() + ': "' + T(o.mini.say) + '"', [{ label: 'FIGHT', fn: () => { owMonGrace = 3; owStartBoss(def); } }, { label: 'BACK OFF', fn: () => { owMonGrace = 2.5; owPushBack(o); } }]); }, 500);
                 return;
             }
             if (o.mini) {   // a mini-boss: it says something first
                 owBusy = true; owKeysDown = []; owPadDir = null; owExclaim = owTime; audio.sfxHit(); try { SFX.cry(o.mini.special); } catch (e) {}
-                setTimeout(() => { owBusy = false; owSay(o.mini.name.toUpperCase() + ': "' + T(o.mini.say) + '"', [{ label: 'FIGHT', fn: () => { owMiniFight = o.mini; owMiniWon = false; owNextFoe = o; owMonGrace = 3; owStartEncounter(); } }, { label: 'BACK OFF', fn: () => { owMonGrace = 2.5; owPushBack(o); } }]); }, 500);
+                setTimeout(() => { owBusy = false; owSay(T(o.mini.name).toUpperCase() + ': "' + T(o.mini.say) + '"', [{ label: 'FIGHT', fn: () => { owMiniFight = o.mini; owMiniWon = false; owNextFoe = o; owMonGrace = 3; owStartEncounter(); } }, { label: 'BACK OFF', fn: () => { owMonGrace = 2.5; owPushBack(o); } }]); }, 500);
                 return;
             }
             owMons.splice(owMons.indexOf(o), 1);   // it is gone from the map, whatever happens in the fight
@@ -42844,7 +42852,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 const mf = owMiniFight; owMiniFight = null;
                 if (owMiniWon && mf.id === 'descent_guards') { const st = owState(); st.minis = st.minis || {}; st.minis[mf.id] = true; playerMonster.gold += mf.gold || 0; owLog('You beat the knights of the Descent. The great lift will take you down to the Ring of Wrath.'); owPendingMsg = `The knights of the Descent throw down their halberds and flee up the mountain to the Aurum Spire. The great lift will take you down to the Ring of Wrath. The captain leaves ${mf.gold || 0}G behind.`; }
                 else if (owMiniWon && mf.id === 'w_brakka') { const st = owState(); st.minis = st.minis || {}; st.minis[mf.id] = true; owSqSet('pit', 3); owLog("You beat Brakka in the pit of Embacam. You are the Champion of the Camp."); const got = owSqGive({ gold: mf.gold || 0, items: [['ac_be', 1]] }); owPendingMsg = "Brakka lies flat on his back in the pit and laughs. \"Again! No. Not again. Tomorrow. Here, take my purse, and this ring. Champion.\""; owPendingMsg2 = `${playerMonster.name} receives: ${got}!`; }
-                else if (owMiniWon) { const st = owState(); st.minis = st.minis || {}; st.minis[mf.id] = true; playerMonster.gold += mf.gold || 0; owLog(`You defeated ${owTheName(mf.name)}.`); owPendingMsg = `${mf.name} falls. It leaves ${mf.gold || 0}G behind.`; const af = OW_MINI_AFTER[mf.id] && OW_MINI_AFTER[mf.id](); if (af) owPendingMsg2 = af;
+                else if (owMiniWon) { const st = owState(); st.minis = st.minis || {}; st.minis[mf.id] = true; playerMonster.gold += mf.gold || 0; owLog(`You defeated ${owTheName(mf.name)}.`); owPendingMsg = `${T(mf.name)} falls. It leaves ${mf.gold || 0}G behind.`; const af = OW_MINI_AFTER[mf.id] && OW_MINI_AFTER[mf.id](); if (af) owPendingMsg2 = af;
                     if (mf.bmdKeyName) { const km = PL(`${mf.name} drops the ${mf.bmdKeyName}!`, `${T(mf.name)} laesst etwas fallen: ${T(mf.bmdKeyName)}!`); owPendingMsg2 = owPendingMsg2 ? owPendingMsg2 + ' ' + km : km; try { owLog(`${mf.name} dropped the ${mf.bmdKeyName}.`); } catch (e) {} } }
                 owMiniWon = false;
             }
@@ -53880,7 +53888,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         const r5Key = (m, P) => m.id + ':' + P.x0 + ',' + P.y0;
         function r5PlaceAt(m, x, y) { return m && m.places ? Object.values(m.places).find(P => P && R5_KINDS.includes(P.kind) && x >= P.x0 && x < P.x0 + P.w && y >= P.y0 && y < P.y0 + P.h) : null; }
         function r5Dist(P, x, y) { const dx = x < P.x0 ? P.x0 - x : (x >= P.x0 + P.w ? x - (P.x0 + P.w - 1) : 0), dy = y < P.y0 ? P.y0 - y : (y >= P.y0 + P.h ? y - (P.y0 + P.h - 1) : 0); return Math.max(dx, dy); }
-        function r5Lv() { const cap = OW_RING_LV[owRingOf(owMap.id)] || [1, 99]; const lv = (playerMonster.level || 1) + (owBattleLevel || 0) - (Math.random() < 0.5 ? 1 : 0); return Math.max(cap[0], Math.min(cap[1], lv)); }
+        function r5Lv() { const cap = owLvCap(owMap.id) || [1, 99]; const lv = (playerMonster.level || 1) + (owBattleLevel || 0) - (Math.random() < 0.5 ? 1 : 0); return Math.max(cap[0], Math.min(cap[1], lv)); }
         // a fight of our own: the group is set before the battle builds its own, the rest of the fight is as usual
         function r5StartFight(ev, foes, opts) {
             r5Pending = { ev, foes, opts: opts || {} };
@@ -59255,7 +59263,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 greed: { foe: 1.083, lv: [[32, 1], [35, 1.05]], mage: 0.963, paladin: 1.101, gladiator: 0.898, hunter: 1.129, tamer: 1.01 },
                 envy: { foe: 0.99, lv: [[37, 1], [40, 1.14]], mage: 0.86, paladin: 1.21, gladiator: 0.885, hunter: 1.045, tamer: 1.1 },
                 sloth: { foe: 1.068, lv: [[42, 1], [46, 1.05]], mage: 1.048, paladin: 1.102, gladiator: 0.833, hunter: 1.005, tamer: 0.919 },
-                abyss: { foe: 1.284, lv: [[54, 1], [58, 1.08], [62, 1.2]], mage: 1.0, paladin: 0.76, gladiator: 0.79, hunter: 0.89, tamer: 1.47 }
+                abyss: { foe: 1.284, lv: [[54, 1], [58, 1.08], [62, 1.2]], mage: 1.0, paladin: 0.76, gladiator: 0.79, hunter: 0.89, tamer: 1.47 },
+                lords: { foe: 1.1, mage: 1.048, paladin: 1.0, gladiator: 0.833, hunter: 1.005, tamer: 1.1 }   // (the floors above the lords of hell, from LV.45)
             },
             // normal fights of the arena: up to LV.42, LV.55 to 80, from LV.120, blended in between
             arenaTier: { elite: { atk: 0.85, hp: 0.72 }, champion: { atk: 0.95, hp: 0.9 } },   // on top of that: the elites and champions of the arena are not that much stronger than the rest
@@ -59288,12 +59297,16 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 beelzebub: { mage: 0.36, paladin: 1.286, gladiator: 0.965, hunter: 0.982, tamer: 1.038 },
                 astaroth: { mage: 2.4, paladin: 1.13, gladiator: 1.052, hunter: 0.719, tamer: 0.675 },
                 baal: { mage: 1.091, paladin: 0.937, gladiator: 1.079, hunter: 1.02, tamer: 1.096 },
-                samael: { mage: 1.141, paladin: 0.923, gladiator: 1.11, hunter: 0.739, tamer: 0.801 }
+                samael: { mage: 1.141, paladin: 0.923, gladiator: 1.11, hunter: 0.739, tamer: 0.86 }
             },
             /*CLASSDMG END*/
             // from LV.50 the bosses and the arena are measured with a legendary weapon: this makes up a part of it for a hero who has none (he wins a little less often). Two numbers: up to LV.60 and from LV.120, blended in between
             // the bosses of the rings by the level of the hero: [level, strength]. Brutus: before the new gear of LV.30 he would be hopeless
-            bossLv: { brutus: [[27, 0.79], [29, 0.79], [30, 1]], kamarkos: [[15, 1], [18, 1.12]], lucy: [[17, 1.02], [23, 1.02]] },
+            bossLv: { brutus: [[27, 0.79], [29, 0.79], [30, 1]], kamarkos: [[15, 1], [18, 1.12]], lucy: [[17, 1.02], [23, 1.02]],
+                // the lords of the side quests: from LV.46 the hero may go to them, they were measured at LV.58
+                samael: [[46, 0.93], [49, 0.93], [50, 0.86], [54, 0.86], [58, 1]], astaroth: [[46, 0.925], [49, 0.91], [50, 0.85], [54, 0.86], [58, 1]] },
+            // single mini-bosses that were much harder or easier than the others of their ring (attack and HP; a number, or [level of the hero, factor])
+            miniAdj: { nc_quarry_1_5_15: 0.88, nc_mint_1_9_5: 1.32, nc_chains_1_7_6: [[10, 0.77], [13, 1.08], [16, 1.18]], nc_violet_1_6_9: [[15, 1], [18, 1.07], [21, 1.22]], nc_larder_1_7_17: 1.22, gr_m_nimrod: 0.95, gr_m_hand: 0.95 },
             noLegend: { story: { paladin: 1.52, gladiator: 1.1 }, arena: { mage: [1.1, 1.17], paladin: [1.47, 1.45], gladiator: [1.42, 1.4], hunter: [1.26, 1.45] }, arenaBoss: { mage: [1.04, 1.15], paladin: [1.66, 2.5], gladiator: [1.42, 1.62], hunter: [1.34, 1.29] } },
             noLegendBoss: { murdoc: { paladin: 1.25 }, asmodi: { paladin: 1.25 } },   // ... and a little more against the bosses that are hopeless without one
             weaponArenaBoss: { paladin: { spears: 1.22 }, gladiator: { axes: 1.05, clubs: 1.35 }, hunter: { boomerangs: 1.2, whips: 1.2 }, tamer: { whips: 2.3 } },   // the damage of a class with its weaker weapons against arena bosses
@@ -59306,7 +59319,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function balNextAct(b) { const F = b && b._balF; if (!F) return; b.atk0 = Math.round(b.atk0 * F[0]); b.mhp0 = Math.round(b.mhp0 * F[1]); }   // the strength of a boss holds in every act, not only in the first
         function balFoes(kind) { try { if (!battleInProgress || !Array.isArray(enemyGroup)) return; enemyGroup.forEach(e => { if (!e || e._bal || e.isAlly || e.isCompanion) return; e._bal = 1;
             let k = kind; if (kind === 'story' || kind === 'arenaBoss') k = e.isBoss ? (e.hf ? (kind === 'story' ? 'lord' : 'arenaBoss') : (kind === 'story' ? 'boss' : 'arenaBoss')) : null;
-            if (!k) return; const A0 = (e.isBoss && BAL.bossAdj[e.bossId]) || [1, 1], A1 = (k === 'arenaBoss' && BAL.bossAdjArena[e.bossId]) || [1, 1], A2 = k === 'arenaBoss' && (playerMonster.level | 0) < 50 && BAL.bossAdjArenaLow[e.bossId], a2 = A2 ? A2[0] + (A2[1] - A2[0]) * Math.max(0, Math.min(1, (playerMonster.level - 30) / 20)) : 1, A = [A0[0] * A1[0] * a2, A0[1] * A1[1] * a2]; const F = BAL.foe[k], up = Math.max(0, (e.level || 1) - 40); let hp = (F.hp + (F.hpLv || 0) * up) * A[1], atkF = (F.atk + (F.atkLv || 0) * up) * A[0]; if (k === 'boss' && BAL.bossHp[e.bossId]) hp *= BAL.bossHp[e.bossId]; if (k === 'boss') { const r = balLv(BAL.bossLv[e.bossId]); hp *= r; atkF *= r; } if (k === 'arena') { const r = balLv(BAL.arenaLv), T = (e.isElite && BAL.arenaTier.elite) || (e.isChampion && BAL.arenaTier.champion) || { atk: 1, hp: 1 }; hp *= r * T.hp; atkF *= r * T.atk; } if (k === 'normal' || k === 'mini') { const r = (balRoad().foe || 1) * balRoadLv(); hp *= r; atkF *= r; }
+            if (!k) return; const A0 = (e.isBoss && BAL.bossAdj[e.bossId]) || [1, 1], A1 = (k === 'arenaBoss' && BAL.bossAdjArena[e.bossId]) || [1, 1], A2 = k === 'arenaBoss' && (playerMonster.level | 0) < 50 && BAL.bossAdjArenaLow[e.bossId], a2 = A2 ? A2[0] + (A2[1] - A2[0]) * Math.max(0, Math.min(1, (playerMonster.level - 30) / 20)) : 1, A = [A0[0] * A1[0] * a2, A0[1] * A1[1] * a2]; const F = BAL.foe[k], up = Math.max(0, (e.level || 1) - 40); let hp = (F.hp + (F.hpLv || 0) * up) * A[1], atkF = (F.atk + (F.atkLv || 0) * up) * A[0]; if (k === 'boss' && BAL.bossHp[e.bossId]) hp *= BAL.bossHp[e.bossId]; if (k === 'boss' || k === 'lord') { const r = balLv(BAL.bossLv[e.bossId]); hp *= r; atkF *= r; } if (k === 'arena') { const r = balLv(BAL.arenaLv), T = (e.isElite && BAL.arenaTier.elite) || (e.isChampion && BAL.arenaTier.champion) || { atk: 1, hp: 1 }; hp *= r * T.hp; atkF *= r * T.atk; } if (k === 'normal' || k === 'mini') { const r = (balRoad().foe || 1) * balRoadLv() * ((k === 'mini' && owMiniFight && balMiniAdj(BAL.miniAdj[owMiniFight.id])) || 1); hp *= r; atkF *= r; }
             e._balF = [atkF, hp];   // (kept for the bosses that get new values with every act)
             if (typeof e.atk === 'number') { e.atk = Math.round(e.atk * atkF); if (typeof e.atk0 === 'number') e.atk0 = Math.round(e.atk0 * atkF); }
             if (typeof e.maxHp === 'number' && hp !== 1) { const f = e.hp / Math.max(1, e.maxHp); e.maxHp = Math.round(e.maxHp * hp); e.hp = Math.round(e.maxHp * f); } }); updateBattleUI(); } catch (e) {} }
@@ -59316,7 +59329,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         { const _gemm = getEffectiveMaxMp; getEffectiveMaxMp = function () { const v = _gemm.apply(this, arguments); return (playerMonster && playerMonster.classId === 'tamer') ? Math.round(v * BAL.tamerMp) : v; }; }
         { const _gea = getEffectiveAtk; getEffectiveAtk = function () { const v = _gea.apply(this, arguments); if (!playerMonster || playerMonster.classId !== 'tamer' || (playerMonster.level | 0) < 50) return v; const T = BAL.tamerAtkFrom50; return Math.round(v * (T[0] + T[1] * ((playerMonster.level | 0) - 50))); }; }
         // the factor of a class in the fight at hand: its blows are multiplied by it, the blows it takes are divided by it
-        function balRoad() { try { return (BAL._kind === 'normal' || BAL._kind === 'mini') && owMap ? BAL.road[owRingOf(owMap.id)] || {} : {}; } catch (e) { return {}; } }   // the ring whose road the hero walks
+        function balRoad() { try { return (BAL._kind === 'normal' || BAL._kind === 'mini') && owMap ? BAL.road[owLvRing(owMap.id)] || {} : {}; } catch (e) { return {}; } }   // the ring whose road the hero walks
+        function balMiniAdj(v) { return Array.isArray(v) ? balLv(v) : v; }
         function balRoadLv() { return balLv(balRoad().lv); }
         function balLv(p) { const L = playerMonster.level | 0; if (!p) return 1; if (L <= p[0][0]) return p[0][1]; for (let i = 1; i < p.length; i++) if (L <= p[i][0]) { const a = p[i - 1], b = p[i]; return a[1] + (b[1] - a[1]) * (L - a[0]) / (b[0] - a[0]); } return p[p.length - 1][1]; }   // a hero who has grown in the ring meets stronger monsters: [level, factor], blended in between
         function balClassF() { try { if (!battleInProgress || !playerMonster) return 1; const c = playerMonster.classId, L = playerMonster.level | 0, k = BAL._kind; let f;
@@ -70313,7 +70327,7 @@ OW_SQ_HOOK.bard = n => {
 
 // ---- names and prisoners in German: the captives of the pits, the tower, the cellar and the hall only ever spoke English ----
 Object.assign(DE_NAMES, { 'Ashworker Nell': 'Aschenarbeiterin Nell', 'Old Varga': 'Der alte Varga', 'Retired Suitor': 'Pensionierter Verehrer', 'Lamplighter Fenn': 'Laternenanzuender Fenn', 'Pickler Brine': 'Einleger Brine', 'Old Gilbert': 'Der alte Gilbert',
-    'Brask the Bitter': 'Brask der Bittere', 'Young Tarn': 'Der junge Tarn', 'Mother Cinder': 'Mutter Cinder', 'Marla Pledge': 'Marla Pfand', 'Brother Lien': 'Bruder Lien', 'The Underwriter': 'Der Versicherer', 'Vintner Gaspard': 'Winzer Gaspard', 'Little Wren': 'Die kleine Wren', 'Tinker Mott': 'Kesselflicker Mott' });
+    'Brask the Bitter': 'Brask der Bittere', 'The Undying Butler': 'Der untote Butler', 'Young Tarn': 'Der junge Tarn', 'Mother Cinder': 'Mutter Cinder', 'Marla Pledge': 'Marla Pfand', 'Brother Lien': 'Bruder Lien', 'The Underwriter': 'Der Versicherer', 'Vintner Gaspard': 'Winzer Gaspard', 'Little Wren': 'Die kleine Wren', 'Tinker Mott': 'Kesselflicker Mott' });
 D('GO FREE', 'DU BIST FREI');
 D('I hit a man for stepping on my foot. Down here, they said, I could stay angry for ever. I am so tired of it.', 'Ich habe einen Mann geschlagen, weil er mir auf den Fuss getreten ist. Hier unten, sagten sie, koennte ich fuer immer wuetend bleiben. Ich bin es so leid.');
 D('The warden counts his links with his back to the door. Remember that.', 'Der Waechter zaehlt seine Kettenglieder mit dem Ruecken zur Tuer. Merk dir das.');
