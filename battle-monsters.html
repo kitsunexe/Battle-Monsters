@@ -70566,7 +70566,7 @@ const PLAENE = {
         { da: '16:30', ort: 'schmiede_besuch', satz: 'pim_schmiede' },
         { da: '18:45', ort: 'haus_nell_stube', tut: 'umher', satz: 'pim_abend' },
         { da: '21:00', ort: 'haus_nell_lager', tut: 'schlafen' }] }],
-    // the rest of the town (Ferrol at the lift and the two innkeepers always stay where they are: the lift and your bed do not wait; Mayor Aldric: see THE PEOPLE OUTSIDE)
+    // the rest of the town (Ferrol at the lift always stays where he is, the lift does not wait; the innkeepers: see THE INNKEEPERS; Mayor Aldric: see THE PEOPLE OUTSIDE)
     warden: [{ stationen: [
         { da: '06:00', ort: 'halle_lager', tut: 'schlafen' },
         { da: '07:30', ort: 'posten' },
@@ -70971,8 +70971,7 @@ T_('gvill', {
 T_('gvill2', {
     g_ladle: ['06:00 tarn_bett z; 07:00 platz_tarn; 12:30 tarn_essen tarn_essen; 14:00 tarn_steg tarn_steg; 18:30 tarn_essen tarn_essen; 21:00 tarn_bett z', [laufend('hook'), '06:00 platz_tarn']],
     g_pip: ['06:00 pebble_lager z; 08:00 pebble_stube ~; 10:00 pebble_steg pebble_steg; 12:30 pebble_stube ~; 15:00 pebble_baum pebble_baum; 18:00 pebble_stube ~; 20:00 pebble_lager z', [laufend('gerald'), '06:00 pebble_stube ~']],
-    g_marrow: ['06:00 oma_lager z; 07:30 platz_oma ~; 12:15 oma_essen oma_essen; 14:00 platz_oma ~; 19:00 oma_besuch oma_besuch; 21:30 oma_lager z'],
-    g_ginger: ['06:00 ember_lager z; 08:00 ember_platz; 15:00 ember_bruecke oember_bruecke; 17:30 ember_platz; 22:00 ember_lager z', [laufend('maw'), '06:00 ember_platz']],
+        g_ginger: ['06:00 ember_lager z; 08:00 ember_platz; 15:00 ember_bruecke oember_bruecke; 17:30 ember_platz; 22:00 ember_lager z', [laufend('maw'), '06:00 ember_platz']],
     g_truffle: ['06:00 ilsa_bett z; 07:30 ilsa_tresen; 19:00 ilsa_besuch; 21:00 ilsa_bett z'],
     g_recipe: ['06:00 moss_tresen', [() => owReedSoles() || owFreed('gluttony'), '06:00 moss_bett z; 08:00 moss_tresen; 19:30 moss_steg; 21:00 moss_bett z']]
 });
@@ -71445,13 +71444,16 @@ const RAUM_BETT = ["The bed is made. It is a real one, with a mattress. You had 
 Object.values(RAEUME).forEach(r => { [r.name, r.sub, ...(r.bett ? [r.bett] : []), ...r.schau.map(s => [s[1], s[2]])].forEach(([e, d]) => { DE_EXACT[e] = d; }); }); DE_EXACT[RAUM_BETT[0]] = RAUM_BETT[1];
 const _ro = owRingOf; owRingOf = function (id) { return RAEUME[id] ? RAEUME[id].ring : _ro.apply(this, arguments); };   // (a bedroom belongs to its ring)
 const raumOffen = r => { try { return owFreed(r.ring); } catch (e) { return false; } };
+function raumBau(id, r, halle, tx, ty) {   // one room of the kit of the villages, with its way back
+    const rows = ['#'.repeat(RAUM_W), r.wand]; for (let y = 2; y < 9; y++) rows.push((r.reihen || {})[y] || (y > 4 && y < 8 ? RAUM_TEPPICH : RAUM_REIHE)); rows.push('######xx######');
+    const pack = { format: 'battle-monsters-village', v: 1, id: 'herrscher', name: 'Herrscher', look: r.theme, start: { m: id, x: 6, y: 8, dir: 'up' }, maps: [{ id, kind: 'room', name: r.name[0], sub: r.sub[0], theme: r.theme, pal: r.pal, W: RAUM_W, H: rows.length, rows, places: r.M.filter(q => q[0] !== 'sarg').map(([kind, x, y, w, h, v, col], i) => Object.assign({ id: 'f' + i, kind, v: v || 0, x, y, w: w || 1, h: h || 1, name: '', label: false, sign: '', say: '' }, col ? { col } : {})), npcs: [], signs: [], chests: [], minis: [], warps: [], labels: [], uwi: { style: r.uwi } }] };
+    const k = BMWK_DORF.prepare(pack, id);
+    return { id, name: r.name[0], sub: r.sub[0], style: 'interior', encounter: null, lv: 0, npcs: [], goods: null, triggers: { x: { to: halle, x: tx, y: ty + 1, dir: 'down' } }, grid: BMWK_DORF.gameGrid(k), W: k.W, H: k.H, kit: { mod: BMWK_DORF, k }, static: null };
+}
 function raeume(M) {   // the rooms are built like the houses of the villages, once for the maps of the game
     if (!M || typeof BMWK_DORF === 'undefined') return;
     Object.entries(RAEUME).forEach(([id, r]) => { const H = M[r.halle]; if (M[id] || !H || owTile(H, r.tuer[0], r.tuer[1]) !== '#' || !H.bmdRules) return; const [tx, ty] = r.tuer;   // (in a world of one's own the hall may be gone or look different: then there is no room)
-        const rows = ['#'.repeat(RAUM_W), r.wand]; for (let y = 2; y < 9; y++) rows.push((r.reihen || {})[y] || (y > 4 && y < 8 ? RAUM_TEPPICH : RAUM_REIHE)); rows.push('######xx######');
-        const pack = { format: 'battle-monsters-village', v: 1, id: 'herrscher', name: 'Herrscher', look: r.theme, start: { m: id, x: 6, y: 8, dir: 'up' }, maps: [{ id, kind: 'room', name: r.name[0], sub: r.sub[0], theme: r.theme, pal: r.pal, W: RAUM_W, H: rows.length, rows, places: r.M.filter(q => q[0] !== 'sarg').map(([kind, x, y, w, h, v, col], i) => Object.assign({ id: 'f' + i, kind, v: v || 0, x, y, w: w || 1, h: h || 1, name: '', label: false, sign: '', say: '' }, col ? { col } : {})), npcs: [], signs: [], chests: [], minis: [], warps: [], labels: [], uwi: { style: r.uwi } }] };
-        const k = BMWK_DORF.prepare(pack, id);
-        M[id] = { id, name: r.name[0], sub: r.sub[0], style: 'interior', encounter: null, lv: 0, npcs: [], goods: null, triggers: { x: { to: r.halle, x: tx, y: ty + 1, dir: 'down' } }, grid: BMWK_DORF.gameGrid(k), W: k.W, H: k.H, kit: { mod: BMWK_DORF, k }, static: null, _herr: id };
+        M[id] = raumBau(id, r, r.halle, tx, ty); M[id]._herr = id;
         r.M.forEach(q => { if (q[0] === 'sarg') for (let y = 2; y < 4; y++) for (let x = 1; x < 4; x++) M[id].grid[y][x] = '#'; });   // (the coffin, and its lid that leans on the wall beside it at night)
         H._raum = { id, r, x: tx, y: ty }; });
     Object.keys(RAEUME).forEach(id => { const H = M[RAEUME[id].halle], q = H && H._raum, k = q && q.x + ',' + q.y; if (!q || !M[id]) return;   // (the way in belongs to the hall only once its ruler is free)
@@ -71461,8 +71463,8 @@ function raeume(M) {   // the rooms are built like the houses of the villages, o
 const _bm = owBuildMaps; owBuildMaps = function () { const M = _bm.apply(this, arguments); try { raeume(M); } catch (e) { console.warn('rooms of the rulers', e); } return M; };
 const _bl = owBlocked; owBlocked = function (m, x, y) { const q = m && m._raum; return q && q.x === x && q.y === y ? !(m.ways && m.ways[x + ',' + y]) : _bl.apply(this, arguments); };
 function raumTuer(m) {   // the door in the wall of the hall
-    const q = m && m._raum; if (!q) return null; const [D, W, L, G] = q.r.holz; 
-    return { y: q.y * OW_T + 2, x: q.x * OW_T, draw: (g, ox, oy) => { if (!raumOffen(q.r)) return; if (!m.ways[q.x + ',' + q.y]) raeume(owMaps); const X = q.x * OW_T - ox, Y = q.y * OW_T - oy, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x, Y + y, w, h); };
+    const q = m && (m._raum || m._gtuer), G_ = m && m._gtuer; if (!q) return null; const [D, W, L, G] = q.r.holz;
+    return { y: q.y * OW_T + 2, x: q.x * OW_T, draw: (g, ox, oy) => { if (!G_) { if (!raumOffen(q.r)) return; if (!m.ways[q.x + ',' + q.y]) raeume(owMaps); } const X = q.x * OW_T - ox, Y = q.y * OW_T - oy, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x, Y + y, w, h); };
         R(0, -7, 16, 23, '#0a0608'); R(1, -6, 14, 22, D); R(2, -5, 12, 21, W); R(2, -5, 12, 1, L); R(2, -5, 1, 21, L);   // the frame
         R(4, -3, 8, 19, '#0a0608'); R(4, -2, 8, 18, W); [6, 9].forEach(x => R(x, -2, 1, 18, D)); R(4, 1, 8, 1, L); R(4, 10, 8, 1, L); R(4, 2, 8, 1, D); R(4, 11, 8, 1, D); R(10, 6, 1, 2, G);   // the leaf, two bands and the knob
         R(7, -5, 2, 1, G); R(4, 15, 8, 1, G); g.globalAlpha = 0.28 + Math.sin(owTime * 2) * 0.05; R(3, 16, 10, 2, G); g.globalAlpha = 1; } };   // (light falls out from under the door)
@@ -71546,6 +71548,276 @@ function sesselMalen(g, x, y, k) { const X = Math.round(x) + 8 - 24, Y = Math.ro
 const _dr = owDrawRuler; owDrawRuler = function (m) { const rb = m && m.ruler; if (!rb || rb.id !== 'william' || !owFreed('sloth')) return _dr.apply(this, arguments);
     return (g, ox, oy) => { if (!(m.npcs || []).some(sitztImSessel)) sesselMalen(g, rb.x * OW_T - ox, rb.y * OW_T - oy, 'leer'); }; };
 const _rc = owRulerCheck; owRulerCheck = function () { if (owMap && owMap.ruler && owMap.ruler.id === 'william' && owFreed('sloth')) r4WillAt = owTime; return _rc.apply(this, arguments); };   // (he no longer speaks up by himself from the empty chair: you talk to him)
+
+// ===== THE INNKEEPERS (25 DEC 2026, kami: "somebody else could take the counter at night"): they were the only ones who never moved =====
+// Every inn has two people for one counter now: while one of them sleeps, eats or is out, the other one stands there, so a bed can be had at any hour.
+// Behind the counter a door leads to the room they share (built like the bedrooms of the rulers, but it is always open). In the Reed Hut Grandmother Ash,
+// who lives there anyway, sits up at night. At the Night Owl it is the other way round: Ticker keeps the night, and somebody else has the day.
+// GAST: the inn: { v: its town, ring colours of the door, kurz: how their places are called, tuer: the wall field, theke: the two places behind the counter, wirt, zweite: [id, name, look, sentences for those who are off duty] }
+const GAST = {
+    inn: { v: 'village', kurz: ['hilde', 'wim'], tuer: [7, 1], theke: [2, 7, 4, 7], wirt: 'hilde', holz: ['#1a1008', '#5a3a1e', '#8a5c32', '#f8d878'],
+        zweite: ['gw_wim', 'Night Porter Wim', 'Nachtportier Wim', { hairH: 32, hairS: 60, hairL: 52, fringe: 2, sides: 1, brows: 2, outfit: 6, clothH: 215, clothS: 35, clothL: 34, trimH: 40, skinT: 30, mouth: 1 }],
+        name: ["THE INNKEEPER'S ROOM", 'DIE WIRTSSTUBE'], sub: ['Two beds, and one of them is always in use', 'Zwei Betten, und eins ist immer belegt'], M: [['m_kommode', 5, 2, 1, 1], ['m_standuhr', 8, 2], ['m_pflanze', 1, 8], ['m_vase', 12, 8, 1, 1, 1]],
+        schau: ["The clock of the house. Under it hangs a list: who winds it up on which day. Somebody has written HILDE on every one.", "Die Uhr des Hauses. Darunter haengt eine Liste, wer sie an welchem Tag aufzieht. Jemand hat jedes Mal HILDE hingeschrieben."], schauAn: 1 },
+    wcamp_inn: { v: 'wcamp', kurz: ['kohle', 'varn'], tuer: [3, 1], theke: [1, 6, 3, 6], wirt: 'w_coal', holz: ['#1c1214', '#4a2a1a', '#7a3a22', '#ff9a4a'],
+        zweite: ['gw_varn', 'Night Stoker Varn', 'Nachtheizer Varn', { species: 4, build: 2, skinH: 8, skinS: 48, skinT: 58, hairH: 0, hairS: 5, hairL: 14, fringe: 4, sides: 1, brows: 1, beard: 1, outfit: 22, clothH: 215, clothS: 12, clothL: 24, mouth: 4 }],
+        name: ['THE COAL ROOM', 'DIE KOHLENKAMMER'], sub: ['Warm on every side', 'Warm von allen Seiten'], M: [['m_kachelofen', 5, 2], ['m_kommode', 8, 2], ['m_feuerschale', 1, 8], ['m_feuerschale', 12, 8]],
+        schau: ["An iron stove. On top of it stand two mugs. One says MOTHER, the other one says NOT MOTHER.", "Ein eiserner Ofen. Obendrauf stehen zwei Becher. Auf einem steht MUTTER, auf dem anderen NICHT MUTTER."] },
+    lvill_hotel: { v: 'lvill', kurz: ['mauve', 'indigo'], tuer: [7, 1], theke: [4, 6, 3, 6], wirt: 'l_mauve', holz: ['#1a0a20', '#4a1a48', '#8a2a6a', '#f8d878'],
+        zweite: ['gw_indigo', 'Night Porter Indigo', 'Nachtportier Indigo', { species: 5, hairH: 245, hairS: 55, hairL: 24, fringe: 3, sides: 1, brows: 3, outfit: 20, clothH: 245, clothS: 50, clothL: 24, trimH: 46, mouth: 0 }],
+        name: ['THE STAFF ROOM', 'DAS PERSONALZIMMER'], sub: ['The only room without velvet', 'Das einzige Zimmer ohne Samt'], M: [['m_standspiegel', 5, 2], ['m_kleiderstange', 7, 2, 2, 1], ['m_vase', 1, 8], ['m_vase', 12, 8, 1, 1, 2]],
+        schau: ["A mirror with a note on it: SMILE FIRST. THEN OPEN THE DOOR.", "Ein Spiegel mit einem Zettel: ERST LAECHELN. DANN DIE TUER AUFMACHEN."] },
+    gvill_inn: { v: 'gvill', kurz: ['sorrel', 'rusk'], tuer: [9, 1], theke: [8, 6, 9, 6], wirt: 'g_innkeep', holz: ['#1a0e06', '#5a3a1e', '#8a5c32', '#ffc070'],
+        zweite: ['gw_rusk', 'Fire-Watcher Rusk', 'Feuerwaechter Rusk', { hairH: 18, hairS: 45, hairL: 22, fringe: 2, sides: 2, brows: 1, beard: 1, outfit: 28, clothH: 20, clothS: 40, clothL: 30, skinT: 48, mouth: 0 }],
+        name: ['THE HEARTH ROOM', 'DIE HERDKAMMER'], sub: ['It smells of bread', 'Es riecht nach Brot'], M: [['m_anrichte', 5, 2, 2, 1], ['m_herd', 8, 2], ['m_pflanze', 1, 8], ['m_vase', 12, 8, 1, 1, 1]],
+        schau: ["Loaves, one beside the other, and a tally stroke for each. Whoever bakes them counts them. Whoever guards them counts them too.", "Brote, eins neben dem anderen, und fuer jedes ein Strich. Wer sie backt, zaehlt sie. Wer sie bewacht, zaehlt sie auch."] },
+    gvill2_hut: { v: 'gvill2', kurz: ['willa', 'oma'], tuer: [6, 1], theke: [6, 3, 6, 4], wirt: 'bk_n_g_willa', holz: ['#1a0e06', '#5a3a1e', '#8a5c32', '#ffc070'], zweite: ['g_marrow'],
+        name: ["THE REED LOFT", 'DIE SCHILFKAMMER'], sub: ["Willa's corner, and dry reeds up to the ceiling", 'Willas Ecke, und trockenes Schilf bis zur Decke'], M: [['m_kommode', 5, 2], ['m_vase', 8, 2, 1, 1, 1], ['m_pflanze', 1, 8], ['m_pflanze', 12, 8]],
+        schau: ["Baskets, half finished. In the topmost lies a sock. Only one.", "Koerbe, halb fertig geflochten. Im obersten liegt eine Socke. Nur eine."] },
+    glimmer_3: { v: 'village', kurz: ['primel', 'tansy'], tuer: [5, 1], theke: [2, 3, 3, 3], wirt: 'bk_n_glimmer_inn', holz: ['#1a1008', '#5a3a1e', '#8a5c32', '#f8d878'],
+        zweite: ['gw_tansy', 'Bootblack Tansy', 'Stiefelputzerin Tansy', { gender: 1, hairH: 48, hairS: 70, hairL: 50, fringe: 6, sides: 1, back: 2, outfit: 6, clothH: 145, clothS: 30, clothL: 30, trimH: 48, skinT: 40, mouth: 1 }],
+        name: ['THE SHOE ROOM', 'DIE SCHUHKAMMER'], sub: ['Every guest\'s boots pass through here', 'Hier kommen die Stiefel aller Gaeste durch'], M: [['m_standspiegel', 5, 2], ['m_kommode', 7, 2], ['m_vase', 1, 8], ['m_pflanze', 12, 8]],
+        schau: ["Eleven pairs of boots in a row, polished. The twelfth pair is still muddy. It is a very small pair.", "Elf Paar Stiefel in einer Reihe, alle geputzt. Das zwoelfte ist noch voller Schlamm. Es ist ein sehr kleines Paar."], schauAn: 1 },
+    slagholm_3: { v: 'wcamp', kurz: ['hettie', 'ott'], tuer: [4, 1], theke: [2, 3, 3, 3], wirt: 'bk_n_slagholm_inn', holz: ['#1c1214', '#4a2a1a', '#7a3a22', '#ff9a4a'],
+        zweite: ['gw_ott', 'Little Ott', 'Kleiner Ott', { species: 4, build: 2, skinH: 100, skinS: 28, skinT: 40, hairH: 28, hairS: 50, hairL: 30, fringe: 2, sides: 1, brows: 2, outfit: 6, clothH: 18, clothS: 55, clothL: 34, trimH: 30, mouth: 1 }],
+        name: ['THE COOL CORNER', 'DIE KUEHLE ECKE'], sub: ['One big bed, one bigger bed', 'Ein grosses Bett, ein groesseres Bett'], M: [['m_waffen', 5, 2], ['m_kommode', 8, 2], ['m_feuerschale', 1, 8], ['m_vase', 12, 8]],
+        schau: ["Weapons the guests had to hand in. Each has a label with a name, and one label says: MINE. HETTIE.", "Waffen, die die Gaeste abgeben mussten. An jeder haengt ein Name, und auf einem Schild steht: MEINE. HETTIE."] },
+    rosewick_3: { v: 'lvill', kurz: ['mann', 'hush'], tuer: [4, 1], theke: [2, 3, 3, 3], wirt: 'bk_n_rosewick_inn', holz: ['#1a0a20', '#4a1a48', '#8a2a6a', '#f8d878'],
+        zweite: ['gw_hush', 'Whispering Hush', 'Fluesterin Hush', { species: 5, gender: 1, hairH: 200, hairS: 20, hairL: 72, fringe: 2, sides: 1, back: 5, brows: 3, outfit: 20, clothH: 210, clothS: 25, clothL: 46, mouth: 0 }],
+        name: ['THE SILENT ROOM', 'DAS STILLE ZIMMER'], sub: ['Shoes off', 'Schuhe aus'], M: [['m_nachttisch', 5, 2], ['m_kommode', 8, 2], ['m_vase', 1, 8, 1, 1, 1], ['m_vase', 12, 8, 1, 1, 2]],
+        schau: ["Pillows, stacked up to the ceiling. The hinges of the door are wrapped in wool.", "Kissen, bis unter die Decke gestapelt. Die Angeln der Tuer sind mit Wolle umwickelt."], schauAn: 1 },
+    honey_3: { v: 'gvill', kurz: ['mead', 'tallow'], tuer: [4, 1], theke: [2, 3, 3, 3], wirt: 'bk_n_honey_inn', holz: ['#1a0e06', '#5a3a1e', '#8a5c32', '#ffc070'],
+        zweite: ['gw_tallow', 'Candle-Maker Tallow', 'Kerzenzieherin Tallow', { species: 2, gender: 1, hairH: 40, hairS: 65, hairL: 60, fringe: 5, sides: 1, back: 3, outfit: 28, clothH: 42, clothS: 55, clothL: 40, mouth: 1, blush: 1 }],
+        name: ['THE WAX ROOM', 'DIE WACHSKAMMER'], sub: ['Mind the floor', 'Vorsicht, der Boden'], M: [['m_anrichte', 5, 2, 2, 1], ['m_kandelaber', 8, 2], ['m_pflanze', 1, 8], ['m_kandelaber', 12, 8]],
+        schau: ["Honey on the left, wax on the right. In the middle sticks a spoon that nobody has been able to move for years.", "Links Honig, rechts Wachs. In der Mitte klebt ein Loeffel, den seit Jahren keiner mehr bewegt hat."] },
+    ledgerton_3: { v: 'v_ledgerton', kurz: ['tally', 'farthing'], tuer: [11, 1], theke: [13, 3, 12, 3], wirt: 'bk_n_ledgerton_inn', holz: ['#2a1a0c', '#5a3a1a', '#8a5c2a', '#f8d878'],
+        zweite: ['gw_farthing', 'Night Clerk Farthing', 'Nachtschreiber Farthing', { species: 5, build: 0, hairH: 0, hairS: 0, hairL: 20, fringe: 3, sides: 1, brows: 1, eyewear: 1, outfit: 6, clothH: 150, clothS: 30, clothL: 22, trimH: 46, mouth: 4 }],
+        name: ['THE COUNTING ROOM', 'DIE ZAEHLKAMMER'], sub: ['Rent for staff: half price', 'Miete fuer Angestellte: halber Preis'], M: [['m_tresor', 5, 2], ['m_standuhr', 8, 2, 1, 1, 1], ['m_kandelaber', 1, 8], ['m_kandelaber', 12, 8]],
+        schau: ["A safe for the takings of the night. A note on it says: 12 coins, 2 for breathing. Correct. F.", "Ein Tresor fuer die Einnahmen der Nacht. Auf einem Zettel steht: 12 Muenzen, 2 fuers Atmen. Stimmt. F."] },
+    brinewake_3: { v: 'v_brinewake', kurz: ['marrow', 'narrow'], tuer: [4, 1], theke: [2, 3, 3, 3], wirt: 'bk_n_brinewake_inn', holz: ['#101c16', '#3a3a24', '#5e6a3a', '#a8f0b0'],
+        zweite: ['gw_narrow', 'Neighbour Narrow', 'Nachbar Narrow', { species: 2, build: 0, hairH: 150, hairS: 20, hairL: 26, fringe: 1, sides: 1, brows: 3, outfit: 6, clothH: 160, clothS: 35, clothL: 28, mouth: 4 }],
+        name: ["MARROW'S ROOM", 'MARROWS ZIMMER'], sub: ['And Narrow\'s. He insists on it.', 'Und Narrows. Er besteht darauf.'], M: [['m_kommode', 5, 2], ['m_kommode', 8, 2], ['m_vase', 1, 8, 1, 1, 1], ['m_vase', 12, 8, 1, 1, 1]],
+        schau: ["Two chests of drawers, exactly alike. Somebody has measured both of them. The left one is a finger wider, and it says so on a note.", "Zwei Kommoden, genau gleich. Jemand hat beide nachgemessen. Die linke ist einen Finger breiter, und das steht auch auf einem Zettel."] },
+    idlehaven_3: { v: 'v_idlehaven', kurz: ['snore', 'yawn'], tuer: [10, 1], theke: [13, 3, 12, 3], wirt: 'bk_n_idlehaven_inn', holz: ['#141820', '#3a424e', '#5e6a7a', '#a0e8ff'],
+        zweite: ['gw_yawn', 'Night Maid Yawn', 'Nachtmagd Yawn', { species: 2, gender: 1, hairH: 210, hairS: 15, hairL: 40, fringe: 4, sides: 2, back: 1, eyeShape: 2, outfit: 6, clothH: 205, clothS: 25, clothL: 40, mouth: 0 }],
+        name: ['THE WARM ROOM', 'DAS WARME ZIMMER'], sub: ['Do not sit down. You will not get up again.', 'Setz dich nicht. Du stehst nicht wieder auf.'], M: [['m_kachelofen', 5, 2, 1, 1, 1], ['m_kommode', 8, 2], ['m_pflanze', 1, 8, 1, 1, 1], ['m_vase', 12, 8]],
+        schau: ["A tiled stove. It is lukewarm. Somebody meant to put on more wood. Some time ago.", "Ein Kachelofen. Er ist lauwarm. Jemand wollte Holz nachlegen. Vor einiger Zeit."] },
+    nightshift_3: { v: 'v_nightshift', kurz: ['ticker', 'lark'], tuer: [4, 1], theke: [2, 3, 3, 3], wirt: 'bk_n_nightshift_ticker', holz: ['#141820', '#3a424e', '#5e6a7a', '#a0e8ff'],
+        zweite: ['gw_lark', 'Day Clerk Lark', 'Tagwirtin Lark', { gender: 1, hairH: 28, hairS: 65, hairL: 45, fringe: 2, sides: 1, back: 4, outfit: 6, clothH: 48, clothS: 60, clothL: 45, skinT: 26, mouth: 1, blush: 1 }],
+        name: ['THE SHIFT ROOM', 'DAS SCHICHTZIMMER'], sub: ['One goes, one comes', 'Einer geht, einer kommt'], M: [['m_generator', 5, 2, 2, 1], ['m_standuhr', 8, 2], ['m_pflanze', 1, 8], ['m_lampe', 12, 8, 1, 1, 2, '#ffd890']],
+        schau: ["A small generator. Somebody has painted a sun on one side of it and a moon on the other.", "Ein kleiner Generator. Auf die eine Seite hat jemand eine Sonne gemalt, auf die andere einen Mond."] }
+};
+const GASTRAUM = {}, WIRT = {};   // (the room of an inn; who serves in which inn)
+Object.entries(GAST).forEach(([h, G]) => { const r = 'gr_' + h, [p, q] = G.kurz, [ax, ay, bx, by] = G.theke; GASTRAUM[r] = Object.assign(G, { halle: h });
+    Object.assign(ORTE, { [p + '_theke']: [h, ax, ay, 'down'], [q + '_theke']: [h, bx, by, 'down'], [p + '_bett']: [r, 2, 3], [q + '_bett']: [r, 11, 3], [p + '_tisch']: [r, 2, 5], [q + '_tisch']: [r, 4, 5] });
+    WIRT[G.wirt] = WIRT[G.zweite[0]] = h;
+    [G.name, G.sub, G.schau, ...(G.zweite[1] ? [[G.zweite[1], G.zweite[2]]] : [])].forEach(([e, d]) => { DE_EXACT[e] = d; }); });
+Object.assign(ORTE, {   // where they go when they are off duty
+    hilde_markt: ['dorf', 12, 8, 'up'], wim_ufer: ['dorf', 26, 18, 'up'], primel_statue: ['dorf', 25, 8, 'left'], tansy_weg: ['dorf', 28, 24, 'up'],
+    kohle_kauf: ['wcamp', 7, 14, 'right'], varn_luft: ['wcamp', 12, 22, 'up'], hettie_luft: ['wcamp', 31, 34, 'up'], ott_stein: ['wcamp', 31, 27, 'down'],
+    mauve_brunnen: ['lvill', 11, 12, 'right'], indigo_laterne: ['lvill', 15, 8, 'down'], mann_gras: ['lvill', 22, 14, 'up'], hush_gras: ['lvill', 19, 14, 'up'],
+    sorrel_feuer: ['gvill', 17, 10, 'down'], rusk_holz: ['gvill', 22, 13, 'right'], mead_wiese: ['gvill', 53, 18, 'up'], tallow_wiese: ['gvill', 37, 21, 'down'], willa_schilf: ['gvill2', 9, 14, 'left'],
+    tally_platz: ['v_ledgerton', 8, 12, 'right'], farthing_platz: ['v_ledgerton', 25, 14, 'left'], marrow_ufer: ['v_brinewake', 15, 8, 'up'],
+    snore_sonne: ['v_idlehaven', 11, 24, 'down'], yawn_platz: ['v_idlehaven', 24, 16, 'left'], ticker_strasse: ['v_nightshift', 22, 14, 'left'], lark_wiese: ['v_nightshift', 27, 15, 'up']
+});
+T_('village', {
+    hilde: ['06:00 hilde_bett z; 07:00 hilde_theke; 15:00 hilde_markt hilde_markt; 17:00 hilde_theke; 21:45 hilde_tisch hilde_tisch; 22:45 hilde_bett z'],
+    gw_wim: ['06:00 wim_theke wim_nacht; 07:20 wim_tisch wim_tisch; 08:00 wim_bett z; 14:20 wim_theke wim_tag; 17:45 wim_ufer wim_ufer; 21:00 wim_theke wim_nacht'],
+    bk_n_glimmer_inn: ['06:00 primel_bett z; 07:30 primel_theke; 13:30 primel_statue primel_statue; 15:30 primel_theke; 22:15 primel_tisch primel_tisch; 23:15 primel_bett z'],
+    gw_tansy: ['06:00 tansy_theke tansy_nacht; 07:50 tansy_tisch tansy_tisch; 08:15 tansy_bett z; 13:00 tansy_theke tansy_tag; 16:15 tansy_weg tansy_weg; 21:30 tansy_theke tansy_nacht']
+});
+T_('wcamp', {
+    w_coal: ['06:00 kohle_bett z; 06:45 kohle_theke; 14:30 kohle_kauf kohle_kauf; 16:30 kohle_theke; 22:00 kohle_tisch kohle_tisch; 23:00 kohle_bett z'],
+    gw_varn: ['06:00 varn_theke varn_nacht; 07:05 varn_tisch varn_tisch; 07:45 varn_bett z; 13:45 varn_theke varn_tag; 17:15 varn_luft varn_luft; 21:15 varn_theke varn_nacht'],
+    bk_n_slagholm_inn: ['06:00 hettie_bett z; 07:00 hettie_theke; 15:30 hettie_luft hettie_luft; 17:30 hettie_theke; 21:45 hettie_tisch hettie_tisch; 22:30 hettie_bett z'],
+    gw_ott: ['06:00 ott_theke ott_nacht; 07:20 ott_tisch ott_tisch; 08:15 ott_bett z; 14:45 ott_theke ott_tag; 18:15 ott_stein ott_stein; 21:00 ott_theke ott_nacht']
+});
+T_('lvill', {
+    l_mauve: ['06:00 mauve_bett z; 09:00 mauve_theke; 16:30 mauve_brunnen mauve_brunnen; 18:30 mauve_theke; 01:00 mauve_tisch mauve_tisch; 02:00 mauve_bett z'],
+    gw_indigo: ['06:00 indigo_theke indigo_nacht; 09:20 indigo_tisch indigo_tisch; 10:00 indigo_bett z; 15:45 indigo_theke indigo_tag; 19:15 indigo_laterne indigo_laterne; 00:15 indigo_theke indigo_nacht'],
+    bk_n_rosewick_inn: ['06:00 mann_bett z; 07:30 mann_theke; 14:30 mann_gras mann_gras; 16:30 mann_theke; 22:15 mann_tisch mann_tisch; 23:00 mann_bett z'],
+    gw_hush: ['06:00 hush_theke hush_nacht; 07:50 hush_tisch hush_tisch; 08:30 hush_bett z; 14:00 hush_theke hush_tag; 17:30 hush_gras hush_gras; 21:30 hush_theke hush_nacht']
+});
+T_('gvill', {
+    g_innkeep: ['06:00 sorrel_bett z; 06:40 sorrel_theke; 12:20 sorrel_feuer sorrel_feuer; 13:30 sorrel_theke; 18:20 sorrel_feuer sorrel_feuer; 20:15 sorrel_theke; 21:45 sorrel_tisch sorrel_tisch; 22:30 sorrel_bett z'],
+    gw_rusk: ['06:00 rusk_theke rusk_nacht; 07:00 rusk_tisch rusk_tisch; 07:30 rusk_bett z; 11:45 rusk_theke rusk_tag; 14:15 rusk_holz rusk_holz; 17:30 rusk_theke rusk_nacht'],
+    bk_n_honey_inn: ['06:00 mead_bett z; 07:00 mead_theke; 15:00 mead_wiese mead_wiese; 17:00 mead_theke; 21:50 mead_tisch mead_tisch; 22:45 mead_bett z'],
+    gw_tallow: ['06:00 tallow_theke tallow_nacht; 07:20 tallow_tisch tallow_tisch; 08:00 tallow_bett z; 14:15 tallow_theke tallow_tag; 17:45 tallow_wiese tallow_wiese; 21:15 tallow_theke tallow_nacht']
+});
+T_('gvill2', {
+    bk_n_g_willa: ['06:00 willa_bett z; 06:45 willa_theke; 12:30 willa_schilf willa_schilf; 13:35 willa_theke; 21:30 willa_tisch willa_tisch; 22:15 willa_bett z'],
+    g_marrow: ['06:00 oma_theke oma_nacht; 07:15 oma_lager z; 12:15 oma_essen oma_essen; 14:00 platz_oma ~; 19:00 oma_besuch oma_besuch; 21:10 oma_theke oma_nacht']
+});
+T_('v_ledgerton', {
+    bk_n_ledgerton_inn: ['06:00 tally_bett z; 07:00 tally_theke; 19:00 tally_tisch tally_tisch; 20:00 tally_bett z', [gierFrei, '06:00 tally_bett z; 07:40 tally_theke; 14:10 tally_platz tally_platz; 16:25 tally_theke; 21:35 tally_tisch tally_frei; 22:50 tally_bett z']],
+    gw_farthing: ['06:00 farthing_theke farthing_nacht; 07:05 farthing_tisch farthing_tisch; 08:00 farthing_bett z; 18:00 farthing_tisch farthing_tisch; 18:55 farthing_theke farthing_nacht', [gierFrei, '06:00 farthing_theke farthing_frei; 08:05 farthing_tisch farthing_tisch; 08:40 farthing_bett z; 13:35 farthing_theke farthing_tag; 17:10 farthing_platz farthing_platz; 21:00 farthing_theke farthing_frei']]
+});
+T_('v_brinewake', {
+    bk_n_brinewake_inn: ['06:00 marrow_bett z; 07:00 marrow_theke; 15:00 marrow_ufer marrow_ufer; 17:00 marrow_theke; 21:45 marrow_tisch marrow_tisch; 22:45 marrow_bett z', [laufend('r5_bed'), '06:00 marrow_theke']],
+    gw_narrow: ['06:00 narrow_theke narrow_nacht; 07:20 narrow_tisch narrow_tisch; 08:00 narrow_bett z; 14:15 narrow_theke narrow_tag; 18:00 marrow_ufer narrow_ufer; 21:00 narrow_theke narrow_nacht']
+});
+T_('v_idlehaven', {
+    bk_n_idlehaven_inn: ['06:00 snore_bett z; 11:00 snore_theke; 19:30 snore_bett z', [wachFrei, '06:00 snore_bett z; 08:30 snore_theke; 14:30 snore_sonne snore_sonne; 16:30 snore_theke; 21:45 snore_tisch snore_tisch; 22:30 snore_bett z']],
+    gw_yawn: ['06:00 yawn_theke yawn_nacht; 11:30 yawn_bett z; 18:45 yawn_theke yawn_nacht', [wachFrei, '06:00 yawn_theke yawn_frei; 08:50 yawn_tisch yawn_tisch; 09:30 yawn_bett z; 14:00 yawn_theke yawn_tag; 17:15 yawn_platz yawn_platz; 21:00 yawn_theke yawn_frei']]
+});
+T_('v_nightshift', {   // (before William falls nobody here sleeps, these two neither)
+    bk_n_nightshift_ticker: ['06:00 ticker_theke; 08:00 ticker_tisch ticker_tisch; 14:00 ticker_strasse ticker_strasse; 17:30 ticker_theke', [wachFrei, '06:00 ticker_theke; 08:00 ticker_tisch ticker_frei; 08:45 ticker_bett z; 15:15 ticker_strasse ticker_wach; 18:00 ticker_theke']],
+    gw_lark: ['06:00 lark_tisch lark_tisch; 07:30 lark_theke lark_tag; 18:15 lark_wiese lark_wiese; 21:00 lark_tisch lark_tisch', [wachFrei, '06:00 lark_bett z; 07:30 lark_theke lark_frei; 18:30 lark_wiese lark_wiese; 20:45 lark_tisch lark_abend; 21:30 lark_bett z']]
+});
+Object.assign(SATZ, {
+    hilde_markt: ["Fresh bread, onions, and no gossip. I have enough gossip at home. Wim is at the counter, if you need a bed.", "Frisches Brot, Zwiebeln und kein Klatsch. Klatsch habe ich zu Hause genug. Wim steht am Tresen, falls du ein Bett brauchst."],
+    hilde_tisch: ["This is the first time I have sat down today. If Lars starts a sad song now, I am going to bed.", "Ich sitze heute zum ersten Mal. Wenn Lars jetzt ein trauriges Lied anfaengt, gehe ich ins Bett."],
+    wim_nacht: ["Pst. Hilde is asleep. I have the night, the lamp and the keys. I am afraid of the dark, so I took the job with the lamp.", "Pst. Hilde schlaeft. Ich habe die Nacht, die Lampe und die Schluessel. Ich habe Angst im Dunkeln, darum habe ich die Stelle mit der Lampe genommen."],
+    wim_tag: ["Hilde is out, or she will be soon. So this is the afternoon. It is very bright, isn't it?", "Hilde ist unterwegs, oder gleich. Das ist also der Nachmittag. Ziemlich hell, oder?"],
+    wim_tisch: ["Breakfast for you, supper for me. Good night. I mean, good morning.", "Fuer dich Fruehstueck, fuer mich Abendessen. Gute Nacht. Ich meine, guten Morgen."],
+    wim_ufer: ["The lava glows even when everything else is dark. I like to know where it is.", "Die Lava leuchtet auch dann, wenn alles andere dunkel ist. Ich weiss gern, wo sie ist."],
+    primel_statue: ["I check whether the statue has been dusted. It has not. I will have to say something. Tansy looks after the house.", "Ich sehe nach, ob die Statue abgestaubt ist. Ist sie nicht. Ich werde etwas sagen muessen. Tansy huetet das Haus."],
+    primel_tisch: ["Hair down, shoes off. If you tell anyone, I will say that you snore.", "Haare offen, Schuhe aus. Wenn du das jemandem erzaehlst, sage ich, dass du schnarchst."],
+    tansy_nacht: ["Boots outside the door, please. In the morning they shine. That is the deal of this house, and I am the deal.", "Stiefel bitte vor die Tuer. Am Morgen glaenzen sie. Das verspricht dieses Haus, und das Versprechen bin ich."],
+    tansy_tag: ["Primrose is taking her walk, so you get me. I can do beds, and I can do boots. Yours need both.", "Primrose macht ihren Spaziergang, also hast du mich. Ich kann Betten, und ich kann Stiefel. Deine brauchen beides."],
+    tansy_tisch: ["Black fingers, clean plate. Never the other way round.", "Schwarze Finger, sauberer Teller. Nie andersherum."],
+    tansy_weg: ["I look at people's feet. You learn more there than from their faces. You walk a lot, and you run away sometimes.", "Ich sehe den Leuten auf die Fuesse. Da lernt man mehr als im Gesicht. Du laeufst viel, und manchmal laeufst du weg."],
+    kohle_kauf: ["Coal for the night. The trader calls it expensive, I call it warm. Varn has the counter.", "Kohle fuer die Nacht. Der Haendler nennt sie teuer, ich nenne sie warm. Varn hat den Tresen."],
+    kohle_tisch: ["Everybody in this camp shouts all day. Then they come to me and whisper. That is what an inn is for.", "In diesem Lager bruellen alle den ganzen Tag. Dann kommen sie zu mir und fluestern. Dafuer ist ein Gasthaus da."],
+    varn_nacht: ["I keep the fire in. If it goes out, Mother Coal wakes up. Nobody wants that. What do you need?", "Ich halte das Feuer am Leben. Wenn es ausgeht, wacht Mutter Kohle auf. Das will keiner. Was brauchst du?"],
+    varn_tag: ["Mother is buying coal. I am watching the door. It has not moved so far.", "Mutter kauft Kohle. Ich passe auf die Tuer auf. Bisher hat sie sich nicht bewegt."],
+    varn_tisch: ["Soot in the soup. That is how I know it is mine.", "Russ in der Suppe. Daran erkenne ich, dass es meine ist."],
+    varn_luft: ["Cold air. I come here every evening and count to a hundred. Then I miss the fire.", "Kalte Luft. Ich komme jeden Abend her und zaehle bis hundert. Dann fehlt mir das Feuer."],
+    hettie_luft: ["I stand here and nobody dares to bump into me. That is my whole break. Ott is doing the counter.", "Ich stehe hier, und keiner traut sich, mich anzurempeln. Das ist meine ganze Pause. Ott macht den Tresen."],
+    hettie_tisch: ["Three fights today. I won all of them, and I was not even in two.", "Drei Schlaegereien heute. Ich habe alle gewonnen, und bei zweien war ich nicht einmal dabei."],
+    ott_nacht: ["They call me Little Ott because there was an older one. He was smaller. Mind your head. I always forget to.", "Sie nennen mich den Kleinen Ott, weil es einen aelteren gab. Der war kleiner. Pass auf deinen Kopf auf. Ich vergesse das immer."],
+    ott_tag: ["Hettie said: say hello, take the money, break nothing. Hello.", "Hettie hat gesagt: Gruessen, Geld nehmen, nichts kaputt machen. Hallo."],
+    ott_tisch: ["Eight eggs. It was a quiet night. On a loud one it is twelve.", "Acht Eier. Es war eine ruhige Nacht. Bei einer lauten sind es zwoelf."],
+    ott_stein: ["I found a snail under that stone. Now I check on it every evening. Do not tell anyone in the pit.", "Unter dem Stein da habe ich eine Schnecke gefunden. Jetzt sehe ich jeden Abend nach ihr. Erzaehl es keinem in der Grube."],
+    mauve_brunnen: ["Two hours without a bell. Indigo has the counter, and I have the fountain. It never asks for more towels.", "Zwei Stunden ohne Klingel. Indigo hat den Tresen, ich habe den Brunnen. Der verlangt nie mehr Handtuecher."],
+    mauve_tisch: ["Now I take the smile off. It goes into the drawer, next to the gloves.", "Jetzt nehme ich das Laecheln ab. Es kommt in die Schublade, neben die Handschuhe."],
+    indigo_nacht: ["Good evening. Or good night. In this house the difference is a matter of price. I saw nobody, and I did not see you either.", "Guten Abend. Oder gute Nacht. Der Unterschied ist in diesem Haus eine Preisfrage. Ich habe niemanden gesehen, und dich auch nicht."],
+    indigo_tag: ["Mauve is at the fountain. I am not used to daylight. Please do not sparkle.", "Mauve ist am Brunnen. Ich bin kein Tageslicht gewohnt. Bitte nicht glitzern."],
+    indigo_tisch: ["Fourteen guests, nine names. I write down the names they give me. It is a very creative book.", "Vierzehn Gaeste, neun Namen. Ich schreibe auf, was sie mir sagen. Ein sehr einfallsreiches Buch."],
+    indigo_laterne: ["Before my shift I watch who goes into the hotel. Then I do not have to pretend to be surprised.", "Vor der Schicht sehe ich mir an, wer ins Hotel geht. Dann muss ich mich nachher nicht wundern."],
+    mann_gras: ["Listen. Nothing. Beautiful, isn't it? Hush is at the counter. You will hardly hear her.", "Hoer mal. Nichts. Schoen, oder? Hush steht am Tresen. Du wirst sie kaum hoeren."],
+    mann_tisch: ["I eat soup. Bread is too loud at this hour.", "Ich esse Suppe. Brot ist um diese Zeit zu laut."],
+    hush_nacht: ["(She whispers so softly that you have to lean over the counter.) A room? Second step creaks. Skip it.", "(Sie fluestert so leise, dass du dich ueber den Tresen beugen musst.) Ein Zimmer? Die zweite Stufe knarrt. Lass sie aus."],
+    hush_tag: ["(She points to the sign: QUIET. Then to the key rack. Then she raises an eyebrow.)", "(Sie zeigt auf das Schild: RUHE. Dann auf das Schluesselbrett. Dann hebt sie eine Augenbraue.)"],
+    hush_tisch: ["(She puts the spoon down so carefully that you hear your own heart.) Good night.", "(Sie legt den Loeffel so vorsichtig hin, dass du dein eigenes Herz hoerst.) Gute Nacht."],
+    hush_gras: ["(Quite loudly:) OUT HERE I CAN TALK! (She startles herself.) ...sorry.", "(Ziemlich laut:) HIER DRAUSSEN DARF ICH REDEN! (Sie erschrickt vor sich selbst.) ...Entschuldigung."],
+    sorrel_feuer: ["Sit down and hold out your bowl. In the Longhouse Rusk will give you a bed. Here you get soup.", "Setz dich und halt die Schuessel hin. Im Langhaus gibt dir Rusk ein Bett. Hier gibt es Suppe."],
+    sorrel_tisch: ["Everybody is full, or says so. That is as good as it gets in this ring.", "Alle sind satt, oder sagen es. Besser wird es in diesem Ring nicht."],
+    rusk_nacht: ["Thirty-one loaves. I count them every hour. If you want a bed, fine. If you want a loaf, wait for the morning.", "Einunddreissig Brote. Ich zaehle sie jede Stunde. Willst du ein Bett, gut. Willst du ein Brot, warte bis zum Morgen."],
+    rusk_tag: ["Sorrel feeds them, I watch the house. While they are all eating, nobody steals anything.", "Sauerampfer fuettert sie, ich huete das Haus. Solange alle essen, klaut keiner etwas."],
+    rusk_tisch: ["One loaf for me. That makes thirty. I have written it down.", "Ein Brot fuer mich. Macht dreissig. Ich habe es aufgeschrieben."],
+    rusk_holz: ["Wood for the night. The dry pieces are for the fire. The heavy ones are for thieves.", "Holz fuer die Nacht. Die trockenen Stuecke sind fuers Feuer. Die schweren sind fuer Diebe."],
+    mead_wiese: ["I tell the bees who is staying with us. They like to know. Tallow has the counter.", "Ich erzaehle den Bienen, wer bei uns wohnt. Sie wollen das wissen. Tallow hat den Tresen."],
+    mead_tisch: ["My sleeve is stuck to the table. I will sit here a little longer, then.", "Mein Aermel klebt am Tisch. Dann bleibe ich eben noch ein bisschen sitzen."],
+    tallow_nacht: ["One candle for each guest. When it has burned down, it is morning. Yours is a long one, you look tired.", "Eine Kerze fuer jeden Gast. Wenn sie heruntergebrannt ist, ist Morgen. Deine ist eine lange, du siehst muede aus."],
+    tallow_tag: ["Mother Mead is with the bees. I would rather be with the bees too, but somebody has to hold the ladle.", "Mother Mead ist bei den Bienen. Ich waere auch lieber dort, aber einer muss die Kelle halten."],
+    tallow_tisch: ["Bread with honey. What else? Everything I own is bread with honey, sooner or later.", "Brot mit Honig. Was sonst? Alles, was ich habe, wird frueher oder spaeter Brot mit Honig."],
+    tallow_wiese: ["In the evening the moths come. I never catch them. I only give them something better than my candles.", "Abends kommen die Motten. Ich fange sie nie. Ich gebe ihnen nur etwas Besseres als meine Kerzen."],
+    willa_schilf: ["I am cutting reeds for the roof. Inside, Grandmother keeps an eye on the beds, and on the soup.", "Ich schneide Schilf fuers Dach. Drinnen passt Grossmutter auf die Betten auf, und auf die Suppe."],
+    willa_tisch: ["When everybody sleeps, I weave. One basket a night. The swamp takes one a day.", "Wenn alle schlafen, flechte ich. Einen Korb jede Nacht. Der Sumpf holt sich einen am Tag."],
+    oma_nacht: ["Old people do not sleep at night, child, so I may as well keep the door. Willa has earned her rest. A bed for you?", "Alte Leute schlafen nachts nicht, Kind, da kann ich auch auf die Tuer aufpassen. Willa hat sich ihre Ruhe verdient. Ein Bett fuer dich?"],
+    tally_tisch: ["My break lasts sixty minutes. Talking to you costs me two of them. I will put it on your bill.", "Meine Pause dauert sechzig Minuten. Mit dir zu reden kostet mich zwei davon. Ich setze sie auf deine Rechnung."],
+    tally_platz: ["I am standing around. Just like that! Do you know what it costs? Nothing. I have calculated it three times.", "Ich stehe herum. Einfach so! Weisst du, was das kostet? Nichts. Ich habe es dreimal nachgerechnet."],
+    tally_frei: ["I gave a guest a blanket today and forgot to charge for it. I feel dizzy. It is quite pleasant.", "Ich habe heute einem Gast eine Decke gegeben und nichts dafuer berechnet. Mir ist schwindlig. Ganz angenehm."],
+    farthing_nacht: ["Night rate: the same as by day. I suggested a surcharge. Tally cried with joy, but Murdoc wanted it for himself.", "Nachttarif: wie am Tag. Ich habe einen Zuschlag vorgeschlagen. Tally hat vor Freude geweint, aber Murdoc wollte ihn fuer sich."],
+    farthing_frei: ["Night rate: the same as by day. And breathing is free now. I still count along. Old habit.", "Nachttarif: wie am Tag. Und Atmen ist jetzt umsonst. Ich zaehle trotzdem mit. Alte Gewohnheit."],
+    farthing_tag: ["Tally is standing around on the square, on purpose. I am holding the counter. Somebody has to believe in order.", "Tally steht auf dem Platz herum, mit Absicht. Ich halte den Tresen. Einer muss ja an die Ordnung glauben."],
+    farthing_tisch: ["One egg, half a roll. The other half is for tomorrow. It is entered in the book.", "Ein Ei, ein halbes Broetchen. Die andere Haelfte ist fuer morgen. Steht im Buch."],
+    farthing_platz: ["Eleven people crossed the square. None of them was in step. I found it hard to watch, and then I tapped my foot.", "Elf Leute sind ueber den Platz gegangen. Keiner im Gleichschritt. Erst konnte ich kaum hinsehen, dann hat mein Fuss mitgewippt."],
+    marrow_ufer: ["I look at the ships that are still in one piece. Narrow is minding my inn. My inn. I tell him so every day.", "Ich sehe mir die Schiffe an, die noch ganz sind. Narrow huetet mein Gasthaus. Meins. Das sage ich ihm jeden Tag."],
+    marrow_tisch: ["He moved my chair again. By one finger. He thinks I do not notice.", "Er hat wieder meinen Stuhl verrueckt. Um einen Finger. Er denkt, ich merke das nicht."],
+    narrow_nacht: ["Welcome to MY inn. At night it is mine. I have the same apron as Marrow, the same keys, and I smile a little better.", "Willkommen in MEINEM Gasthaus. Nachts ist es meins. Ich habe die gleiche Schuerze wie Marrow, die gleichen Schluessel, und ich laechle etwas besser."],
+    narrow_tag: ["Marrow is at the water. As long as he is gone, I am him. Do you see any difference? Tell me honestly.", "Marrow ist am Wasser. Solange er weg ist, bin ich er. Siehst du einen Unterschied? Sei ehrlich."],
+    narrow_tisch: ["What did Marrow have for supper? Fish? Then I am having fish. A bigger one.", "Was hatte Marrow zum Abendessen? Fisch? Dann esse ich Fisch. Einen groesseren."],
+    narrow_ufer: ["Marrow stood here this afternoon. On this very spot. I want to know what he sees in it. ...Water. I see water.", "Hier hat Marrow heute Nachmittag gestanden. Genau hier. Ich will wissen, was er daran findet. ...Wasser. Ich sehe Wasser."],
+    snore_sonne: ["Look, I am outside. On foot. Yawn has the counter. I am going back soon. Probably.", "Schau, ich bin draussen. Zu Fuss. Yawn hat den Tresen. Ich gehe bald zurueck. Wahrscheinlich."],
+    snore_tisch: ["For years I was tired and could not say why. Now I am tired because I did something. It is much better.", "Jahrelang war ich muede und wusste nicht, wovon. Jetzt bin ich muede, weil ich etwas getan habe. Das ist viel besser."],
+    yawn_nacht: ["Haaah... a guest. Snore said I should stay awake. Snore said that in his sleep. A bed?", "Haaah... ein Gast. Snore hat gesagt, ich soll wach bleiben. Das hat er im Schlaf gesagt. Ein Bett?"],
+    yawn_frei: ["Good evening! I am wide awake. It is terrible, there is so much to see. A bed?", "Guten Abend! Ich bin hellwach. Furchtbar, es gibt so viel zu sehen. Ein Bett?"],
+    yawn_tag: ["Snore went out. Out! I watched him from the window the whole way. All eleven steps.", "Snore ist rausgegangen. Raus! Ich habe ihm am Fenster nachgesehen, den ganzen Weg. Alle elf Schritte."],
+    yawn_tisch: ["I am so awake that I made breakfast. Then I was so tired from it that I am going to bed.", "Ich bin so wach, dass ich Fruehstueck gemacht habe. Davon bin ich so muede, dass ich jetzt ins Bett gehe."],
+    yawn_platz: ["All these people walking about. I knew them only lying down. Some of them are really tall.", "All die Leute, die herumlaufen. Ich kannte sie nur im Liegen. Manche sind richtig gross."],
+    ticker_tisch: ["This is my break. I take the clock apart and put it back together. It still says the same: work.", "Das ist meine Pause. Ich nehme die Uhr auseinander und setze sie wieder zusammen. Sie sagt immer noch dasselbe: Arbeit."],
+    ticker_strasse: ["That machine there was meant for the sleepers. I walk past it every day and check that it is hungry.", "Die Maschine da war fuer die Schlaefer gedacht. Ich gehe jeden Tag vorbei und sehe nach, ob sie noch hungrig ist."],
+    ticker_frei: ["The night is over, and nobody had to be carried. I am going to try this sleeping now. Lark has the day.", "Die Nacht ist um, und keiner musste getragen werden. Ich probiere jetzt das mit dem Schlafen. Lark hat den Tag."],
+    ticker_wach: ["I slept. Six hours, twelve minutes. I had a dream about a clock that had time.", "Ich habe geschlafen. Sechs Stunden, zwoelf Minuten. Ich habe von einer Uhr getraeumt, die Zeit hatte."],
+    lark_tag: ["Owls for the night, larks for the day. Ticker has been up since eleven years, and I have been cheerful as long. Guess what is harder.", "Eulen fuer die Nacht, Lerchen fuer den Tag. Ticker ist seit elf Jahren wach, und ich bin seit elf Jahren froehlich. Rate mal, was schwerer ist."],
+    lark_frei: ["Good morning! I slept a whole night. In a bed. Can you see it? Everybody says one can see it.", "Guten Morgen! Ich habe eine ganze Nacht geschlafen. In einem Bett. Sieht man das? Alle sagen, man sieht es."],
+    lark_tisch: ["I am off duty. So I sit here and look at the bed. That is as far as we get in this town.", "Ich habe frei. Also sitze ich hier und sehe das Bett an. Weiter kommen wir in dieser Stadt nicht."],
+    lark_abend: ["Half an hour, then I lie down. Just like that. I look forward to it all day.", "Noch eine halbe Stunde, dann lege ich mich hin. Einfach so. Darauf freue ich mich den ganzen Tag."],
+    lark_wiese: ["I am practising whistling. A lark that cannot whistle is only an early riser.", "Ich uebe pfeifen. Eine Lerche, die nicht pfeifen kann, ist nur eine Fruehaufsteherin."]
+});
+Object.assign(SCHLAF, {
+    hilde: ["Zzz... who has not paid... zzz... Barrel four... (Wim has the counter.)", "Zzz... wer hat nicht bezahlt... zzz... Fass vier... (Wim hat den Tresen.)"],
+    gw_wim: ["Zzz... leave the lamp on... zzz...", "Zzz... lass die Lampe an... zzz..."],
+    bk_n_glimmer_inn: ["Zzz... the left curtain hangs crooked... zzz... (Tansy has the counter.)", "Zzz... der linke Vorhang haengt schief... zzz... (Tansy hat den Tresen.)"],
+    gw_tansy: ["Zzz... other side too... zzz...", "Zzz... die andere Seite auch... zzz..."],
+    w_coal: ["Zzz... wipe your feet... all six... zzz... (Varn has the counter.)", "Zzz... Fuesse abputzen... alle sechs... zzz... (Varn hat den Tresen.)"],
+    gw_varn: ["Zzz... still burning... zzz... good...", "Zzz... brennt noch... zzz... gut..."],
+    bk_n_slagholm_inn: ["Zzz... outside with it... BOTH of you... zzz... (Ott has the counter.)", "Zzz... raus damit... ALLE BEIDE... zzz... (Ott hat den Tresen.)"],
+    gw_ott: ["(The bed is too short. The feet stick out, and one of them waves.) Zzz...", "(Das Bett ist zu kurz. Die Fuesse schauen heraus, und einer davon winkt.) Zzz..."],
+    l_mauve: ["Zzz... of course, sir... with a view... zzz... (Indigo has the counter.)", "Zzz... selbstverstaendlich, der Herr... mit Aussicht... zzz... (Indigo hat den Tresen.)"],
+    gw_indigo: ["Zzz... I saw nobody... zzz...", "Zzz... ich habe niemanden gesehen... zzz..."],
+    bk_n_rosewick_inn: ["(She sleeps without a sound. You catch yourself holding your breath.)", "(Sie schlaeft ohne einen Laut. Du merkst, dass du die Luft anhaeltst.)"],
+    gw_hush: ["(She snores. Terribly. Somebody has put three pillows on top of her.)", "(Sie schnarcht. Furchtbar. Jemand hat drei Kissen auf sie gelegt.)"],
+    g_innkeep: ["Zzz... stir it... to the bottom... zzz... (Rusk has the counter.)", "Zzz... ruehren... bis zum Boden... zzz... (Rusk hat den Tresen.)"],
+    gw_rusk: ["Zzz... twenty-eight... twenty-nine... zzz...", "Zzz... achtundzwanzig... neunundzwanzig... zzz..."],
+    bk_n_honey_inn: ["Zzz... bzzz... zzz... bzzz... (Tallow has the counter.)", "Zzz... bsss... zzz... bsss... (Tallow hat den Tresen.)"],
+    gw_tallow: ["Zzz... blow it out... no, not that one... zzz...", "Zzz... puste sie aus... nein, nicht die... zzz..."],
+    bk_n_g_willa: ["Zzz... over, under... over... zzz... (Grandmother keeps the door.)", "Zzz... drueber, drunter... drueber... zzz... (Grossmutter passt auf die Tuer auf.)"],
+    bk_n_ledgerton_inn: ["Zzz... snoring... two coins... zzz... to myself... (Farthing has the counter.)", "Zzz... Schnarchen... zwei Muenzen... zzz... an mich selbst... (Farthing hat den Tresen.)"],
+    gw_farthing: ["Zzz... carry the one... zzz...", "Zzz... eins im Sinn... zzz..."],
+    bk_n_brinewake_inn: ["Zzz... mine... zzz... that one too... (Narrow has the counter.)", "Zzz... meins... zzz... das auch... (Narrow hat den Tresen.)"],
+    gw_narrow: ["Zzz... I sleep better than him... zzz... much better...", "Zzz... ich schlafe besser als er... zzz... viel besser..."],
+    bk_n_idlehaven_inn: ["Zzz... take any bed... not this one... zzz... (Yawn has the counter.)", "Zzz... nimm irgendein Bett... nicht dieses... zzz... (Yawn hat den Tresen.)"],
+    gw_yawn: ["Zzz... haaah... zzz...", "Zzz... haaah... zzz..."],
+    bk_n_nightshift_ticker: ["Zzz... tick... zzz... tock... (Lark has the counter.)", "Zzz... tick... zzz... tack... (Lark hat den Tresen.)"],
+    gw_lark: ["Zzz... (she whistles in her sleep, and rather well) ...zzz...", "Zzz... (sie pfeift im Schlaf, und zwar ganz gut) ...zzz..."]
+});
+DE_RULES.unshift([/^Welcome to the Reed Hut! A night costs (\d+)G\. Would you like to rest\?$/, (m, c) => `Willkommen in der Schilfhuette! Eine Nacht kostet ${c}G. Moechtest du dich ausruhen?`]);
+Object.assign(TX, { theke: ["Nobody is at the counter just now. There is a key, a bowl for the money and a note: HELP YOURSELF. BACK SOON.", "Am Tresen ist gerade niemand. Da liegen ein Schluessel, eine Schale fuer das Geld und ein Zettel: BEDIEN DICH. BIN GLEICH ZURUECK."] });
+const WIRT_REDE = {   // what else they say when they are off duty (the innkeepers from the Ultra-Baukasten have lines of their own, which nobody could ever hear behind their counter)
+    hilde: [["At the counter I ask everybody how they are. Out here somebody could ask me for once.", "Am Tresen frage ich alle, wie es ihnen geht. Hier draussen koennte mich auch mal einer fragen."]],
+    w_coal: [["I was a stoker before I was anybody's mother. The one is not so different from the other.", "Ich war Heizerin, bevor ich fuer alle die Mutter war. Das eine ist vom anderen nicht so verschieden."]],
+    l_mauve: [["Off duty I am not a concierge. I am a person who knows a great many secrets and has sore feet.", "Nach Dienstschluss bin ich kein Concierge. Ich bin eine Person mit sehr vielen Geheimnissen und wunden Fuessen."]],
+    g_innkeep: [["A hearth is like a guest. Feed it on time and it stays friendly.", "Ein Herd ist wie ein Gast. Fuettere ihn puenktlich, dann bleibt er freundlich."]],
+    gw_wim: [["At night the guests tell me things they do not tell Hilde. I would never pass them on. Hilde always asks, though.", "Nachts erzaehlen mir die Gaeste Dinge, die sie Hilde nicht erzaehlen. Ich wuerde nie etwas weitersagen. Hilde fragt aber immer."]],
+    gw_tansy: [["The Knights of Pride have the shiniest boots in the city. The insides are full of holes.", "Die Ritter des Stolzes haben die blanksten Stiefel der Stadt. Innen sind lauter Loecher."]],
+    gw_varn: [["People think fire is angry. It is only hungry. I know the difference, I live here.", "Die Leute denken, Feuer ist wuetend. Es hat nur Hunger. Ich kenne den Unterschied, ich wohne hier."]],
+    gw_ott: [["Nobody starts a fight with me. It is a bit lonely, to be honest.", "Mit mir faengt keiner Streit an. Ehrlich gesagt ist das ein bisschen einsam."]],
+    gw_indigo: [["Discretion is simple. You only have to forget everything, at once, and remember who paid.", "Verschwiegenheit ist einfach. Man muss nur alles vergessen, sofort, und sich merken, wer bezahlt hat."]],
+    gw_hush: [["(whispering) I used to sing. Loudly. That is a long story, and Mauve-Ann does not know it.", "(fluesternd) Ich habe frueher gesungen. Laut. Das ist eine lange Geschichte, und Mauve-Ann kennt sie nicht."]],
+    gw_rusk: [["In this ring people steal bread, not gold. That is why it needs a guard and gold does not.", "In diesem Ring klaut man Brot, kein Gold. Darum braucht Brot einen Waechter und Gold nicht."]],
+    gw_tallow: [["Beeswax burns quietly. Tallow spits. Yes, I know what my name is.", "Bienenwachs brennt leise. Talg spritzt. Ja, ich weiss, wie ich heisse."]],
+    gw_farthing: [["Sixpence, Penny, Farthing. We are all small change here. I am the smallest, so I got the night.", "Sixpence, Penny, Farthing. Wir sind hier alle Kleingeld. Ich bin das kleinste, darum habe ich die Nacht."]],
+    gw_narrow: [["My house stands next to nothing. Marrow's stands next to me. You see who is better off.", "Mein Haus steht neben nichts. Marrows steht neben mir. Da siehst du, wer es besser hat."]],
+    gw_yawn: [["I used to dust the guests. They never minded.", "Frueher habe ich die Gaeste abgestaubt. Es hat sie nie gestoert."]],
+    gw_lark: [["Ticker says I am too loud for a night inn. I say the inn is too quiet for a day.", "Ticker sagt, ich bin zu laut fuer ein Nachtgasthaus. Ich sage, das Gasthaus ist zu leise fuer einen Tag."]]
+};
+Object.values(WIRT_REDE).flat().forEach(([e, d]) => { DE_EXACT[e] = d; });
+const _ro2 = owRingOf; owRingOf = function (id) { return GASTRAUM[id] ? _ro2.call(this, GASTRAUM[id].halle) : _ro2.apply(this, arguments); };
+function gastraeume(M) {   // the rooms behind the counters, and the people who take over
+    if (!M || typeof BMWK_DORF === 'undefined') return;
+    Object.entries(GASTRAUM).forEach(([id, r]) => { const H = M[r.halle]; if (!H) return; const [tx, ty] = r.tuer, L = H.allNpcs || H.npcs || [], w = L.find(n => n.id === r.wirt), kit = H.kit && H.kit.k && H.kit.k.m; if (!w) return;
+        if (!M[id] && kit && H.grid[ty][tx] === '#' && !owBlocked(H, tx, ty + 1)) {
+            M[id] = raumBau(id, { name: r.name, sub: r.sub, theme: kit.theme, pal: kit.pal, uwi: (kit.uwi || {}).style, wand: '#W###S##S###W#', M: r.M, reihen: { 2: '#.B........B.#', 3: '#.B........B.#', 5: '#.hTh.rrr....#', 6: '#.....rrr....#', 7: '#.....rrr....#' } }, r.halle, tx, ty);
+            M[id]._gast = id; H.grid[ty][tx] = '\u00a7'; H.triggers = Object.assign({}, H.triggers, { '\u00a7': { to: id, x: 6, y: 8, dir: 'up' } }); H._gtuer = { x: tx, y: ty, r }; }
+        const [zid, name, , look] = r.zweite, rede = i => (WIRT_REDE[i] || []).map(q => q[0]); if (!w.lines) w.lines = rede(r.wirt);
+        if (name && !L.some(n => n.id === zid)) { const n = { id: zid, name, x: r.theke[2], y: r.theke[3], dir: 'down', look: OW_NPC_LOOK(look), lines: rede(zid) }; H.allNpcs = L.concat([n]); H.npcs = (H.npcs || []).concat([n]); } });
+}
+const _bm2 = owBuildMaps; owBuildMaps = function () { const M = _bm2.apply(this, arguments); try { gastraeume(M); } catch (e) { console.warn('rooms of the inns', e); } return M; };
+// who has the counter? They let rooms only there; elsewhere they are people like all the others
+const amTresen = n => { const P = n && n._rt, w = n && WIRT[n.id], s = w && P && P.a.an && P.a.fest && P.plan && P.plan.S[P.a.s]; return !!s && s.o.m === w && s.tut !== 'schlafen'; };   // (any place in the hall counts: kami may move them in the Ultra-Baukasten)
+const wirtRede = (n, f) => { const i = n.inn; n.inn = false; try { return f(); } finally { n.inn = i; } };
+function einchecken(n) {   // the one who takes over: a sentence first, then the inn as always
+    const G = Object.values(GAST).find(g => g.zweite[0] === n.id), w = G && owMap && (owMap.allNpcs || owMap.npcs || []).find(q => q.id === G.wirt), s = n._rt.plan.S[n._rt.a.s], z = SATZ[s.satz], k = s.ort + s.satz + (LANG === 'de' ? 1 : 0); if (w && w.innName) n.innName = w.innName; if (!n.innName && typeof R5_INN !== 'undefined' && R5_INN[G.wirt]) n.innName = R5_INN[G.wirt];
+    if (!n.moving && !n.seat) n.dir = OW_OPPOSITE[owCard(owHero.dir)]; if (z && n._gk !== k) { n._gk = k; owSay(z[0], [{ label: 'NEXT', fn: () => setTimeout(() => owInn(n), 30) }], n); } else owInn(n);
+}
+const _ig = owInteract; owInteract = function (x, y, bump) {   // over the counter: whoever serves; and what stands in their room
+    try { const m = owMap, G = m && GAST[m.id], r = m && m._gast && GASTRAUM[m._gast];
+        if (!bump && G && RT && owTile(m, x, y) === 'K') { const n = m.npcs.find(q => amTresen(q) && Math.abs(q.x - x) + Math.abs(q.y - y) <= 5), w = (m.allNpcs || m.npcs).find(q => q.id === G.wirt); if (n) { owTalk(n); return; } if (w && w._rt) { owSay(TX.theke[0], [{ label: 'NEXT', fn: () => setTimeout(() => owInn(w), 30) }]); return; } }
+        if (!bump && r && !owNpcAt(x, y) && (q => x >= q[1] && x < q[1] + (q[3] || 1) && y === q[2])(r.M[r.schauAn || 0])) { owSay(r.schau[0]); return; } } catch (e) { console.warn('inn', e); }
+    return _ig.apply(this, arguments); };
 
 // ===== WHAT THE ULTRA-BAUKASTEN CHANGED (25 DEC 2026): its page "Tagesablauf" writes into the world block (bm-welt) =====
 // tage = { p: { who: { n: plans of theirs in the game, i: { '0': [['06:00', place, 'z' asleep | '~' walks about | 'weg' | '', line], ...] } } }, o: { place: [map, x, y, dir] }, w: { place: [x0, y0, x1, y1] }, s: { line: [en, de] } }
@@ -71769,6 +72041,7 @@ function eigen(n) {   // those with a talk of their own (a quest, the flame, the
 }
 const _tk = owTalk; owTalk = function (n) { if (!n || !n._rt) return _tk.apply(this, arguments);
     if (n._schlaf && SCHLAF[n.id] && !RT.wach) { owSay(SCHLAF[n.id][0], n.shop || WECKBAR[n.id] ? [{ label: 'WAKE UP', fn: () => setTimeout(() => wach(() => owTalk(n)), 30) }, { label: 'LET SLEEP' }] : null, n); return; }
+    if (WIRT[n.id]) { if (amTresen(n)) { if (!n.inn) { einchecken(n); return; } } else if (n.inn) { wirtRede(n, () => _tk.call(this, n)); return; } }   // (the inn is where the counter is)
     const z = eigen(n); if (z) { if (!n.moving && !n.seat) n.dir = OW_OPPOSITE[owCard(owHero.dir)]; owSay(z, null, n); return; }
     return _tk.apply(this, arguments); };
 // a line for the place where he is: after the news of the story, or at once if you know them already
