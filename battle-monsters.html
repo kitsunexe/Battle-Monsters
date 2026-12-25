@@ -59295,7 +59295,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 murdoc: { mage: 0.735, paladin: 0.877, gladiator: 1.019, hunter: 1.037, tamer: 1.042 },
                 william: { mage: 0.999, paladin: 0.916, gladiator: 0.771, hunter: 0.874, tamer: 1.05 },
                 mephisto: { mage: 1.9, paladin: 0.83, gladiator: 1.045, hunter: 1.02, tamer: 0.83 },
-                beelzebub: { mage: 0.36, paladin: 1.286, gladiator: 0.965, hunter: 0.982, tamer: 1.038 },
+                beelzebub: { mage: 0.36, paladin: 1.286, gladiator: 0.965, hunter: 0.982, tamer: 1.1 },
                 astaroth: { mage: 2.4, paladin: 1.13, gladiator: 1.052, hunter: 0.719, tamer: 0.675 },
                 baal: { mage: 1.091, paladin: 0.937, gladiator: 1.079, hunter: 1.02, tamer: 1.096 },
                 samael: { mage: 1.141, paladin: 0.923, gladiator: 1.11, hunter: 0.739, tamer: 0.86 }
@@ -59313,6 +59313,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             noLegend: { story: { paladin: 1.52, gladiator: 1.1 }, arena: { mage: [1.1, 1.17], paladin: [1.47, 1.45], gladiator: [1.42, 1.4], hunter: [1.26, 1.45] }, arenaBoss: { mage: [1.04, 1.15], paladin: [1.66, 2.5], gladiator: [1.42, 1.62], hunter: [1.34, 1.29] } },
             noLegendBoss: { murdoc: { paladin: 1.25 }, asmodi: { paladin: 1.25 } },   // ... and a little more against the bosses that are hopeless without one
             weaponArenaBoss: { paladin: { spears: 1.22 }, gladiator: { axes: 1.05, clubs: 1.35 }, hunter: { boomerangs: 1.2, whips: 1.2 }, tamer: { whips: 2.3 } },   // the damage of a class with its weaker weapons against arena bosses
+            weaponStoryBoss: { tamer: { whips: [[15, 1], [20, 2.2], [30, 2.35], [35, 2], [40, 2.4], [45, 3.3], [49, 3], [50, 2.15], [54, 2.2], [59, 3.6], [60, 2.6]] } },   // the same against the bosses of the story and the lords, by the level of the hero (25 DEC 2026: with a whip the Tamer won 1 of 66 from LV.20 on)
             bossHp: { godwyn: 1.00, kamarkos: 1.05, lucy: 1.10, marishasu: 1.15, brutus: 1.20, murdoc: 1.25, fynn: 1.30, william: 1.35 },   // the later a story boss, the more HP
         });
         { const dd = CLASSES.find(c => c.id === 'hunter'); const s = dd && (dd.skills || []).find(k => k.id === 'deadeye'); if (s) s.mult = Math.round(s.mult * BAL.deadeye * 100) / 100; }
@@ -59343,7 +59344,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function balNoLegendF(c, k, L, id) {   // the Knight has two legendary pieces, sword and shield: one of them alone counts half
             const W = BAL.noLegend[k], v = L >= 50 && W && W[c], x = (L >= 50 && (BAL.noLegendBoss[id] || {})[c]) || 1; let f = !v ? 1 : Array.isArray(v) ? v[0] + (v[1] - v[0]) * Math.max(0, Math.min(1, (L - 60) / 60)) : v; f *= x; if (f === 1) return 1; const w = activeWeapon(), sh = playerMonster.equippedShield, own = !!(w && w.unique);
             if (c !== 'paladin' || (w && isTwoHanded(w))) return own ? 1 : f; return own && sh && sh.unique ? 1 : (own || (sh && sh.unique) ? Math.sqrt(f) : f); }
-        function balWeaponF() { try { if (!battleInProgress || BAL._kind !== 'arenaBoss') return 1; const w = activeWeapon(), W = BAL.weaponArenaBoss[playerMonster.classId]; return (w && W && W[w.category]) || 1; } catch (e) { return 1; } }
+        function balWeaponF() { try { if (!battleInProgress) return 1; if (BAL._kind === 'story') { const w = activeWeapon(), S = w && BAL.weaponStoryBoss[playerMonster.classId]; return (S && enemyGroup.some(e => e && e.isBoss) && balLv(S[w.category])) || 1; } if (BAL._kind !== 'arenaBoss') return 1; const w = activeWeapon(), W = BAL.weaponArenaBoss[playerMonster.classId]; return (w && W && W[w.category]) || 1; } catch (e) { return 1; } }
         { const _ogd = outgoingDamage; outgoingDamage = function () { const d = _ogd.apply(this, arguments); if (!isPlayerTurn) return d; const f = balClassF() * balWeaponF(); return f !== 1 ? Math.max(1, Math.round(d * f)) : d; };
           const _icd3 = incomingDamage; incomingDamage = function () { const d = _icd3.apply(this, arguments); if (isPlayerTurn) return d; const f = balClassF(); return f !== 1 ? Math.max(1, Math.round(d / f)) : d; }; }
         { const _hpa3 = handlePlayerAction; handlePlayerAction = function (kind, key) { const cd = kind === 'spell' && battleInProgress && BAL.spellCd[key]; if (!cd) return _hpa3.apply(this, arguments);
