@@ -71036,7 +71036,7 @@ LAGER.push(['wcamp_morv', 1, 5, 1], ['slagholm_1', 5, 5, 0], ['slagholm_4', 1, 4
 
 // ===== THE PEOPLE OUTSIDE THE TOWNS, AND THE MAYOR (25 DEC 2026) =====
 // Out there every map is a region of its own ('r_greed', 'd_mint'); places are written in fields of the map. Who has a bed in the next town walks home in the evening, the others sleep on straw where they work.
-// Without a plan on purpose: Ferrol (the lift must run), the knights of the Descent, the freed rulers, the prisoners in their cells.
+// Without a plan on purpose: Ferrol (the lift must run), the knights of the Descent, the prisoners in their cells.
 const DRAUS = [['r_wrath', 'wrath'], ['r_lust', 'lust'], ['r_glut', 'glut'], ['r_greed', 'greed'], ['r_envy', 'envy'], ['r_sloth', 'sloth'], ['d_yard', 'gyard'], ['d_mint', 'bk_nc_mint_1'], ['d_debt', 'bk_nc_debt_1'], ['d_tongues', 'bk_nc_tongues_1'], ['d_arena', 'arena']].map(([vid, ring]) => ({ vid, ring, ox: 0, oy: 0, draussen: 1 }));
 const frei_ = k => () => owFreed(k);
 const dockt = () => !owStory('wickSeal') || (owWickRing() === 'sloth' && !owStory('wickName'));   // (he still has something to tell: he waits)
@@ -71216,6 +71216,81 @@ LAGER.push(['mayor', 9, 5, 4], ['wrath', 63, 15, 1], ['wrath', 57, 60, 3], ['wra
     ['gyard', 12, 22, 2], ['gyard', 14, 22, 1], ['gyard', 25, 22, 0], ['gyard', 27, 22, 3], ['bk_nc_mint_1', 11, 16, 5], ['bk_nc_debt_1', 13, 21, 5], ['bk_nc_tongues_1', 11, 19, 3]);
 const alleOrte = () => OW_TOWNS.concat(DRAUS);   // (the towns are only there once the game has built its maps)
 
+// ===== THE FREED RULERS (25 DEC 2026): people like all the others now, built from the parts of the Avatar Editor, and with a day of their own =====
+// Alucipher is left out on purpose. Murdoc, Fynn and William already had a look of the editor for their fights: they keep it. Kamarkos, Lucy and Brutus were drawn by hand and are rebuilt here.
+// Whoever still has something to tell (Moend, the first plate, the scale, the last shaft, Osric) waits at the place of the story until it is told.
+const HERR = {
+    af_kamarkos: { species: 5, sf1: 2, sf2: 0, gender: 0, build: 2, skinH: 357, skinS: 66, skinT: 62, hairH: 0, hairS: 41, hairL: 36, fringe: 5, sides: 0, back: 0, brows: 1, eyeShape: 0, eyeH: 250, eyeS: 15, eyeL: 14, mouth: 0, outfit: 33, clothH: 355, clothS: 62, clothL: 26, trimH: 46, trimS: 67, trimL: 50 },
+    af_lucy: { species: 5, sf1: 3, sf2: 2, gender: 1, build: 0, skinH: 20, skinS: 55, skinT: 12, hairH: 356, hairS: 82, hairL: 44, fringe: 2, sides: 3, back: 2, brows: 6, eyeShape: 1, eyeH: 335, eyeS: 75, eyeL: 50, mouth: 3, outfit: 32, clothH: 250, clothS: 10, clothL: 15, extraC: '#7a1424' },
+    af_brutus: { species: 4, sf1: 0, sf2: 0, gender: 0, build: 2, skinH: 108, skinS: 52, skinT: 22, hairH: 0, hairS: 5, hairL: 12, fringe: 6, sides: 0, back: 0, brows: 1, eyeH: 0, eyeS: 10, eyeL: 10, mouth: 4, extra: 1, extraC: '#e8dcc0', accessory: 2, outfit: 36, clothH: 145, clothS: 45, clothL: 26, trimH: 0, trimS: 60, trimL: 35, marks: 10, pantsC: '#14522c', shoeC: '#0c2c18' },
+    af_murdoc: MURDOC, af_fynn: FYNN, af_fynn2: FYNN,
+    af_william: Object.assign({}, WILL, { eyeH: 210, eyeS: 10, eyeL: 97 })   // (his big blank eyes)
+};
+OW_AFTERFALL.push({ id: 'af_william', art: 'william', name: 'William', map: 'bk_nc_humhall_5', at: [17, 5], cond: () => owFreed('sloth'), talk: () => r4WilliamTalk() });
+function herrscher(M) { owAfterFallPeople(M); Object.values(M).forEach(m => (m.allNpcs || []).forEach(n => { if (HERR[n.id] && n.rulerArt) { n.look = OW_NPC_LOOK(HERR[n.id]); delete n.rulerArt; n.B = null; } })); }
+// the ways between the hall of a ruler and the gate of his dungeon: they know the back stairs. [map, x, y, map, x, y], both ways
+const KURZ = [['gfort2', 16, 20, 'glut', 78, 14], ['bk_nc_vault_5', 17, 25, 'greed', 76, 14], ['bk_nc_humhall_5', 17, 25, 'sloth', 77, 14]];
+DRAUS.push({ vid: 'd_lev', ring: 'bk_nc_keyfields_3', ox: 0, oy: 0, draussen: 1 });
+Object.assign(ORTE, {
+    kam_lager: ['wrath', 102, 51], kam_bank: ['wrath', 99, 52, 'down'], kam_steht: ['wrath', 100, 52, 'down'], kam_lava: ['wrath', 82, 50, 'left'], kam_fern: ['wrath', 53, 60, 'left'],
+    lucy_lager: ['lust', 73, 70], lucy_rand: ['lust', 74, 67, 'down'], lucy_treppe: ['lust', 73, 68, 'up'], lucy_lampe: ['lust', 67, 73, 'up'], lucy_velvet: ['lvill', 13, 12, 'up'],
+    brutus_lager: ['gfort2', 23, 8], brutus_kueche: ['gfort2', 17, 12, 'down'], brutus_korn: ['gfort2', 10, 10, 'left'], brutus_feuer: ['gvill', 14, 12, 'right'],
+    murdoc_lager: ['bk_nc_vault_5', 10, 5], murdoc_pult: ['bk_nc_vault_5', 17, 8, 'down'], murdoc_buch: ['bk_nc_vault_5', 24, 5, 'up'], murdoc_platz: ['v_ledgerton', 18, 14, 'right'], murdoc_bettler: ['v_ledgerton', 20, 26, 'right'],
+    fynn_lager: ['nightshift_2', 9, 7], fynn_theke: ['nightshift_2', 7, 6, 'down'], fynn_tor: ['sloth', 70, 67, 'up'], fynn_eule: ['nightshift_3', 4, 7],
+    fynn_rand: ['bk_nc_keyfields_3', 22, 31, 'down'], fynn_kopf: ['bk_nc_keyfields_3', 20, 14, 'left'], fynn_see: ['bk_nc_keyfields_3', 28, 14, 'right'], fynn_nacht: ['bk_nc_keyfields_3', 21, 12],
+    will_sessel: ['bk_nc_humhall_5', 17, 4, 'down'], will_werk: ['bk_nc_humhall_5', 13, 19, 'down'], will_kabel: ['bk_nc_humhall_5', 21, 19, 'right'], will_maschine: ['v_nightshift', 20, 16, 'left'], will_suppe: ['v_idlehaven', 21, 13, 'left']
+});
+LAGER.push(['wrath', 102, 50, 1, 'af_kamarkos'], ['lust', 73, 69, 0, 'af_lucy'], ['gfort2', 23, 7, 3, 'af_brutus'], ['bk_nc_vault_5', 10, 4, 1, 'af_murdoc'], ['nightshift_2', 9, 6, 1, 'af_fynn'], ['bk_nc_keyfields_3', 21, 11, 2, 'af_fynn2']);
+T_('r_wrath', { af_kamarkos: ['06:00 kam_lager z; 08:00 kam_steht; 11:00 kam_lava kam_lava; 14:00 kam_bank kam_bank; 18:00 kam_fern kam_fern; 21:00 kam_steht; 23:30 kam_lager z', [() => !owStory('moendTold'), '06:00 kam_steht']] });
+T_('r_lust', { af_lucy: ['06:00 lucy_lager z; 13:00 lucy_rand; 16:30 lucy_treppe lucy_treppe; 18:30 lucy_lampe lucy_lampe; 20:00 lucy_velvet lucy_velvet; 22:00 lucy_rand; 03:00 lucy_lager z'] });
+T_('r_glut', { af_brutus: ['06:00 brutus_lager z; 07:30 brutus_kueche; 12:30 brutus_feuer brutus_feuer; 15:30 brutus_korn brutus_korn; 17:30 brutus_kueche; 22:00 brutus_lager z', [() => !owStory('brutusPlate'), '06:00 brutus_kueche']] });
+T_('r_greed', { af_murdoc: ['06:00 murdoc_lager z; 07:30 murdoc_pult; 10:30 murdoc_buch murdoc_buch; 14:30 murdoc_platz murdoc_platz; 16:30 murdoc_bettler murdoc_bettler; 19:00 murdoc_pult; 22:30 murdoc_lager z', [() => !owStory('murdocScale'), '06:00 murdoc_pult']] });
+T_('r_sloth', {
+    af_fynn: ['06:00 fynn_lager z; 08:30 fynn_theke; 12:30 fynn_tor fynn_tor; 16:00 fynn_theke; 20:00 fynn_eule fynn_eule; 23:00 fynn_lager z'],
+    af_william: ['06:00 will_sessel z; 09:30 will_maschine will_maschine; 12:30 will_suppe will_suppe; 15:30 will_kabel will_kabel; 18:30 will_sessel will_sessel; 23:00 will_sessel z', [() => !owStory('lastShaft'), '06:00 will_sessel z; 09:00 will_werk will_werk; 12:30 will_sessel; 15:00 will_kabel will_kabel; 18:00 will_sessel; 22:30 will_sessel z'], [() => { const q = owSq('r4_diary'); return !owStory('lastShaft') && (q >= 3 || (q === 1 && OW_SQ.r4_diary.ready(q))); }, '06:00 will_sessel']]
+});
+T_('d_lev', { af_fynn2: ['06:00 fynn_nacht z; 08:00 fynn_kopf; 13:00 fynn_see fynn_see; 16:00 fynn_kopf; 22:30 fynn_nacht z', [() => !owStory('osricForgave'), '06:00 fynn_rand']] });
+Object.assign(WECKBAR, { af_william: 1 });
+Object.assign(SATZ, {
+    kam_lava: ["Every day a little of it falls down there, and it never gets less. I used to be like that.", "Jeden Tag faellt ein bisschen davon hinunter, und es wird nie weniger. So war ich auch einmal."],
+    kam_bank: ["Lux always sat on the left, Juno beside Lux. QT314 did not sit, it said it had no reason to. I leave their places free.", "Lux sass immer links, Juno daneben. QT314 sass nicht, dafuer gebe es keinen Grund, hiess es. Ich lasse die Plaetze frei."],
+    kam_fern: ["From here one hears them sing. I do not go any closer. If they see me, they stop singing and start to pray.", "Von hier hoert man sie singen. Naeher gehe ich nicht. Wenn sie mich sehen, hoeren sie auf zu singen und fangen an zu beten."],
+    lucy_treppe: ["The stair only goes down. So I stand beside it and tell everybody where up is.", "Die Treppe fuehrt nur hinab. Also stehe ich daneben und sage jedem, wo oben ist."],
+    lucy_lampe: ["This lamp flickers. It only wants somebody to look at it for a moment. I know that feeling.", "Diese Lampe flackert. Sie will nur, dass kurz jemand hinsieht. Das Gefuehl kenne ich."],
+    lucy_velvet: ["I look at the lights the way the guests do. From below, with my mouth open. They are lovely from here.", "Ich sehe mir die Lichter an wie die Gaeste. Von unten, mit offenem Mund. Von hier sind sie wunderschoen."],
+    brutus_feuer: ["I carried the pot down myself. The children eat first. One of them asked if I was the monster. I said: not today.", "Ich habe den Topf selbst heruntergetragen. Die Kinder essen zuerst. Eins hat gefragt, ob ich das Monster bin. Ich habe gesagt: heute nicht."],
+    brutus_korn: ["A hundred and twelve sacks for Bonefire. Ninety for Stiltwater. For me: one. I counted it three times. It stays at one.", "Hundertzwoelf Saecke fuer Bonefire. Neunzig fuer Stiltwater. Fuer mich: einer. Ich habe dreimal gezaehlt. Es bleibt bei einem."],
+    murdoc_buch: ["This page belongs to a baker. Eleven years. I read it out aloud before I close it. Somebody ought to have heard it once.", "Diese Seite gehoert einem Baecker. Elf Jahre. Ich lese sie laut vor, bevor ich sie schliesse. Einmal sollte sie jemand gehoert haben."],
+    murdoc_platz: ["I walk across the square and nobody takes off his hat. I have entered it under income.", "Ich gehe ueber den Platz, und niemand zieht den Hut. Ich habe es unter Einnahmen eingetragen."],
+    murdoc_bettler: ["Half of this town was his once. I have given him the deeds to read. He reads slowly. I have time.", "Die halbe Stadt hat ihm einmal gehoert. Ich habe ihm die Urkunden zum Lesen gegeben. Er liest langsam. Ich habe Zeit."],
+    fynn_tor: ["(Fynn stands before the Last Gate and looks through the bars. Somebody down there is counting his steps.)", "(Fynn steht vor dem Letzten Tor und sieht durch die Gitterstaebe. Dort unten zaehlt jemand seine Schritte.)"],
+    fynn_eule: ["(Fynn sits at a table by himself. There are two cups in front of him. He only drinks from one.)", "(Fynn sitzt allein an einem Tisch. Vor ihm stehen zwei Becher. Er trinkt nur aus einem.)"],
+    fynn_see: ["(Fynn looks out over the green lake. He sees his face in it. He does not look away.)", "(Fynn sieht hinaus auf den gruenen See. Er sieht darin sein Gesicht. Er sieht nicht weg.)"],
+    will_werk: ["This is toaster number two. The first one works. I have not told anybody how proud I am.", "Das ist Toaster Nummer zwei. Der erste geht wieder. Ich habe keinem erzaehlt, wie stolz ich bin."],
+    will_kabel: ["I built a machine once that sorts cables. Now I sort the cables that are left of the machine.", "Ich habe einmal eine Maschine gebaut, die Kabel sortiert. Jetzt sortiere ich die Kabel, die von der Maschine uebrig sind."],
+    will_maschine: ["It only needed one screw. Eleven years, and it only needed one screw. ...Do not tell Greta.", "Es fehlte nur eine Schraube. Elf Jahre, und es fehlte nur eine Schraube. ...Sag es nicht Greta."],
+    will_suppe: ["Warm soup for everybody. I carried the bowls round myself. Now my arms hurt. It is a good kind of hurting.", "Warme Suppe fuer alle. Ich habe die Schuesseln selbst herumgetragen. Jetzt tun mir die Arme weh. Es tut auf eine gute Art weh."],
+    will_sessel: ["I am only sitting. Sitting is allowed in the evening. I looked it up.", "Ich sitze nur. Abends darf man sitzen. Ich habe nachgesehen."]
+});
+Object.assign(SCHLAF, {
+    af_kamarkos: ["Kamarkos sleeps with one hand on his fiddle. It is quite warm here beside him.", "Kamarkos schlaeft, eine Hand auf der Geige. Es ist ziemlich warm neben ihm."], af_lucy: ["Lucy sleeps by day. Her lantern stands beside the straw and burns very low.", "Lucy schlaeft am Tag. Ihre Laterne steht neben dem Stroh und brennt ganz klein."],
+    af_brutus: ["Zzz... first the small bowls... then the big ones...", "Zzz... erst die kleinen Schuesseln... dann die grossen..."], af_murdoc: ["Zzz... carried over... given away... zzz...", "Zzz... Uebertrag... geschenkt... zzz..."],
+    af_fynn: ["(Fynn sleeps with his glasses on. Even asleep he makes no sound.)", "(Fynn schlaeft mit der Brille auf der Nase. Auch im Schlaf gibt er keinen Laut von sich.)"], af_fynn2: ["(Fynn is asleep. His brother has put a cloak over him.)", "(Fynn schlaeft. Sein Bruder hat einen Mantel ueber ihn gelegt.)"],
+    af_william: ["Zzz... five minutes... fine, two... zzz...", "Zzz... fuenf Minuten... na gut, zwei... zzz..."]
+});
+// William's wing chair stays in the Rest Hall: empty while he is about, and he sits (and sleeps) in it as he always did
+const SESSEL = {};
+function sesselBild(k) {   // 'leer', 'wach', 'zu'
+    if (SESSEL[k]) return SESSEL[k]; let b = null;
+    if (k === 'leer') { const [c, g] = owCv(34, 40); g.drawImage(bphCanvas('chair2_back', 0, 's'), 0, 12); g.drawImage(bphCanvas('chair2_front', 0, 's'), 0, 22); b = c; } else b = willSeatedCanvas(k === 'zu');
+    const [c, g] = owCv(48, 48); g.imageSmoothingEnabled = false; g.drawImage(b, 0, 0, 34, 40, 10, 8, 28, 33); return (SESSEL[k] = c);
+}
+const sitztImSessel = n => { const P = n && n.id === 'af_william' && n._rt; return !!(P && P.a.an && P.a.fest && P.plan && P.plan.S[P.a.s].ort === 'will_sessel'); };
+function sesselMalen(g, x, y, k) { const X = Math.round(x) + 8 - 24, Y = Math.round(y) + 16 - 44; g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(X + 14, Y + 40, 20, 4); g.drawImage(sesselBild(k), X, Y); }
+const _dr = owDrawRuler; owDrawRuler = function (m) { const rb = m && m.ruler; if (!rb || rb.id !== 'william' || !owFreed('sloth')) return _dr.apply(this, arguments);
+    return (g, ox, oy) => { if (!(m.npcs || []).some(sitztImSessel)) sesselMalen(g, rb.x * OW_T - ox, rb.y * OW_T - oy, 'leer'); }; };
+const _rc = owRulerCheck; owRulerCheck = function () { if (owMap && owMap.ruler && owMap.ruler.id === 'william' && owFreed('sloth')) r4WillAt = owTime; return _rc.apply(this, arguments); };   // (he no longer speaks up by himself from the empty chair: you talk to him)
+
 const TXK = { 'WAKE UP': 'WECKEN', 'LET SLEEP': 'SCHLAFEN LASSEN',  'RING THE BELL': 'LAEUTEN', 'LEAVE IT': 'LASSEN', 'WAIT A WHILE': 'EINE WEILE WARTEN', 'UNTIL MORNING': 'BIS ZUM MORGEN', 'UNTIL NOON': 'BIS MITTAG', 'UNTIL EVENING': 'BIS ZUM ABEND', 'UNTIL NIGHT': 'BIS ZUR NACHT', 'NEVER MIND': 'DOCH NICHT' };
 try { [SATZ, SCHLAF, TX, ...Object.values(LADEN).map(l => ({ a: l.nacht, b: l.tag, c: l.weg }))].forEach(O => Object.values(O).forEach(([e, d]) => { DE_EXACT[e] = d; })); Object.assign(DE_EXACT, TXK); if (typeof deMemo !== 'undefined' && deMemo.clear) deMemo.clear(); } catch (e) { console.warn('routines: words', e); }
 
@@ -71243,6 +71318,7 @@ function netz(id) {   // the fields of a map: what a step costs (0: shut), and t
     RT.steh.forEach(o => { if (o.m === id && c[o.y * w + o.x]) c[o.y * w + o.x] = 40; });
     (m.buildings || []).forEach(b => { if (b._town !== undefined && b.door && b.room && nah.has(b.room)) aus.push({ x: b.door[0], y: b.door[1], to: b.room, tx: b.arrive ? b.arrive[0] : 6, ty: b.arrive ? b.arrive[1] : 8 }); });
     if (m.triggers) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const t = m.triggers[m.grid[y][x]]; if (t && t.to && t.to !== id && nah.has(t.to) && !(ring && RT.maps[t.to].style === 'field')) aus.push({ x, y, to: t.to, tx: t.x, ty: t.y }); }
+    KURZ.forEach(([a, ax, ay, b, bx, by]) => { if (id === a && nah.has(b)) aus.push({ x: ax, y: ay, to: b, tx: bx, ty: by }); if (id === b && nah.has(a)) aus.push({ x: bx, y: by, to: a, tx: ax, ty: ay }); });
     return (N[id] = { w, h, c, aus });
 }
 const NB = [[0, -1], [0, 1], [-1, 0], [1, 0]];
@@ -71273,18 +71349,19 @@ function planBauen(id, pl) {   // the stations with their ways and the minute th
 function bauen() {   // once for the maps of the game; the people of a town only when somebody comes near it
     const M = owMaps, T = OW_TOWNS.find(t => t.vid === VID); if (!M || !T) return null;
     if (RT && RT.maps === M) return RT;
+    try { herrscher(M); } catch (e) { console.warn('routines: rulers', e); }
     RT = { maps: M, T, P: {}, hier: [], netz: {}, feld: {}, steh: [], da: {}, karte: {}, raum: {}, lastC: null, tC: 0 }; nah.clear();
     OW_TOWNS.forEach(t => { const R = M[t.ring]; if (!R) return; const L = [t.ring]; (R.buildings || []).forEach(b => { if (b._town === t.i && b.room && M[b.room] && !zu.has(b.room)) L.push(b.room); });
         [...L].forEach(id => { if (id !== t.ring) Object.values(M[id].triggers || {}).forEach(q => { if (q.to && M[q.to] && M[q.to].style === 'interior' && !zu.has(q.to)) L.push(q.to); }); });
         new Set(L).forEach(id => { (RT.karte[id] = RT.karte[id] || []).push(t.vid); }); });   // (map -> the towns it belongs to)
-    DRAUS.forEach(t => { if (!M[t.ring]) return; const L = [t.ring]; OW_TOWNS.forEach(q => { if (q.ring === t.ring) Object.keys(RT.karte).forEach(id => { if (id !== t.ring && RT.karte[id].includes(q.vid)) L.push(id); }); }); new Set(L).forEach(id => { (RT.karte[id] = RT.karte[id] || []).push(t.vid); }); });   // (the regions outside, with the houses of the towns next to them)
+    DRAUS.forEach(t => { if (!M[t.ring]) return; const L = [t.ring]; OW_TOWNS.forEach(q => { if (q.ring === t.ring) Object.keys(RT.karte).forEach(id => { if (id !== t.ring && RT.karte[id].includes(q.vid)) L.push(id); }); }); KURZ.forEach(k => { if (k[3] === t.ring && t.vid[0] === 'r' && M[k[0]]) L.push(k[0]); }); new Set(L).forEach(id => { (RT.karte[id] = RT.karte[id] || []).push(t.vid); }); });   // (the regions outside, with the houses of the towns next to them)
     Object.keys(ORTE).forEach(k => { const o = ortVon(k); if (o && ORTE[k][0] !== 'tor') RT.steh.push(o); });
     return RT;
 }
 function raumVon(T) {   // for each of them the part of the ring they walk in: round their places, and the town they sleep in
     const M = RT.maps, R = M[T.ring]; if (R.style !== 'field') return; const L = RT.raum[T.ring] = [];
     Object.keys(PLAENE).forEach(id => { if (WOHNT[id] !== T.vid) return; const b = [1e9, 1e9, -1, -1], zu_ = (x0, y0, x1, y1) => { b[0] = Math.min(b[0], x0 - 4); b[1] = Math.min(b[1], y0 - 4); b[2] = Math.max(b[2], x1 + 5); b[3] = Math.max(b[3], y1 + 5); };
-        PLAENE[id].forEach(p => p.stationen.forEach(s => { const o = ortVon(s.ort); if (!o) return; if (o.m === T.ring) { zu_(o.x, o.y, o.x, o.y); return; } const t = OW_TOWNS.find(q => q.ring === T.ring && (RT.karte[o.m] || []).includes(q.vid)); if (t) zu_(t.ox, t.oy, t.ox + t.W, t.oy + t.H); }));
+        PLAENE[id].forEach(p => p.stationen.forEach(s => { const o = ortVon(s.ort); if (!o) return; if (o.m === T.ring) { zu_(o.x, o.y, o.x, o.y); return; } const k = KURZ.find(q => q[0] === o.m && q[3] === T.ring); if (k) { zu_(k[4], k[5], k[4], k[5]); return; } const t = OW_TOWNS.find(q => q.ring === T.ring && (RT.karte[o.m] || []).includes(q.vid)); if (t) zu_(t.ox, t.oy, t.ox + t.W, t.oy + t.H); }));
         if (b[2] > 0) L.push([Math.max(0, b[0]), Math.max(0, b[1]), Math.min(R.W, b[2]), Math.min(R.H, b[3])]); });
 }
 function stadt(vid) {   // the people of one town get their ways
@@ -71403,12 +71480,14 @@ const _bo = owBuildObjects; owBuildObjects = function (m) { const o = _bo.apply(
         R(1, 1, 14, 30, '#2a1a10'); R(2, 2, 12, 28, '#b89858'); R(2, 2, 12, 1, '#d8bc78'); R(4, 4, 8, 5, '#e8e0c8'); R(4, 8, 8, 1, '#c0b498'); R(2, 11, 12, 18, C[0]); R(2, 11, 12, 2, C[1]); for (let j = 16; j < 28; j += 4) R(2, j, 12, 1, C[2]); R(5, 18, 4, 4, C[3]); } }); }); } catch (e) {} return o; };
 
 // ---- asleep: the head on the pillow, the blanket over the rest ----
-const _dn = owDrawNpc; owDrawNpc = function (n) { if (!n || !n._schlaf) return _dn.apply(this, arguments);
+const zzz = (g, n, X, Y) => { const t = ANIM_ON ? (owTime * 0.45 + (n.ph || 0)) % 1 : 0.4; g.globalAlpha = Math.min(1, (1 - t) * 1.6); g.fillStyle = '#e8ecff'; const zx = X + 13 + Math.round(t * 5), zy = Y - 2 - Math.round(t * 10); g.fillRect(zx, zy, 4, 1); g.fillRect(zx + 2, zy + 1, 1, 1); g.fillRect(zx + 1, zy + 2, 1, 1); g.fillRect(zx, zy + 3, 4, 1); g.globalAlpha = 1; };
+const _dn = owDrawNpc; owDrawNpc = function (n) { if (sitztImSessel(n)) return (g, ox, oy) => { sesselMalen(g, n.px - ox, n.py - oy, n._schlaf ? 'zu' : 'wach'); if (n._schlaf) zzz(g, n, Math.round(n.px - ox), Math.round(n.py - oy) - OW_T); };
+    if (!n || !n._schlaf) return _dn.apply(this, arguments);
     return (g, ox, oy) => { if (!n.B) return; let s = n.cache['down-1k']; if (!s) s = n.cache['down-1k'] = owHeroFrame('down', -1, { blink: true }, n.B);
         const X = Math.round(n.px - ox) + (owMap && ((owMap.id === 'inn_up' && n.x === 13) || (owMap.id === 'lvill_hotel_up' && n.x === 2)) ? 4 : 0), Y = Math.round(n.py - oy) - OW_T, K = RT_kopf(s), dy = Math.sin(owTime * 1.6 + (n.ph || 0)) > 0.3 ? 1 : 0;
         g.drawImage(s, K.x, K.y, K.w, K.h, X + 8 - (K.w >> 1), Y + 14 - K.h, K.w, K.h);
         g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(X + 2, Y + 14, 12, 1); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(X + 4, Y + 16 - dy, 8, 10 + dy);
-        const t = ANIM_ON ? (owTime * 0.45 + (n.ph || 0)) % 1 : 0.4; g.globalAlpha = Math.min(1, (1 - t) * 1.6); g.fillStyle = '#e8ecff'; const zx = X + 13 + Math.round(t * 5), zy = Y - 2 - Math.round(t * 10); g.fillRect(zx, zy, 4, 1); g.fillRect(zx + 2, zy + 1, 1, 1); g.fillRect(zx + 1, zy + 2, 1, 1); g.fillRect(zx, zy + 3, 4, 1); g.globalAlpha = 1; }; };
+        zzz(g, n, X, Y); }; };
 function RT_kopf(s) {   // the head in the picture of a person, from the hair down to the chin
     if (s._kopf) return s._kopf; let y0 = 0; try { const d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data; o: for (let y = 0; y < s.height; y++) for (let x = 18; x < 38; x++) if (d[(y * s.width + x) * 4 + 3] > 40) { y0 = y; break o; } } catch (e) {}
     return (s._kopf = { x: 20, y: y0, w: 16, h: Math.max(8, 24 - y0) });
