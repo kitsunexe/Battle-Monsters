@@ -24034,7 +24034,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "25 DEC 2026", "title": "LUNCH BREAK", "items": ["New side quest in Ledgerton: a grey clerk stands in front of the inn every noon and does not know why. What he is missing lies in the Mint, and it is worth 5,000 gold. Give it back or keep it: both are allowed."]},
             {"date": "25 DEC 2026", "title": "HONEST BOSS PAGES", "items": ["The boss pages in the lexicon no longer promise Soul Points. Bosses have not given any since the Soul Roots came: Soul Points come from your level."]},
             {"date": "25 DEC 2026", "title": "EIGHT NEW SIDE QUESTS", "items": ["Every dungeon with a boss is part of a quest now. New quests from Ashworker Nell, Old Gilbert, Sister Halcyon and Lute Lars in Cinderhollow, Old Varga in Embacam, the Retired Suitor and Lamplighter Fenn in Velvetine and Pickler Brine in Bonefire.", "Nell, Varga, the Suitor, Fenn and Brine can be asked right away. Gilbert waits until William has fallen, Halcyon and Lars until the last shaft is open.", "Bosses you have already beaten and prisoners you have already freed count at once."]},
-            {"date": "25 DEC 2026", "title": "A FIDDLE AND A LANTERN", "items": ["Kamarkos carries his fiddle and its bow now, and Lucy her lantern. It lights up the dark around her at night.", "Both are new parts of the hero creator and the Magic Mirror: CLOTHES, IN THE HAND. Pick the colour of the wood or of the light under it. In battle your hands belong to your weapon."]}
+            {"date": "25 DEC 2026", "title": "A FIDDLE AND A LANTERN", "items": ["Kamarkos carries his fiddle and its bow now, and Lucy her lantern. It lights up the dark around her at night.", "Both are new parts of the hero creator and the Magic Mirror: CLOTHES, IN THE HAND. Pick the colour of the wood or of the light under it. In battle your hands belong to your weapon."]},
+            {"date": "25 DEC 2026", "title": "KAMARKOS PLAYS THE FIDDLE", "items": ["At the Bench of the Four in the Ring of Wrath, Kamarkos really plays his fiddle now: under his chin, with a moving bow. Go closer and you hear him. Talk to him and he lowers it."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -66120,6 +66121,68 @@ window.BRETT = { T: TISCHE, L: LEUTE, get G() { return G; }, start, tisch, luLeg
         } catch (e) {}
         return r;
     };
+
+    // ---------------------------------------------------------------- KAMARKOS PLAYS (25 DEC 2026): at the Bench of the Four he has the fiddle under his chin, the bow goes with every note, and near him you hear him.
+    // What he plays is the violin of his own lullaby (the tune of the main menu), alone; the music of the ring steps back while you listen. If you talk to him he lowers the fiddle.
+    if (typeof owDrawNpc === 'function' && typeof MENU_VIO !== 'undefined' && typeof makeSoloViolin === 'function') {
+        const PLACES = ['kam_steht', 'kam_bank'], STEP = 60 / MENU_BPM / 4, TUNE = MENU_VIO.flatMap((b, i) => b.map(([st, m, len]) => ({ t: (i * 16 + st) * STEP, m, d: len * STEP }))), LOOP = MENU_VIO.length * 16 * STEP;
+        const plays = n => { try { const P = n && n.id === 'af_kamarkos' && n._rt; return !!(P && P.a.an && P.a.fest && P.plan && PLACES.includes(P.plan.S[P.a.s].ort) && !n.moving && !n._schlaf && !n.seat && n.dir === 'down' && (n.look.hand | 0) === FIDDLE && !(owMsg && owMsg.npc === n)); } catch (e) { return false; } };
+        const solo = { g: null, vio: null, t0: 0, k: 0, vol: 0, duck: false };
+        const clock = () => solo.g ? audioCtx.currentTime - solo.t0 : owTime;   // (seconds since the tune began; unheard he plays it too)
+        const noteAt = s => { s = ((s % LOOP) + LOOP) % LOOP; let i = TUNE.length - 1; while (i > 0 && TUNE[i].t > s) i--; return { i, k: Math.min(1, (s - TUNE[i].t) / TUNE[i].d) }; };
+
+        // the figure with the fiddle at the chin, from the front. b: where the bow is, -3 to 3
+        function playing(n, b, blink) {
+            const lk = n.look, src = _hf('down', -1, { blink }, n.B), dk = heroDrop(lk), box = heroBodyBox(lk), l = 16 + box.tx, r = l + box.bw - 1, y0 = 23 + dk, C = colours(FIDDLE, lk.handC), sg = src.getContext('2d');
+            const pick = (x, y, d) => { const q = sg.getImageData(x, y, 1, 1).data; return q[3] > 200 ? owRgbHex(`rgb(${q[0]},${q[1]},${q[2]})`) : d; };
+            const cloth = pick(l - 2, y0 + 3, '#24242c'), skin = [0, 1, 2, 3, 4, 5].map(i => pick(l - 1 - i % 3, y0 + 7 + (i / 3 | 0), '#000000')).sort((p, q) => owHex(q).reduce((x, v) => x + v) - owHex(p).reduce((x, v) => x + v))[0], lite = shadeHex(cloth, 12);
+            const [c, g] = cv64(), [arm, a] = cv64(), dot = (h, x, y, w, k, col) => { h.fillStyle = col; h.fillRect(x, y, w, k); };
+            g.drawImage(src, 0, 0); g.clearRect(l - 6, y0 + 1, 6, 9); g.clearRect(r + 1, y0 + 1, 6, 9); dot(g, l - 1, y0 + 1, 1, 9, OWH_LINE); dot(g, r + 1, y0 + 1, 1, 9, OWH_LINE);   // (the hanging arms are gone)
+            const line = () => { const d = a.getImageData(0, 0, 64, 64).data, on = (x, y) => x >= 0 && y >= 0 && x < 64 && y < 64 && d[(y * 64 + x) * 4 + 3] > 0; g.fillStyle = OWH_LINE; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) g.fillRect(x, y, 1, 1); g.drawImage(arm, 0, 0); a.clearRect(0, 0, 64, 64); };
+            // his left arm: from the shoulder down to the elbow and up again to the neck of the fiddle
+            dot(a, r, y0 + 2, 3, 3, cloth); dot(a, r + 2, y0 + 4, 3, 2, cloth); dot(a, r + 4, y0 + 3, 2, 2, lite); dot(a, r + 5, y0 + 1, 2, 3, skin); line();
+            // the fiddle lies on his shoulder, the neck points away from him
+            const F = ['  lll lll       ', ' lwwwlwwwl    dd', 'hwwsnnnnnnnnnnnd', ' wwwwswwws    dd', '  sss sss       '];
+            F.forEach((s, y) => { for (let x = 0; x < s.length; x++) if (s[x] !== ' ') dot(a, r - 5 + x, y0 - 2 + y, 1, 1, C[s[x]]); }); line(); dot(g, r + 5, y0 + 1, 2, 1, skin); dot(g, r + 5, y0 - 1, 1, 1, skin);   // (his fingers on the strings)
+            // the bow over the strings, and the arm that leads it
+            const hx = l - 3 + b, hy = y0 + 6 - Math.round(b * .7);
+            dot(a, l - 2, y0 + 2, 3, 3, cloth); dot(a, l - 4 + Math.min(0, b >> 1), y0 + 4, 3, 3, cloth); dot(a, Math.min(l - 3, hx) - 1, y0 + 5 - (b > 1 ? 1 : 0), Math.max(2, Math.abs(hx - l + 3) + 1), 2, lite); dot(a, hx - 1, hy, 2, 2, skin); line();
+            for (let i = 0; i < 17; i++) { const x = hx + i, y = hy - Math.round(i * .7); dot(g, x, y, 1, 1, C.k); if (i > 1 && i < 16) dot(g, x, y + 1, 1, 1, C.h); } dot(g, hx - 1, hy, 2, 2, skin);
+            return c;
+        }
+        const NOTE = [['  #', '  ##', '  # #', '  #', '###', '###'], [' ####', ' #  #', ' #  #', '## ##', '## ##']];
+        const _on = owDrawNpc; owDrawNpc = function (n) {
+            const f = _on.apply(this, arguments); if (!n || n.id !== 'af_kamarkos') return f;
+            return (g, ox, oy) => {
+                if (!n.B || !plays(n)) return f(g, ox, oy);
+                const s = clock(), q = noteAt(s), k = q.k * q.k * (3 - 2 * q.k), b = ANIM_ON ? Math.round((q.i % 2 ? 1 - 2 * k : 2 * k - 1) * 3) : 0, blink = ANIM_ON && (owTime % 5) < 2.2, key = 'geige' + b + blink;   // (now and then he closes his eyes while he plays)
+                const p = n.cache[key] || (n.cache[key] = playing(n, b, blink)), X = Math.round(n.px - ox), Y = Math.round(n.py - oy);
+                g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(X + 3, Y + 13, 10, 3); g.fillRect(X + 4, Y + 12, 8, 1); g.fillRect(X + 4, Y + 16, 8, 1); g.drawImage(p, X - 20, Y - 23);
+                if (!ANIM_ON) return;
+                for (let j = 0; j < 4; j++) { const T = TUNE[q.i - j]; if (!T) break; const age = (((s % LOOP) + LOOP) % LOOP) - T.t; if (age > 2.4 || T.d < .5) continue; const x = X + 18 + Math.round(age * 5 + Math.sin(age * 3 + T.m) * 2), y = Y - 14 - Math.round(age * 9) - (T.m % 5);   // the notes rise from the fiddle
+                    g.globalAlpha = Math.min(1, age * 5, (2.4 - age) * 1.2); NOTE[T.m % 2].forEach((r, v) => { for (let u = 0; u < r.length; u++) if (r[u] === '#') { g.fillStyle = '#2a1008'; g.fillRect(x + u + 1, y + v + 1, 1, 1); } }); g.fillStyle = '#ffd98a'; NOTE[T.m % 2].forEach((r, v) => { for (let u = 0; u < r.length; u++) if (r[u] === '#') g.fillRect(x + u, y + v, 1, 1); }); g.globalAlpha = 1; }
+            };
+        };
+
+        // to be heard: loud beside him, gone ten fields away
+        function begin() {
+            const g = audioCtx.createGain(), bus = audioCtx.createGain(), nb = noiseBuffer(audioCtx); g.gain.value = 0.0001; bus.gain.value = 4; bus.connect(g); g.connect(musicBus);
+            solo.g = g; solo.vio = makeSoloViolin(audioCtx, bus, makeHall(audioCtx, 2.4, .5, bus), nb, { stepDur: STEP, lp: 2600, vib: .008, gain: .045, attack: .12, wet: .5 });
+            const s = ((owTime % LOOP) + LOOP) % LOOP; solo.k = noteAt(s).i + 1; solo.t0 = audioCtx.currentTime - s; solo.vol = 0;   // (he does not start anew because you come by)
+        }
+        function end() { const g = solo.g; solo.g = null; solo.vio = null; solo.vol = 0; if (g) { try { g.gain.cancelScheduledValues(audioCtx.currentTime); g.gain.setTargetAtTime(0.0001, audioCtx.currentTime, .25); setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 5000); } catch (e) {} } }
+        function duck(v) { const m = placeMusic.on && placeMusic.master; if (m && (v > 0 || solo.duck)) m.gain.setTargetAtTime(.5 * (1 - .8 * v), audioCtx.currentTime, .6); solo.duck = v > 0; }
+        function listen() {
+            let v = 0; try { if (soundEnabled && musicEnabled && !window.__NOANIM && !document.hidden && !battleInProgress && owMap && owIsVisible() && placeMusic.on) { const n = (owMap.npcs || []).find(plays); if (n) v = Math.max(0, Math.min(1, (10 - Math.hypot(n.x - owHero.x, n.y - owHero.y)) / 7)); } } catch (e) {}
+            if (v <= 0) { if (solo.g) end(); if (solo.duck) duck(0); return; }
+            if (!solo.g) begin(); const now = audioCtx.currentTime;
+            if (Math.abs(v - solo.vol) > .02) { solo.vol = v; solo.g.gain.setTargetAtTime(.5 * v, now, .4); } duck(v);
+            const at = k => solo.t0 + Math.floor(k / TUNE.length) * LOOP + TUNE[k % TUNE.length].t; if (at(solo.k) < now) solo.t0 += now + .06 - at(solo.k);   // (after a longer block the tune goes on where it stopped)
+            while (at(solo.k) < now + MUSIC_AHEAD) { const T = TUNE[solo.k % TUNE.length]; solo.vio(at(solo.k), T.m, T.d / STEP, .9 + Math.random() * .2); solo.k++; }
+        }
+        setInterval(() => { try { listen(); } catch (e) {} }, 200);
+        window.BMGeige = { plays, solo, noteAt, clock, playing };
+    }
 
     window.BMHand = {
         // asleep: the fiddle lies on the blanket, the lantern stands beside the bed (X, Y: the upper left corner of the bed)
