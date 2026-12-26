@@ -818,6 +818,20 @@
         .pb-card .nm { flex: 1; min-width: 0; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pb-card .ef { font-size: 13px; color: color-mix(in srgb, var(--c) 60%, #fff); white-space: nowrap; } .pb-card .n { width: 32px; text-align: right; color: #fde68a; font-weight: bold; }
         .pb-card.off .pic, .pb-card.off .nm, .pb-card.off .ef { opacity: .42; }
         @media (max-width: 520px) { #bag-modal .pb-card { font-size: 13px; gap: 8px; padding-right: 8px; } .pb-card .nm { white-space: normal; line-height: 1.2; } .pb-card .ef { font-size: 12px; } }
+        /* THE CHEST WINDOW: the plate, the list and the button of the potion menu, with slots in it */
+        #chest-modal { background: rgba(0,0,0,.62); }
+        #chest-modal .pb-box { position: relative; width: 100%; max-width: 500px; max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column; padding: 20px 22px 18px; font-size: 13px; color: #e2e8f0; }
+        #chest-modal canvas, #chest-modal img { image-rendering: pixelated; display: block; max-width: none; }
+        #chest-modal .pb-title { display: flex; align-items: center; gap: 12px; } #chest-modal .pb-title canvas { width: 36px; height: 32px; } .cw-purse { color: #fbbf24; font-weight: bold; }
+        .cw-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 10px; flex: 0 1 auto; }
+        .cw-slot { position: relative; aspect-ratio: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0; background: radial-gradient(circle at 50% 45%, #26262f, #101016 70%); border: 2px solid #22222b; }
+        .cw-slot.on { cursor: pointer; background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c) 26%, #1c1c24), #101016 72%); border-color: color-mix(in srgb, var(--c) 45%, #15151b); } .cw-slot.sel, .cw-slot:focus-visible { border-color: #fde047; outline: none; }
+        .cw-slot.new { animation: cwNew .32s steps(4); } .cw-slot.new .cw-pic { animation: cwDrop .2s steps(4); } @keyframes cwNew { from { background-color: var(--c); filter: brightness(1.9); } } @keyframes cwDrop { from { translate: 0 -14px; opacity: 0; } }
+        .cw-pic { pointer-events: none; } .cw-pic.up { transform: translateY(-6px); } .cw-n { position: absolute; right: 5px; bottom: 3px; font-size: 11px; font-weight: bold; color: #fde68a; text-shadow: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000, 0 0 3px #000, 0 0 3px #000; pointer-events: none; }
+        #chest-modal .pb-foot { min-height: 84px; } #chest-modal .pb-ef { line-height: 1.35; } #chest-modal .cw-fx { color: #a7f3d0; margin-top: 1px; } #chest-modal .pb-drink { white-space: nowrap; }
+        @media (max-width: 520px) { #chest-modal { padding: 10px !important; } #chest-modal .pb-box { padding: 18px 16px 16px; } .cw-slots { gap: 6px; padding: 6px; } #chest-modal .pb-title { font-size: 15px; } #chest-modal .pb-drink { font-size: 12px; letter-spacing: .02em; } #chest-modal .pb-nm { font-size: 13px; line-height: 1.3; } }
+        @media (max-width: 370px) { .cw-pic { zoom: .8; } } @media (max-height: 420px) { #chest-modal .pb-box { padding-top: 10px; padding-bottom: 10px; } .cw-slot { aspect-ratio: auto; height: 56px; } #chest-modal .pb-head { padding-bottom: 5px; margin-bottom: 7px; } .cw-slots { margin-bottom: 8px; } }
+        @media (prefers-reduced-motion: reduce) { .cw-slot.new, .cw-slot.new .cw-pic { animation: none; } }
         /* ===== overworld (beta) ===== */
         #overworld-screen { width: 100%; max-width: 72rem; flex-direction: column; gap: 6px; }
         #ow-stage { position: relative; width: 100%; height: min(80vh, 760px); height: min(80dvh, 760px); overflow: hidden; padding: 0 !important; background: #07060a; touch-action: none; }
@@ -3595,6 +3609,7 @@ button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
 
     <!-- MODALS -->
     <!-- OVERWORLD MAP MODAL -->
+    <div id="chest-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4"></div>
     <div id="ow-map-modal" class="bm-slab hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3" onclick="if (event.target === this) owCloseMap()">
         <div class="rpg-box w-full max-w-2xl p-3 sm:p-4 space-y-2 text-[10px]">
             <div class="flex justify-between items-center border-b-2 border-slate-700 pb-2">
@@ -23999,7 +24014,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "26 DEC 2026", "title": "ATTRIBUTE RUNES", "items": ["The attribute potions are attribute runes now: eight signs in four rarities. Common gives 5 points, Rare 10, Epic 15 and Legendary 25 (a point of Vigor is 3 HP, of Intelligence 2 MP).", "Put them into your rune slots under CHARACTER, EQUIPMENT, and swap them for free outside a fight. The same attribute may lie in several slots.", "Every hero has three rune slots. Each level reset (Potion of Rebirth) opens one more, up to nine. You can start over as often as you like, but it no longer gives a potion.", "One great chest in ten holds a rune, most of them common. Trophy-Keeper Margit in the arena trades them for boss tokens: 100, 250, 500 and 1000.", "The attribute potions of an older save, drunk or in the bag, turn into runes: one of a kind is a Common rune, two a Rare, three an Epic, four or more a Legendary one. The strongest go into your slots, the others into the bag."]},
             {"date": "26 DEC 2026", "title": "SOUL ROOTS YOU CAN ZOOM", "items": ["On the phone the Soul Roots open on the whole screen now. Two fingers zoom, one finger moves the tree. The tabs jump to a branch, and a tap takes the nearest field.", "Pick a field, read what it does below the tree and press LEARN. No more double tap.", "On the PC the mouse wheel zooms the tree and dragging moves it. Double-click or hold still learns a field."]},
             {"date": "26 DEC 2026", "title": "A NEW SHOP WINDOW", "items": ["All shops and Margit's trophy exchange have a new window. Pick something from the list, see it compared with your own gear, and buy or sell it with one button.", "Weapons and armor that are better than yours stand on top, then what gets better from a higher level on. The rest is folded away.", "Potions can be bought and sold several at once. While selling, things that are better than what you wear are marked.", "On the keyboard: up and down pick, left and right set the number, Enter buys, Escape closes.", "Fix: the comparison with your gear left out a weapon's own bonus on its main stat."]},
-            {"date": "26 DEC 2026", "title": "NEW EQUIPMENT MENU", "items": ["CHARACTER, EQUIPMENT: the slots stand round your hero now. Tap one and you see only what fits into it, with its picture, and what it would change. One button puts it on or takes it off.", "A green arrow on a slot means there is something better in your bag. The best piece carries the word BEST. A two-handed weapon tells you that it costs you the shield.", "The rune slots are a strip under the hero: tap one to put a rune in, swap it or take it out.", "CHARACTER, ITEMS: the potions are one button to the potion menu, everything else is sorted by its kind."]}
+            {"date": "26 DEC 2026", "title": "NEW EQUIPMENT MENU", "items": ["CHARACTER, EQUIPMENT: the slots stand round your hero now. Tap one and you see only what fits into it, with its picture, and what it would change. One button puts it on or takes it off.", "A green arrow on a slot means there is something better in your bag. The best piece carries the word BEST. A two-handed weapon tells you that it costs you the shield.", "The rune slots are a strip under the hero: tap one to put a rune in, swap it or take it out.", "CHARACTER, ITEMS: the potions are one button to the potion menu, everything else is sorted by its kind."]},
+            {"date": "26 DEC 2026", "title": "A WINDOW FOR CHESTS", "items": ["Chests show what lies in them now: the finds drop into their slots one after the other, the best one last. The color of a slot tells how rare it is.", "Pick a slot to read what the find does. The button shows everything at once, then it closes the window. Everything is in your bag already."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -38661,20 +38677,21 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 const ch = info.big ? 'great chest' : 'chest', lines = [`${playerMonster.name} opens the ${ch}. Nothing inside but dust.`, `${playerMonster.name} opens the ${ch}. Empty. Someone was here first.`, `${playerMonster.name} opens the ${ch}. Only a dead spider. It does not count as loot.`];
                 owSay(lines[Math.floor(owChestHash(id + ':say') * lines.length)]); owHud(); return;
             }
-            const def = info.def, got = [];
+            const def = info.def, got = [], gold0 = playerMonster.gold, bag0 = inventoryItems.length; let fit = null;   // (what was there before: the rest is what the chest gave)
             if (def.gold) { const g = owChestGold(def.gold); playerMonster.gold += g; got.push(g + ' GOLD'); }
-            (def.items || []).forEach(([iid, n]) => { const tpl = shopCatalogData.items.find(it => it.id === iid); if (!tpl) return; for (let i = 0; i < n; i++) inventoryItems.push(Object.assign({}, tpl, { inventoryId: Date.now() + Math.random() })); got.push((n > 1 ? n + 'x ' : 'a ') + tpl.name); });
+            (def.items || []).forEach(([iid, n]) => { const tpl = shopCatalogData.items.find(it => it.id === iid) || shopCatalogData.items.find(it => it.id === iid.replace(/^hpt/, 'itm')); if (!tpl) return; for (let i = 0; i < n; i++) inventoryItems.push(Object.assign({}, tpl, { inventoryId: Date.now() + Math.random() })); got.push((n > 1 ? n + 'x ' : 'a ') + tpl.name); });
             if (def.gear) { const it = owPickGear(def.gear); if (it) { inventoryItems.push(Object.assign({}, it, { inventoryId: Date.now() + Math.random() })); got.push(it.name); } else { const g = owChestGold(20); playerMonster.gold += g; got.push(g + ' GOLD'); } }
             if (def.key) { st.keys[def.key] = true; got.push('the ' + def.label); }
             try { const ru = runeChestFind(id, info); if (ru) got.push(ru); } catch (e) {}   // (ATTRIBUTE RUNES: in one great chest of ten)
             if (def.dmap) got.push(LANG === 'de' ? 'die Karte dieses Dungeons (MAP zeigt jetzt den ganzen Plan)' : 'the map of this dungeon (MAP now shows the whole plan)');   // (THE DUNGEON MAP)
             if (def.compass) got.push(LANG === 'de' ? 'den Kompass dieses Dungeons (MAP zeigt jetzt Truhen und Geheimnisse)' : 'the compass of this dungeon (MAP now shows chests and secrets)');
-            try { const om = typeof outfitChestDrop === 'function' ? outfitChestDrop(id, info) : null; if (om) got.push(om); } catch (e) {}   // (the wardrobe: an outfit now and then)
-            SFX.ui.chest(); setTimeout(() => SFX.ui.item(), 480);   // the lid creaks open, then the little jingle of a find
+            try { const om = typeof outfitChestDrop === 'function' ? outfitChestDrop(id, info) : null; if (om) { got.push(om); fit = om; } } catch (e) {}   // (the wardrobe: an outfit now and then)
+            SFX.ui.chest();   // the lid creaks open (the little jingle of a find comes with the last slot)
             if (typeof updateHUD === 'function') updateHUD();
             saveGameToSlot(currentSaveSlot);
             const list = got.length > 1 ? got.slice(0, -1).join(', ') + ' and ' + got[got.length - 1] : got[0];
-            owSay(`${playerMonster.name} opens the ${info.big ? 'great ' : ''}chest. Inside: ${list}!`);
+            let shown = false; try { shown = owChestWindow(!!info.big, { gold: playerMonster.gold - gold0, items: inventoryItems.slice(bag0), key: def.key, label: def.label, dmap: def.dmap, compass: def.compass, outfit: fit }); } catch (e) { try { owChestWin.close(); } catch (x) {} }   // (THE CHEST WINDOW)
+            if (!shown) { setTimeout(() => SFX.ui.item(), 480); owSay(`${playerMonster.name} opens the ${info.big ? 'great ' : ''}chest. Inside: ${list}!`); }
             owHud();
         }
         function owInn(n) {
@@ -67562,7 +67579,7 @@ window.BRETT = { T: TISCHE, L: LEUTE, get G() { return G; }, start, tisch, luLeg
     }
     if (typeof loadGameFromSlot === 'function') { const _lg = loadGameFromSlot; loadGameFromSlot = function () { const r = _lg.apply(this, arguments); try { ward(); } catch (e) {} return r; }; }
     { const st = document.createElement('style'); st.id = 'bm-wardrobe-ce'; st.textContent = '.ce-row.wd-one .ce-arr, .ce-row.wd-one .ce-th:not(.c) { visibility: hidden; } .ce-is.wd-more { color: #f0abfc; }'; document.head.appendChild(st); }
-    window.BMWardrobe = { owns, grant, allowed, clamp, ownedList, tierOf: i => TIER_OF[i], price: i => PRICE[i] || 0, open: () => openStore(), names: NAMES };
+    window.BMWardrobe = { thumb: i => thumb(i, false), owns, grant, allowed, clamp, ownedList, tierOf: i => TIER_OF[i], price: i => PRICE[i] || 0, open: () => openStore(), names: NAMES };
     // the origin text of the creator says where the other outfits are
     if (typeof ceOriginInfo === 'function') {
         const _oi = ceOriginInfo;
@@ -70218,6 +70235,96 @@ function tfSignsKick() {
 }
 </script>
 
+<script id="bm-chest-window">
+// ===== THE CHEST WINDOW (26 DEC 2026) =====
+// What lies in a chest shows in slots, one find after the other. Everything is in the bag already when the window opens: its button only closes it.
+// Built from the parts of the potion menu (bm-plate, pb-*). The pictures are those of the bag and the shops; only gold, keys and the compass had none.
+(() => {
+    const $ = s => document.querySelector('#chest-modal ' + s), L = (en, de) => TM_L(en, de), esc = t => String(t).replace(/&(?!\w+;)/g, '&amp;').replace(/</g, '&lt;');
+const GR = ['#3a2206', '#7a4e10', '#b9801c', '#e6b13a', '#fbd968', '#fff6c4'];
+// a stack is made of coins seen from the side (each two rows and a dark joint) with the top of the last one; one coin stands in front with its face to us
+const TOP = ['..000000..', '.05555440.', '0554334430'], SIDE = ['0544433210', '0433322110', '.00000000.'];
+const FACE = ['...0000...', '.00555400.', '.05444430.', '0544224320', '0542444320', '0544224310', '0444423210', '.03332210.', '.00221100.', '...0000...'];
+    const stack = (g, put, x, foot, k) => { for (let i = 0; i < k; i++) put(SIDE, x, foot - 2 - i * 3); put(TOP, x, foot - 2 - k * 3); };
+    function goldPic(n) {   // a handful, a pile, a heap
+        const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d'), put = (D, x, y) => D.forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') { g.fillStyle = GR[+q]; g.fillRect(x + i, y + j, 1, 1); } })), st = (x, f, k) => stack(g, put, x, f, k);
+        if (n <= 60) { st(2, 17, 2); put(FACE, 11, 9); } else if (n <= 200) { st(9, 19, 4); st(1, 21, 3); put(FACE, 12, 12); } else { st(7, 18, 5); st(14, 19, 3); st(0, 20, 4); put(FACE, 8, 13); st(15, 22, 1); }
+        return c;
+    }
+    const grid = (rows, p) => { const c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d'), y0 = (24 - rows.length) >> 1, x0 = (24 - rows[0].length) >> 1; rows.forEach((r, y) => [...r].forEach((q, x) => { if (p[q]) { g.fillStyle = p[q]; g.fillRect(x0 + x, y0 + y, 1, 1); } })); return c; };
+const KEY = ['...000000...', '..05444430..', '.0540000430.', '.0400..0030.', '.0400..0030.', '.0430000320.', '..04333220..', '...004200...', '....0420....', '....0420....', '....0420....', '....0420....', '....04200000', '....04244320', '....04200320', '....04200000', '....04244320', '....04233220', '....00000000'];
+const compass = () => grid(['.......000.......', '......03330......', '.......000.......', '.....0000000.....', '...00555444300...', '..05440000043210.'.slice(0, 17), '.054WWWWWWWW0320.', '.040WWWWWWRR0220.', '0540WWWWRRR0W0210'.slice(0, 17), '0440WWWWRr0WW0210', '0430WWsS0rWWW0210', '0430WsSS0WWWw0110', '.030sSWWWWWww010.', '.0320WWWWWww0110.', '..03200000001 10.'.replace(' ', '1'), '...00221111100...', '.....0000000.....'], { 0: GR[0], 1: GR[1], 2: GR[2], 3: GR[3], 4: GR[4], 5: GR[5], W: '#efe6cc', w: '#cfc19c', R: '#e8483a', r: '#a81c1c', S: '#465675', s: '#93a4c4' });
+    const keyPic = name => { const r = WPN_RAMPS[/silver|steel|moon|pearl|crystal/i.test(name) ? 'steel' : /brass|copper|clay/i.test(name) ? 'copper' : 'gold']; return grid(KEY, { 0: r[0], 1: r[1], 2: r[1], 3: r[2], 4: r[3], 5: r[4] }); };
+    // a weapon: its own sprite, as big as fits into 48 pixels (the icon of the shop leaves room for its glimmer)
+    function itemPic(it) {
+        let src = null; if (it.type === 'weapon') try { for (let A = 1; A <= 5; A++) { const r = wpnArt12(it, A); if (r && Math.max(r.c.width, r.c.height) <= 48) src = r.c; } } catch (e) {}
+        const i = new Image(); i.alt = ''; i.src = src ? src.toDataURL() : itemIconURL(it); return i;
+    }
+    const twice = c => { c.style.width = c.width * 2 + 'px'; c.style.height = c.height * 2 + 'px'; return c; };
+    function trim(c) {   // only the pixels that are painted
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let x0 = 99, y0 = 99, x1 = -1, y1 = -1; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        if (x1 < 0) return c; const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = Math.min(24, y1 - y0 + 1); o.getContext('2d').drawImage(c, -x0, -y0); return o; }
+    const WKIND = { swords: ['sword', 'Schwert'], axes: ['axe', 'Axt'], spears: ['spear', 'Speer'], clubs: ['club', 'Keule'], staves: ['staff', 'Stab'], bows: ['bow', 'Bogen'], boomerangs: ['boomerang', 'Bumerang'], knives: ['knife', 'Messer'], claws: ['claws', 'Klauen'], whips: ['whip', 'Peitsche'], harps: ['harp', 'Harfe'], scythes: ['scythe', 'Sense'] };
+    const kindOf = it => { const k = it.type === 'weapon' ? WKIND[it.category] || ['weapon', 'Waffe'] : it.type === 'armor' ? ['armor', 'Ruestung'] : it.type === 'shield' ? ['shield', 'Schild'] : it.type === 'accessory' ? (it.slot === 'amulet' ? ['amulet', 'Amulett'] : ['ring', 'Ring']) : it.type === 'scroll' ? ['scroll', 'Schriftrolle']
+        : it.itemType === 'potion' ? ['healing potion', 'Heiltrank'] : it.itemType === 'mana_potion' ? ['mana potion', 'Manatrank'] : it.itemType === 'rune' ? ['rune', 'Rune'] : /potion|remedy/.test(it.itemType || '') ? ['potion', 'Trank'] : ['item', 'Gegenstand']; return L(k[0], k[1]); };
+    function ofItem(it, n) {
+        const rar = shopRarity(it), R = SHOP_RARITY[rar], gear = ['weapon', 'armor', 'shield', 'accessory'].includes(it.type), rune = it.itemType === 'rune';
+        const fx = rune ? L(it.fx, it.fxDe) : it.itemType === 'potion' ? healText(it.healAmt) : it.itemType === 'mana_potion' ? mpText(it.mpAmt) : gear ? gearStatText(it) : itemDescText(it).split(' | ')[0];
+        return { name: rune ? L(it.name, it.nameDe) : TM_N(it.name), n, col: rar === 'common' ? '#e2e8f0' : R[0], tint: rar === 'common' ? '#8a8a9c' : R[0], text: (LANG === 'de' ? R[2].charAt(0) + R[2].slice(1).toLowerCase() + ', ' : R[1].charAt(0) + R[1].slice(1).toLowerCase() + ' ') + kindOf(it) + (gear && it.minLevel ? ', LV.' + it.minLevel : ''), fx: rune ? fx : TM_N(fx), pic: () => itemPic(it), weight: ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(rar) };
+    }
+    // the finds of a chest: gold first, then the things from common to legendary, the best one last
+    function finds(o) {
+        const out = [], groups = [];
+        if (o.gold > 0) out.push({ name: o.gold + ' Gold', n: o.gold, col: '#fbbf24', tint: '#8a8a9c', text: L('For your purse', 'Fuer deinen Beutel'), fx: '', pic: () => twice(goldPic(o.gold)), weight: -9 });
+        const add = (name, text, pic) => out.push({ name, n: 1, col: '#e2e8f0', tint: '#8a8a9c', text, fx: '', pic, weight: -1 });
+        if (o.dmap) add(L('Dungeon Map', 'Dungeon-Karte'), L('MAP now shows the whole plan', 'MAP zeigt jetzt den ganzen Plan'), () => { const s = shopCatalogData.items.concat(shopCatalogData.scrolls).find(i => i.warp === 'escape'); return itemPic(s); });
+        if (o.compass) add(L('Dungeon Compass', 'Dungeon-Kompass'), L('MAP now shows chests and secrets', 'MAP zeigt jetzt Truhen und Geheimnisse'), () => twice(compass()));
+        if (o.key) add(TM_N(o.label), /^lk\d/.test(o.key) ? L('Opens locked chests', 'Oeffnet verschlossene Truhen') : L('Opens a lock in this dungeon', 'Oeffnet ein Schloss in diesem Dungeon'), () => twice(keyPic(o.label)));
+        o.items.forEach(it => { const g = groups.find(x => x.it.name === it.name && x.it.type === it.type); if (g) g.n++; else groups.push({ it, n: 1 }); });
+        groups.forEach(g => out.push(ofItem(g.it, g.n)));
+        if (o.outfit) { const W = window.BMWardrobe, nm = o.outfit.replace(/^the outfit /, ''), i = W.names.indexOf(nm); out.push({ name: TM_N(nm), n: 1, col: '#f0abfc', tint: '#f0abfc', text: L('Outfit', 'Outfit'), fx: L('Wear it in the Magic Mirror', 'Anziehen im Zauberspiegel'), pic: () => twice(trim(W.thumb(i))), weight: 2.5 }); }
+        return out.map((f, i) => [f, i]).sort((a, b) => a[0].weight - b[0].weight || a[1] - b[1]).map(q => q[0]);
+    }
+    let V = null;   // the open window: { list, shown, sel, timer, t }
+    const open = () => !!V;
+    function foot() {
+        const f = V.list[V.sel], all = V.shown >= V.list.length;
+        $('.pb-nm').textContent = f ? f.name : ''; $('.pb-nm').style.color = f ? f.col : ''; $('.cw-tx').textContent = f ? f.text : ''; $('.cw-fx').textContent = f ? f.fx : '';
+        $('.pb-drink').textContent = all ? L('TAKE ALL', 'NEHMEN') : L('SHOW ALL', 'ZEIGEN');
+        document.querySelectorAll('#chest-modal .cw-slot').forEach((s, i) => { s.classList.toggle('sel', i === V.sel); });
+    }
+    function reveal(quiet) {
+        const i = V.shown++, f = V.list[i], s = document.querySelectorAll('#chest-modal .cw-slot')[i]; s.disabled = false; s.style.setProperty('--c', f.tint); s.classList.add('on'); if (!quiet && ANIM_ON) s.classList.add('new'); s.setAttribute('aria-label', f.name);
+        const p = document.createElement('span'); p.className = 'cw-pic' + (f.n > 1 ? ' up' : ''); try { p.appendChild(f.pic()); } catch (e) {} s.appendChild(p);
+        if (f.n > 1) { const n = document.createElement('span'); n.className = 'cw-n'; n.textContent = f.n; s.appendChild(n); }
+        s.onclick = () => { if (V && i < V.shown) { V.sel = i; V.hand = true; foot(); } };
+        if (!V.hand) V.sel = i; if (!quiet) try { SFX.ui.blip(); } catch (e) {}
+        if (V.shown >= V.list.length) { clearInterval(V.timer); V.timer = 0; try { SFX.ui.item(); } catch (e) {} }   // (the little jingle of a find)
+        foot();
+    }
+    function showAll() { clearInterval(V.timer); while (V.shown < V.list.length) reveal(true); }
+    function close() { if (!V) return; clearInterval(V.timer); V = null; const m = document.getElementById('chest-modal'); m.classList.add('hidden'); m.innerHTML = ''; owModalAt = -1; owKeysDown = []; owPadDir = null; }
+    function press() { if (!V || performance.now() - V.t < 300) return; if (V.shown < V.list.length) showAll(); else close(); }
+    window.owChestWindow = function (big, o) {
+        const list = finds(o); if (!list.length) return false; close();
+        const m = document.getElementById('chest-modal'), N = Math.max(big ? 10 : 5, Math.ceil(list.length / 5) * 5);
+        m.innerHTML = `<div class="bm-plate rpg-box pb-box" role="dialog" aria-modal="true" data-noi18n>${['a', 'b', 'c', 'd'].map(k => `<i class="mm-cn ${k}" aria-hidden="true"></i>`).join('')}<div class="pb-head"><span class="pb-title">${big ? L('GREAT CHEST', 'GROSSE TRUHE') : L('CHEST', 'TRUHE')}</span><span class="cw-purse">${esc(playerMonster.gold | 0)}G</span></div>`
+            + `<div class="pb-list cw-slots">${'<button type="button" class="cw-slot" disabled></button>'.repeat(N)}</div><div class="pb-foot"><div aria-live="polite"><div class="pb-nm"></div><div class="pb-ef cw-tx"></div><div class="pb-ef cw-fx"></div></div><button type="button" class="rpg-btn pb-drink"></button></div></div>`;
+        const c = document.createElement('canvas'), s = owChestSprite(true, big); c.width = 18; c.height = 16; c.getContext('2d').drawImage(s, 0, 0); $('.pb-title').prepend(c);
+        $('.pb-drink').onclick = press; V = { list, shown: 0, sel: -1, timer: 0, t: performance.now() };
+        m.classList.remove('hidden'); owModalAt = -1; owKeysDown = []; owPadDir = null; foot();
+        if (ANIM_ON) V.timer = setInterval(() => { if (V.shown || performance.now() - V.t > 350) reveal(); }, 190); else showAll();
+        return true;
+    };
+    window.owChestWin = { open, close, press, state: () => V };
+    document.addEventListener('keydown', e => {   // the arrows pick a find, Space, Enter and E show the rest and then close
+        if (!V || e.ctrlKey || e.metaKey || e.altKey) return; const d = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1, ArrowUp: -5, KeyW: -5, ArrowDown: 5, KeyS: 5 }[e.code];
+        if (e.code === 'Tab') return; e.stopImmediatePropagation();
+        if (d) { e.preventDefault(); const n = V.sel + d; if (n >= 0 && n < V.shown) { V.sel = n; V.hand = true; foot(); } return; }
+        if (['Space', 'Enter', 'NumpadEnter', 'KeyE', 'KeyZ', 'Escape'].includes(e.code)) { e.preventDefault(); if (!e.repeat) press(); }
+    }, true);
+})();
+</script>
 <script id="bm-quests8">
 // ===== EIGHT SIDE QUESTS FOR THE DUNGEONS NOBODY SENT YOU TO (25 DEC 2026) =====
 // Every giver is a person who already lived in a town of the upper rings; none of them stands in the Abyss. Concept: "Neue Side Quests – Konzept.md".
