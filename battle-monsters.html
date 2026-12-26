@@ -24040,7 +24040,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "26 DEC 2026", "title": "NEW EQUIPMENT MENU", "items": ["CHARACTER, EQUIPMENT: the slots stand round your hero now. Tap one and you see only what fits into it, with its picture, and what it would change. One button puts it on or takes it off.", "A green arrow on a slot means there is something better in your bag. The best piece carries the word BEST. A two-handed weapon tells you that it costs you the shield.", "The rune slots are a strip under the hero: tap one to put a rune in, swap it or take it out.", "CHARACTER, ITEMS: the potions are one button to the potion menu, everything else is sorted by its kind."]},
             {"date": "26 DEC 2026", "title": "A WINDOW FOR CHESTS", "items": ["Chests show what lies in them now: the finds drop into their slots one after the other, the best one last. The color of a slot tells how rare it is.", "Pick a slot to read what the find does. The button shows everything at once, then it closes the window. Everything is in your bag already."]},
             {"date": "26 DEC 2026", "title": "FEWER SOUL POINTS", "items": ["A level gives fewer Soul Points now: enough for your class, one weapon and a small rest on every level. LV.45 has 53 instead of 78, LV.161 has 176 instead of 270.", "If your Soul Roots cost more than that, all their points are free again and you can learn them anew, at no cost. Everyone else keeps what they have learned."]},
-            {"date": "26 DEC 2026", "title": "CHESTS OPEN WITH A BANG", "items": ["Every chest has an opening now: it drops in, shakes and bursts open. Soul fire burns out of it, and the rune stones round it catch fire one by one: green, blue, purple, gold. The more stones burn, the better the find that leaps out, and a legendary one sets the whole floor on fire.", "One click, tap or key skips it. Whoever has turned animations off sees the chest window right away.", "Empty chests only cough up dust, and mimics snap at you."]}
+            {"date": "26 DEC 2026", "title": "CHESTS OPEN WITH A BANG", "items": ["Every chest has an opening now: it drops in, shakes and bursts open. Soul fire burns out of it, and the rune stones round it catch fire one by one: green, blue, purple, gold. The more stones burn, the better the find that leaps out, and a legendary one sets the whole floor on fire.", "One click, tap or key skips it. Whoever has turned animations off sees the chest window right away.", "Empty chests only cough up dust, and mimics snap at you."]},
+            {"date": "26 DEC 2026", "title": "A LEXICON YOU CAN READ", "items": ["The Lexicon opens on a table of contents now: ten chapters, each with how much of it you have found.", "One kind at a time, with arrows and a list to jump to another. Tap a picture and its name stands below, OPEN turns to its page. Held sideways and on a big screen it is an open book: choose on the left, read on the right.", "Bosses are sorted into STATS, ATTACKS and LOOT, and the chapter is simply called BOSSES. On the PC the arrow keys choose and Escape goes back."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -46776,7 +46777,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             [/Halves the damage you take for (\d+) rounds\./g, 'Halbiert $1 Runden lang den Schaden, den du nimmst.'], [/For (\d+) rounds every enemy that hits you takes a counter blow of half your attack\./g, '$1 Runden lang kassiert jeder Gegner, der dich trifft, einen Konter mit halbem Angriff.'],
             [/Ready again (\d+) rounds after you use it\. Costs no MP\./g, '$1 Runden nach dem Einsatz wieder bereit. Kostet kein Mana.'], [/Heals you for \+(\d+) HP\./g, 'Heilt dich um +$1 LP.'],
             [/Heals you for about (\d+) HP plus (\d+)% of your max HP\./g, 'Heilt dich um etwa $1 LP plus $2% deiner max. LP.'], [/Heals you for about (\d+) HP \((\d+)% of your max HP plus a little\)\./g, 'Heilt dich um etwa $1 LP ($2% deiner max. LP plus ein bisschen).'], [/Heals you for about (\d+) HP\./g, 'Heilt dich um etwa $1 LP.'],
-            [/Deals (\d+ hits of )?(\d+)%( \+ \d+)? (.+?) damage to (ALL enemies|one enemy) \(about (\d+)( per hit)? right now\)\./g, (m, h, p, f, k, t, n, ph) => `Macht ${h ? h.replace(' hits of ', ' Treffer mit ') : ''}${p}%${f || ''} ${k === 'Waffen- und Magie' ? 'Waffen- und Magie' : k}schaden an ${t === 'ALL enemies' ? 'ALLEN Gegnern' : 'einem Gegner'} (gerade etwa ${n}${ph ? ' pro Treffer' : ''}).`],
+            [/Deals (\d+ hits of )?(\d+)%( \+ \d+)? (.+?) damage to (ALL enemies|one enemy) \(about (\d+)( per hit)? right now\)\./g, (m, h, p, f, k, t, n, ph) => `Macht ${h ? h.replace(' hits of ', ' Treffer mit ') : ''}${p}%${f || ''} ${{ weapon: 'Waffen', magic: 'Magie', shield: 'Schild', 'weapon and magic': 'Waffen- und Magie' }[k] || k}schaden an ${t === 'ALL enemies' ? 'ALLEN Gegnern' : 'einem Gegner'} (gerade etwa ${n}${ph ? ' pro Treffer' : ''}).`],
             [/Deals x(\d+(?:\.\d+)?) damage to enemies below (\d+)% HP\./g, 'Macht x$1 Schaden an Gegnern unter $2% LP.'],
             [/Deals (\d+) base magic damage plus MAG scaling to (ALL enemies|one enemy) \(about (\d+) right now\)\./g, (m, p, t, n) => `Macht ${p} Grund-Magieschaden plus MAG an ${t === 'ALL enemies' ? 'ALLEN Gegnern' : 'einem Gegner'} (gerade etwa ${n}).`],
             [/Heals you for (\d+)% of the damage dealt\./g, 'Heilt dich um $1% des verursachten Schadens.'],
@@ -52683,7 +52684,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 const chipRow = items => `<div class="flex flex-wrap gap-1">${items.map(x => lexChip(x)).join('')}</div>`;
                 const moves = list => `<div class="grid gap-x-3 gap-y-1 text-[9px] leading-snug" style="grid-template-columns:auto 1fr">${list.map(([n, t]) => `<span class="text-slate-100 whitespace-nowrap">${n}</span><span class="text-slate-300">${t}</span>`).join('')}</div>`;
                 const head = (id, cvs, name, col, line) => `<div class="flex gap-3 items-center">${cvs}<div class="min-w-0"><div class="text-[12px]" style="color:${col}">${name}</div><div class="text-emerald-400 text-[8px] pt-1">${line}</div></div></div>`;
-                const H = { tbl, sec, chipRow, moves, head }, NETH = LX('BOSSES OF NETHER', 'BOSSE DES NETHER');
+                const H = { tbl, sec, chipRow, moves, head }, NETH = LX('BOSSES', 'BOSSE');
                 // the pages of the lords, the beasts, Osric and Mephisto: in three phases
                 Object.keys(NETHER_PAGES).forEach(id => { const old = document.getElementById('lex-boss-' + id); if (!old) return; const html = netherPage(id, H); if (!html) return;
                     const t = document.createElement('div'); t.innerHTML = html; const pg = t.firstElementChild; pg.dataset.lex = id; pg.dataset.parent = ''; pg.dataset.title = NETH + ' > ' + HF_BOSSES[id].name.toUpperCase(); pg.className += old.classList.contains('hidden') ? ' hidden' : ''; old.replaceWith(pg); });
@@ -52714,8 +52715,6 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             } catch (e) { console.warn('nether lexicon', e); }
             return r;
         }; }
-        // the tab is called BOSSES OF NETHER now
-        { const fix = () => { const b = document.getElementById('pedia-tab-bosses'); if (b && !/NETHER/.test(b.textContent)) b.textContent = LX('BOSSES OF NETHER', 'BOSSE DES NETHER'); }; fix(); setInterval(fix, 1500); }
         // ---- the books of the lairs: one in a shelf on the second floor of every lord's lair ----
         [{ id: 'spoken', map: 'bk_nc_maw_2', en: 'A CATECHISM OF THE SPOKEN', de: 'EIN KATECHISMUS DER GESPROCHENEN',
            pages: ['Q: Who made the devil with the trident? A: Every mother who said his name to make a child sleep. Q: And did the child sleep? A: The child did. The name did not. It lay awake in the dark, and it listened, and it grew.', 'Q: What does a Spoken One want? A: To be said again. Q: And if no one says it? A: Then it shouts its own name into the dark and calls the echo a believer. Be kind to the echo. It is the only friend he has.'],
@@ -72677,6 +72676,295 @@ document.addEventListener('keydown', e => { if (e.code !== 'KeyB' || e.repeat ||
     if ([...document.querySelectorAll('[id$="-modal"]')].some(m => !m.classList.contains('hidden'))) return; e.preventDefault(); openResidentBook(); });
 try { Object.assign(DE_EXACT, { 'RESIDENTS': 'BEWOHNER', 'RESIDENT BOOK': 'BEWOHNERBUCH' }); deMemo.clear(); } catch (e) {}
 window.bmBuch = { leute, stand, tag, person, ort, buch, wer, RINGE };
+})();
+</script>
+<style id="bm-lexicon-css">
+/* ===== THE LEXICON, TIDIED UP (26 DEC 2026): the first page is a table of contents, one kind per page, a page of its own for every entry (script id="bm-lexicon") ===== */
+#pedia-modal:has(> #lxn) { padding: 0 !important; align-items: center !important; justify-content: center !important; }
+#pedia-modal > .bm-slab-w, #pedia-modal > .rpg-box { display: none !important; }
+#pedia-modal > #lxn { width: 100% !important; max-width: 100% !important; height: 100%; max-height: none !important; overflow: hidden !important; margin: 0 !important; display: flex; align-items: center; justify-content: center; font-family: "Press Start 2P", monospace; color: #2e2014; font-size: 10px; line-height: 1.6; }
+#lxn * { box-sizing: border-box; min-width: 0; }
+#lxn button { font-family: inherit; color: inherit; cursor: pointer; border-radius: 0; touch-action: manipulation; }
+#lxn button:focus { outline: none; } #lxn button:focus-visible { outline: 2px solid #c8a040; outline-offset: -2px; }
+#lxn canvas, #lxn img { image-rendering: pixelated; }
+#lxn .cov { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: linear-gradient(160deg, #2a2a34, #1a1a22 45%, #121218); border: 3px solid #0a0a0e; box-shadow: inset 0 0 0 2px rgba(200,160,64,.5); }
+#lxn .cov > .mm-cn { position: absolute; width: 22px; height: 22px; margin: 0 !important; background: #c8a040; box-shadow: inset 3px 3px 0 #fde68a, inset -3px -3px 0 #8a6a20; clip-path: polygon(0 0, 100% 0, 100% 32%, 32% 32%, 32% 100%, 0 100%); pointer-events: none; z-index: 6; }
+#lxn .mm-cn.a { left: 0; top: 0; } #lxn .mm-cn.b { right: 0; top: 0; transform: scaleX(-1); } #lxn .mm-cn.c { left: 0; bottom: 0; transform: scaleY(-1); } #lxn .mm-cn.d { right: 0; bottom: 0; transform: scale(-1, -1); }
+#lxn .top { flex: none; height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 2px 6px 4px; color: #fde68a; }
+#lxn .top .t { flex: 1; padding-left: 4px; font-size: 14px; white-space: nowrap; overflow: hidden; text-shadow: 1px 1px 0 #000; } #lxn .top .c { font-size: 10px; color: #e8d8b4; white-space: nowrap; }
+#lxn .top .hb { flex: none; height: 42px; min-width: 44px; max-width: 62%; padding: 0 11px; background: #15151b; border: 2px solid #c8a040; color: #fde68a; font-size: 11px; line-height: 1.2; overflow: hidden; text-align: left; } #lxn .top .hb.x { text-align: center; }
+#lxn .bd { flex: 1; min-height: 0; display: flex; }
+#lxn .pg { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 14px; background: linear-gradient(90deg, rgba(110,70,30,.25) 0, transparent 22px, transparent calc(100% - 22px), rgba(110,70,30,.25)), var(--lxpaper, linear-gradient(#dcc79c, #dcc79c)); image-rendering: pixelated; box-shadow: inset 0 0 0 2px #6b4a2a, inset 0 0 0 4px #c9a86e, inset 0 0 0 9px rgba(150,105,55,.2); }
+#lxn .bd.sp > .pg:first-child { box-shadow: inset 0 0 0 2px #6b4a2a, inset 0 0 0 4px #c9a86e, inset -22px 0 18px -10px rgba(70,40,12,.6); } #lxn .bd.sp > .pg:last-child { box-shadow: inset 0 0 0 2px #6b4a2a, inset 0 0 0 4px #c9a86e, inset 22px 0 18px -10px rgba(70,40,12,.6); }
+/* the table of contents */
+#lxn .toc { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; scrollbar-width: none; } #lxn .toc::-webkit-scrollbar { display: none; }
+#lxn .tg { display: flex; flex-direction: column; } #lxn .tg + .tg { margin-top: 14px; }
+#lxn .th { flex: none; font-size: 10px; color: #8a1c1c; letter-spacing: 1px; padding: 0 4px 5px; border-bottom: 2px solid #8a1c1c; }
+#lxn .tr { flex: 1; min-height: 40px; max-height: 92px; width: 100%; display: flex; align-items: center; gap: 12px; padding: 4px; text-align: left; background: none; border: 0; border-bottom: 2px solid rgba(122,85,50,.45); }
+#lxn .tr .m { flex: 1; } #lxn .tr .n { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 1.3; } #lxn .tr .n small { font-size: 10px; color: #5a4228; white-space: nowrap; align-self: center; } #lxn .tr .ar2 { flex: none; color: #8a1c1c; font-size: 12px; }
+#lxn .bar { height: 7px; margin-top: 6px; background: #c9b088; border: 1px solid #6b4a2a; } #lxn .bar i { display: block; height: 100%; background: #8a1c1c; }
+/* the kinds of a chapter */
+#lxn .pf { flex: none; display: flex; gap: 6px; margin-bottom: 10px; } #lxn .pf button { height: 44px; border: 2px solid #7a5532; background: rgba(255,248,225,.5); } #lxn .pf .ar { flex: none; width: 40px; font-size: 13px; }
+#lxn .pf .g { flex: 1; padding: 0 7px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10px; text-align: left; line-height: 1.3; } #lxn .pf .g small { flex: none; font-size: 10px; color: #5a4228; white-space: nowrap; } #lxn .pf .g.lg { font-size: 9px; padding: 0 4px; gap: 3px; }
+#lxn .tri { display: inline-block; margin-left: 5px; border: 5px solid transparent; border-top: 7px solid #8a1c1c; border-bottom: 0; vertical-align: 1px; }
+#lxn .dd { position: absolute; left: 14px; right: 14px; top: 62px; max-height: calc(100% - 76px); z-index: 5; background: var(--lxpaper, linear-gradient(#dcc79c, #dcc79c)); border: 2px solid #6b4a2a; box-shadow: 0 0 0 3px #c9a86e, 0 8px 0 rgba(0,0,0,.3); overflow: auto; padding: 4px 8px; }
+#lxn .dd button { width: 100%; min-height: 46px; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; background: none; border: 0; border-bottom: 2px solid rgba(122,85,50,.35); font-size: 11px; line-height: 1.3; } #lxn .dd button.on { background: rgba(138,28,28,.14); color: #8a1c1c; } #lxn .dd small { font-size: 10px; color: #5a4228; white-space: nowrap; }
+#lxn .gr { flex: 1; min-height: 0; overflow: auto; display: grid; gap: 5px; align-content: start; padding: 3px; margin: -3px; }
+#lxn .ce { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 2px; border: 2px solid rgba(122,85,50,.55); background: rgba(255,248,225,.3); position: relative; } #lxn .ce.mi { border-color: #b3340c; } #lxn .ce.on { border-color: #8a1c1c; background: #fff4d2; box-shadow: 0 0 0 2px #8a1c1c; }
+#lxn .f { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; display: block; } #lxn .un .f { filter: brightness(0); opacity: .32; } #lxn .ce.un.on .f { opacity: .5; } #lxn .ce.it .f { width: 84%; height: 84%; }
+#lxn .li { flex: 1; min-height: 0; overflow: auto; } #lxn .lr { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 5px 8px; text-align: left; border: 2px solid transparent; border-bottom-color: rgba(122,85,50,.4); background: none; font-size: 11px; line-height: 1.35; } #lxn .lr span { flex: 1; } #lxn .lr small { font-size: 10px; color: #5a4228; white-space: nowrap; }
+#lxn .lr.on { border-color: #8a1c1c; background: #fff4d2; } #lxn .lr.lo { color: #6b5238; } #lxn .lr .ok { width: 12px; height: 12px; flex: none; background: #2f6b1f; box-shadow: inset 0 0 0 2px #1c4412; } #lxn .lr .no { width: 12px; height: 12px; flex: none; border: 2px solid #8f744e; }
+#lxn .li, #lxn .gr, #lxn .de, #lxn .dd { scrollbar-width: thin; scrollbar-color: #8f744e transparent; } #lxn .li::-webkit-scrollbar-track, #lxn .gr::-webkit-scrollbar-track, #lxn .de::-webkit-scrollbar-track, #lxn .dd::-webkit-scrollbar-track { background: transparent; } #lxn ::-webkit-scrollbar { width: 6px; } #lxn ::-webkit-scrollbar-thumb { background: #8f744e; border: 0; }
+/* the entry */
+#lxn .pn { flex: none; max-height: 52%; margin-top: 10px; padding-top: 10px; border-top: 2px solid #7a5532; display: flex; flex-direction: column; gap: 8px; } #lxn .pn .in { flex: 0 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+#lxn .nm { font-size: 13px; line-height: 1.4; color: #8a1c1c; } #lxn .su { font-size: 10px; color: #5a4228; }
+#lxn .go { height: 46px; width: 100%; flex: none; border: 2px solid #c8a040; background: linear-gradient(180deg, #6a4e14, #33250a); color: #fde68a; font-size: 12px; } #lxn .go:disabled { opacity: .4; cursor: default; }
+#lxn .st { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; text-align: center; flex: none; } #lxn .st div { border: 2px solid rgba(122,85,50,.55); background: rgba(255,248,225,.35); padding: 6px 2px; font-size: 12px; } #lxn .st small { display: block; font-size: 9px; color: #5a4228; }
+#lxn .cp { display: flex; flex-wrap: wrap; gap: 6px; } #lxn .cp span { border: 2px solid rgba(122,85,50,.55); background: rgba(255,248,225,.45); padding: 4px 6px; font-size: 9px; }
+#lxn .pic { position: relative; flex: none; border: 2px solid #7a5532; background: rgba(255,248,225,.45); display: flex; align-items: center; justify-content: center; padding: 8px; align-self: center; width: 168px; height: 168px; }
+#lxn .de { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 11px; } #lxn .de > * { flex: none; } #lxn .hd { text-align: center; } #lxn .rd { color: #8a1c1c; }
+#lxn .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #lxn .vb { border: 2px solid rgba(122,85,50,.55); padding: 8px 4px; font-size: 9px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; } #lxn .vb .f { height: 58px; width: auto; } #lxn .vb b { font-weight: 400; } #lxn .vb span { color: #5a4228; }
+#lxn .bu { display: flex; gap: 7px; } #lxn .bu::before { content: ''; flex: none; width: 6px; height: 6px; margin-top: 5px; background: #8a1c1c; }
+#lxn .lf { flex: none; display: flex; gap: 6px; margin-top: 10px; align-items: center; } #lxn .lf button { height: 44px; width: 64px; border: 2px solid #7a5532; background: rgba(255,248,225,.5); font-size: 13px; } #lxn .lf button:disabled { opacity: .35; } #lxn .lf span { flex: 1; text-align: center; font-size: 10px; color: #5a4228; }
+#lxn .ro { display: flex; gap: 10px; align-items: center; padding: 8px 4px; border-bottom: 2px solid rgba(122,85,50,.4); font-size: 10px; line-height: 1.5; } #lxn .ro .m { flex: 1; } #lxn .ro .n { font-size: 11px; color: #8a1c1c; } #lxn .ro .x { font-size: 9px; color: #5a4228; } #lxn .ro .f { width: 32px; height: 32px; flex: none; } #lxn .aw { gap: 0; }
+#lxn .bk { font-size: 11px; line-height: 1.9; } #lxn .em { padding: 14px 8px; }
+/* the old pages (bosses with their phases, legendary gear, potions) shown on the new paper */
+#pedia-modal #lxn .lxo > div { background: none !important; box-shadow: none !important; padding: 0 !important; border: 0 !important; overflow: visible !important; }
+#pedia-modal #lxn .lxo [data-lex] { background: none !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; }
+#pedia-modal #lxn .lxo .items-stretch { flex-direction: column; border: 0 !important; background: none !important; box-shadow: none !important; } #pedia-modal #lxn .lxo .items-stretch > .shrink-0 { background: rgba(255,248,225,.45) !important; border: 2px solid #7a5532 !important; align-self: center; flex-direction: row; } #pedia-modal #lxn .lxo .items-stretch > .flex-1 { padding: 12px 0 0 !important; }
+#pedia-modal #lxn .lxo { font-size: 10px; } #pedia-modal #lxn .lxo .text-\[8px\], #pedia-modal #lxn .lxo th { font-size: 9px !important; line-height: 1.6; } #pedia-modal #lxn .lxo .text-\[9px\] { font-size: 10px !important; line-height: 1.6; } #pedia-modal #lxn .lxo .text-\[12px\], #pedia-modal #lxn .lxo .text-\[13px\], #pedia-modal #lxn .lxo .text-\[15px\] { font-size: 13px !important; letter-spacing: .04em; line-height: 1.4; overflow-wrap: anywhere; }
+#pedia-modal #lxn .lxo td, #pedia-modal #lxn .lxo th { border: 2px solid rgba(122,85,50,.5) !important; padding: 5px 1px !important; }
+#pedia-modal #lxn .lxo .lxh { flex-wrap: wrap; justify-content: center; text-align: center; } #pedia-modal #lxn .lxo .lxh > div { flex: 1 1 150px; }
+#pedia-modal #lxn .lxo .lxp { position: static !important; display: flex !important; gap: 6px !important; margin-bottom: 10px; } #pedia-modal #lxn .lxo .lex-page-btn:not(.hidden) { position: static !important; display: block; flex: 1; width: 100%; min-height: 42px; margin: 0 0 10px; font-size: 10px; letter-spacing: 0; color: #2e2014 !important; background: rgba(255,248,225,.4); border: 2px solid #7a5532; box-shadow: none; opacity: 1 !important; } #pedia-modal #lxn .lxo .lxp .lex-page-btn { margin: 0; } #pedia-modal #lxn .lxo .lex-page-btn.on { border-color: #8a1c1c; background: #fff4d2; color: #8a1c1c !important; box-shadow: inset 0 0 0 1px #8a1c1c; }
+#lxn .tb { display: flex; gap: 6px; } #lxn .tb button { flex: 1; height: 42px; border: 2px solid #7a5532; background: rgba(255,248,225,.4); font-size: 10px; padding: 0 2px; } #lxn .tb button.on { background: #8a1c1c; color: #fff0cf; border-color: #5e1010; } #lxn .tb button:disabled { opacity: .35; cursor: default; }
+#lxn .lxo [data-lxs].lxoff { display: none !important; } #lxn .lxo .lxm > span:nth-child(odd) { color: #8a1c1c !important; white-space: normal; padding-top: 6px; } #lxn .lxo .lxm { grid-template-columns: 1fr !important; gap: 2px !important; } #lxn .lxo .lxm > span:nth-child(even) { padding-bottom: 6px; border-bottom: 2px solid rgba(122,85,50,.3); }
+/* phone held sideways */
+#lxn.quer .cov { padding-top: max(5px, env(safe-area-inset-top)); padding-bottom: max(5px, env(safe-area-inset-bottom)); } #lxn.quer .top { height: 44px; padding-bottom: 4px; } #lxn.quer .top .hb { height: 40px; } #lxn.quer .pg { padding: 10px 14px; } #lxn.quer .pf { margin-bottom: 6px; } #lxn.quer .pf button { height: 40px; } #lxn.quer .dd { top: 52px; max-height: calc(100% - 62px); } #lxn.quer .dd button { min-height: 40px; } #lxn.quer .bar { margin-top: 3px; } #lxn.quer .tr { padding: 0 4px; } #lxn.quer .tg + .tg { margin-top: 8px; } #lxn.quer .th { padding-bottom: 3px; } #lxn.quer .lr { min-height: 40px; }
+#lxn.quer .pic { width: 104px; height: 104px; } #lxn.quer .bk { font-size: 10px; line-height: 1.75; } #lxn.quer .hr { display: flex; gap: 10px; align-items: center; } #lxn.quer .hr .hd { text-align: left; flex: 1; } #lxn.quer .aw { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+/* a big screen */
+#lxn.pc .cov { width: min(1120px, 96vw); height: min(780px, 94vh); padding: 16px 18px; } #lxn.pc { font-size: 12px; } #lxn.pc .pg { padding: 24px 30px; } #lxn.pc .top .t { font-size: 18px; } #lxn.pc .top .c { font-size: 12px; } #lxn.pc .tr .n { font-size: 16px; } #lxn.pc .tr .n small, #lxn.pc .th { font-size: 12px; } #lxn.pc .nm { font-size: 17px; } #lxn.pc .su, #lxn.pc .pf .g, #lxn.pc .pf .g small, #lxn.pc .lr, #lxn.pc .lf span { font-size: 12px; } #lxn.pc .pf .g.lg { font-size: 11px; } #lxn.pc .dd { left: 30px; right: 30px; top: 72px; max-height: calc(100% - 96px); }
+#lxn.pc .st div { font-size: 14px; } #lxn.pc .st small, #lxn.pc .vb, #lxn.pc .cp span { font-size: 10px; } #lxn.pc .pic { width: 190px; height: 190px; } #lxn.pc .bk { font-size: 13px; } #lxn.pc .aw { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; } #lxn.pc .ro { font-size: 11px; } #lxn.pc .ro .n { font-size: 12px; }
+#pedia-modal #lxn.pc .lxo .text-\[8px\], #pedia-modal #lxn.pc .lxo th { font-size: 10px !important; } #pedia-modal #lxn.pc .lxo .text-\[9px\] { font-size: 11px !important; } #pedia-modal #lxn.pc .lxo .text-\[12px\], #pedia-modal #lxn.pc .lxo .text-\[13px\], #pedia-modal #lxn.pc .lxo .text-\[15px\] { font-size: 17px !important; }
+@media (hover: hover) { #lxn .tr:hover, #lxn .lr:hover, #lxn .dd button:hover { background: rgba(255,244,210,.6); } #lxn .ce:hover, #lxn .pf button:hover, #lxn .lf button:hover:not(:disabled), #lxn .tb button:hover:not(:disabled) { border-color: #8a1c1c; } #lxn .go:hover:not(:disabled), #lxn .top .hb:hover { filter: brightness(1.2); } }
+#lxn.quer .pf { gap: 4px; } #lxn.quer .pf .g.lg small { font-size: 9px; } #lxn.quer .pf .g.lg .tri { margin-left: 2px; border-width: 4px; border-top-width: 6px; }
+</style>
+<script id="bm-lexicon">
+// ===== THE LEXICON, TIDIED UP (26 DEC 2026): it opens on a table of contents (text only), shows one kind at a time with arrows and a drop-down,
+// a tap shows an entry below (OPEN turns to its page); held sideways and on a big screen it is an open book, choose left, read right.
+// The old window stays in the page, hidden: its render functions still build the bosses, the legendary gear and the potions, and those pages are shown in here. =====
+(() => {
+const P = (en, de) => PL(en, de), modal = document.getElementById('pedia-modal'), $ = s => root.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/&(?!\w+;|#)/g, '&amp;').replace(/</g, '&lt;');
+const root = document.createElement('div'); root.id = 'lxn'; modal.appendChild(root);
+const oldTab = setPediaTab, oldLore = lexLoreOpen;
+const CH = [['monsters', 'BESTIARY', 'BESTIARIUM'], ['bosses', 'BOSSES', 'BOSSE'], ['skills', 'SKILLS', 'TALENTE'], ['spells', 'SPELLS', 'ZAUBER'], ['items', 'WEAPONS', 'WAFFEN'], ['armor', 'ARMOR', 'RUESTUNG'], ['jewels', 'JEWELS', 'SCHMUCK'], ['goods', 'ITEMS', 'INVENTAR'], ['ach', 'ACHIEVEMENTS', 'ERFOLGE'], ['lore', 'BOOKS', 'BUECHER']];
+const PARTS = [['CREATURES', 'KREATUREN', ['monsters', 'bosses']], ['ABILITIES', 'KOENNEN', ['skills', 'spells']], ['EQUIPMENT', 'AUSRUESTUNG', ['items', 'armor', 'jewels', 'goods']], ['COLLECTION', 'SAMMLUNG', ['ach', 'lore']]];
+const LEGS = ['anubis', 'hathor', 'ra', 'longinus', 'montu', 'osiris', 'set', 'ptah', 'hades'];   // (the legendary gear on the WEAPONS pages)
+const S = { ch: null, page: false, dd: false, tab: 'w' }, mem = {};   // mem: the kind and the entry last looked at in each chapter
+let mode = 'hoch', data = {}, pics = [];
+const title = k => { const c = CH.find(x => x[0] === k); return P(c[1], c[2]); };
+const tr = s => { const t = T(s); return t === s ? T(String(s).toUpperCase()) : t; };
+const isOpen = () => !modal.classList.contains('hidden');
+
+// ---- pictures: the game's own sprites, cut to what is drawn
+const crop = c => { const g = c.getContext('2d'); if (!c.width || !c.height) return c; const d = g.getImageData(0, 0, c.width, c.height).data; let a = 1e9, b = 1e9, x2 = -1, y2 = -1;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 20) { if (x < a) a = x; if (y < b) b = y; if (x > x2) x2 = x; if (y > y2) y2 = y; }
+    if (x2 < 0) return c; const o = document.createElement('canvas'); o.width = x2 - a + 1; o.height = y2 - b + 1; o.getContext('2d').drawImage(c, -a, -b); return o; };
+const copy = el => { if (!el) return null; if (el.tagName === 'IMG') { const i = new Image(); i.src = el.src; i.alt = ''; return i; } const c = document.createElement('canvas'); c.width = el.width; c.height = el.height; if (el.width && el.height) c.getContext('2d').drawImage(el, 0, 0); return c; };
+const monPic = new Map(), mon = (e, tier) => { const k = e.key + '|' + (tier || ''); if (!monPic.has(k)) { const c = document.createElement('canvas'); c.width = 192; c.height = 168; try { (tier ? e.drawT(tier) : e.draw)(c.getContext('2d'), 192, 168); } catch (x) {} const o = crop(c); if (o === c) return c; monPic.set(k, o); } return monPic.get(k); };
+const pic = f => { pics.push(f); return `<i data-ph="${pics.length - 1}"></i>`; };   // (a place for a picture, filled in by put)
+const put = el => { el.querySelectorAll('[data-ph]').forEach(h => { const o = copy(pics[+h.dataset.ph]()); if (!o) { h.remove(); return; } o.className = 'f'; h.replaceWith(o); }); pics = []; mark(el); };
+const mark = el => { if (el.classList.contains('lxo')) return; if (!el.querySelector('.lxo')) { el.setAttribute('data-noi18n', '1'); return; } el.removeAttribute('data-noi18n'); [...el.children].forEach(mark); };   // (the new pages speak both languages themselves; only the old ones are translated by the page)
+
+// ---- what stands in each chapter: groups of entries { key, name, known, pic, ... }
+function harvest(k) {   // the bosses, weapons, armour, jewels and items: read off the old pages, which know every rule about what is known
+    oldTab(k); const box = document.getElementById(LEX_BOX[k]), pages = {}; box.querySelectorAll('[data-lex]').forEach(e => pages[e.dataset.lex] = e);
+    const keyOf = t => (/lexGo\('([^']+)'\)/.exec(t.getAttribute('onclick') || '') || [])[1] || '', idx = pages['']; if (!idx) return [];
+    const entry = t => { const key = keyOf(t), c = t.querySelector('.lex-ic canvas, .lex-ic img'), p = copy(c), q = p && p.tagName === 'CANVAS' ? crop(p) : p, pg = pages[key];
+        const sub = t.querySelector('.t2'); return { key, known: !!key, name: tr(t.querySelector('.t1').textContent.trim()), sub: sub.innerHTML.split(/<br>|&middot;|·/).map(x => tr(x.replace(/<[^>]*>/g, '').trim())).filter(Boolean).join(' &middot; '), pic: () => q, about: pg ? (e => e ? T(e.textContent.trim()) : '')([...pg.querySelectorAll('.text-slate-400')].pop()) : '', line: pg ? (e => e ? T(e.firstChild ? e.firstChild.textContent.trim() : '') : '')(pg.querySelector('.text-slate-200')) : '' }; };
+    if (k === 'goods') return [...idx.querySelectorAll('.lex-tile')].map(t => ({ title: tr(t.querySelector('.t1').textContent.trim()), count: false, list: [...((pages[keyOf(t)] || idx).querySelectorAll('.lex-tile'))].map(entry) })).filter(g => g.list.length);
+    return [...idx.querySelectorAll('.lex-tiles')].map(s => { const h = s.previousElementSibling, sp = h && (h.querySelector('span') || h); return { title: sp ? tr(sp.textContent.trim()) : '', list: [...s.querySelectorAll('.lex-tile')].map(entry) }; }).filter(g => g.list.length);
+}
+const gearOf = key => { const id = key.replace(/^[wg]:/, ''), C = shopCatalogData; return key.startsWith('w:') ? C.weapons.find(x => x.id === id) : key.startsWith('g:') ? C.armors.concat(C.accessories).find(x => x.id === id) : null; };
+function groups(k) {
+    if (data[k]) return data[k]; const me = playerMonster || {}, lv = me.level || 1; let G = [];
+    if (k === 'monsters') { const E = bestiaryEntries(); G = PEDIA_GROUPS.map(g => ({ title: P(g.title, g.de), list: E.filter(e => e.group === g.id).map(e => ({ e, key: e.key, known: pediaKnown(e), name: esc(T(e.name)), pic: () => mon(e), mini: e.kind === 'mini' })) })).filter(g => g.list.length); }
+    else if (k === 'skills') G = tamerClassList().slice().sort((a, b) => (b.id === me.classId) - (a.id === me.classId)).filter(c => c.skills.length).map(c => { const mine = c.id === me.classId, cn = T(c.name); return { title: tr(c.name.toUpperCase()), mine, list: c.skills.map(s => ({ name: esc(T(s.name)), known: mine && lv >= s.level, right: 'LV.' + s.level,
+        sub: (mine ? (lv >= s.level ? P('KNOWN', 'BEKANNT') : P('NOT LEARNED YET', 'NOCH NICHT GELERNT')) + ' &middot; ' : '') + (s.bonus ? P('BONUS MOVE', 'BONUSZUG') : s.mp + ' MP') + ' &middot; ' + P('FROM LV.', 'AB LV.') + s.level, bul: () => describeSkill(s).map(T), foot: mine ? '' : P('Only for the class ' + c.name + '.', 'Nur fuer die Klasse ' + cn + '.') })) }; });
+    else if (k === 'spells') { const kn = me.spellsKnown || [], sc = x => shopCatalogData.scrolls.find(s => s.spellKey === x) || {};
+        G = [['damage', 'ATTACK SPELLS', 'ANGRIFFSZAUBER'], ['heal', 'HEALING SPELLS', 'HEILZAUBER'], ['utility', 'SUPPORT SPELLS', 'HILFSZAUBER']].map(([ty, en, de]) => ({ title: P(en, de), list: Object.keys(spellDetails).filter(x => spellDetails[x].type === ty).sort((a, b) => (sc(a).price || 0) - (sc(b).price || 0)).map(x => { const s = spellDetails[x], p = sc(x).price; return { name: esc(T(s.name)), known: kn.includes(x), right: s.mpCost + ' MP',
+            sub: (kn.includes(x) ? P('KNOWN', 'BEKANNT') : P('NOT LEARNED YET', 'NOCH NICHT GELERNT')) + ' &middot; ' + s.mpCost + ' MP' + (p ? ' &middot; ' + p + P(' GOLD', ' GOLD') : ''), bul: () => describeSpell(x, s).map(T), foot: P('Scroll from the spell shop. Classes: ', 'Spruchrolle vom Haendler. Klassen: ') + T(spellClassesText(x)) + '.' }; }) })); }
+    else if (k === 'ach') G = ACH_CATS.map(([cat, en]) => ({ title: tr(en), cat, list: ACHIEVEMENTS.filter(a => a.cat === cat).map(a => { const goal = achGoal(a); let c = 0; try { c = Math.min(goal, a.cur()); } catch (e) {} return { a, goal, c, known: achUnlocked(a.id) }; }).sort((x, y) => (x.known - y.known) || (y.c / y.goal - x.c / x.goal)) }));
+    else if (k === 'lore') { const got = (me.ow && me.ow.lore) || {}; G = [{ title: '', list: OW_LORE.filter(b => got[b.id]).map(b => ({ b, key: b.id, known: true, name: esc(P(b.en, b.de)), at: got[b.id].map || b.map })) }]; }
+    else G = harvest(k);
+    return (data[k] = G);
+}
+function count(k) {   // [have, all] for the table of contents
+    const me = playerMonster || {}, f = me.gearFound || {}, C = shopCatalogData, n = l => l.filter(x => f[x.id]).length;
+    if (k === 'monsters') { const c = bestiaryCounts(); return [c.found, c.total]; }
+    if (k === 'bosses') return [NETHER_ORDER.filter(bossKnown).length, NETHER_ORDER.length];
+    if (k === 'skills') { const c = tamerClassList().find(x => x.id === me.classId); return c && c.skills.length ? [c.skills.filter(s => me.level >= s.level).length, c.skills.length] : null; }
+    if (k === 'spells') return [(me.spellsKnown || []).length, Object.keys(spellDetails).length];
+    if (k === 'items') return [n(C.weapons) + LEGS.filter(x => f[x]).length, C.weapons.length + LEGS.length];
+    if (k === 'armor') return [n(C.armors), C.armors.length];
+    if (k === 'jewels') return [n(C.accessories) + (f.sages || ownsSages() ? 1 : 0), C.accessories.length + 1];
+    if (k === 'ach') return [ACHIEVEMENTS.filter(a => achUnlocked(a.id)).length, ACHIEVEMENTS.length];
+    if (k === 'lore') return [OW_LORE.filter(b => ((me.ow && me.ow.lore) || {})[b.id]).length, OW_LORE.length];
+    return null;
+}
+
+// ---- where you are
+const isList = k => k === 'skills' || k === 'spells' || k === 'lore', wide = () => mode !== 'hoch';
+const M = () => mem[S.ch] || (mem[S.ch] = { g: Math.max(0, groups(S.ch).findIndex(g => g.list.some(x => x.known))), i: {} });   // (it opens where you have found something)
+const grp = () => { const G = groups(S.ch), m = M(); if (m.g >= G.length) m.g = 0; return G[m.g]; };
+const sel = () => { const m = M(), g = grp(); let i = m.i[m.g]; if (i == null || i >= g.list.length) { i = g.list.findIndex(x => x.known); if (i < 0) i = 0; m.i[m.g] = i; } return i; };
+const cols = () => { const n = S.ch === 'monsters', c = mode === 'hoch' ? (n ? 5 : 4) : mode === 'quer' ? 6 : (n ? 6 : 5); return S.ch === 'goods' && grp().list.length === 32 ? 4 : c; };   // (the runes: eight signs in four rarities, a sign to a row)
+
+// ---- the pages
+const top = (t, c, back) => `<div class="top">${back ? `<button class="hb" data-a="back">&lt; ${back}</button>` : ''}<div class="t">${t}</div>${c ? `<div class="c">${c}</div>` : ''}<button class="hb x" data-a="close" aria-label="${P('CLOSE', 'SCHLIESSEN')}">X</button></div>`;
+const cnt = k => { const c = wide() && count(k); return c ? c[0] + '/' + c[1] : ''; };
+function toc() {
+    const part = ([en, de, l]) => `<div class="tg" style="flex:${l.length} 1 auto"><div class="th">${P(en, de)}</div>${l.map(k => { const c = count(k); return `<button class="tr" data-a="ch" data-v="${k}"><div class="m"><div class="n"><span>${title(k)}</span><small>${c ? c[0] + '/' + c[1] : ''}</small></div>${c ? `<div class="bar"><i style="width:${Math.round(c[0] / Math.max(1, c[1]) * 100)}%"></i></div>` : ''}</div><div class="ar2">&gt;</div></button>`; }).join('')}</div>`;
+    const a = PARTS.slice(0, 2).map(part).join(''), b = PARTS.slice(2).map(part).join('');
+    return top(P('LEXICON', 'LEXIKON')) + (wide() ? `<div class="bd sp"><div class="pg"><div class="toc">${a}</div></div><div class="pg"><div class="toc">${b}</div></div></div>` : `<div class="bd"><div class="pg"><div class="toc">${a + b}</div></div></div>`);
+}
+const share = g => g.count === false ? g.list.length : g.list.filter(x => x.known).length + '/' + g.list.length;
+const pager = () => { const g = grp(); return `<div class="pf"><button class="ar" data-a="g-" aria-label="${P('BACK', 'ZURUECK')}">&lt;</button><button class="g${g.title.length > 19 || g.title.split(' ').some(w => w.length > 12) ? ' lg' : ''}" data-a="dd"><span>${g.title}</span><small>${share(g)} <i class="tri"></i></small></button><button class="ar" data-a="g+" aria-label="${P('NEXT', 'WEITER')}">&gt;</button></div>`; };
+const drop = () => !S.dd ? '' : `<div class="dd">${groups(S.ch).map((g, i) => `<button class="${i === M().g ? 'on' : ''}" data-a="grp" data-v="${i}"><span>${g.title}</span><small>${share(g)}</small></button>`).join('')}</div>`;
+function choose() {   // the left page: the kinds and what belongs to them
+    const g = grp(), s = sel();
+    if (S.ch === 'lore') { const n = OW_LORE.length - g.list.length; return `<div class="li">${g.list.map((b, i) => `<button class="lr ${i === s && wide() ? 'on' : ''}" data-a="pick" data-v="${i}"><span>${b.name}</span><small>&gt;</small></button>`).join('')}${n ? `<div class="su em">${P(`${n} BOOK${n > 1 ? 'S' : ''} STILL HIDDEN. SEARCH THE BOOKSHELVES OF THE HOUSES AND DUNGEONS.`, n > 1 ? `NOCH ${n} BUECHER VERSTECKT. SUCH IN DEN REGALEN DER HAEUSER UND DUNGEONS.` : 'NOCH 1 BUCH VERSTECKT. SUCH IN DEN REGALEN DER HAEUSER UND DUNGEONS.')}</div>` : ''}</div>`; }
+    if (isList(S.ch)) return pager() + `<div class="li">${g.list.map((x, i) => `<button class="lr ${i === s ? 'on' : ''} ${x.known ? '' : 'lo'}" data-a="pick" data-v="${i}"><i class="${x.known ? 'ok' : 'no'}"></i><span>${x.name}</span><small>${x.right}</small></button>`).join('')}</div>` + drop();
+    return pager() + `<div class="gr" style="grid-template-columns:repeat(${cols()},1fr)">${g.list.map((x, i) => `<button class="ce ${S.ch === 'monsters' ? '' : 'it'} ${x.known ? '' : 'un'} ${x.mini ? 'mi' : ''} ${i === s ? 'on' : ''}" data-a="pick" data-v="${i}" aria-label="${x.known ? x.name.replace(/"/g, '') : '???'}">${pic(x.pic)}</button>`).join('')}</div>` + drop();
+}
+const kind = e => ({ monster: 'MONSTER', mini: P('MINI-BOSS', 'MINI-BOSS'), arena: P('ONLY IN THE ARENA', 'NUR IN DER ARENA'), luvil: P('WILD LUVIL', 'WILDER LUVIL') }[e.kind] || '');
+const where = e => T(e.where.replace(/&middot;/g, '·')).replace(/·/g, '&middot;');
+const bul = l => l.map(x => `<div class="bu"><div>${x}</div></div>`).join('');
+function unknown(x) {
+    const h = S.ch === 'monsters' ? (typeof x.e.hint === 'function' ? x.e.hint() : T(x.e.hint)) : S.ch === 'bosses' ? P('Not met yet.', 'Noch nicht getroffen.') : P('Not found yet.', 'Noch nicht gefunden.');
+    return `<div><div class="nm">???</div><div class="su">${h}</div></div>`;
+}
+function stats(it) {   // "+12 STR +1 SPD [2H]": the numbers in boxes, the rest as chips
+    const line = T(gearStatText(it)), n = [...line.matchAll(/([+-]\d+) ([^\s\d+\[-]+)/g)], b = [...line.matchAll(/(?:^| )(\d+%) (block)/gi)], rest = [...line.matchAll(/\[([^\]]+)\]/g)].map(m => m[1]), all = n.map(m => [m[2], m[1]]).concat(b.map(m => [m[2], m[1]]));
+    return `<div class="st" style="grid-template-columns:repeat(${Math.max(2, Math.min(4, all.length))},1fr)">${all.map(x => `<div><small>${x[0].toUpperCase()}</small>${x[1]}</div>`).join('')}</div>${rest.length ? `<div class="cp">${rest.map(x => `<span>${x}</span>`).join('')}</div>` : ''}`;
+}
+function brief(x) {   // under the pictures of an upright phone: the name and what matters
+    if (!x.known && !isList(S.ch)) return unknown(x);
+    if (S.ch === 'monsters') return `<div><div class="nm">${x.name}</div><div class="su">${kind(x.e)} &middot; ${where(x.e)}</div></div>`;
+    if (isList(S.ch)) return talk(x);
+    const it = gearOf(x.key); if (it && it.type) return `<div><div class="nm">${x.name}</div><div class="su">${P('FROM LV.', 'AB LV.')}${it.minLevel || 1}</div></div>${stats(it)}`;
+    return `<div><div class="nm">${x.name}</div>${S.ch === 'goods' ? '' : `<div class="su">${x.sub}</div>`}</div>${S.ch === 'goods' && x.line ? `<div>${x.line}</div>` : ''}`;
+}
+const talk = x => `<div><div class="nm">${x.name}</div><div class="su">${x.sub}</div></div>${bul(x.bul())}${x.foot ? `<div class="su">${x.foot}</div>` : ''}`;
+function full(x) {   // the page of an entry
+    if (!x) return `<div class="de"></div>`;
+    if (S.ch === 'lore') return `<div class="de"><div class="nm">${x.name}</div>${P(x.b.pages, x.b.pagesDe).map(p => `<div class="bk">${esc(p)}</div>`).join('')}<div class="su">${P('FOUND IN', 'GEFUNDEN IN')}: ${esc(((owMaps && owMaps[x.at]) ? T(owMaps[x.at].name) : '').toUpperCase())}</div></div>`;
+    if (isList(S.ch)) return `<div class="de">${talk(x)}</div>`;
+    if (!x.known) return `<div class="de"><div class="hr"><div class="pic un" style="margin:0 auto">${pic(x.pic)}</div><div class="hd" style="margin-top:8px">${unknown(x)}</div></div></div>`;
+    if (S.ch === 'monsters') { const e = x.e, i = pediaInfo(e) || {}, s = e.stats(), mv = e.move(), sh = PEDIA_SHORT[e.short || e.key], tamed = playerMonster.tamedKinds && playerMonster.tamedKinds[e.name];
+        const vb = (n, tier, k, X, col) => `<div class="vb ${k ? '' : 'un'}">${pic(() => mon(e, tier))}<b style="color:${col}">${n}</b><div>${k ? k + 'x ' + P('BEATEN', 'BESIEGT') : P('NOT BEATEN YET', 'NOCH NICHT BESIEGT')}</div><span>${P('HP', 'LP')} x${X.hp} &middot; ${P('ATK', 'ANG')} x${X.atk}<br>${P('DEF', 'VER')} x${X.def} &middot; ${P('SPD', 'TEM')} x${X.spd}</span></div>`;
+        return `<div class="de"><div class="hr" style="display:flex;${mode === 'quer' ? '' : 'flex-direction:column;gap:8px'}"><div class="pic">${pic(x.pic)}</div><div class="hd"><div class="nm">${x.name}</div><div class="su">${kind(e)}${tamed ? ' &middot; ' + P('TAMED', 'GEZAEHMT') : ''}</div><div class="su">${P('SEEN', 'GESEHEN')} ${i.seen | 0} &middot; ${P('BEATEN', 'BESIEGT')} ${i.defeated | 0}</div></div></div>
+            <div class="st">${[[P('HP', 'LP'), s.hp], [P('ATK', 'ANG'), s.atk], [P('DEF', 'VER'), s.def], [P('SPD', 'TEM'), s.spd]].map(q => `<div><small>${q[0]}</small>${q[1]}</div>`).join('')}</div><div class="su">${P('AT LV.', 'AUF LV.')}${Math.max(1, playerMonster.level | 0)} &middot; ${where(e)}</div><div>${sh ? PL(sh[0], sh[1]) : T(e.desc)}</div>
+            ${mv ? `<div><span class="rd">${mv.name}</span><br>${mv.text}</div>` : ''}${e.tiers ? `<div class="vs">${vb('CHAMPION', 'c', i.champ | 0, CHAMPION_MULT, '#9a4a10')}${vb('ELITE', 'e', i.elite | 0, ELITE_MULT, '#5b2a9a')}</div>` : ''}${e.kind === 'mini' ? `<div class="su">${P('One of each. Once beaten, it stays beaten.', 'Jeden nur einmal. Einmal besiegt, bleibt er besiegt.')}</div>` : ''}</div>`; }
+    const it = gearOf(x.key);
+    if (it && it.type) return `<div class="de"><div class="hr" style="display:flex;${mode === 'quer' ? '' : 'flex-direction:column;gap:8px'}"><div class="pic lex-art" data-lex="${x.key}">${pic(x.pic)}</div><div class="hd"><div class="nm">${x.name}</div><div class="su">${P('FROM LV.', 'AB LV.')}${it.minLevel || 1}</div></div></div>${stats(it)}<div>${x.about}</div></div>`;
+    return `<div class="de"><div class="lxo"></div></div>`;
+}
+const steps = d => { const l = grp().list; let i = sel(); do i += d; while (l[i] && !l[i].known && !isList(S.ch)); return l[i] ? i : -1; };
+const leaf = () => { const n = grp().list.length; return `<div class="lf"><button data-a="i-" ${steps(-1) < 0 ? 'disabled' : ''}>&lt;</button><span>${sel() + 1} ${P('OF', 'VON')} ${n}</span><button data-a="i+" ${steps(1) < 0 ? 'disabled' : ''}>&gt;</button></div>`; };
+function achs() {
+    const g = grp(), medal = on => () => { const c = document.createElement('canvas'); c.width = c.height = 32; drawAchMedal(c, g.cat, on); return c; };
+    return pager() + `<div class="de aw">${g.list.map(x => `<div class="ro">${pic(medal(x.known))}<div class="m"><div class="n">${T(x.a.name)}</div><div>${T(x.a.desc)}</div>${!x.known && x.goal > 1 ? `<div class="bar"><i style="width:${x.c / x.goal * 100}%"></i></div>` : ''}<div class="x">${x.known ? P('DONE', 'GESCHAFFT') : x.goal > 1 ? x.c + P(' OF ', ' VON ') + x.goal : P('OPEN', 'OFFEN')} &middot; ${x.a.gold} GOLD${x.a.itemName ? ' ' + T('+ ' + x.a.itemName.toUpperCase()) : ''}</div></div></div>`).join('')}</div>` + drop();
+}
+
+// ---- an old page in the new book
+function park() { const w = modal.querySelector('.bm-slab-w > .rpg-box') || modal.querySelector('.rpg-box'); root.querySelectorAll('.lxo > div').forEach(b => { b.classList.add('hidden'); if (w) w.insertBefore(b, w.lastElementChild); }); }
+function dock() {
+    const slot = $('.lxo'); if (!slot) return; const box = document.getElementById(LEX_BOX[S.ch]), x = grp().list[sel()]; if (!box || !x) return;
+    pediaTab = S.ch; slot.appendChild(box); box.classList.remove('hidden'); lexGo(x.key); if (S.ch === 'bosses') dress(box);
+}
+const kindOf = t => /BELOHN|REWARD|LEGEND|VERLIER|LOSE|BEUTE|LOOT|DROP/i.test(t) ? 'l' : /ANGRIFF|ATTACK|MOVES|BONUS|ZUEGE|WHAT CHANGES|WAS SICH|ZAUBER|SPELL|SKILL|KANN/i.test(t) ? 'a' : 'w';
+function dress(box) {   // a boss: its parts sorted under STATS, ATTACKS and LOOT, the phases on top
+    const pg = [...box.querySelectorAll('[data-lex]')].find(e => e.dataset.lex === lexKey); if (!pg) return;
+    if (!pg.dataset.lxd) { pg.dataset.lxd = '1';
+        pg.querySelectorAll('.lex-page-btn').forEach(b => { if (b.parentElement !== pg) b.parentElement.classList.add('lxp'); });
+        [...pg.querySelectorAll('.flex.gap-3.items-center')].forEach(h => { h.classList.add('lxh'); const home = h.parentElement;
+            const tb = document.createElement('div'); tb.className = 'tb'; tb.setAttribute('data-noi18n', '1'); tb.innerHTML = [['w', 'STATS', 'WERTE'], ['a', 'ATTACKS', 'ANGRIFFE'], ['l', 'LOOT', 'BEUTE']].map(q => `<button data-a="tab" data-v="${q[0]}">${P(q[1], q[2])}</button>`).join(''); h.after(tb);
+            [...home.children].forEach(e => { if (e === h || e === tb || e.matches('.lex-page-btn, .lxp')) return; const f = e.firstElementChild, sec = f && f.classList.contains('border-b'); e.dataset.lxs = sec ? kindOf(f.textContent) : 'w'; }); });
+        pg.querySelectorAll('.grid').forEach(g => { if (g.children.length > 1 && g.firstElementChild.tagName === 'SPAN') g.classList.add('lxm'); }); }
+    tabs(pg);
+}
+function tabs(pg) {
+    pg.querySelectorAll('.tb').forEach(tb => { const all = [...tb.parentElement.children].filter(e => e.dataset.lxs), has = k => all.some(e => e.dataset.lxs === k), t = has(S.tab) ? S.tab : ['w', 'a', 'l'].find(has);
+        tb.querySelectorAll('button').forEach(b => { b.disabled = !has(b.dataset.v); b.classList.toggle('on', b.dataset.v === t); }); all.forEach(e => e.classList.toggle('lxoff', e.dataset.lxs !== t)); });
+}
+
+// ---- drawing
+function size() { const w = innerWidth, h = innerHeight; return w >= 900 && h >= 560 ? 'pc' : (w > h && w >= 560) || w >= 760 ? 'quer' : 'hoch'; }
+function draw(keep) {
+    mode = size(); root.className = mode; const was = keep && $('.gr, .li, .aw'), y = was ? was.scrollTop : 0; park(); pics = [];
+    let h; if (!S.ch) h = toc();
+    else if (S.ch === 'ach') h = top(title('ach'), cnt('ach'), P('CONTENTS', 'INHALT')) + `<div class="bd"><div class="pg">${achs()}</div></div>`;
+    else { const x = grp().list[sel()], one = S.ch === 'lore';
+        if (wide()) h = top(title(S.ch), cnt(S.ch), P('CONTENTS', 'INHALT')) + `<div class="bd sp"><div class="pg">${choose()}</div><div class="pg" id="lxr">${full(x)}${mode === 'pc' && x ? leaf() : ''}</div></div>`;
+        else if (S.page && x) h = top('', '', one ? title('lore') : grp().title) + `<div class="bd"><div class="pg">${full(x)}${leaf()}</div></div>`;
+        else h = top(title(S.ch), '', P('CONTENTS', 'INHALT')) + `<div class="bd"><div class="pg">${choose()}${one ? '' : `<div class="pn" id="lxr">${below(x)}</div>`}</div></div>`; }
+    root.innerHTML = `<div class="cov">${h}${['a', 'b', 'c', 'd'].map(c => `<i class="mm-cn ${c}"></i>`).join('')}</div>`; put(root); dock();
+    if (keep) { const n = $('.gr, .li, .aw'); if (n) n.scrollTop = y; } else { const on = $('.ce.on, .lr.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+}
+const below = x => `<div class="in">${brief(x)}</div>${isList(S.ch) ? '' : `<button class="go" data-a="open" ${x.known ? '' : 'disabled'}>${P('OPEN', 'AUFSCHLAGEN')}</button>`}`;
+function pick(i) {   // another entry of the same kind: only the mark and the right page change
+    const m = M(); m.i[m.g] = i; if (S.ch === 'lore' && !wide()) { S.page = true; draw(); return; }
+    const r = $('#lxr'); if (!r || S.dd) { S.dd = false; draw(true); return; }
+    root.querySelectorAll('.ce, .lr').forEach((b, j) => b.classList.toggle('on', j === i)); const on = $('.ce.on, .lr.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+    park(); const x = grp().list[i]; r.innerHTML = wide() ? full(x) + (mode === 'pc' ? leaf() : '') : below(x); put(r); dock();
+}
+const act = { close: () => closePedia(),
+    back: () => { if (S.dd) S.dd = false; else if (S.page && !wide()) S.page = false; else { S.ch = null; S.page = false; } draw(); },
+    ch: v => { S.ch = v; S.page = false; S.dd = false; S.tab = 'w'; draw(); }, dd: () => { S.dd = !S.dd; draw(true); }, grp: v => { M().g = +v; S.dd = false; draw(); },
+    'g-': () => turn(-1), 'g+': () => turn(1), pick: v => pick(+v), open: () => { if (grp().list[sel()].known) { S.page = true; draw(); } }, 'i-': () => step(-1), 'i+': () => step(1),
+    tab: v => { S.tab = v; const o = $('.lxo > div'); if (o) dress(o); } };
+function turn(d) { const n = groups(S.ch).length; M().g = (M().g + d + n) % n; S.dd = false; draw(); }
+function step(d) { const i = steps(d); if (i < 0) return; if (S.page && !wide()) { const m = M(); m.i[m.g] = i; draw(); } else pick(i); }
+root.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && root.contains(b)) { if (!b.disabled) act[b.dataset.a](b.dataset.v); return; }
+    if (e.target.closest('.lex-page-btn')) { const o = $('.lxo > div'); if (o) dress(o); const d = $('.de'); if (d) d.scrollTop = 0; return; }   // (another phase of a boss)
+    if (S.dd && !e.target.closest('.dd')) { S.dd = false; draw(true); } });
+let rs = 0; window.addEventListener('resize', () => { if (!isOpen()) return; clearTimeout(rs); rs = setTimeout(() => { if (isOpen() && mode !== size()) draw(); }, 80); });
+document.addEventListener('keydown', e => {   // arrows choose, Enter opens, Escape goes back
+    if (!isOpen() || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.code; if (k === 'Tab') return; e.stopImmediatePropagation();
+    if (k === 'Escape') { e.preventDefault(); if (S.ch) act.back(); else closePedia(); return; }
+    const dx = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[k], dy = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 }[k];
+    if (k === 'Enter' || k === 'Space') { if (S.ch && !wide() && !S.page && !root.contains(document.activeElement)) { e.preventDefault(); if (!isList(S.ch) && S.ch !== 'ach') act.open(); } return; }   // (a button reached with Tab or the arrows is pressed by the key itself)
+    if (!dx && !dy) return; e.preventDefault();
+    if (!S.ch || S.dd) { const l = [...root.querySelectorAll(S.dd ? '.dd button' : '.tr')], i = l.indexOf(document.activeElement), n = l[Math.max(0, Math.min(l.length - 1, i < 0 ? 0 : i + (dy || dx * (S.dd ? 1 : 4))))]; if (n) n.focus(); return; }
+    if (document.activeElement && root.contains(document.activeElement)) document.activeElement.blur();
+    if (S.ch === 'ach') { if (dx) turn(dx); else $('.aw').scrollTop += dy * 80; return; }
+    if (S.page && !wide()) { if (dx) step(dx); else $('.de').scrollTop += dy * 80; return; }
+    if (isList(S.ch) && dx) { if (S.ch !== 'lore') turn(dx); return; }
+    const l = grp().list, i = sel() + (dx || dy * (isList(S.ch) ? 1 : cols())); if (l[i] && !(S.ch === 'lore' && !wide())) pick(i);
+}, true);
+
+// ---- the doors of the old window lead here
+function paper() { try { const m = getComputedStyle(document.getElementById('pedia-bosses')).backgroundImage.match(/url\([^)]*\)/g); if (m) root.style.setProperty('--lxpaper', m.pop() + ' 0 0 / 128px 128px'); } catch (e) {} }
+window.openLexicon = function (tab, key) {
+    data = {}; try { noteGearFound(); } catch (e) {} if (!root.style.getPropertyValue('--lxpaper')) paper(); S.dd = false; S.page = false; S.tab = 'w'; S.ch = LEX_TABS.includes(tab) ? tab : null;
+    if (S.ch && key) find(key); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); modal.classList.remove('hidden'); draw();
+};
+function find(key) { const k = key.startsWith('gc:') ? '' : key; groups(S.ch).forEach((g, gi) => g.list.forEach((x, i) => { if (k && x.key === k && x.known) { M().g = gi; M().i[gi] = i; S.page = true; } })); }
+window.setPediaTab = function (tab) { window.openLexicon(tab); };
+window.closePedia = function () { park(); modal.classList.add('hidden'); root.innerHTML = ''; data = {}; };
+window.lexLoreOpen = function (id) { if (isOpen() && S.ch === 'lore' && id) { find(id); draw(); } else oldLore(id); };
+window.bmLexicon = { S, mem, groups, count, draw, size };
+
+// ---- German: words the old pages were missing
+try {
+    const SHOPK = {"HEALING": "HEILUNG", "MANA": "MANA", "CLASS": "KLASSE", "REMEDY": "GEGENGIFT", "TRANSFORM": "WANDLUNG", "ITEM": "GEGENSTAND", "TRAVEL SCROLL": "REISEROLLE", "TRAVEL TOME": "REISEBUCH"}, SHOPU = {"Use it in battle, or from your bag in the CHARACTER menu at any time.": "Im Kampf oder jederzeit aus dem Beutel im Menue CHARAKTER.", "Use it in battle when you burn or are poisoned.": "Im Kampf, wenn du brennst oder vergiftet bist.", "Drink it at the Magic Mirror.": "Trink ihn am Zauberspiegel.", "Put it on in the CHARACTER menu.": "Im Menue CHARAKTER.", "Use it from your bag in the CHARACTER menu while you are out on the map.": "Aus dem Beutel im Menue CHARAKTER, wenn du auf der Karte unterwegs bist."};
+    DE_RULES.unshift([/^STATS \((his|her) level = yours( \+ \d+)?, LV\.(\d+) to (\d+)\)$/g, (m, h, p, a, b) => `WERTE (${h === 'her' ? 'ihre' : 'seine'} Stufe = deine${p || ''}, LV.${a} bis ${b})`],
+        [/\bDEFEATED: (\d+)/g, 'BESIEGT: $1'], [/\bTHE CHAINED KING\b/g, 'DER GEKETTETE KOENIG'], [/\bHIS (?:LEVEL|STUFE): (\d+)/g, 'SEINE STUFE: $1'], [/\bHER (?:LEVEL|STUFE): (\d+)/g, 'IHRE STUFE: $1']);
+    // (the line under a potion or a scroll: what it is, where it is sold, how it is used)
+    Object.entries(SHOPK).forEach(([k, kd]) => Object.entries(SHOPU).forEach(([u, ud]) => { [['the potion shop', 'beim Trankhaendler'], ['the spell shop', 'beim Spruchrollenhaendler']].forEach(([w, wd]) => { DE_EXACT[`${k} · sold in ${w}. ${u}`] = `${kd} · gibt es ${wd}. ${ud}`; }); }));
+    Object.assign(DE_EXACT, {"40% BURN": "40% BRAND", "BURN 40%": "BRAND 40%", "HITS ALL ENEMIES": "TRIFFT ALLE GEGNER", "HITS ALL 100%": "TRIFFT ALLE 100%", "DEFEATED: 0 ·": "BESIEGT: 0 ·", "Double the pride, twice the fall.": "Doppelter Hochmut, doppelter Fall.", "HIS PLACE IS FREE": "SEIN ORT IST FREI", "Magic. Leaves the Plague of Boils on you: every attack of yours bursts one (3 rounds; guarding or healing cures it).": "Magie. Haengt dir die Beulenplage an: Jeder deiner Angriffe laesst eine Beule platzen (3 Runden; Abwehren oder Heilen kuriert sie).", "Every third move: fire poured from the trident. It can set you ablaze.": "Jeder dritte Zug: Feuer aus dem Dreizack. Es kann dich in Brand setzen.", "Every third round an imp hops out of the sulphur. While one lives, someone believes in him: he takes 30% less damage.": "Jede dritte Runde huepft ein Kobold aus dem Schwefel. Solange einer lebt, glaubt jemand an ihn: Er nimmt 30% weniger Schaden.", "He strikes twice a round: a jab of the trident before his move.": "Er schlaegt zweimal pro Runde zu: ein Stich mit dem Dreizack vor seinem Zug.", "Two imps leap out of the fire at once when this phase begins.": "Zu Beginn dieser Phase springen gleich zwei Kobolde aus dem Feuer.", "Grey feathers settle over you: for two rounds healing works only half.": "Graue Federn legen sich ueber dich: Zwei Runden lang wirkt Heilung nur halb.", "The Count": "Das Zaehlen", "He counts the rounds aloud. When he reaches the end, the plague comes.": "Er zaehlt die Runden laut mit. Ist er am Ende, kommt die Plage.", "As long as he lives, your healing works only half.": "Solange er lebt, wirkt deine Heilung nur halb.", "The plague comes sooner.": "Die Plage kommt frueher.", "Every heart is heavy": "Jedes Herz ist schwer", "Every blow of his takes back a part of your life for him.": "Jeder seiner Schlaege holt ihm einen Teil deines Lebens.", "From three": "Ab drei", "He counts from three now.": "Er zaehlt jetzt ab drei.", "Magic. You are dazzled: for two rounds your blows miss more often.": "Magie. Du bist geblendet: Zwei Runden lang gehen deine Schlaege oefter daneben.", "Your spells are thrown back at you.": "Deine Zauber werden auf dich zurueckgeworfen.", "Every second blow.": "Jeder zweite Schlag.", "A cloud gathers every round.": "Jede Runde zieht eine Wolke auf.", "For three rounds hail falls on you at the start of his turn (guarding halves it).": "Drei Runden lang prasselt zu Beginn seines Zuges Hagel auf dich (Abwehren halbiert ihn).", "The lightning comes much sooner.": "Der Blitz kommt viel frueher.", "He strikes twice a round, but every second bolt strikes him too.": "Er schlaegt zweimal pro Runde zu, aber jeder zweite Blitz trifft auch ihn.", "If you refused his ring, his next blow strikes half again as hard.": "Hast du seinen Ring abgelehnt, trifft sein naechster Schlag um die Haelfte haerter.", "The wedding wine turns to blood: for three rounds your potions heal only half.": "Der Hochzeitswein wird zu Blut: Drei Runden lang heilen deine Traenke nur halb.", "The Ring": "Der Ring", "He offers you a ring. Push it away (a button) or let it be.": "Er bietet dir einen Ring an. Stoss ihn weg (ein Knopf) oder lass es bleiben.", "Behind the Veil": "Hinter dem Schleier", "A quarter of your blows go into the lace - unless you have just refused his ring.": "Ein Viertel deiner Schlaege geht in die Spitze, ausser du hast gerade seinen Ring abgelehnt.", "His rejected cuts strike harder than ever.": "Seine Schnitte nach einer Abfuhr treffen haerter denn je.", "He splashes you.": "Er bespritzt dich.", "They stab with the fork.": "Sie stechen mit der Gabel zu.", "A swarm in your eyes: your blows miss more often for three rounds, or until a spell burns it away.": "Ein Schwarm in deinen Augen: Drei Runden lang gehen deine Schlaege oefter daneben, oder bis ein Zauber ihn verbrennt.", "The Feast": "Das Festmahl", "He eyes the refuse: next round he feasts and heals. Hit him with a skill or a spell first and he chokes.": "Er schielt auf den Abfall: Naechste Runde schlemmt er und heilt sich. Triff ihn vorher mit einem Talent oder Zauber, dann verschluckt er sich.", "His feasts heal more.": "Seine Festmahle heilen mehr.", "The Swarm returns": "Der Schwarm kehrt zurueck", "Every few rounds.": "Alle paar Runden.", "Your weapon reaches him only half; spells in full.": "Deine Waffe trifft ihn nur halb, Zauber treffen ihn voll.", "He strikes with the broken scale he carries.": "Er schlaegt mit der zerbrochenen Waage zu, die er traegt.", "His plague.": "Seine Plage.", "Weighs your weapon": "Wiegt deine Waffe", "It is \"worthless\": this round your blows do a quarter less.": "Sie ist \"wertlos\": Diese Runde machen deine Schlaege ein Viertel weniger Schaden.", "Weighs your armor": "Wiegt deine Ruestung", "It is \"worthless\": his next blow strikes a quarter harder.": "Sie ist \"wertlos\": Sein naechster Schlag trifft ein Viertel haerter.", "Both at once": "Beides zugleich", "Weapon and armor are worthless at once, every round.": "Waffe und Ruestung sind zugleich wertlos, jede Runde.", "The Weight": "Das Gewicht", "A slow blow that still hits hard.": "Ein langsamer Schlag, der trotzdem hart trifft.", "He takes a quarter less from every blow.": "Er nimmt von jedem Schlag ein Viertel weniger.", "His blows strike a third harder.": "Seine Schlaege treffen ein Drittel haerter.", "The coils close round you.": "Die Schlingen ziehen sich um dich zu.", "It pulls you under.": "Er zieht dich unter Wasser.", "A quarter of every blow glances off.": "Ein Viertel jedes Schlages prallt ab.", "A cut with Fynn's old sword.": "Ein Hieb mit Fynns altem Schwert.", "The Chain": "Die Kette", "He throws the chain of his sarcophagus round you; next round it drags you to him. Guard to hold your ground.": "Er wirft die Kette seines Sarkophags um dich, naechste Runde zerrt sie dich zu ihm. Wehr ab, um stehen zu bleiben.", "The Drowned": "Die Ertrunkenen", "Every third round two sailors who went down with him climb out of the lake.": "Jede dritte Runde steigen zwei Matrosen aus dem See, die mit ihm untergegangen sind.", "The Long-Held Grudge": "Der alte Groll", "Every blow you land feeds his grudge. At three it all comes back at once.": "Jeder deiner Treffer naehrt seinen Groll. Bei drei kommt alles auf einmal zurueck.", "Cold of the Deep": "Kaelte der Tiefe", "Every four rounds it drinks your MP.": "Alle vier Runden trinkt sie deine MP.", "The head beside him bites; it can make you bleed.": "Der Kopf neben ihm beisst zu, das kann dich bluten lassen.", "Below a quarter of his HP he strikes twice.": "Unter einem Viertel seiner LP schlaegt er zweimal zu.", "The Deep Calls": "Die Tiefe ruft", "THE LAST BOSS OF CHAPTER 1": "DER LETZTE BOSS VON KAPITEL 1", "His own blow.": "Sein eigener Schlag.", "The Beasts of the Upper Rings": "Die Bestien der oberen Ringe", "Already in the Book": "Steht schon im Buch", "His own beast: feathers like blades on everything.": "Seine eigene Bestie: Federn wie Klingen auf alles.", "Your blow, booked against you.": "Dein Schlag, gegen dich verbucht.", "Shadows of the Deep Rings": "Schatten der tiefen Ringe", "He calls up the shadow of the Gold Dragon of Greed, the Undead Wolf of Envy or the Sleeper of Sloth to strike first.": "Er ruft den Schatten des Golddrachen der Gier, des untoten Wolfs des Neids oder des Schlaefers der Traegheit, der zuerst zuschlaegt.", "The Seven Beasts": "Die sieben Bestien", "Every round he flickers into one of them for a blow.": "Jede Runde flackert er fuer einen Schlag in eine von ihnen.", "MAX 25% OF YOUR HP PER HIT": "HOECHSTENS 25% DEINER LP PRO TREFFER", "2.5x GOLD AND EXP": "2,5x GOLD UND EP", "In her second phase the images strike with her.": "In ihrer zweiten Phase schlagen die Abbilder mit ihr zu.", "Holds you.": "Haelt dich fest.", "The Gold Dragon: magic.": "Der Golddrache: Magie.", "The Undead Wolf.": "Der untote Wolf.", "A handful from the swamp: fills the stomach a little, heals 8% HP": "Eine Handvoll aus dem Sumpf: macht ein wenig satt, heilt 8% LP", "From the fires of Bonefire: fills the stomach well, heals 20% HP": "Aus den Feuern von Bonefire: macht gut satt, heilt 20% LP", "A delicacy of the Tar Pits: fills the stomach a lot, heals 35% HP": "Eine Delikatesse aus den Teergruben: macht sehr satt, heilt 35% LP", "Into the Trap": "In die Falle", "Clear a trap room in a dungeon.": "Raeum eine Fallenkammer in einem Dungeon.", "Hollow Walls": "Hohle Waende", "Break open 5 cracked walls.": "Brich 5 rissige Waende auf.", "Liberator": "Befreier", "Free every prisoner of a dungeon.": "Befreie alle Gefangenen eines Dungeons."}); deMemo.clear();
+} catch (e) { console.warn('lexicon', e); }
 })();
 </script>
 </body>
