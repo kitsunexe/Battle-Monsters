@@ -6175,8 +6175,8 @@ KB.real = (() => {
         function growthUpTo(r, L, k) { const ph = TREE_PHASE[k] || 0; L = Math.max(1, L | 0); return Math.floor(r[0] / 10 * (Math.min(L, 50) - 1) + r[1] / 10 * Math.max(0, L - 50) + ph + 1e-9) - Math.floor(ph + 1e-9); }
         function classGrowthPts(cls, k, L) { const g = CLASS_GROWTH[cls]; return g && g[k] ? growthUpTo(g[k], L, k) : 0; }
         // what learned fields add to a stat (filled in by a later step; none yet)
-        const ATTR_POT_PTS = 5;   // points of an attribute potion (ATTRIBUTE POTIONS)
-        function treeStatBonus(m, k) { return ((m && m.attrPots && m.attrPots[k]) | 0) * ATTR_POT_PTS; }
+        const RUNE_PTS = [5, 10, 15, 25];   // points of a rune: common, rare, epic, legendary (ATTRIBUTE RUNES)
+        function treeStatBonus(m, k) { return ((m && m.runes) || []).reduce((a, r) => a + (r && r.a === k ? RUNE_PTS[r.r] | 0 : 0), 0); }
         // the stats of a hero from: base (STAT_DEFS) + people + class bonus + class growth up to his level + learned fields. HP and MP are not touched here
         function treeStatsFor(m, cls, L) {
             m = m || playerMonster; const sp = (typeof SPECIES !== 'undefined' && (SPECIES[(m.look && m.look.species) | 0] || SPECIES[0])) || { bonus: {} }, c = getClassById(cls || m.classId), out = {};
@@ -22925,13 +22925,14 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             which = which || 'goods';
             const ROOT = { goods: 'ITEMS', armor: 'ARMOR', jewels: 'JEWELS' }[which], box = document.getElementById({ goods: 'lex-goods', armor: 'lex-armor', jewels: 'lex-jewels' }[which]); if (!box) return;
             const ic = (it, sz) => `<img src="${itemIconURL(it)}" alt="" class="pixel-art" style="width:${sz}px;height:${sz}px;image-rendering:pixelated">`;
-            const shopOf = it => it.itemType === 'attr_potion' ? "Margit's trophy exchange in the arena" : it.warp ? 'the spell shop' : it.type === 'accessory' ? 'the accessory shop' : (it.type === 'armor' || it.type === 'shield' ? 'the armour shop' : 'the potion shop');
-            const usesOf = it => it.itemType === 'potion' || it.itemType === 'mana_potion' ? 'Use it in battle, or from your bag in the CHARACTER menu at any time.' : (it.itemType === 'remedy' ? 'Use it in battle when you burn or are poisoned.' : (it.itemType === 'attr_potion' ? TM_L('Drink it from your bag outside a fight. It works for good: two of each kind for a hero, one more after every rebirth. Margit trades it for 50 boss tokens, and very rarely one lies in a great chest.', 'Trink ihn ausserhalb eines Kampfes aus deiner Tasche. Er wirkt fuer immer: zwei von jeder Sorte pro Held, nach jeder Wiedergeburt einer mehr. Margit tauscht ihn gegen 50 Boss-Marken, und sehr selten liegt einer in einer grossen Truhe.') : it.itemType === 'rebirth_potion' ? TM_L('Drink it from your bag on the map, from LV.60 on and up to three times. You start again at LV.1 and keep gear, gold, spells, your journey and your attribute potions.', 'Trink ihn auf der Karte aus deiner Tasche, ab LV.60 und hoechstens dreimal. Du beginnst wieder auf LV.1 und behaeltst Ausruestung, Gold, Zauber, deine Reise und deine Attributstraenke.') : it.itemType === 'class_potion' || it.itemType === 'trans_potion' ? 'Drink it at the Magic Mirror.' : (it.warp ? 'Use it from your bag in the CHARACTER menu while you are out on the map.' : it.type === 'scroll' ? 'Read it to learn the spell.' : 'Put it on in the CHARACTER menu.')));
+            const shopOf = it => it.itemType === 'rune' ? "Margit's trophy exchange in the arena" : it.warp ? 'the spell shop' : it.type === 'accessory' ? 'the accessory shop' : (it.type === 'armor' || it.type === 'shield' ? 'the armour shop' : 'the potion shop');
+            const usesOf = it => it.itemType === 'potion' || it.itemType === 'mana_potion' ? 'Use it in battle, or from your bag in the CHARACTER menu at any time.' : (it.itemType === 'remedy' ? 'Use it in battle when you burn or are poisoned.' : (it.itemType === 'rune' ? TM_L(`Put it into a rune slot (CHARACTER, EQUIPMENT). It works as long as it lies there, and you can swap it for free outside a fight. A hero has three slots, and every level reset opens one more, up to nine. Margit trades this rune for ${RUNE_PRICE[it.rar]} boss tokens, and one great chest in ten holds a rune.`, `Setz sie in einen Runen-Slot (CHARAKTER, AUSRUESTUNG). Sie wirkt, solange sie dort liegt, und du kannst sie ausserhalb eines Kampfes kostenlos tauschen. Ein Held hat drei Slots, jeder Level-Reset oeffnet einen weiteren, bis zu neun. Margit tauscht diese Rune gegen ${RUNE_PRICE[it.rar]} Boss-Marken, und in jeder zehnten grossen Truhe liegt eine Rune.`) : it.itemType === 'rebirth_potion' ? TM_L('Drink it from your bag on the map, from LV.60 on, as often as you like. You start again at LV.1 and keep gear, gold, spells, your journey and your runes. Each of the first six opens a rune slot.', 'Trink ihn auf der Karte aus deiner Tasche, ab LV.60 und so oft du willst. Du beginnst wieder auf LV.1 und behaeltst Ausruestung, Gold, Zauber, deine Reise und deine Runen. Jeder der ersten sechs oeffnet einen Runen-Slot.') : it.itemType === 'class_potion' || it.itemType === 'trans_potion' ? 'Drink it at the Magic Mirror.' : (it.warp ? 'Use it from your bag in the CHARACTER menu while you are out on the map.' : it.type === 'scroll' ? 'Read it to learn the spell.' : 'Put it on in the CHARACTER menu.')));
             const I = shopCatalogData.items, A = shopCatalogData.accessories, R = shopCatalogData.armors;
             const groups = [
                 ['HEALING POTIONS', 'text-red-300', I.filter(i => i.itemType === 'potion'), 'Red potions that close your wounds. The bigger the bottle, the more HP it gives back; the Elixir heals you fully.'],
                 ['MANA POTIONS', 'text-sky-300', I.filter(i => i.itemType === 'mana_potion'), 'Blue potions that refill your MP for spells and class skills. The Mana Elixir fills it up completely.'],
-                ['SPECIAL', 'text-violet-300', I.filter(i => i.itemType !== 'potion' && i.itemType !== 'mana_potion'), 'Potions with an effect of their own: the Remedy cures burn and poison, the Class Change and Trans Potions are drunk at the Magic Mirror.'],
+                ['SPECIAL', 'text-violet-300', I.filter(i => i.itemType !== 'potion' && i.itemType !== 'mana_potion' && i.itemType !== 'rune'), 'Potions with an effect of their own: the Remedy cures burn and poison, the Class Change and Trans Potions are drunk at the Magic Mirror.'],
+                ['ATTRIBUTE RUNES', 'text-orange-300', I.filter(i => i.itemType === 'rune'), 'Stones with a sign cut into them. In a rune slot each one raises an attribute.'],
                 ['RINGS', 'text-amber-300', A.filter(i => i.slot === 'ring'), 'Worn on the finger, two at a time. The gem shows the stat a ring raises most.'],
                 ['AMULETS', 'text-amber-300', A.filter(i => i.slot === 'amulet'), 'Worn round the neck, one at a time. Stronger than rings, and dearer.'],
                 ['LIGHT ARMOUR', 'text-emerald-300', R.filter(i => i.type === 'armor' && i.weight === 'light'), 'Robes and cloth for those who fight with magic or speed. Little DEF, but often MAG, MP or SPD on top.'],
@@ -22940,7 +22941,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 ['SHIELDS', 'text-cyan-300', R.filter(i => i.type === 'shield'), 'Carried in the off hand. Shields add DEF and block a share of the blows completely.'],
                 ['TRAVEL SCROLLS', 'text-cyan-300', shopCatalogData.scrolls.filter(i => i.warp), 'Sold by Vesper in the spell shop. Read them on the map to leave a dungeon or to travel to places you have visited.']
             ];
-            const TAB_OF = { 'HEALING POTIONS': 'goods', 'MANA POTIONS': 'goods', 'SPECIAL': 'goods', 'TRAVEL SCROLLS': 'goods', 'RINGS': 'jewels', 'AMULETS': 'jewels', 'LIGHT ARMOUR': 'armor', 'MEDIUM ARMOUR': 'armor', 'HEAVY ARMOUR': 'armor', 'SHIELDS': 'armor' };
+            const TAB_OF = { 'HEALING POTIONS': 'goods', 'MANA POTIONS': 'goods', 'SPECIAL': 'goods', 'ATTRIBUTE RUNES': 'goods', 'TRAVEL SCROLLS': 'goods', 'RINGS': 'jewels', 'AMULETS': 'jewels', 'LIGHT ARMOUR': 'armor', 'MEDIUM ARMOUR': 'armor', 'HEAVY ARMOUR': 'armor', 'SHIELDS': 'armor' };
             const grouped = which !== 'goods';
             noteGearFound(); const found = playerMonster.gearFound || {};   // armour and jewels stay black until you have had them once (like the weapons)
             const hidden = icon => `<div class="lex-tile" style="border-color:#334155;cursor:default"><div class="lex-ic" style="filter:brightness(0);opacity:.55">${icon}</div><div class="t1" style="color:#64748b">???</div><div class="t2">WHEREABOUTS UNKNOWN</div></div>`;
@@ -24035,7 +24036,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "25 DEC 2026", "title": "HONEST BOSS PAGES", "items": ["The boss pages in the lexicon no longer promise Soul Points. Bosses have not given any since the Soul Roots came: Soul Points come from your level."]},
             {"date": "25 DEC 2026", "title": "EIGHT NEW SIDE QUESTS", "items": ["Every dungeon with a boss is part of a quest now. New quests from Ashworker Nell, Old Gilbert, Sister Halcyon and Lute Lars in Cinderhollow, Old Varga in Embacam, the Retired Suitor and Lamplighter Fenn in Velvetine and Pickler Brine in Bonefire.", "Nell, Varga, the Suitor, Fenn and Brine can be asked right away. Gilbert waits until William has fallen, Halcyon and Lars until the last shaft is open.", "Bosses you have already beaten and prisoners you have already freed count at once."]},
             {"date": "25 DEC 2026", "title": "A FIDDLE AND A LANTERN", "items": ["Kamarkos carries his fiddle and its bow now, and Lucy her lantern. It lights up the dark around her at night.", "Both are new parts of the hero creator and the Magic Mirror: CLOTHES, IN THE HAND. Pick the colour of the wood or of the light under it. In battle your hands belong to your weapon."]},
-            {"date": "25 DEC 2026", "title": "KAMARKOS PLAYS THE FIDDLE", "items": ["At the Bench of the Four in the Ring of Wrath, Kamarkos really plays his fiddle now: under his chin, with a moving bow. Go closer and you hear him. Talk to him and he lowers it."]}
+            {"date": "25 DEC 2026", "title": "KAMARKOS PLAYS THE FIDDLE", "items": ["At the Bench of the Four in the Ring of Wrath, Kamarkos really plays his fiddle now: under his chin, with a moving bow. Go closer and you hear him. Talk to him and he lowers it."]},
+            {"date": "26 DEC 2026", "title": "ATTRIBUTE RUNES", "items": ["The attribute potions are attribute runes now: eight signs in four rarities. Common gives 5 points, Rare 10, Epic 15 and Legendary 25 (a point of Vigor is 3 HP, of Intelligence 2 MP).", "Put them into your rune slots under CHARACTER, EQUIPMENT, and swap them for free outside a fight. The same attribute may lie in several slots.", "Every hero has three rune slots. Each level reset (Potion of Rebirth) opens one more, up to nine. You can start over as often as you like, but it no longer gives a potion.", "One great chest in ten holds a rune, most of them common. Trophy-Keeper Margit in the arena trades them for boss tokens: 100, 250, 500 and 1000.", "The attribute potions of an older save, drunk or in the bag, turn into runes: one of a kind is a Common rune, two a Rare, three an Epic, four or more a Legendary one. The strongest go into your slots, the others into the bag."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -26112,6 +26114,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     playerMonster.treeVer = 1; playerMonster.treeIntro = 1;
                     treeJustConverted = slotNumber;
                 }
+                try { runeConvert(); } catch (e) {}   // (ATTRIBUTE RUNES: the potions of an old save become runes)
                 treeRecompute();   // (SOUL ROOTS: the stats from the formula, HP and MP only kept below the new maximum)
                 const refreshGear = it => (it && gearById[it.id]) ? Object.assign({}, gearById[it.id], { inventoryId: it.inventoryId }) : it;
                 inventoryItems = inventoryItems.map(refreshGear);
@@ -29137,7 +29140,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (item.type === 'armor') return ((item.weight || '') + ' ARMOR').trim().toUpperCase();
             if (item.type === 'accessory') return (item.slot || 'accessory').toUpperCase();
             if (item.type === 'scroll') return item.warp ? (item.keep ? 'TRAVEL TOME' : 'TRAVEL SCROLL') : spellShopCategory(item.spellKey).toUpperCase() + ' SPELL';
-            return ({ potion: 'HEALING', mana_potion: 'MANA', trans_potion: 'TRANSFORM', remedy: 'REMEDY', class_potion: 'CLASS', attr_potion: 'ATTRIBUTE', rebirth_potion: 'REBIRTH' })[item.itemType] || 'ITEM';
+            return ({ potion: 'HEALING', mana_potion: 'MANA', trans_potion: 'TRANSFORM', remedy: 'REMEDY', class_potion: 'CLASS', rune: 'RUNE', rebirth_potion: 'REBIRTH' })[item.itemType] || 'ITEM';
         }
         function shopUsable(item) {
             if (item.spellKey) return spellAllowed(item.spellKey);   // a spell scroll: only the spells of your class
@@ -29230,8 +29233,10 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             else {
                 const O = '#0b0710', glass = { O, E: 'rgba(203,213,225,0.35)', G: 'rgba(255,255,255,0.55)', C: '#a16207', c: '#713f12', W: '#ffffff', S: '#e2b13c' };
                 const liq = k => ({ L: ITEM_LIQ[k][0], l: ITEM_LIQ[k][1], d: ITEM_LIQ[k][2] });
-                if (item.itemType === 'potion' || item.itemType === 'mana_potion' || item.itemType === 'remedy' || item.itemType === 'class_potion' || item.itemType === 'trans_potion' || item.itemType === 'attr_potion' || item.itemType === 'rebirth_potion') {
+                if (item.itemType === 'potion' || item.itemType === 'mana_potion' || item.itemType === 'remedy' || item.itemType === 'class_potion' || item.itemType === 'trans_potion' || item.itemType === 'rebirth_potion') {
                     src = potionIconSrc(item);
+                } else if (item.itemType === 'rune') {   // (ATTRIBUTE RUNES)
+                    src = runeCanvas(item.attr, item.rar | 0);
                 } else if (item.type === 'accessory' && item.id === 'sages') {   // the Ring of Cinders: an item out of CINDER CRAWL (SAGES-ARCADE)
                     src = ccItemSprite('sages');
                 } else if (item.type === 'accessory' && ACC_ICONS[item.id]) {   // (PICTURES FOR EVERY ITEM)
@@ -29328,7 +29333,6 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (item.itemType === 'remedy') return potionCanvas('remedy', 'round');
             if (item.itemType === 'class_potion') return potionCanvas('cls', 'tall');
             if (item.itemType === 'trans_potion') return potionCanvas('trans', 'crystal');
-            if (item.itemType === 'attr_potion') return potionCanvas('at_' + item.attr, 'crystal');   // (ATTRIBUTE POTIONS)
             if (item.itemType === 'rebirth_potion') return potionGild(potionCanvas('rebirth', 'jug'), 2);
             const mp = item.itemType === 'mana_potion', amt = mp ? item.mpAmt : item.healAmt;
             if (item.potShape) return potionGild(potionCanvas(mp ? 'mana' : 'heal', item.potShape), item.grand | 0);   // (DEEP SHOPS)
@@ -29549,7 +29553,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             ];
             box.innerHTML = rows.map(([key, lab, col, v, b, mx]) => {
                 const total = v + b, pct = Math.min(100, Math.round(total / mx * 100));
-                return `<div class="attr-simple"><div class="attr-line"><span style="color:${col}">${lab}</span><span class="attr-right"><span class="attr-num">${total}${key === 'hp' ? '<small> HP</small>' : (key === 'mp' ? '<small> MP</small>' : '')}${b ? `<small> (+${b})</small>` : ''}${attrDrunk(key) ? `<small style="color:${col}" title="Attribute potions"> &#9670;${attrDrunk(key)}</small>` : ''}</span></span></div><div class="sbar"><div style="width:${pct}%;background:${col}"></div></div></div>`;
+                return `<div class="attr-simple"><div class="attr-line"><span style="color:${col}">${lab}</span><span class="attr-right"><span class="attr-num">${total}${key === 'hp' ? '<small> HP</small>' : (key === 'mp' ? '<small> MP</small>' : '')}${b ? `<small> (+${b})</small>` : ''}${runePts(key) ? `<small style="color:${col}" title="${TM_L('From your runes', 'Aus deinen Runen')}"> &#9670;+${runePts(key)}</small>` : ''}</span></span></div><div class="sbar"><div style="width:${pct}%;background:${col}"></div></div></div>`;
             }).join('');
             const lv = document.getElementById('attr-level'); if (lv) lv.textContent = playerMonster.level;
             const w = document.getElementById('char-wins'); if (w) w.textContent = playerMonster.wins; try { renderCompanionBox(); } catch (e) {}
@@ -29662,7 +29666,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 invContainer.appendChild(pRow);
             });
 
-            try { attrBagRows(invContainer, () => openCharacterModal()); } catch (e) {}   // (ATTRIBUTE POTIONS)
+            try { attrBagRows(invContainer, () => openCharacterModal()); } catch (e) {}   // (the Potion of Rebirth)
             try { tamerBagRows(invContainer); } catch (e) {}   // the Tamer's bait and Kesh's whistle
             const travel = {}; inventoryItems.filter(i => i.type === 'scroll' && i.warp).forEach(i => { (travel[i.name] = travel[i.name] || { item: i, n: 0 }).n++; });
             Object.values(travel).forEach(({ item, n }) => {
@@ -29771,6 +29775,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             slotRow('Ring 1', 'text-pink-300', 'equippedRing', 'None');
             slotRow('Ring 2', 'text-pink-300', 'equippedRing2', 'None');
             slotRow('Amulet', 'text-violet-300', 'equippedAmulet', 'None');
+            try { runePanel(); } catch (e) {}   // (ATTRIBUTE RUNES)
 
             const allGear = inventoryItems.filter(i => i.type === 'weapon' || i.type === 'armor' || i.type === 'shield' || i.type === 'accessory');
             const gearUsable = g => levelOk(g) && (g.type === 'weapon' ? canUseWeapon(g) : g.type === 'armor' ? canUseArmor(g) : g.type === 'shield' ? canUseShield(g) : true);
@@ -29889,7 +29894,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (!m) { m = document.createElement('div'); m.id = 'bag-modal'; m.className = 'hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4'; m.style.zIndex = '60'; m.onclick = e => { if (e.target === m) closeBagModal(); }; document.body.appendChild(m); }
             const V = g => { if (g.sp) return { k: 'sp', off: false }; const mp = !!g.mpAmt, now = (mp ? playerMonster.mp : playerMonster.hp) | 0, max = mp ? getEffectiveMaxMp() : getEffectiveMaxHp(), add = g.mpAmt || g.healAmt, after = Math.min(max, now + add); return { k: mp ? 'mp' : 'hp', now, max, after, waste: now + add - after, off: after <= now }; };   // what the potion would do now
             const L = bagGroups(), SP = {};
-            inventoryItems.filter(i => i && (i.itemType === 'attr_potion' || i.itemType === 'rebirth_potion')).forEach(i => { (SP[i.id] = SP[i.id] || { name: i.name, sp: i, count: 0 }).count++; }); L.push(...Object.values(SP));   // (ATTRIBUTE POTIONS: they stand below the others, and DRINK asks first)
+            inventoryItems.filter(i => i && i.itemType === 'rebirth_potion').forEach(i => { (SP[i.id] = SP[i.id] || { name: i.name, sp: i, count: 0 }).count++; }); L.push(...Object.values(SP));   // (the Potion of Rebirth stands below the others, and DRINK asks first)
             const nm = g => g.sp ? TM_N(g.name) : g.name, eff = g => g.sp ? TM_N(g.sp.desc) : g.mpAmt ? mpText(g.mpAmt) : healText(g.healAmt);
             const why = v => v.k === 'mp' ? TM_L('MP is already full', 'MP sind schon voll') : TM_L('HP is already full', 'HP sind schon voll');
             const bar = (k, now, max, after) => `<div class="${k}"><div class="pb-row"><span>${k.toUpperCase()}</span><span>${now}${after > now ? ` &#8594; <b>${after}</b>` : ''} / ${max}</span></div><div class="pb-bar">${after > now ? `<i class="g" style="width:${after / max * 100}%"></i>` : ''}<i style="width:${Math.min(100, now / Math.max(1, max) * 100)}%"></i></div></div>`;
@@ -38880,7 +38885,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             (def.items || []).forEach(([iid, n]) => { const tpl = shopCatalogData.items.find(it => it.id === iid); if (!tpl) return; for (let i = 0; i < n; i++) inventoryItems.push(Object.assign({}, tpl, { inventoryId: Date.now() + Math.random() })); got.push((n > 1 ? n + 'x ' : 'a ') + tpl.name); });
             if (def.gear) { const it = owPickGear(def.gear); if (it) { inventoryItems.push(Object.assign({}, it, { inventoryId: Date.now() + Math.random() })); got.push(it.name); } else { const g = owChestGold(20); playerMonster.gold += g; got.push(g + ' GOLD'); } }
             if (def.key) { st.keys[def.key] = true; got.push('the ' + def.label); }
-            try { const ap = attrChestFind(id, info); if (ap) got.push(ap); } catch (e) {}   // (ATTRIBUTE POTIONS: very rarely, in a great chest)
+            try { const ru = runeChestFind(id, info); if (ru) got.push(ru); } catch (e) {}   // (ATTRIBUTE RUNES: in one great chest of ten)
             if (def.dmap) got.push(LANG === 'de' ? 'die Karte dieses Dungeons (MAP zeigt jetzt den ganzen Plan)' : 'the map of this dungeon (MAP now shows the whole plan)');   // (THE DUNGEON MAP)
             if (def.compass) got.push(LANG === 'de' ? 'den Kompass dieses Dungeons (MAP zeigt jetzt Truhen und Geheimnisse)' : 'the compass of this dungeon (MAP now shows chests and secrets)');
             try { const om = typeof outfitChestDrop === 'function' ? outfitChestDrop(id, info) : null; if (om) got.push(om); } catch (e) {}   // (the wardrobe: an outfit now and then)
@@ -56632,7 +56637,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 m.innerHTML = '<div id="token-shop-box" class="rpg-box w-full max-w-3xl p-2.5 sm:p-4 text-[10px]"><div class="space-y-2 border-b-2 border-slate-700 pb-2"><div class="flex justify-between items-center gap-2">'
                     + '<div class="text-yellow-400 font-bold text-[11px]">TROPHY EXCHANGE</div><div class="flex items-center gap-2"><div class="text-amber-300 font-bold">BOSS TOKENS <span id="token-shop-count">0</span></div>'
                     + '<button onclick="closeTokenShop()" class="rpg-btn bg-slate-900 border-2 border-slate-600 px-3 py-1 text-white font-bold">CLOSE</button></div></div>'
-                    + '<div class="text-[8px] text-slate-400 leading-snug">Every boss you beat in the arena leaves a boss token, and now and then a second one. A hundred tokens buy the treasure of a boss you have beaten, fifty an attribute potion.</div></div>'
+                    + '<div class="text-[8px] text-slate-400 leading-snug">Every boss you beat in the arena leaves a boss token, and now and then a second one. A hundred tokens buy the treasure of a boss you have beaten, a hundred and more an attribute rune.</div></div>'
                     + '<div id="token-shop-list" class="flex-1 min-h-0 overflow-y-auto pt-2 pr-1"></div></div>';
                 document.body.appendChild(m);
                 // the stone frame with the gold corners that the shop windows get at the start (the window is made later, so it gets it here)
@@ -56673,36 +56678,135 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 n.textContent = shown.length ? TM_L(`${hidden} more treasure${hidden > 1 ? 's wait' : ' waits'} behind the bosses you have not beaten yet.`, `${hidden} weitere${hidden > 1 ? '' : 'r'} Schatz${hidden > 1 ? 'e warten' : ' wartet'} hinter den Bossen, die du noch nicht besiegt hast.`)
                     : TM_L('Beat a boss, and Margit shows you his treasure.', 'Besiege einen Boss, dann zeigt dir Margit seinen Schatz.');
                 list.appendChild(n); }
-            attrTokenCards(list);
+            runeTokenCards(list);
         }
-        // ===== ATTRIBUTE POTIONS AND THE POTION OF REBIRTH (24 DEC 2026) =====
-        // Eight bottles, one for each attribute: +5 points for good. At most two of each kind for a hero, one more after every rebirth.
-        // They come from Margit's trophy exchange (50 boss tokens) and, very rarely, out of a great chest. What was drunk is kept in playerMonster.attrPots and
-        // added in treeStatBonus, because the stats are worked out anew at every load and level-up.
-        const ATTR_POT_CAP = 2, ATTR_POT_PRICE = 50, ATTR_CHEST_SHARE = 0.02, REBIRTH_LV = 60, REBIRTH_MAX = 3;
-        const ATTR_POTS = [
-            ['hp', 'Vigor', 'der Vitalitaet', '+15 max HP', '+15 max. LP', '#f87171'], ['mp', 'Intelligence', 'der Intelligenz', '+10 max MP', '+10 max. MP', '#22d3ee'],
-            ['str', 'Strength', 'der Staerke', '+5 STR', '+5 STR', '#fca5a5'], ['mag', 'Magic', 'der Magie', '+5 MAG', '+5 MAG', '#7dd3fc'],
-            ['dex', 'Dexterity', 'des Geschicks', '+5 DEX', '+5 DEX', '#bef264'], ['def', 'Defense', 'der Abwehr', '+5 DEF', '+5 DEF', '#6ee7b7'],
-            ['spd', 'Speed', 'der Schnelligkeit', '+5 SPD', '+5 SPD', '#67e8f9'], ['luck', 'Luck', 'des Gluecks', '+5 LUCK', '+5 LUCK', '#fde047']
-        ].map(([k, en, de, fx, fxDe, col]) => ({ id: 'attr_' + k, name: 'Potion of ' + en, nameDe: 'Trank ' + de, desc: fx + ' for good', descDe: fxDe + ' fuer immer', price: 0, type: 'consumable', itemType: 'attr_potion', category: 'special', attr: k, attrCol: col, noSell: true, shopIf: () => false }));
-        const REBIRTH_POT = { id: 'rebirth1', name: 'Potion of Rebirth', desc: 'Back to LV.1, for heroes from LV.60. Gives an attribute potion', price: 1000, type: 'consumable', itemType: 'rebirth_potion', category: 'special', noSell: true, anyRing: true,
-            shopIf: () => (playerMonster.level | 0) >= REBIRTH_LV && rebirths() < REBIRTH_MAX };
-        shopCatalogData.items.push(...ATTR_POTS, REBIRTH_POT);
-        ATTR_POTS.forEach(it => { DE_EXACT[it.name] = it.nameDe; DE_EXACT[it.name.toUpperCase()] = it.nameDe.toUpperCase(); DE_EXACT[it.desc] = it.descDe; });
-        Object.assign(DE_EXACT, { 'Potion of Rebirth': 'Trank der Wiedergeburt', 'POTION OF REBIRTH': 'TRANK DER WIEDERGEBURT', 'ATTRIBUTE': 'ATTRIBUT', 'REBIRTH': 'WIEDERGEBURT',
-            'Back to LV.1, for heroes from LV.60. Gives an attribute potion': 'Zurueck auf LV.1, fuer Helden ab LV.60. Gibt einen Attributstrank' });
+        // ===== ATTRIBUTE RUNES AND THE POTION OF REBIRTH (26 DEC 2026; until then the runes were potions) =====
+        // Eight signs in four rarities. A rune works as long as it lies in a slot: playerMonster.runes = [{ a: attribute, r: rarity 0-3 }, ...], added in treeStatBonus.
+        // A hero starts with three slots and every level reset opens one more, up to nine. They come from Margit's trophy exchange and out of one great chest in ten.
+        // Rules of kami: the same attribute may lie in several slots, a reset gives no rune, resets have no limit, and nothing in the balance is changed for the runes.
+        const RUNE_SLOTS = 3, RUNE_SLOTS_MAX = 9, RUNE_CHEST_SHARE = 0.10, RUNE_CHEST_ODDS = [0.75, 0.95, 0.99, 1], RUNE_PRICE = [100, 250, 500, 1000], REBIRTH_LV = 60;
+        const RUNE_RAR = [['COMMON', 'GEWOEHNLICH', '#e2e8f0', 'Common', 'Gewoehnliche'], ['RARE', 'SELTEN', '#60a5fa', 'Rare', 'Seltene'], ['EPIC', 'EPISCH', '#c084fc', 'Epic', 'Epische'], ['LEGENDARY', 'LEGENDAER', '#fb923c', 'Legendary', 'Legendaere']];
+        const RUNE_ATTR = [['hp', 'Vigor', 'der Vitalitaet', 'max HP', 'max. LP'], ['mp', 'Intelligence', 'der Intelligenz', 'max MP', 'max. MP'], ['str', 'Strength', 'der Staerke', 'STR', 'STR'], ['mag', 'Magic', 'der Magie', 'MAG', 'MAG'],
+            ['dex', 'Dexterity', 'des Geschicks', 'DEX', 'DEX'], ['def', 'Defense', 'der Abwehr', 'DEF', 'DEF'], ['spd', 'Speed', 'der Schnelligkeit', 'SPD', 'SPD'], ['luck', 'Luck', 'des Gluecks', 'LUCK', 'LUCK']];
+        // Attribute runes of Battle Monsters: 8 signs x 4 rarities + the slots, on a 24 x 24 grid. Mirror-symmetric, light from above, like the potions.
+        // runeCanvas('str', 3) -> canvas; runeSlotCanvas('empty' | 'locked') -> canvas
+        const RUNE_SIGN = {
+            hp: ['.XX..XX.', 'XXXXXXXX', 'XX.XX.XX', 'XX....XX', '.XX..XX.', '..XXXX..', '...XX...'],
+            mp: ['...XX...', '..XXXX..', '.XX..XX.', 'XX....XX', 'XX.XX.XX', 'XX.XX.XX', '.XX..XX.', '..XXXX..'],
+            str: ['...XX...', '...XX...', '...XX...', '...XX...', '...XX...', '...XX...', '.XXXXXX.', '...XX...', '...XX...'],
+            mag: ['...XX...', '...XX...', '..XXXX..', 'XXX..XXX', 'XXX..XXX', '..XXXX..', '...XX...', '...XX...'],
+            dex: ['..XXXX..', '.X....X.', 'X......X', 'X..XX..X', 'X..XX..X', 'X......X', '.X....X.', '..XXXX..'],
+            def: ['XXXXXXXX', 'XX.XX.XX', 'XX.XX.XX', 'XXXXXXXX', 'XX.XX.XX', '.XXXXXX.', '..XXXX..', '...XX...'],
+            spd: ['...XX...', '..XXXX..', '.XX..XX.', 'XX.XX.XX', '..XXXX..', '.XX..XX.', 'XX.XX.XX', '..XXXX..', '.XX..XX.'],
+            luck: ['.XX..XX.', 'XXX..XXX', 'XXXXXXXX', '..XXXX..', 'XXXXXXXX', 'XXX..XXX', '.XX..XX.']
+        };
+        const RUNE_COL = { hp: ['#fca5a5', '#ef4444', '#7f1d1d'], mp: ['#a5f3fc', '#06b6d4', '#155e75'], str: ['#fdba74', '#ea580c', '#7c2d12'], mag: ['#c4b5fd', '#6366f1', '#312e81'],
+            dex: ['#d9f99d', '#65a30d', '#365314'], def: ['#a7f3d0', '#059669', '#064e3b'], spd: ['#e0f2fe', '#7dd3fc', '#0369a1'], luck: ['#fef08a', '#eab308', '#854d0e'] };
+        // Every rune is the same grey river stone (kami, 26 Dec 2026: "behalte den stein look bei"); the rarity shows in what is set into it:
+        // common nothing, rare blue veins and two steel-blue inlays, epic violet veins and crystals growing out of the corners, legendary gold veins and a gold setting
+        const RUNE_HW = [5, 7, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9, 8, 8, 7, 5];   // half width of every row from row 4 on
+        const RUNE_RIM = ['#c3c6cf', '#8f93a0', '#4d505c', '#777b88'], RUNE_FACE = ['#7d818e', '#6b6f7c', '#5a5e6a'];
+        const RUNE_VEIN = [null, ['#93c5fd', '#3b82f6'], ['#e9d5ff', '#a855f7'], ['#fff4b0', '#fbbf24']];
+        function runeCanvas(attr, rar) {
+            const N = 24, Y0 = 4, C = RUNE_COL[attr], O = '#140c18', c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+            const P = (x, y, col, a) => { g.globalAlpha = a === undefined ? 1 : a; g.fillStyle = col; g.fillRect(x, y, 1, 1); g.globalAlpha = 1; }, M = (x, y, col, a) => { P(x, y, col, a); P(N - 1 - x, y, col, a); };
+            const inn = (x, y) => { const h = RUNE_HW[y - Y0]; return !!h && x >= 12 - h && x < 12 + h; };
+            const deep = (x, y) => inn(x, y) && inn(x - 1, y) && inn(x + 1, y) && inn(x, y - 1) && inn(x, y + 1);
+            for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+                if (!inn(x, y)) { if (inn(x - 1, y) || inn(x + 1, y) || inn(x, y - 1) || inn(x, y + 1)) P(x, y, O); continue; }
+                if (!deep(x, y)) { P(x, y, !inn(x, y - 1) ? RUNE_RIM[0] : !inn(x, y + 1) ? RUNE_RIM[2] : (!inn(x - 1, y) || !inn(x + 1, y)) ? RUNE_RIM[3] : RUNE_RIM[1]); continue; }
+                P(x, y, !deep(x, y - 1) ? RUNE_FACE[2] : !deep(x, y + 1) ? RUNE_FACE[0] : RUNE_FACE[1]);
+            }
+            [[6, 8], [17, 15], [7, 16], [16, 7], [5, 12]].forEach(([x, y]) => P(x, y, '#50545f')); P(8, 5, '#dfe2e8'); P(9, 5, '#dfe2e8'); P(17, 17, '#4d505c'); P(16, 18, '#4d505c');   // pits in the stone
+            const V = RUNE_VEIN[rar], vein = L => L.forEach(([x, y, k]) => P(x, y, V[k ? 0 : 1]));
+            if (rar) vein([[4, 7, 1], [5, 8], [5, 9], [6, 10], [19, 16, 1], [18, 15], [18, 14], [17, 13]]);                             // two veins run in from the edge
+            if (rar > 2) vein([[19, 6, 1], [18, 7], [17, 8], [17, 9], [4, 17, 1], [5, 16], [6, 15], [6, 14]]);                          // two more
+            if (rar === 1) [10, 11, 12, 13].forEach((y, i) => { M(3, y, ['#dbeafe', '#60a5fa', '#3b82f6', '#1e40af'][i]); M(2, y, O); });   // an inlay on either side
+            // a small shape at a corner, given for the upper left one: the others are its mirror images
+            const corner = L => { const has = new Set(L.map(q => q[0] + ',' + q[1])); [0, 1].forEach(low => { const Y = y => low ? N - 1 - y : y;
+                L.forEach(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([i, j]) => { if (!has.has((x + i) + ',' + (y + j)) && !inn(x + i, Y(y + j))) M(x + i, Y(y + j), O); }));
+                L.forEach(([x, y, a, b]) => M(x, Y(y), low ? b : a)); }); };
+            if (rar === 2) corner([[3, 3, '#ffffff', '#7e22ce'], [4, 3, '#e9d5ff', '#7e22ce'], [2, 4, '#f3e8ff', '#7e22ce'], [3, 4, '#f3e8ff', '#c084fc'], [4, 4, '#d8b4fe', '#a855f7'], [5, 4, '#a855f7', '#9333ea'], [6, 4, '#9333ea', '#7e22ce'], [2, 5, '#d8b4fe', '#9333ea'], [3, 5, '#d8b4fe', '#d8b4fe'], [4, 5, '#c084fc', '#e9d5ff'], [5, 5, '#a855f7', '#c084fc'], [3, 6, '#a855f7', '#a855f7'], [4, 6, '#9333ea', '#c084fc'], [3, 7, '#7e22ce', '#9333ea']]);   // crystals growing out of the corners
+            if (rar === 3) { corner([[3, 4, '#fff4b0', '#8a5a0c'], [4, 4, '#fde68a', '#b87a10'], [5, 4, '#fbbf24', '#b87a10'], [6, 4, '#fbbf24', '#b87a10'], [3, 5, '#fde68a', '#b87a10'], [4, 5, C[0], C[1]], [5, 5, '#d08a14', '#fbbf24'], [3, 6, '#fbbf24', '#d08a14'], [4, 6, '#d08a14', '#fbbf24'], [3, 7, '#d08a14', '#fbbf24']]);   // gold corners, a gem in each
+                [[10, 3, '#fbbf24', '#8a5a0c'], [11, 3, '#ffffff', '#b87a10'], [10, 4, '#fde68a', '#d08a14'], [11, 4, '#fde68a', '#fbbf24'], [11, 2, '#fff4b0', '#8a5a0c']].forEach(([x, y, a, b]) => { M(x, y, a); M(x, N - 1 - y, b); }); M(10, 2, O); M(11, 1, O); M(9, 3, O); M(10, 21, O); M(11, 22, O); M(9, 20, O);   // and a gold clasp above and below
+                [[3, 10], [3, 11], [3, 12], [3, 13]].forEach(([x, y], i) => M(x, y, ['#fff4b0', '#fde68a', '#fbbf24', '#d08a14'][i])); }
+            // the sign: cut into the stone (common), shining (rare), burning with a glow round it (epic, legendary)
+            const R = RUNE_SIGN[attr], ox = 8, oy = Math.round(12 - R.length / 2), on = (x, y) => (R[y - oy] || '')[x - ox] === 'X';
+            if (rar) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!on(x, y) && deep(x, y)) {
+                const near = on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1), far = rar > 1 && [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, 1], [1, -1], [-1, -1]].some(([i, j]) => on(x + i, y + j));
+                if (near) P(x, y, C[2], [0, .7, .85, 1][rar]); else if (far) P(x, y, C[1], rar === 3 ? .5 : .3); }
+            for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (on(x, y)) {
+                const top = !on(x, y - 1), bot = !on(x, y + 1);
+                if (rar === 0) { P(x, y, C[1]); P(x, y, '#3a3d46', .3); if (top) P(x, y, C[2], .75); if (bot) P(x, y + 1, '#a4a8b4', .7); }
+                else P(x, y, rar === 3 ? (bot ? C[0] : top ? '#ffffff' : '#fffbe8') : rar === 2 ? (top ? '#ffffff' : C[0]) : (bot ? C[1] : C[0])); }
+            return c;
+        }
+        function runeSlotCanvas(kind) {
+            const N = 24, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), F = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, lock = kind === 'locked';
+            const hw = [5, 7, 9, 10, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 10, 10, 9, 7, 5], inn = (x, y) => { const h = hw[y - 1]; return !!h && x >= 12 - h && x < 12 + h; };
+            const A = lock ? ['#6b6f7c', '#4a4d58', '#2c2e36'] : ['#fde68a', '#c9962a', '#6a4a10'];
+            for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (!inn(x, y)) continue; const d = [[1, 0], [-1, 0], [0, 1], [0, -1]], e1 = d.some(([i, j]) => !inn(x + i, y + j)), e2 = d.some(([i, j]) => !inn(x + 2 * i, y + 2 * j)), e3 = d.some(([i, j]) => !inn(x + 3 * i, y + 3 * j));
+                F(x, y, 1, 1, e1 ? '#140c18' : e2 ? (y < 8 ? A[0] : y > 16 ? A[2] : A[1]) : e3 ? (y < 12 ? '#06050a' : '#2a2536') : lock ? '#15131c' : '#0f0c17'); }
+            if (lock) { F(9, 6, 6, 1, '#a8adba'); F(8, 7, 2, 4, '#a8adba'); F(14, 7, 2, 4, '#8a8f9c'); F(7, 11, 10, 7, '#c9962a'); F(7, 11, 10, 1, '#fde68a'); F(7, 17, 10, 1, '#6a4a10'); F(11, 13, 2, 3, '#140c18'); }
+            else [[11, 7, 2, 1], [11, 16, 2, 1], [7, 11, 1, 2], [16, 11, 1, 2], [11, 11, 2, 2]].forEach(([x, y, w, h]) => F(x, y, w, h, '#4a3f66'));   // the place where a rune will lie
+            return c;
+        }
+        const RUNES = [].concat(...RUNE_ATTR.map(([k, en, de, fx, fxDe]) => RUNE_RAR.map((R, r) => { const v = RUNE_PTS[r] * statMult(k);
+            return { id: `rune_${k}_${r}`, name: `${R[3]} Rune of ${en}`, nameDe: `${R[4]} Rune ${de}`, short: 'Rune of ' + en, shortDe: 'Rune ' + de, desc: `+${v} ${fx} in a rune slot`, descDe: `+${v} ${fxDe} in einem Runen-Slot`, fx: `+${v} ${fx}`, fxDe: `+${v} ${fxDe}`,
+                price: 0, type: 'consumable', itemType: 'rune', category: 'special', attr: k, rar: r, attrCol: R[2], noSell: true, shopIf: () => false }; })));
+        const runeItem = (a, r) => RUNES.find(q => q.attr === a && q.rar === r);
+        const REBIRTH_POT = { id: 'rebirth1', name: 'Potion of Rebirth', desc: 'Back to LV.1, for heroes from LV.60. Opens a rune slot', price: 1000, type: 'consumable', itemType: 'rebirth_potion', category: 'special', noSell: true, anyRing: true,
+            shopIf: () => (playerMonster.level | 0) >= REBIRTH_LV };
+        shopCatalogData.items.push(...RUNES, REBIRTH_POT);
+        RUNES.forEach(it => { DE_EXACT[it.name] = it.nameDe; DE_EXACT[it.name.toUpperCase()] = it.nameDe.toUpperCase(); DE_EXACT[it.desc] = it.descDe; DE_EXACT[it.short] = it.shortDe; });
+        Object.assign(DE_EXACT, { 'Potion of Rebirth': 'Trank der Wiedergeburt', 'POTION OF REBIRTH': 'TRANK DER WIEDERGEBURT', 'RUNE': 'RUNE', 'REBIRTH': 'WIEDERGEBURT', 'ATTRIBUTE RUNES': 'ATTRIBUTRUNEN',
+            'Stones with a sign cut into them. In a rune slot each one raises an attribute.': 'Steine mit einem eingeritzten Zeichen. In einem Runen-Slot erhoeht jeder ein Attribut.',
+            'Back to LV.1, for heroes from LV.60. Opens a rune slot': 'Zurueck auf LV.1, fuer Helden ab LV.60. Oeffnet einen Runen-Slot' });
         const rebirths = () => (typeof playerMonster !== 'undefined' && playerMonster && playerMonster.rebirths) | 0;
-        const attrCap = () => ATTR_POT_CAP + rebirths();
-        const attrDrunk = k => ((playerMonster.attrPots || {})[k]) | 0;
-        const attrInBag = k => inventoryItems.filter(i => i.itemType === 'attr_potion' && i.attr === k).length;
-        function attrGive(k) { inventoryItems.push(Object.assign({}, ATTR_POTS.find(p => p.attr === k), { inventoryId: Date.now() + Math.random() })); }
-        // a great chest: very rarely an attribute potion lies in it (always the same chests for the same hero, so loading again changes nothing)
-        function attrChestFind(id, info) {
-            if (!info || !info.big || owChestHash(id + ':' + playerMonster.name + ':attr') >= ATTR_CHEST_SHARE) return null;
-            const L = ATTR_POTS.filter(p => attrDrunk(p.attr) + attrInBag(p.attr) < attrCap()); if (!L.length) return null;
-            const p = L[Math.floor(owChestHash(id + ':' + playerMonster.name + ':kind') * L.length)]; attrGive(p.attr); return LANG === 'de' ? p.nameDe : 'a ' + p.name; }
-        // ---- the window that asks before a bottle is opened ----
+        const runeSlots = n => Math.min(RUNE_SLOTS_MAX, RUNE_SLOTS + (n == null ? rebirths() : n));
+        const runePts = k => treeStatBonus(playerMonster, k) * statMult(k);
+        function runeGive(a, r) { inventoryItems.push(Object.assign({}, runeItem(a, r), { inventoryId: Date.now() + Math.random() })); }
+        // a great chest: one in ten holds a rune (always the same chests for the same hero, so loading again changes nothing)
+        function runeChestFind(id, info) {
+            const h = w => owChestHash(id + ':' + playerMonster.name + ':' + w); if (!info || !info.big || h('attr') >= RUNE_CHEST_SHARE) return null;
+            const q = h('rar'), r = RUNE_CHEST_ODDS.findIndex(o => q < o), a = RUNE_ATTR[Math.floor(h('kind') * RUNE_ATTR.length)][0], it = runeItem(a, r); runeGive(a, r);
+            return LANG === 'de' ? 'eine ' + it.nameDe.charAt(0).toLowerCase() + it.nameDe.slice(1) : (r === 2 ? 'an ' : 'a ') + it.name; }
+        // the attribute potions of an older save: drunk and in the bag count together, 1 = common, 2 = rare, 3 = epic, 4 and more = legendary.
+        // The strongest go into the open slots (at a tie the attributes the class grows by most), the rest into the bag. The old numbers are kept in attrPotsOld.
+        function runeConvert() {
+            const m = playerMonster, drunk = m.attrPots || {}, bag = inventoryItems.filter(i => i && i.itemType === 'attr_potion'); m.runes = (m.runes || []).filter(r => r && RUNE_PTS[r.r] && statMult(r.a)).slice(0, runeSlots());
+            if (!m.attrPots && !bag.length) return;
+            const g = (typeof CLASS_GROWTH !== 'undefined' && CLASS_GROWTH[m.classId]) || {}, made = [];
+            RUNE_ATTR.forEach(([k]) => { const n = (drunk[k] | 0) + bag.filter(i => i.attr === k).length; if (n > 0) made.push({ a: k, r: Math.min(4, n) - 1, w: g[k] ? g[k][0] + g[k][1] : 0 }); });
+            m.attrPotsOld = { drunk: Object.assign({}, drunk), bag: bag.map(i => i.attr) }; delete m.attrPots; inventoryItems = inventoryItems.filter(i => !(i && i.itemType === 'attr_potion'));
+            made.sort((x, y) => y.r - x.r || y.w - x.w).forEach(({ a, r }) => { if (m.runes.length < runeSlots()) m.runes.push({ a, r }); else runeGive(a, r); });
+            if (made.length) m.runeNews = 1; }
+        setInterval(() => { try { if (!playerMonster || !playerMonster.runeNews || !bmHeroLive || !owActive || owMsg || owBusy || battleInProgress || playerMonster.treeIntro) return; delete playerMonster.runeNews;
+            owSay(TM_L('Your attribute potions have turned to stone: they are attribute runes now. Look under CHARACTER, EQUIPMENT.', 'Deine Attributstraenke sind zu Stein geworden: Sie sind jetzt Attributrunen. Schau unter CHARAKTER, AUSRUESTUNG nach.')); saveGameToSlot(currentSaveSlot); } catch (e) {} }, 1500);
+        // ---- the rune slots under CHARACTER, EQUIPMENT ----
+        function runeChanged() { treeRecompute(); try { audio.sfxBuy(); } catch (e) {} try { saveGameToSlot(currentSaveSlot); updateHUD(); owHud(); } catch (e) {} openCharacterModal(); try { updateBattleUI(); } catch (e) {} }
+        function runeTakeOut(i) { const L = playerMonster.runes || [], r = L[i]; if (!r || battleInProgress) return; L.splice(i, 1); runeGive(r.a, r.r); runeChanged(); }
+        function runePutIn(id) { const L = playerMonster.runes = playerMonster.runes || [], i = inventoryItems.findIndex(x => x.itemType === 'rune' && x.id === id); if (i < 0 || battleInProgress || L.length >= runeSlots()) return;
+            const it = inventoryItems[i]; inventoryItems.splice(i, 1); L.push({ a: it.attr, r: it.rar | 0 }); runeChanged(); }
+        const runeSlotURL = {};
+        function runePanel() {
+            const worn = document.getElementById('char-equipped-slots').parentElement; let box = document.getElementById('char-runes');
+            if (!document.getElementById('rune-css')) { const st = document.createElement('style'); st.id = 'rune-css'; st.textContent = '.rune-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}.rune-slot{min-width:0;text-align:center;background:#0c0b12;border:2px solid;padding:7px 2px 6px;display:block;width:100%;font:inherit}.rune-slot img{width:48px;height:48px;image-rendering:pixelated;margin:0 auto}.rune-slot b{display:block;font-size:8px;margin-top:5px;overflow:hidden;text-overflow:ellipsis}.rune-slot i{display:block;font-style:normal;font-size:9px;color:#6ee7b7;margin-top:2px;min-height:13px}button.rune-slot:not(:disabled){cursor:pointer}button.rune-slot:not(:disabled):hover{background:#1c1926}@media (max-width:900px){.rune-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}'; document.head.appendChild(st); }
+            if (!box) { box = document.createElement('div'); box.id = 'char-runes'; box.className = 'bg-slate-950 p-3 border-2 border-slate-800 space-y-2'; }
+            if (innerWidth <= 900) worn.before(box); else worn.after(box);
+            const L = playerMonster.runes || [], open = runeSlots(), sl = k => runeSlotURL[k] || (runeSlotURL[k] = runeSlotCanvas(k).toDataURL()); let h = '';
+            for (let i = 0; i < RUNE_SLOTS_MAX; i++) { const r = L[i], it = r && runeItem(r.a, r.r);
+                h += it ? `<button class="rune-slot" data-rune-out="${i}" ${battleInProgress ? 'disabled' : ''} title="${TM_N(it.name)}" style="border-color:${it.attrCol}66"><img src="${itemIconURL(it)}" alt=""><b style="color:${it.attrCol}">${TM_L(it.short.replace('Rune of ', ''), it.shortDe.replace(/^Rune (der|des) /, '')).toUpperCase()}</b><i>${TM_L(it.fx, it.fxDe).replace(/max\.? /, '')}</i></button>`
+                    : i < open ? `<div class="rune-slot" style="border-color:#c9962a66"><img src="${sl('empty')}" alt=""><b style="color:#c9962a">${TM_L('EMPTY', 'FREI')}</b><i></i></div>` : `<div class="rune-slot" style="border-color:#6b6f7c66"><img src="${sl('locked')}" alt=""><b style="color:#6b6f7c">${TM_L('LOCKED', 'ZU')}</b><i></i></div>`; }
+            const hint = battleInProgress ? TM_L('You cannot swap runes in a fight.', 'Im Kampf kannst du keine Runen tauschen.') : (L.length ? TM_L('Tap a rune to take it out.', 'Tippe auf eine Rune, um sie herauszunehmen.') : TM_L('Great chests and Trophy-Keeper Margit in the arena have runes.', 'Runen gibt es in grossen Truhen und bei Trophaeenwaechterin Margit in der Arena.')) + (open < RUNE_SLOTS_MAX ? ' ' + TM_L('Every level reset opens one more slot.', 'Jeder Level-Reset oeffnet einen weiteren Slot.') : '');
+            const bag = {}; inventoryItems.filter(x => x && x.itemType === 'rune').forEach(x => { (bag[x.id] = bag[x.id] || { it: runeItem(x.attr, x.rar | 0) || x, n: 0 }).n++; });
+            const rows = Object.values(bag).sort((a, b) => b.it.rar - a.it.rar || a.it.name.localeCompare(b.it.name)), full = L.length >= open;
+            box.innerHTML = `<div class="border-b border-slate-800 pb-1.5 text-yellow-300 font-bold text-xs tracking-wider">${TM_L('RUNES', 'RUNEN')} <span class="text-slate-400 text-[9px]">(${TM_L(`${open} of ${RUNE_SLOTS_MAX} slots open`, `${open} von ${RUNE_SLOTS_MAX} Slots offen`)})</span></div><div class="rune-grid">${h}</div><div class="text-[8px] text-slate-400 leading-relaxed">${hint}</div>`
+                + (rows.length ? `<div class="gear-slot-l">${TM_L('IN THE BAG', 'IN DER TASCHE')}</div>` + rows.map(({ it, n }) => `<div class="gear-card"><div class="flex items-center gap-2 min-w-0"><img src="${itemIconURL(it)}" alt="" style="width:36px;height:36px;image-rendering:pixelated" class="shrink-0"><div class="min-w-0"><div class="gear-slot-l" style="color:${it.attrCol}">${TM_L(RUNE_RAR[it.rar][0], RUNE_RAR[it.rar][1])}</div><div class="font-bold" style="color:${it.attrCol}">${TM_L(it.short, it.shortDe)}${n > 1 ? ' x' + n : ''}</div><div class="text-[8px] text-emerald-300">${TM_L(it.fx, it.fxDe)}</div></div></div>`
+                    + (battleInProgress ? '' : `<button data-rune-in="${it.id}" ${full ? 'disabled' : ''} class="rpg-btn shrink-0 px-2 py-0.5 font-bold text-[8px] ${full ? 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed' : 'bg-emerald-700 text-white border border-emerald-500'}">${full ? TM_L('SLOTS FULL', 'SLOTS VOLL') : TM_L('PUT IN', 'EINSETZEN')}</button>`) + '</div>').join('') : '');
+            box.querySelectorAll('[data-rune-out]').forEach(b => { b.onclick = () => runeTakeOut(+b.dataset.runeOut); }); box.querySelectorAll('[data-rune-in]').forEach(b => { b.onclick = () => runePutIn(b.dataset.runeIn); });
+        }
+        // ---- the window that asks before the Potion of Rebirth is opened ----
         function attrModal(html) {
             let m = document.getElementById('attr-modal');
             if (!m) { m = document.createElement('div'); m.id = 'attr-modal'; m.className = 'hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4'; m.style.zIndex = '70'; m.onclick = e => { if (e.target === m) attrClose(); }; document.body.appendChild(m); }
@@ -56713,60 +56817,46 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         const attrBtn = (attrs, label, cls) => `<button ${attrs} class="rpg-btn flex-1 px-2 py-2 border-2 font-bold text-[9px] ${cls}">${label}</button>`;
         const attrNo = () => attrBtn('data-attr-x', TM_L('NOT NOW', 'JETZT NICHT'), 'bg-slate-900 border-slate-600 text-slate-200');
         const attrHead = (it, title) => `<div class="flex items-center gap-3"><img src="${itemIconURL(it)}" alt="" style="width:48px;height:48px;image-rendering:pixelated" class="shrink-0"><div class="text-[11px] font-bold" style="color:${it.attrCol || '#fbbf24'}">${title}</div></div>`;
-        function attrUse(item, after) {   // from the bag, outside a fight
-            if (battleInProgress || !item) return;
-            if (item.itemType === 'rebirth_potion') { rebirthAsk(item, after); return; }
-            const k = item.attr, n = attrDrunk(k), cap = attrCap(), full = n >= cap, nm = TM_N(item.name), d = STAT_DEFS.find(x => x.key === k), now = playerMonster[d.prop];
-            const m = attrModal(attrHead(item, nm.toUpperCase())
-                + `<div class="text-slate-200 leading-relaxed">${full ? TM_L(`You have drunk ${n} of ${cap}. Another one would do nothing.`, `Du hast ${n} von ${cap} getrunken. Ein weiterer haette keine Wirkung.`) : TM_L(`Drink it? It stays in you for good: ${now} becomes ${now + ATTR_POT_PTS * d.mult}.`, `Trinken? Die Wirkung bleibt fuer immer: Aus ${now} wird ${now + ATTR_POT_PTS * d.mult}.`)}</div>`
-                + `<div class="text-[8px] text-slate-400">${TM_L(`Drunk so far: ${n} of ${cap}`, `Bisher getrunken: ${n} von ${cap}`)}</div><div class="flex gap-2">${full ? '' : attrBtn('data-attr-go', TM_L('DRINK', 'TRINKEN'), 'bg-emerald-800 border-emerald-500 text-white')}${attrNo()}</div>`);
-            const go = m.querySelector('[data-attr-go]'); if (go) go.onclick = () => {
-                const i = inventoryItems.findIndex(x => x.itemType === 'attr_potion' && x.attr === k); if (i < 0 || attrDrunk(k) >= attrCap() || battleInProgress) { attrClose(); return; }
-                inventoryItems.splice(i, 1); (playerMonster.attrPots = playerMonster.attrPots || {})[k] = attrDrunk(k) + 1; treeRecompute();
-                if (k === 'hp') playerMonster.hp = Math.min(getEffectiveMaxHp(), playerMonster.hp + ATTR_POT_PTS * d.mult); if (k === 'mp') playerMonster.mp = Math.min(getEffectiveMaxMp(), playerMonster.mp + ATTR_POT_PTS * d.mult);
-                try { audio.sfxLevelUp(); } catch (e) {} const msg = TM_L(`${playerMonster.name} drinks the ${item.name}: ${item.desc}!`, `${playerMonster.name} trinkt den ${nm}: ${TM_N(item.desc)}!`); try { owLog(msg); } catch (e) {}
-                try { saveGameToSlot(currentSaveSlot); updateHUD(); owHud(); } catch (e) {} attrClose(); if (after) after(msg); };
-        }
-        // ---- the Potion of Rebirth: back to LV.1 with everything he owns and has learned; the soul points are free again as he climbs ----
+        function attrUse(item, after) { if (battleInProgress || !item) return; if (item.itemType === 'rebirth_potion') rebirthAsk(item, after); }   // from the bag, outside a fight
+        // ---- the Potion of Rebirth: back to LV.1 with everything he owns and has learned; the soul points are free again as he climbs. No limit; the first six open a rune slot each ----
         function rebirthAsk(item, after) {
-            const L = playerMonster.level | 0, low = L < REBIRTH_LV, done = rebirths() >= REBIRTH_MAX, off = low || done || !owIsVisible() || owArenaMode; let pick = null;
-            const why = low ? TM_L(`Only a soul of LV.${REBIRTH_LV} or more survives this drink.`, `Nur eine Seele ab LV.${REBIRTH_LV} uebersteht diesen Trank.`) : done ? TM_L('You have been reborn three times. Your soul knows this drink by now.', 'Du wurdest dreimal wiedergeboren. Deine Seele kennt diesen Trank.') : TM_L('Drink it out on the map.', 'Trink ihn draussen auf der Karte.');
+            const L = playerMonster.level | 0, low = L < REBIRTH_LV, off = low || !owIsVisible() || owArenaMode, more = runeSlots(rebirths() + 1) > runeSlots();
+            const why = low ? TM_L(`Only a soul of LV.${REBIRTH_LV} or more survives this drink.`, `Nur eine Seele ab LV.${REBIRTH_LV} uebersteht diesen Trank.`) : TM_L('Drink it out on the map.', 'Trink ihn draussen auf der Karte.');
             const m = attrModal(attrHead(item, TM_N(item.name).toUpperCase()) + (off ? `<div class="text-slate-200 leading-relaxed">${why}</div><div class="flex gap-2">${attrNo()}</div>`
                 : `<div class="text-slate-200 leading-relaxed">${TM_L(`You go back from LV.${L} to LV.1. The Soul Roots of your class are empty again.`, `Du faellst von LV.${L} auf LV.1 zurueck. Die Soul Roots deiner Klasse sind wieder leer.`)}</div>`
-                + `<div class="text-emerald-300 leading-relaxed">${TM_L('You keep: gear, gold, spells, your journey and every attribute potion you drank. Gear waits in your bag until you are high enough for it again.', 'Du behaeltst: Ausruestung, Gold, Zauber, deine Reise und jeden getrunkenen Attributstrank. Ausruestung wartet in der Tasche, bis deine Stufe wieder reicht.')}</div>`
-                + `<div class="text-amber-300 leading-relaxed">${TM_L(`You may drink ${attrCap() + 1} instead of ${attrCap()} potions of each attribute, and you get one now. Choose:`, `Du darfst ${attrCap() + 1} statt ${attrCap()} Traenke pro Attribut trinken und bekommst jetzt einen. Waehle:`)}</div>`
-                + `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">${ATTR_POTS.map(p => `<button data-attr-pick="${p.attr}" class="rpg-btn bg-slate-900 border-2 border-slate-600 p-1" title="${TM_N(p.name)}" style="color:${p.attrCol}"><img src="${itemIconURL(p)}" alt="" style="width:28px;height:28px;margin:0 auto;image-rendering:pixelated"><span class="text-[8px] font-bold">${{ hp: TM_L('HP', 'LP'), mp: 'MP' }[p.attr] || p.attr.toUpperCase()}</span></button>`).join('')}</div>`
-                + `<div class="flex gap-2">${attrBtn('data-attr-go disabled', TM_L('START OVER', 'NEU BEGINNEN'), 'bg-red-900 border-red-500 text-white')}${attrNo()}</div>`));
-            const go = m.querySelector('[data-attr-go]'); if (!go) return; go.style.opacity = '.4';
-            m.querySelectorAll('[data-attr-pick]').forEach(b => { b.onclick = () => { pick = b.dataset.attrPick; m.querySelectorAll('[data-attr-pick]').forEach(x => { x.style.outline = x === b ? '3px solid #fbbf24' : 'none'; }); go.disabled = false; go.style.opacity = ''; }; });
-            go.onclick = () => { if (!pick || battleInProgress || (playerMonster.level | 0) < REBIRTH_LV || rebirths() >= REBIRTH_MAX) return;
+                + `<div class="text-emerald-300 leading-relaxed">${TM_L('You keep: gear, gold, spells, your journey and your runes. Gear waits in your bag until you are high enough for it again.', 'Du behaeltst: Ausruestung, Gold, Zauber, deine Reise und deine Runen. Ausruestung wartet in der Tasche, bis deine Stufe wieder reicht.')}</div>`
+                + `<div class="${more ? 'text-amber-300' : 'text-red-300'} leading-relaxed">${more ? TM_L(`A rune slot opens: you will have ${runeSlots() + 1} instead of ${runeSlots()}.`, `Ein Runen-Slot oeffnet sich: Du hast dann ${runeSlots() + 1} statt ${runeSlots()}.`) : TM_L('All nine rune slots are open already. Starting over brings you nothing more.', 'Alle neun Runen-Slots sind schon offen. Ein Neubeginn bringt dir nichts mehr.')}</div>`
+                + `<div class="flex gap-2">${attrBtn('data-attr-go', TM_L('START OVER', 'NEU BEGINNEN'), 'bg-red-900 border-red-500 text-white')}${attrNo()}</div>`));
+            const go = m.querySelector('[data-attr-go]'); if (!go) return;
+            go.onclick = () => { if (battleInProgress || (playerMonster.level | 0) < REBIRTH_LV) return;
                 const i = inventoryItems.findIndex(x => x.itemType === 'rebirth_potion'); if (i < 0) { attrClose(); return; }
-                inventoryItems.splice(i, 1); playerMonster.rebirths = rebirths() + 1; attrGive(pick);
+                inventoryItems.splice(i, 1); playerMonster.rebirths = rebirths() + 1;
                 playerMonster.level = 1; playerMonster.xp = 0; playerMonster.xpToNext = xpNeededForLevel(1); if (playerMonster.skillTree) delete playerMonster.skillTree[playerMonster.classId];
                 enforceGearRules(); try { syncLegendaries(true); } catch (e) {} treeRecompute(); playerMonster.hp = getEffectiveMaxHp(); playerMonster.mp = getEffectiveMaxMp(); playerStatus = {};
-                const p = ATTR_POTS.find(q => q.attr === pick), msg = TM_L(`${playerMonster.name} is reborn at LV.1! In the empty bottle something glows: a ${p.name}.`, `${playerMonster.name} beginnt wieder auf LV.1! In der leeren Flasche leuchtet etwas: ${p.nameDe}.`);
+                const msg = `${playerMonster.name} ` + (more ? TM_L(`is reborn at LV.1! A rune slot opens: ${runeSlots()} of ${RUNE_SLOTS_MAX}.`, `beginnt wieder auf LV.1! Ein Runen-Slot oeffnet sich: ${runeSlots()} von ${RUNE_SLOTS_MAX}.`) : TM_L('is reborn at LV.1!', 'beginnt wieder auf LV.1!'));
                 try { audio.sfxLevelUp(); } catch (e) {} try { owLog(msg); } catch (e) {} saveGameToSlot(currentSaveSlot); attrClose(); try { closeCharacterModal(); closeBagModal(); updateHUD(); owHud(); } catch (e) {}
                 try { owWarp('village', 19, 30, 'up', 'travel'); } catch (e) {}   // (home: where he stood may be far too strong for him now)
                 setTimeout(() => { try { owSay(msg); } catch (e) {} }, 1800); };
         }
-        // ---- the rows in the two bags: the CHARACTER menu and POTIONS on the map ----
+        // ---- its row under CHARACTER, ITEMS ----
         function attrBagRows(box, after) {
-            const seen = {}; inventoryItems.filter(i => i.itemType === 'attr_potion' || i.itemType === 'rebirth_potion').forEach(i => { (seen[i.id] = seen[i.id] || { it: i, n: 0 }).n++; });
-            Object.values(seen).forEach(({ it, n }) => { const row = document.createElement('div'); row.className = 'gear-card flex items-center justify-between gap-2';
-                row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><img src="${itemIconURL(it)}" alt="" style="width:24px;height:24px;image-rendering:pixelated" class="shrink-0"><div class="min-w-0"><div class="font-bold text-[9px]" style="color:${it.attrCol || '#fbbf24'}">${TM_N(it.name)} x${n}</div><div class="text-[8px] text-slate-400">${TM_N(it.desc)}</div></div></div>`;
-                if (!battleInProgress) { const b = document.createElement('button'); b.className = 'rpg-btn shrink-0 px-2 py-1 bg-emerald-800 text-white border border-emerald-500 font-bold text-[8px]'; b.dataset.attrUse = it.id; b.textContent = TM_L('DRINK', 'TRINKEN'); b.onclick = () => attrUse(it, after); row.appendChild(b); }
-                box.appendChild(row); });
-            return Object.keys(seen).length; }
-        // ---- Margit's exchange: the eight bottles under the treasures ----
-        function attrTokenCards(list) {
-            const h = document.createElement('div'); h.style.cssText = 'grid-column:1/-1;color:#fbbf24;font-size:9px;padding:8px 2px 2px'; h.textContent = TM_L(`ATTRIBUTE POTIONS (${ATTR_POT_PRICE} tokens each, ${attrCap()} of each kind for a hero)`, `ATTRIBUTSTRAENKE (je ${ATTR_POT_PRICE} Marken, ${attrCap()} von jeder Sorte pro Held)`); list.appendChild(h);
-            ATTR_POTS.forEach(p => { const n = attrDrunk(p.attr) + attrInBag(p.attr), full = n >= attrCap(), rich = arenaTokens() >= ATTR_POT_PRICE, row = document.createElement('div'); row.className = 'shop-card'; row.dataset.attrCard = p.attr;
-                row.innerHTML = shopCardHtml(Object.assign({}, p, { name: TM_N(p.name), desc: TM_N(p.desc) }), `<span class="own">${n}/${attrCap()}</span>`).replace('class="shop-desc"', 'class="shop-desc" style="display:block"');
-                const b = document.createElement('button'); b.className = 'shop-buy' + (!full && rich ? '' : ' poor'); b.innerHTML = full ? TM_L('ENOUGH', 'GENUG') : `${rich ? TM_L('BUY', 'KAUFEN') : TM_L('NOT ENOUGH', 'ZU WENIG')}<b>${ATTR_POT_PRICE}</b>`;
-                b.onclick = () => { if (attrDrunk(p.attr) + attrInBag(p.attr) >= attrCap() || arenaTokens() < ATTR_POT_PRICE) return;
-                    playerMonster.bossTokens = arenaTokens() - ATTR_POT_PRICE; attrGive(p.attr); try { audio.sfxBuy(); SFX.ui.item(); } catch (e) {}
-                    try { owLog(TM_L(`You traded ${ATTR_POT_PRICE} boss tokens for a ${p.name}.`, `Du hast ${ATTR_POT_PRICE} Boss-Marken gegen einen ${p.nameDe} getauscht.`)); saveGameToSlot(currentSaveSlot); updateHUD(); owHud(); } catch (e) {}
-                    const y = list.scrollTop; renderTokenShop(); list.scrollTop = y; const c = list.querySelector(`[data-attr-card="${p.attr}"]`); if (c) { c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 450); } };
+            const L = inventoryItems.filter(i => i.itemType === 'rebirth_potion'); if (!L.length) return 0; const it = L[0], row = document.createElement('div'); row.className = 'gear-card flex items-center justify-between gap-2';
+            row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><img src="${itemIconURL(it)}" alt="" style="width:24px;height:24px;image-rendering:pixelated" class="shrink-0"><div class="min-w-0"><div class="font-bold text-[9px]" style="color:#fbbf24">${TM_N(it.name)} x${L.length}</div><div class="text-[8px] text-slate-400">${TM_N(REBIRTH_POT.desc)}</div></div></div>`;
+            if (!battleInProgress) { const b = document.createElement('button'); b.className = 'rpg-btn shrink-0 px-2 py-1 bg-emerald-800 text-white border border-emerald-500 font-bold text-[8px]'; b.dataset.attrUse = it.id; b.textContent = TM_L('DRINK', 'TRINKEN'); b.onclick = () => attrUse(it, after); row.appendChild(b); }
+            box.appendChild(row); return 1; }
+        // ---- Margit's exchange: the runes under the treasures, one rarity at a time ----
+        let runeShopRar = 0;
+        function runeTokenCards(list) {
+            const h = document.createElement('div'); h.id = 'rune-shop'; h.style.cssText = 'grid-column:1/-1;padding:8px 2px 2px'; const y0 = () => { const y = list.scrollTop; renderTokenShop(); list.scrollTop = y; };
+            h.innerHTML = `<div style="color:#fbbf24;font-size:9px;margin-bottom:6px">${TM_L('ATTRIBUTE RUNES', 'ATTRIBUTRUNEN')}</div><div style="display:flex;flex-wrap:wrap;gap:5px">${RUNE_RAR.map((R, r) => `<button data-rune-rar="${r}" class="char-chip${r === runeShopRar ? ' on' : ''}" style="color:${r === runeShopRar ? '#fff' : R[2]}">${TM_L(R[0], R[1])} ${RUNE_PRICE[r]}</button>`).join('')}</div>`;
+            h.querySelectorAll('[data-rune-rar]').forEach(b => { b.onclick = () => { runeShopRar = +b.dataset.runeRar; y0(); }; }); list.appendChild(h);
+            RUNES.filter(p => p.rar === runeShopRar).forEach(p => { const cost = RUNE_PRICE[p.rar], n = inventoryItems.filter(i => i.id === p.id).length + (playerMonster.runes || []).filter(q => q.a === p.attr && q.r === p.rar).length, rich = arenaTokens() >= cost, row = document.createElement('div'); row.className = 'shop-card'; row.dataset.runeCard = p.id;
+                row.innerHTML = shopCardHtml(Object.assign({}, p, { name: TM_N(p.name), desc: TM_L(p.fx, p.fxDe) }), n ? `<span class="own">x${n}</span>` : '').replace('class="shop-desc"', 'class="shop-desc" style="display:block"');
+                const b = document.createElement('button'); b.className = 'shop-buy' + (rich ? '' : ' poor'); b.innerHTML = `${rich ? TM_L('BUY', 'KAUFEN') : TM_L('NOT ENOUGH', 'ZU WENIG')}<b>${cost}</b>`;
+                b.onclick = () => { if (arenaTokens() < cost) return;
+                    playerMonster.bossTokens = arenaTokens() - cost; runeGive(p.attr, p.rar); try { audio.sfxBuy(); SFX.ui.item(); } catch (e) {}
+                    try { owLog(TM_L(`You traded ${cost} boss tokens for the ${p.name}.`, `Du hast ${cost} Boss-Marken gegen eine ${p.nameDe.charAt(0).toLowerCase() + p.nameDe.slice(1)} getauscht.`)); saveGameToSlot(currentSaveSlot); updateHUD(); owHud(); } catch (e) {}
+                    y0(); const c = list.querySelector(`[data-rune-card="${p.id}"]`); if (c) { c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 450); } };
                 row.appendChild(b); list.appendChild(row); }); }
         // the counters of the hall
         const arenaHallSpot = () => { const m = owMaps && owMaps.arena; let x = 7, y = 9; if (m && m.grid) for (let yy = 0; yy < m.H; yy++) for (let xx = 0; xx < m.W; xx++) if (m.grid[yy][xx] === 'x') { x = xx; y = yy - 1; } return [x, y]; };
@@ -56781,7 +56871,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             return true;
         };
         OW_SQ_HOOK.bk_n_arena_trophy = n => {
-            owSay(TM_L(`TROPHY-KEEPER MARGIT: "A hundred boss tokens for the treasure of a boss you have beaten, fifty for an attribute potion. You have ${arenaTokens()}."`, `TROPHAEENWAECHTERIN MARGIT: "Hundert Boss-Marken fuer den Schatz eines Bosses, den du besiegt hast, fuenfzig fuer einen Attributstrank. Du hast ${arenaTokens()}."`),
+            owSay(TM_L(`TROPHY-KEEPER MARGIT: "A hundred boss tokens for the treasure of a boss you have beaten, a hundred or more for a rune. You have ${arenaTokens()}."`, `TROPHAEENWAECHTERIN MARGIT: "Hundert Boss-Marken fuer den Schatz eines Bosses, den du besiegt hast, hundert oder mehr fuer eine Rune. Du hast ${arenaTokens()}."`),
                 [{ label: 'SHOW ME', fn: () => setTimeout(arenaTokenShop, 60) }, { label: 'LATER' }], n);
             return true;
         };
@@ -56911,7 +57001,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         const owKeyTier = () => { const k = owState().keys || {}; return Math.max(0, ...Object.keys(OW_KEY_TIERS).filter(q => k[q]).map(q => OW_KEY_TIERS[q])); };
         Object.assign(DE_NAMES, { 'Brass Key': 'Messingschluessel', 'Silver Key': 'Silberschluessel', 'Gold Key': 'Goldschluessel', 'THE COIN PIT': 'DIE MUENZGRUBE', "CRAKE'S VAULT": 'CRAKES TRESOR', 'THE OLD WELL': 'DER ALTE BRUNNEN', 'THE UNDERDECK': 'DAS UNTERDECK', 'THE HOLD': 'DER LADERAUM', 'THE EAST WELL': 'DER OSTBRUNNEN', 'THE BOILER ROOM': 'DER KESSELRAUM', 'THE PIPE TUNNEL': 'DER ROHRTUNNEL', 'MARKET STALL': 'MARKTSTAND', 'THE RECORD CELLAR': 'DER AKTENKELLER', 'THE OLD DUCT': 'DER ALTE SCHACHT', 'THE NIGHT FIRE': 'DAS NACHTFEUER', 'COFFEE KETTLE': 'DER KAFFEEKESSEL', 'THE TITHE VAULT': 'DAS ZEHNTGEWOELBE', 'THE ASH CANAL': 'DER ASCHEKANAL', 'THE GRUDGE VAULT': 'DAS GROLLGEWOELBE', 'THE PIT TUNNEL': 'DER GRUBENTUNNEL', 'THE ROSE CELLAR': 'DER ROSENKELLER', 'THE NEON DUCT': 'DER NEONSCHACHT', "MARGA'S STABLE": 'MARGAS STALL', 'NOTICE BOARD': 'ANSCHLAGTAFEL', 'THE OLD CISTERN': 'DIE ALTE ZISTERNE', 'WAR BANNER': 'KRIEGSBANNER', 'THE SMOKE LARDER': 'DIE RAEUCHERKAMMER', 'THE BONE TUNNEL': 'DER KNOCHENTUNNEL', 'THE MIRROR CELLAR': 'DER SPIEGELKELLER', 'THE SLAG CELLAR': 'DER SCHLACKENKELLER', 'THE FIRE OF THE PIT': 'DAS FEUER DER GRUBE' });
         DE_RULES.push([/\[2 CLAWS\]/g, '[2 KLAUEN]']);
-        Object.assign(DE_EXACT, { "TROPHY EXCHANGE": "TROPHAEENTAUSCH", "BOSS TOKENS": "BOSS-MARKEN", "SIGN ME UP": "TRAG MICH EIN", "THE BOSSES": "DIE BOSSE", "SHOW ME": "ZEIG HER", "OWNED": "IM BESITZ", "Every boss you beat in the arena leaves a boss token, and now and then a second one. A hundred tokens buy the treasure of a boss you have beaten, fifty an attribute potion.": "Jeder Boss, den du in der Arena besiegst, laesst eine Boss-Marke zurueck, manchmal eine zweite. Hundert Marken kaufen den Schatz eines Bosses, den du besiegt hast, fuenfzig einen Attributstrank.", "TALLY-KEEPER BRAM: \"Arena battles: one fight after another, as long as you can stand. No fee, but no mercy either. Shall I put your name on the board?\"": "LISTENFUEHRER BRAM: \"Arenakaempfe: ein Kampf nach dem anderen, solange du stehen kannst. Keine Gebuehr, aber auch keine Gnade. Soll ich deinen Namen an die Tafel schreiben?\"", "Tally-Keeper Bram": "Listenfuehrer Bram", "Trophy-Keeper Margit": "Trophaeenwaechterin Margit" });   // (THE ARENA HALL in German)
+        Object.assign(DE_EXACT, { "TROPHY EXCHANGE": "TROPHAEENTAUSCH", "BOSS TOKENS": "BOSS-MARKEN", "SIGN ME UP": "TRAG MICH EIN", "THE BOSSES": "DIE BOSSE", "SHOW ME": "ZEIG HER", "OWNED": "IM BESITZ", "Every boss you beat in the arena leaves a boss token, and now and then a second one. A hundred tokens buy the treasure of a boss you have beaten, a hundred and more an attribute rune.": "Jeder Boss, den du in der Arena besiegst, laesst eine Boss-Marke zurueck, manchmal eine zweite. Hundert Marken kaufen den Schatz eines Bosses, den du besiegt hast, hundert und mehr eine Attributrune.", "TALLY-KEEPER BRAM: \"Arena battles: one fight after another, as long as you can stand. No fee, but no mercy either. Shall I put your name on the board?\"": "LISTENFUEHRER BRAM: \"Arenakaempfe: ein Kampf nach dem anderen, solange du stehen kannst. Keine Gebuehr, aber auch keine Gnade. Soll ich deinen Namen an die Tafel schreiben?\"", "Tally-Keeper Bram": "Listenfuehrer Bram", "Trophy-Keeper Margit": "Trophaeenwaechterin Margit" });   // (THE ARENA HALL in German)
         Object.assign(DE_NAMES, { "Tally-Keeper Bram": "Listenfuehrer Bram", "Trophy-Keeper Margit": "Trophaeenwaechterin Margit" });
         // (DEEP SHOPS) the new gear and the new shops in German
         Object.assign(DE_NAMES, { "Gilt Edge": "Goldschneide", "Verdigris Saber": "Gruenspansaebel", "Rimewake Blade": "Raureifklinge", "Tollbreaker": "Zollbrecher", "Tidecleaver": "Gezeitenspalter", "Frostfell Axe": "Frostfallaxt", "Goldspur Lance": "Goldsporn-Lanze", "Riptide Pike": "Brandungspike", "Hoarfrost Spear": "Reifspeer", "Coinsmith's Maul": "Muenzschmiedhammer", "Coral Mace": "Korallenkolben", "Slumber Hammer": "Schlummerhammer", "Gilded Scepter": "Goldzepter", "Sea-Glass Staff": "Meerglasstab", "Dreamer's Staff": "Traeumerstab", "Cutpurse Dirk": "Beutelschneider", "Green-Eye Dagger": "Gruenaugendolch", "Icicle Kris": "Eiszapfenkris", "Goldstring Bow": "Goldsehnenbogen", "Tidecaller Bow": "Gezeitenbogen", "Winterlong Bow": "Langwinterbogen", "Coin Wheel": "Muenzrad", "Tide Wheel": "Flutrad", "Frost Halo": "Frostreif", "Goldchain Whip": "Goldkettenpeitsche", "Kelp Lash": "Tangpeitsche", "Rime Lash": "Reifpeitsche", "Gilded Talons": "Goldkrallen", "Reef Claws": "Riffklauen", "Snowbeast Claws": "Schneebestienklauen", "Bullion Plate": "Barrenplatte", "Tidewall Plate": "Flutwallplatte", "Everfrost Plate": "Ewigfrostplatte", "Coinmail": "Muenzpanzer", "Sharkskin Coat": "Haihautmantel", "Snowdrift Mail": "Schneewehenpanzer", "Gilded Vestments": "Goldgewand", "Sea-Silk Robe": "Meerseidenrobe", "Dreamweave Robe": "Traumgewebte Robe", "Beastkeeper's Vest": "Weste des Tierhueters", "Packleader's Hide": "Fell des Rudelfuehrers", "Wildheart Mantle": "Wildherzmantel", "Mantle of the First Herd": "Mantel der ersten Herde", "Vault Door Shield": "Tresortuerschild", "Sea-Glass Targe": "Meerglas-Tartsche", "Reef Wall": "Riffwall", "Frostward Bulwark": "Frostwacht-Bollwerk", "Gilded Locket": "Goldenes Medaillon", "Gold Knuckle Ring": "Goldknoechelring", "Ring of Interest": "Zinsring", "Pearl-Eye Ring": "Perlaugenring", "Strongbox Seal": "Tresorsiegel", "Tide Pearl": "Gezeitenperle", "Glacier Ring": "Gletscherring", "Dreamstone Ring": "Traumsteinring", "Snow-Owl Ring": "Schneeeulenring", "Icewall Seal": "Eiswallsiegel", "Sleeper's Heart": "Herz des Schlaefers", "Giga Potion": "Maechtiges Elixier der Heilung", "Mega Mana Potion": "Grosses Mana-Elixier", "Titan Potion": "Titanisches Elixier der Heilung", "Giga Mana Potion": "Maechtiges Mana-Elixier", "Ironmonger Brass": "Eisenhaendler Brass", "Plate-Broker Hollis": "Plattenmakler Hollis", "Apothecary Dimes": "Apotheker Dimes", "Goldsmith Vesna": "Goldschmiedin Vesna", "Salvager Rook": "Bergungsmann Rook", "Shellwright Coral": "Muschelschmiedin Coral", "Kelp-Brewer Odile": "Tangbrauerin Odile", "Pearl-Diver Isko": "Perlentaucher Isko", "Drowsy Hilde": "Schlaefrige Hilde", "Quilt-Mender Bertram": "Steppflicker Bertram", "Nurse Winnow": "Schwester Winnow", "Frost-Cutter Ysolde": "Frostschleiferin Ysolde", "Aurora": "Polarlicht", "Spell Scroll: Aurora": "Spruchrolle: Polarlicht", "Dream-Scribe Oswin": "Traumschreiber Oswin" });
@@ -58630,7 +58720,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         const LEXG_LEG = { sages: { glow: '#ff7744', hot: '#ffe0b0', parts: ['#ffb070', '#ff7744', '#fde047'], kind: 'ember' } };
         function lexgLegend(id) { return (typeof LEGEND_FX !== 'undefined' && LEGEND_FX[id]) || LEXG_LEG[id] || null; }
         function potionRarity(it) {   // the bottle tells it: phial, flask, tall bottle, jug, crystal
-            if (it.itemType === 'remedy') return 'uncommon'; if (it.itemType === 'class_potion') return 'rare'; if (it.itemType === 'trans_potion' || it.itemType === 'rebirth_potion') return 'epic'; if (it.itemType === 'attr_potion') return 'legendary';
+            if (it.itemType === 'remedy') return 'uncommon'; if (it.itemType === 'class_potion') return 'rare'; if (it.itemType === 'trans_potion' || it.itemType === 'rebirth_potion') return 'epic'; if (it.itemType === 'rune') return ['common', 'rare', 'epic', 'legendary'][it.rar | 0];
             const mp = it.itemType === 'mana_potion', a = mp ? it.mpAmt : it.healAmt; if (a >= 999) return 'legendary';
             return mp ? (a <= 8 ? 'common' : a <= 20 ? 'uncommon' : 'rare') : (a <= 25 ? 'common' : a <= 50 ? 'uncommon' : a <= 100 ? 'rare' : 'epic');
         }
@@ -58641,7 +58731,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (key.startsWith('w:')) { const w = (C.weapons || []).find(q => q.id === legId); return w ? { rar: wpnRarity(w) } : null; }
             if (key.startsWith('g:')) { const id = legId, find = L => (L || []).find(q => q.id === id || q.name === id);
                 let it = find(C.armors) || find(C.accessories); if (it) return { rar: itemRarity(it), leg: it.legendary ? lexgLegend(it.id) : null };
-                it = find(C.items); if (it && /potion|remedy/.test(it.itemType || '')) return { rar: potionRarity(it) };
+                it = find(C.items); if (it && /potion|remedy|rune/.test(it.itemType || '')) return { rar: potionRarity(it) };
                 it = find(C.scrolls); if (it) return { rar: it.warp ? 'uncommon' : 'rare' };
                 return null; }
             return null;
