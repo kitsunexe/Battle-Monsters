@@ -5575,13 +5575,11 @@ KB.real = (() => {
                 stairsUp: () => ok() && notes([392, 523, 659, 784], 0.06, 0.03),
                 chest: () => ok() && (tone('sawtooth', 200, 140, 0, 0.12, 0.04, ['lowpass', 900]), notes([0, 0, 523, 659, 784, 1047], 0.07, 0.035)),
                 item: () => ok() && notes([784, 988, 1175, 1568, 0, 1568], 0.08, 0.03, 'triangle'),
-                // (THE OPENING OF A CHEST: knocks, the lid, a beam that climbs with the rarity, the flicker of things, the hush, the find itself)
+                // (THE OPENING OF A CHEST: knocks, the lid, the stones that catch fire one by one, the hush, the find itself)
                 cgKnock: i => ok() && (tone('triangle', 130 + i * 22, 70, 0, 0.09, 0.09, ['lowpass', 900]), hiss('lowpass', 900, 300, 0, 0.06, 0.07)),
                 chest0: () => ok() && (tone('sawtooth', 200, 140, 0, 0.12, 0.04, ['lowpass', 900]), hiss('bandpass', 700, 3400, 0.03, 0.22, 0.09, 1.5)),
                 cgBeam: i => { if (!ok()) return; const f = [262, 330, 392, 523, 659][i]; tone('triangle', f, f * 1.01, 0, 0.42, 0.05); tone('square', f * 1.5, f * 2, 0, 0.3, 0.018, ['lowpass', 2600]); hiss('bandpass', 600 + i * 300, 2400 + i * 900, 0, 0.3, 0.05 + i * 0.012, 1.5); if (i > 2) tone('sine', 90, 45, 0, 0.35, 0.1); },
-                cgTick: q => ok() && sq(700 + q * 700, 0, 0.022, 0.018),
                 cgHush: () => ok() && (tone('sine', 520, 90, 0, 0.5, 0.05), hiss('bandpass', 2400, 200, 0, 0.45, 0.05, 2)),
-                cgBoom: () => ok() && (hiss('lowpass', 1400, 200, 0, 0.3, 0.07), sq(1400 + Math.random() * 700, 0.04, 0.06, 0.012)),
                 cgPop: i => { if (!ok()) return; notes([[659, 784], [659, 784, 1047], [523, 659, 784, 1047, 1319], [523, 659, 784, 1047, 784, 1047, 1319, 1568], [523, 523, 523, 659, 784, 659, 784, 1047, 0, 1047, 1319, 1568, 2093]][i], [0.08, 0.08, 0.075, 0.08, 0.1][i], 0.035); if (i > 1) { hiss('highpass', 5000, 3000, 0, 0.5, 0.04 + i * 0.012); tone('sine', 110, 45, 0, 0.4, 0.06 + i * 0.02); } if (i > 2) notes([262, 330, 392, 523, 523, 523], 0.16, 0.03, 'triangle'); if (i > 3) [523, 659, 784, 1047].forEach(f => tone('triangle', f, f, 1.3, 1.1, 0.03)); },
                 inn: () => ok() && notes([523, 659, 784, 659, 523, 0, 659, 784, 1047, 0, 0, 1047], 0.16, 0.035, 'triangle'),
                 encounter: () => ok() && (hiss('bandpass', 400, 4000, 0, 0.35, 0.12, 2), notes([220, 233, 247, 262, 277, 294], 0.04, 0.03)),
@@ -24042,7 +24040,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "26 DEC 2026", "title": "NEW EQUIPMENT MENU", "items": ["CHARACTER, EQUIPMENT: the slots stand round your hero now. Tap one and you see only what fits into it, with its picture, and what it would change. One button puts it on or takes it off.", "A green arrow on a slot means there is something better in your bag. The best piece carries the word BEST. A two-handed weapon tells you that it costs you the shield.", "The rune slots are a strip under the hero: tap one to put a rune in, swap it or take it out.", "CHARACTER, ITEMS: the potions are one button to the potion menu, everything else is sorted by its kind."]},
             {"date": "26 DEC 2026", "title": "A WINDOW FOR CHESTS", "items": ["Chests show what lies in them now: the finds drop into their slots one after the other, the best one last. The color of a slot tells how rare it is.", "Pick a slot to read what the find does. The button shows everything at once, then it closes the window. Everything is in your bag already."]},
             {"date": "26 DEC 2026", "title": "FEWER SOUL POINTS", "items": ["A level gives fewer Soul Points now: enough for your class, one weapon and a small rest on every level. LV.45 has 53 instead of 78, LV.161 has 176 instead of 270.", "If your Soul Roots cost more than that, all their points are free again and you can learn them anew, at no cost. Everyone else keeps what they have learned."]},
-            {"date": "26 DEC 2026", "title": "CHESTS OPEN WITH A BANG", "items": ["Every chest has an opening now: it drops in, shakes and bursts open. A beam of light climbs through the colors of the rarities, and the best find leaps out of it. The better the find, the grander the show, up to gold rain and fireworks for a legendary one.", "One click, tap or key skips it. Whoever has turned animations off sees the chest window right away.", "Empty chests only cough up dust, and mimics snap at you."]}
+            {"date": "26 DEC 2026", "title": "CHESTS OPEN WITH A BANG", "items": ["Every chest has an opening now: it drops in, shakes and bursts open. Soul fire burns out of it, and the rune stones round it catch fire one by one: green, blue, purple, gold. The more stones burn, the better the find that leaps out, and a legendary one sets the whole floor on fire.", "One click, tap or key skips it. Whoever has turned animations off sees the chest window right away.", "Empty chests only cough up dust, and mimics snap at you."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -70270,18 +70268,18 @@ function tfSignsKick() {
 
 <script id="bm-chest-scene">
 // ===== THE OPENING OF A CHEST (26 DEC 2026) =====
-// owChestScene(kind, big, list, done): the chest drops in, shakes, bursts open; a beam climbs through the colours of the rarities up to that of the best find,
-// things flicker by in the light, then the best find leaps out. kind 0..4 = common..legendary, 'empty' = only dust, 'mimic' = it bites. One press ends it: done(skipped).
+// owChestScene(kind, big, list, done): the chest drops in, shakes, bursts open; soul fire burns out of it, and up to four rune stones round it
+// catch fire one after the other, as far as the rarity of the best find goes. Then the stones and the souls rush together, and the find leaps out over a ward circle. kind 0..4 = common..legendary, 'empty' = only dust, 'mimic' = it bites. One press ends it: done(skipped).
 // Everything is painted on a small canvas (S screen pixels per pixel, the grain of the chest itself); only the sprites of the finds lie above it.
 (() => {
     const C = [['#8a8a9c', '#c9ccda', '#ffffff'], ['#1f9a48', '#88ff88', '#eafff0'], ['#2563c8', '#77c4ff', '#f0faff'], ['#a02ad0', '#e08cff', '#fdf0ff'], ['#d98a10', '#ffdd66', '#fffbe0'], ['#8a1010', '#ff4030', '#ffd0a0']];   // dark, light, core; the last one is the mimic's
-    const SHAKES = [1, 1, 2, 3, 4], ROLL = [0, .5, .75, 1.05, 1.4], HOLD = [.75, .95, 1.2, 1.7, 2.7], STEP = .3, HUSH = .6, KN = .27, A = 1.15;
+    const SHAKES = [1, 1, 2, 3, 4], GATHER = [.05, .4, .5, .6, .8], HOLD = [.75, .95, 1.2, 1.7, 2.7], STEP = .34, HUSH = .6, KN = .27, A = 1.15;
     const L = (en, de) => TM_L(en, de), R = Math.random, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sfx = (n, ...a) => { try { SFX.ui[n](...a); } catch (e) {} };
     let Z = null;   // the scene that is running
     function plan(kind) {   // when what happens, in seconds
         const k = typeof kind === 'number' ? kind : 0, open = .3 + (kind === 'mimic' ? 2 : SHAKES[k]) * KN + .08;
         if (kind === 'empty') return { open, end: open + .75 }; if (kind === 'mimic') return { open, bite: open + .5, end: open + 1.15 };
-        const top = open + (k ? k * STEP + (k === 4 ? HUSH : 0) : 0), pop = top + .28 + ROLL[k]; return { open, top, pop, end: pop + HOLD[k] };
+        const top = open + (k ? k * STEP + (k === 4 ? HUSH : 0) : 0), pop = top + .28 + GATHER[k]; return { open, top, pop, end: pop + HOLD[k] };
     }
     const colAt = (t, k, P) => { if (t < P.open) return 0; const i = Math.floor((t - P.open) / STEP); if (k === 4) return i < 4 ? Math.min(3, i) : t < P.top ? -1 : 4; return Math.min(k, i); };   // (-1: the hush before the gold)
     window.owChestScene = function (kind, big, list, done) {
@@ -70290,12 +70288,8 @@ function tfSignsKick() {
         m.innerHTML = `<div class="cg" data-noi18n><canvas width="${W}" height="${H}" style="width:${W * S}px;height:${H * S}px" aria-hidden="true"></canvas><div class="cg-fly"></div><div class="cg-say" role="status"></div><div class="cg-skip">${matchMedia('(pointer: coarse)').matches ? L('TAP TO SKIP', 'TIPPEN: UEBERSPRINGEN') : L('CLICK TO SKIP', 'KLICK: UEBERSPRINGEN')}</div></div>`;
         m.classList.add('cg-on'); m.classList.remove('hidden');
         const el = m.firstChild, cv = el.querySelector('canvas'), g = cv.getContext('2d'), fly = el.querySelector('.cg-fly'), say = el.querySelector('.cg-say');
-        Z = { kind, k, big, list, done, P, el, m, g, W, H, S, cx, base, top, iy, up, fly, say, best, parts: [], rings: [], shake: 0, flash: 0, t0: performance.now(), last: 0, ev: {}, raf: 0, rays: [] };
+        Z = { kind, k, big, list, done, P, el, m, g, W, H, S, cx, base, top, iy, up, fly, say, best, parts: [], rings: [], shake: 0, flash: 0, t0: performance.now(), last: 0, ev: {}, raf: 0, heat: new Uint8Array(W * H), ft: 0, sr: Math.min(33, cx - 6) };
         el.onclick = skip;
-        if (kind !== 'empty' && kind !== 'mimic' && k) {   // what flickers by in the beam: things of the shops, the real one comes last
-            const pool = shopCatalogData.items.concat(shopCatalogData.weapons, shopCatalogData.armors, shopCatalogData.accessories).filter(i => !i.spellKey); Z.roll = [];
-            for (let i = 0; i < 9; i++) { const it = pool[Math.floor(R() * pool.length)], im = new Image(); im.alt = ''; try { im.src = itemIconURL(it); } catch (e) {} place(im, cx * S, (iy + 6) * S, 1); im.style.visibility = 'hidden'; Z.roll.push(im); }
-        }
         frame(); return true;
     };
     window.owChestScenePlan = plan;
@@ -70310,16 +70304,46 @@ function tfSignsKick() {
     const spark = (x, y, vx, vy, life, col, o) => Z.parts.push(Object.assign({ x, y, vx, vy, t: 0, life, col, gr: 90, s: 1 }, o));
     function burst(x, y, n, v, cols, o) { for (let i = 0; i < n; i++) { const a = R() * 6.283, q = v * (.35 + R() * .65); spark(x, y, Math.cos(a) * q, Math.sin(a) * q, .4 + R() * .5, cols[i % cols.length], Object.assign({ gr: 50, s: R() < .3 ? 2 : 1 }, o)); } }
     const coin = (x, y, vx, vy, life) => spark(x, y, vx, vy, life, '#ffcf40', { coin: 1, ph: R() * 9 });
-    // one beam from the mouth of the chest: whole pixel rows, a dark cloak, a light body and a white heart
-    function beam(ang, w0, sp, c, a, len) {
-        const { g, cx, top } = Z, n = Math.min(len, top + 6), tn = Math.tan(ang);
-        [[1, c[0], .5], [.62, c[1], .62], [.24, c[2], .85]].forEach(([q, col, al]) => { g.fillStyle = col; for (let i = 0; i < n; i += 2) { const h = Math.max(1, Math.round((w0 + i * sp) * q)), f = 1 - i / (n + 26); g.globalAlpha = a * al * (f > .66 ? 1 : f > .33 ? .72 : .42); g.fillRect(Math.round(cx + tn * i - h / 2), top + 5 - i, h, 2); } }); g.globalAlpha = 1;
+    // ---- soul fire: every pixel takes the heat of the one below it, a little cooler and a little aside ----
+    function fire(dt, c, src, cool, floor) {
+        const { heat: h, W, H, cx, top, base, g } = Z, xa = Z.k === 4 ? 0 : Math.max(0, cx - 20), xb = Z.k === 4 ? W : Math.min(W, cx + 21), ya = Math.max(0, top - 60), yb = Math.min(H - 1, base + 1); Z.ft = Math.min(.09, Z.ft + dt); let n = 0;
+        while (Z.ft > .03 && n++ < 3) { Z.ft -= .03;
+            for (let y = ya; y < yb; y++) for (let x = xa; x < xb; x++) { const p = (y + 1) * W + x; if (!h[p] && !h[p - 1] && !h[p + 1]) { h[y * W + x] = 0; continue; } const o = R(), q = h[(y + 1) * W + clamp(x + (o < .24 ? -1 : o > .76 ? 1 : 0), 0, W - 1)]; if (!q) { h[y * W + x] = 0; continue; } const far = Math.abs(x - cx), w = cool + (far > 13 ? .55 : far * .05); h[y * W + x] = Math.max(0, q - Math.floor(w * 2 * R() + R())); }
+            const row = Math.min(H - 1, top + 7), low = Math.min(H - 1, base); for (let x = 0; x < W; x++) { h[(H - 1) * W + x] = 0; const far = Math.abs(x - cx); if (far < 8) h[row * W + x] = R() < .9 ? src : src >> 1; else if (floor && far > 11) h[low * W + x] = R() < .75 ? Math.round(floor * (.62 + .38 * Math.sin(x * .33 + Z.last * 2.4) * Math.sin(x * .11 - Z.last))) : 0; }
+        }
+        const cc = C[Math.max(0, c)], lv = v => v > 23 ? 4 : v > 15 ? 3 : v > 8 ? 2 : v > 3 ? 1 : 0, st = [null, [cc[0], .4], [cc[0], .95], [cc[1], .95], [cc[2], 1]];
+        for (let y = ya; y < yb; y++) { let run = xa, was = 0; for (let x = xa; x <= xb; x++) { const l = x < xb ? lv(h[y * W + x]) : 0; if (l !== was) { if (was) { g.globalAlpha = st[was][1]; g.fillStyle = st[was][0]; g.fillRect(run, y, x - run, 1); } run = x; was = l; } } } g.globalAlpha = 1;
     }
-    // the turning star behind the find
-    function star(x, y, r, n, rot, c, a) {
-        const g = Z.g, TW = Math.PI * 2 / n; r = Math.round(r); [[c[0], 0, 1, a * .75], [c[1], .62, .66, a]].forEach(([col, lim, q, al]) => { g.fillStyle = col; g.globalAlpha = al;
-            for (let j = -r; j <= r; j++) { let run = null; for (let i = -r; i <= r + 1; i++) { const d = i * i + j * j, u = (Math.atan2(j, i) + rot + 12.566) / TW, f = u - Math.floor(u), long = Math.floor(u) % 2 ? .72 : 1, on = i <= r && d < (r * q * long) ** 2 && Math.abs(f - .5) < (lim ? .13 : .25); if (on && run === null) run = i; else if (!on && run !== null) { g.fillRect(x + run, y + j, i - run, 1); run = null; } } } }); g.globalAlpha = 1;
+    // ---- the four rune stones: one for each rarity above common ----
+    const WARD = [0, 17, 20, 24, 28], GLYPH = ['.#.###.#..#..#.', '#.##.####.##.##', '####.#.#.#.####', '.#.####.####.#.'], SPOT = [[-1, .1], [-.62, -.62], [.62, -.62], [1, .1]];
+    const stoneAt = i => [Z.cx + SPOT[i][0] * Z.sr, Z.top + 4 + SPOT[i][1] * Math.min(38, Z.top - 8)];
+    function stones(t, c) {
+        const { P, k, g, H, cx, iy } = Z, up = P.top + .28; for (let i = 0; i < 4; i++) {
+            let [x, y] = stoneAt(i); const rise = clamp((t - .3 - i * .06) / .3, 0, 1), lit = i < k && t >= P.open + (i === 3 ? P.top - P.open : (i + 1) * STEP); if (rise <= 0) continue; y += (1 - rise) ** 2 * (H - y + 8) + Math.sin(t * 3 + i * 1.7) * 1.4; let a = 1;
+            if (t > up) { const q = clamp((t - up) / Math.max(.1, P.pop - up), 0, 1); if (i < k) { x += (cx - x) * q * q * q; y += (iy - y) * q * q * q; if (t >= P.pop) continue; } else { y += (t - up) ** 2 * 260; a = clamp(1 - (t - up) * 1.6, 0, 1); } }   // (the burning ones rush together, the dark ones fall)
+            if (k === 4 && i === 3 && !lit && t > P.top - HUSH) x += Math.floor(t * 30) % 2;   // (the last stone trembles)
+            const X = Math.round(x) - 4, Y = Math.round(y) - 5; g.globalAlpha = a; px(X, Y + 1, 9, 9, '#17161c'); px(X + 1, Y, 7, 11, '#17161c'); px(X + 1, Y + 1, 7, 9, '#4a4955'); px(X + 1, Y + 1, 7, 1, '#6e6d7c'); px(X + 1, Y + 1, 1, 9, '#5d5c69'); px(X + 1, Y + 9, 7, 1, '#33323c'); if (i % 2) px(X + 6, Y + 2, 1, 2, '#33323c');
+            g.fillStyle = lit ? C[i + 1][Math.floor(t * 10 + i) % 3 ? 1 : 2] : '#2a2932'; [...GLYPH[i]].forEach((q, n) => { if (q === '#') g.fillRect(X + 3 + n % 3, Y + 3 + Math.floor(n / 3), 1, 1); });
+            if (lit) { g.fillStyle = C[i + 1][1]; g.fillRect(X, Y + 1, 1, 9); g.fillRect(X + 8, Y + 1, 1, 9); g.fillRect(X + 1, Y, 7, 1); g.fillRect(X + 1, Y + 10, 7, 1); if (R() < .25) spark(X + R() * 9, Y, R() * 6 - 3, -14 - R() * 14, .5, C[i + 1][1 + (R() < .3)], { gr: -10 }); }
+        } g.globalAlpha = 1;
     }
+    // ---- the souls that were locked up in the chest: a small head with two eyes and a tail ----
+    function souls(t, c) {
+        const { P, k, cx, top, iy, g } = Z, N = [0, 3, 4, 6, 9][k], d = t - P.open - .1; if (d < 0) return; const after = t - P.pop, at = (i, u) => { const e = u - P.open - .1, a = i / N * 6.283 + e * 2.6, z = u - P.pop, gone = clamp(e * 2.2, 0, 1), q = clamp((u - P.pop + .42) / .42, 0, 1); let r = gone * (17 + k * 2 + (i % 3) * 4) * (1 - q * q * .9); if (z > 0) r = 2 + z * (k === 4 ? 26 : 60); return [cx + Math.cos(a) * r * (z > 0 ? 1 : 1.15), (top - 6) * (1 - q) + iy * q + Math.sin(a) * r * .62 - Math.max(0, z) * (k === 4 ? 9 : 30)]; };
+        if (after > (k === 4 ? 2.4 : .7)) return; for (let i = 0; i < N; i++) { const cc = C[Math.max(0, c)]; for (let j = 5; j > 0; j--) { const [x, y] = at(i, Math.max(P.open + .1, t - j * .035)); g.globalAlpha = .75 - j * .12; px(x - (j < 3 ? 1 : 0), y - (j < 3 ? 1 : 0), j < 3 ? 2 : 1, j < 3 ? 2 : 1, cc[1]); } g.globalAlpha = 1; const [x, y] = at(i, t), X = Math.round(x), Y = Math.round(y); px(X - 2, Y - 1, 5, 3, cc[1]); px(X - 1, Y - 2, 3, 5, cc[1]); px(X - 1, Y - 1, 3, 2, cc[2]); px(X - 1, Y, 1, 1, '#1a1022'); px(X + 1, Y, 1, 1, '#1a1022'); }
+    }
+    // ---- the ward circle under the find: two rings, notches between them and a star with more points for a better find ----
+    function line(x0, y0, x1, y1) { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let i = 0; i <= n; i++) Z.g.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), 1, 1); }
+    function ward(x, y, q, rot, k, c) {
+        const [n, m] = [[0, 0], [3, 1], [4, 1], [5, 2], [8, 3]][k], r = WARD[k] * Math.min(1, q * 5), g = Z.g; if (!n || r < 3) return; const dot = (a, w) => [x + Math.cos(a) * w, y + Math.sin(a) * w];
+        g.globalAlpha = .32; g.fillStyle = c[0]; for (let j = -Math.round(r); j <= r; j++) { const h = Math.round(Math.sqrt(r * r - j * j)); g.fillRect(x - h, y + j, h * 2 + 1, 1); }
+        ring(x, y, r, c[1], 1); ring(x, y, r - 4, c[0], 1); g.fillStyle = c[1]; for (let i = 0; i < n * 4; i++) { const a = i / (n * 4) * 6.283 - rot; line(...dot(a, r - 3), ...dot(a, i % 4 ? r - 2 : r + 2)); }
+        g.fillStyle = c[1]; g.globalAlpha = .85; for (let i = 0; i < n; i++) line(...dot(i / n * 6.283 + rot - 1.571, r - 4), ...dot((i + m) / n * 6.283 + rot - 1.571, r - 4)); if (k === 2) for (let i = 0; i < 4; i++) line(...dot((i + .5) / 4 * 6.283 + rot - 1.571, r - 4), ...dot((i + 1.5) / 4 * 6.283 + rot - 1.571, r - 4));
+        g.globalAlpha = 1; for (let i = 0; i < n; i++) { const [a, b] = dot(i / n * 6.283 + rot - 1.571, r - 4); px(a - 1, b - 1, 3, 3, c[2]); }
+    }
+    const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], GL = {};
+    function glow(c) {   // the light in the room: a dithered disc, painted once for each rarity
+        if (GL[c]) return GL[c]; const r = 26 + c * 11, m = document.createElement('canvas'); m.width = m.height = r * 2; const q = m.getContext('2d'); q.fillStyle = C[c][0]; for (let y = 0; y < r * 2; y++) for (let x = 0; x < r * 2; x++) { const v = 1 - Math.hypot(x - r + .5, y - r + .5) / r; if (v > 0 && v * v * 13 > BAY[(y % 4) * 4 + x % 4] + .5) q.fillRect(x, y, 1, 1); } return GL[c] = m; }
     function ring(x, y, r, col, a) { const g = Z.g; g.fillStyle = col; g.globalAlpha = a; const n = Math.ceil(r * 6.5); for (let i = 0; i < n; i++) { const q = i / n * 6.283; g.fillRect(Math.round(x + Math.cos(q) * r), Math.round(y + Math.sin(q) * r), 1, 1); } g.globalAlpha = 1; }
     function chest(t) {
         const { P, big, cx, base, top, kind, k } = Z, open = t >= P.open, s = owChestSprite(open, big); let x = cx - 9, y = base - 16, g = Z.g;
@@ -70337,15 +70361,15 @@ function tfSignsKick() {
         for (let i = -1; i < n; i++) for (let j = 0; j < th; j++) { const h = Math.round(w * (1 - j / th)); g.fillStyle = j < th * .25 ? '#c9bfa6' : '#efe8d8'; g.fillRect(i * w + ((w - h) >> 1), c - th + j, h, 1); g.fillRect(i * w + ((w - h) >> 1) + (w >> 1), H - c + th - j - 1, h, 1); }
     }
     function pop() {   // the best find leaps out of the light
-        const { best, cx, iy, S, up, k, list, say, W } = Z; if (Z.roll) Z.roll.forEach(d => d.remove());
+        const { best, cx, iy, S, up, k, list, say, W } = Z;
         let e = null; try { e = best.pic(); } catch (x) {} if (e) { const d = place(e, cx * S, iy * S, up); d.classList.add('best'); d.style.setProperty('--g', C[k][1]); }
         const rest = list.slice(0, -1).reverse(), side = Math.ceil(rest.length / 2), sm = up > 2 && W * S > 900 ? 2 : 1, x0 = 24 * up + 24 * sm + 12, gap = Math.min(56 * sm + 8, (W * S / 2 - 26 * sm - x0) / Math.max(1, side - 1));   // (the other finds stand left and right of it)
         rest.forEach((f, i) => { const s = i % 2 ? 1 : -1, r = i >> 1, x = cx * S + s * (x0 + r * gap); setTimeout(() => { if (!Z || Z.best !== best) return; let q = null; try { q = f.pic(); } catch (x) {} if (q) place(q, x, iy * S + 14 + r * 16, sm).classList.add('more'); }, 160 + i * 80); });
         const lab = best.rar ? SHOP_RARITY[best.rar][LANG === 'de' ? 2 : 1] : '', b = document.createElement('b'), n = document.createElement('span'); [...lab].forEach((c, i) => { const s = document.createElement('i'); s.textContent = c; s.style.setProperty('--i', i); b.appendChild(s); }); n.textContent = best.name + (best.n > 1 && best.weight >= 0 ? ' x' + best.n : '');
-        say.style.setProperty('--c', C[k][1]); say.className = 'cg-say on t' + k; if (lab) say.append(b); n.style.color = best.col; say.append(n); say.style.bottom = `calc(100% - ${Math.max(58, iy * S - 24 * up - 14)}px)`;
-        Z.shake = [0, 1, 2, 3, 5][k]; Z.flash = k > 1 ? .75 : .35; for (let i = 0; i < [0, 1, 2, 2, 3][k]; i++) Z.rings.push({ t: -i * .12, v: 80 + k * 14, c: C[k][1 + i % 2] });
-        burst(cx, iy, [8, 16, 30, 46, 80][k], 40 + k * 16, C[k].slice(1)); for (let i = 0; i < [2, 4, 9, 18, 34][k]; i++) coin(cx + R() * 8 - 4, Z.top + 4, (R() - .5) * (40 + k * 16), -60 - R() * (40 + k * 12), 1.6);
-        if (k > 0) for (let i = 0; i < 6 + k * 7; i++) Z.rays.push({ x: Math.round(cx + (R() - .5) * (12 + k * 13)), y: iy - 6 - R() * 30, h: 8 + R() * (14 + k * 6), t: -R() * .12 });   // (golden streaks fly up behind it)
+        say.style.setProperty('--c', C[k][1]); say.className = 'cg-say on t' + k; if (lab) say.append(b); n.style.color = best.col; say.append(n); say.style.bottom = `calc(100% - ${Math.max(58, iy * S - Math.max(24 * up, WARD[k] * S) - 14)}px)`;
+        Z.shake = [0, 1, 2, 3, 5][k]; Z.flash = k > 1 ? .5 : .25; for (let i = 0; i < [0, 1, 1, 1, 2][k]; i++) Z.rings.push({ t: -i * .12, v: 80 + k * 14, c: C[k][1 + i % 2] });
+        burst(cx, iy, [8, 16, 30, 46, 80][k], 40 + k * 16, C[k].slice(1)); for (let i = 0; i < [2, 3, 5, 8, 12][k]; i++) coin(cx + R() * 8 - 4, Z.top + 4, (R() - .5) * (40 + k * 16), -60 - R() * (40 + k * 12), 1.6);
+        if (k) burst(cx, iy, 6 + k * 6, 30 + k * 8, C[k].slice(1), { gr: -30, s: 2 });   // (embers that float up)
         sfx('cgPop', k);
     }
     function frame() {
@@ -70356,8 +70380,7 @@ function tfSignsKick() {
         for (let i = 0; i < (kind === 'mimic' ? 2 : SHAKES[k]); i++) once('k' + i, .3 + i * KN, t, () => sfx('cgKnock', i + 1));
         once('open', P.open, t, () => { sfx('chest0'); z.shake = num ? 1 + (k > 1) : 1; if (num) { z.flash = .3; burst(cx, top + 5, 12, 50, C[0].slice(1)); } else for (let i = 0; i < 16; i++) spark(cx + (R() - .5) * 10, top + 5, (R() - .5) * 26, -10 - R() * 22, .5 + R() * .4, i % 2 ? '#a89c8c' : '#6e655a', { gr: 26, s: 2 }); });
         if (num) {
-            if (c !== z.col && t >= P.open) { z.col = c; if (c < 0) sfx('cgHush'); else { sfx('cgBeam', c); if (c) { z.shake = Math.max(z.shake, c); z.rings.push({ t: 0, v: 70, c: C[c][1], y: top + 4 }); burst(cx, top + 4, 8 + c * 6, 60 + c * 10, C[c].slice(1), { gr: 70 }); } if (c === 4) { z.flash = .9; z.shake = 5; } } }
-            if (z.roll && t >= P.top + .2 && !popped) { const q = (t - P.top - .2) / (P.pop - P.top - .2), n = Math.floor((1 - (1 - q) ** 2) * (5 + k * 4)); if (n !== z.rn) { z.rn = n; z.roll.forEach((e, i) => { e.style.visibility = i === n % z.roll.length ? '' : 'hidden'; }); sfx('cgTick', q); } }
+            if (c !== z.col && t >= P.open) { z.col = c; if (c < 0) sfx('cgHush'); else { sfx('cgBeam', c); if (c) { z.shake = Math.max(z.shake, c); const [sx, sy] = stoneAt(c - 1); for (let i = 0; i < 9; i++) spark(cx + (sx - cx) * i / 9, top + 4 + (sy - top - 4) * i / 9 - Math.sin(i / 9 * 3.14) * 6, 0, 0, .12 + i * .03, C[c][1 + i % 2], { gr: 0, s: 2 }); burst(sx, sy, 10 + c * 4, 34 + c * 6, C[c].slice(1), { gr: 30 }); } if (c === 4) { z.flash = .55; z.shake = 5; } } }
             once('pop', P.pop, t, pop);
         }
         if (kind === 'mimic') once('bite', P.bite, t, () => { z.shake = 5; try { SFX.cry('ch_mimic'); } catch (e) {} });
@@ -70365,21 +70388,16 @@ function tfSignsKick() {
         const sh = Math.ceil(z.shake), ox = sh ? Math.round((R() * 2 - 1) * sh) : 0, oy = sh ? Math.round((R() * 2 - 1) * sh) : 0; z.shake = Math.max(0, z.shake - dt * 14); z.fly.style.transform = sh ? `translate(${ox * S}px,${oy * S}px)` : '';
         g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.translate(ox, oy); const beat = Math.floor(t * 14);
         if (num && t >= P.open && c >= 0) {   // the glow of the room, in broad steps
-            g.fillStyle = C[c][0]; const w = popped ? iy : top, gr = (22 + c * 9) * clamp(d * 5, 0, 1); [1.9, 1.35, .85].forEach(q => { const r = Math.round(gr * q); g.globalAlpha = .07 + c * .012; for (let j = -r; j <= r; j += 1) { const h = Math.round(Math.sqrt(r * r - j * j)); g.fillRect(cx - h, w + j, h * 2, 1); } }); g.globalAlpha = 1;
-            const grow = clamp((t - P.open) / .12, 0, 1), fade = popped ? clamp(1 - (t - P.pop) / .35, k > 2 ? .3 : 0, 1) : 1, fl = (beat % 2 ? 1 : .88) * fade, len = Math.round((H + 20) * grow);
-            const n = [0, 1, 1, 2, 3][c], fan = [0, .3, .36, .34, .32][c]; for (let i = n; i > 0; i--) { const a = i * fan + Math.sin(t * 1.7 + i) * .03; beam(a, 3, .1 + c * .012, C[c], fl * .75, len); beam(-a, 3, .1 + c * .012, C[c], fl * .75, len); }
-            beam(0, 10 + (beat % 3), .02 + c * .012, C[c], fl, len);
-            if (!popped) for (let i = -5; i <= 5; i++) { const h = Math.round((3 + R() * (5 + c * 5)) * (1 - Math.abs(i) / 7)); g.fillStyle = C[c][2]; g.globalAlpha = .85; g.fillRect(cx + i, top + 6 - h, 1, h); } g.globalAlpha = 1;   // (tongues of light at the mouth)
-            if (c === 4 && !popped) [0, Math.PI].forEach(o => { for (let y = 0; y < top; y++) { const u = y / 9 - t * 9 + o, w2 = 3 + Math.min(24, y * .3); g.fillStyle = Math.cos(u) > 0 ? '#ffffff' : C[4][1]; g.fillRect(Math.round(cx + Math.sin(u) * w2), top + 4 - y, Math.cos(u) > 0 ? 2 : 1, 1); } });   // (two ribbons wind round the golden beam)
-            if (R() < dt * (8 + c * 14)) spark(cx + R() * 10 - 5, top + 4, (R() - .5) * (20 + c * 12), -50 - R() * 50, .8, C[c][1 + (R() < .4)], { gr: 20 }); if (c > 1 && R() < dt * c * 5) coin(cx + R() * 8 - 4, top + 3, (R() - .5) * 60, -70 - R() * 40, 1.6);
+const q = clamp(d * 5, 0, 1), m = glow(c); g.globalAlpha = .45 * q; g.drawImage(m, cx - (m.width >> 1), (popped ? iy : top) - (m.width >> 1)); g.globalAlpha = 1;
+            if (R() < dt * (8 + c * 9)) spark(cx + R() * 10 - 5, top + 2, (R() - .5) * (14 + c * 6), -24 - R() * 30, 1.1, C[c][1 + (R() < .4)], { gr: -12 });
         }
-        if (num && k > 2 && t < P.open) for (let i = 0; i < 3; i++) if (R() < .5) { const a = R() * 6.283, r = 24 + R() * 14; spark(cx + Math.cos(a) * r, top + 8 + Math.sin(a) * r, -Math.cos(a) * r * 2.4, -Math.sin(a) * r * 2.4, .38, C[0][1 + (R() < .5)], { gr: 0 }); }   // (it draws the light in)
-        if (popped) { const q = t - P.pop, r = ([18, 22, 27, 32, 36][k] + (beat % 4 < 2 ? 1 : 0)) * clamp(q / .16, 0, 1) * (q < .3 ? 1.25 : 1); star(cx, iy, r, [8, 10, 12, 14, 16][k], Math.floor(q * 12) / 12 * .8, C[k], k ? .8 : .45); if (k === 4) star(cx, iy, r * 1.7, 12, -Math.floor(q * 12) / 12 * .5, C[4], .3); }
-        z.rays = z.rays.filter(o => (o.t += dt) < .5); z.rays.forEach(o => { if (o.t < 0) return; const f = o.t / .5; px(o.x, o.y - f * 40, 1, Math.round(o.h * (1 - f)) + 1, f < .5 ? '#fff6c0' : '#e8b838'); });
+        if (num && t > .3 && t < P.open) for (let i = 0; i < 3; i++) if (R() < .5) { const a = R() * 6.283, r = 24 + R() * 14; spark(cx + Math.cos(a) * r, top + 8 + Math.sin(a) * r, -Math.cos(a) * r * 2.4, -Math.sin(a) * r * 2.4, .38, C[0][1 + (R() < .5)], { gr: 0 }); }   // (it draws the light in)
+        if (num && t >= P.open) fire(dt, c, c < 0 ? 0 : popped ? 16 + k * 2 : 34, popped ? 1.3 : [2.1, 1.5, 1.05, .72, .5][c < 0 ? 0 : c], k === 4 && t >= P.top ? 30 : 0);   // (gold sets the whole floor on fire)
+        if (popped) ward(cx, iy, t - P.pop, Math.floor((t - P.pop) * 10) / 10 * .5, k, C[k]);
+        if (num && !popped) stones(t, c); if (num) souls(t, c);
         chest(t);
         z.rings = z.rings.filter(o => (o.t += dt) < .6); z.rings.forEach(o => { if (o.t > 0) { ring(cx, o.y || iy, o.t * o.v + 4, o.c, 1 - o.t / .6); ring(cx, o.y || iy, o.t * o.v + 3, o.c, .6 - o.t); } });
-        if (num && k === 4 && popped) for (let i = 0; i < 6; i++) once('fw' + i, P.pop + .15 + i * .36, t, () => { const x = cx + (i % 2 ? 1 : -1) * W * (.22 + R() * .2), y = H * (.1 + R() * .3), cc = [C[4], C[3], C[2], C[1]][i % 4]; for (let j = 0; j < 26; j++) { const a = j / 26 * 6.283, v = j % 2 ? 42 : 26; spark(x, y, Math.cos(a) * v, Math.sin(a) * v, .75, cc[1 + j % 2], { gr: 22 }); } sfx('cgBoom'); });
-        if (num && k === 4 && popped && R() < dt * 26) coin(R() * W, -4, (R() - .5) * 8, 20 + R() * 30, 2.4);   // (it rains gold)
+        if (num && k === 4 && popped && R() < dt * 40) spark(R() * W, base, (R() - .5) * 8, -26 - R() * 34, 2, C[4][1 + (R() < .3)], { gr: -6, s: R() < .25 ? 2 : 1 });   // (embers rise everywhere)
         z.parts = z.parts.filter(o => (o.t += dt) < o.life && o.y < H + 6);
         z.parts.forEach(o => { o.vy += o.gr * dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.coin) { const w = [3, 2, 1, 2][Math.floor(o.t * 12 + o.ph) % 4], q = 3 - w >> 1; px(o.x + q, o.y, w, 3, '#d99a1c'); px(o.x + q, o.y, w, 2, w > 1 ? '#ffd84a' : '#fff2b0'); } else if (o.t / o.life < .75 || beat % 2) px(o.x, o.y, o.s, o.s, o.col); });
         if (kind === 'mimic' && t >= P.bite) bite(t - P.bite);
