@@ -9915,7 +9915,7 @@ KB.real = (() => {
         function bossLockReason(def) {
             if (typeof owArenaMode !== 'undefined' && owArenaMode && !owJourneyBeaten(def.id)) return 'DEFEAT IT IN ITS RING FIRST';
             if ((playerMonster.level || 1) < def.minLevel) return `REACH LV.${def.minLevel} FIRST`;
-            if (def.requires && !bossWinsOf(def.requires) && !(typeof owArenaMode !== 'undefined' && owArenaMode)) return `DEFEAT ${BOSSES.find(b => b.id === def.requires).name.toUpperCase()} FIRST`;
+            if (def.requires && !bossWinsOf(def.requires) && !(COOP.playing && owJourneyBeaten(def.requires)) && !(typeof owArenaMode !== 'undefined' && owArenaMode)) return `DEFEAT ${BOSSES.find(b => b.id === def.requires).name.toUpperCase()} FIRST`;
             return '';
         }
 
@@ -10323,7 +10323,7 @@ KB.real = (() => {
         }
         function brutusNextStage(b) {
             b.stagePending = false; const to = (b.stage || 1) + 1; b.stage = to; BRUTUS_STAGE = to;
-            b.level = (b.level | 0) + 1; { const s2 = bossStats(b.level); b.mhp0 = brutusHp(b.level); b.atk0 = s2.atk; b.def0 = s2.def; balNextAct(b); }   // every change makes him one level stronger
+            b.level = (b.level | 0) + 1; { const s2 = bossStats(b.level); b.mhp0 = brutusHp(b.level) * (b.coopF || 1); b.atk0 = s2.atk; b.def0 = s2.def; balNextAct(b); }   // every change makes him one level stronger
             b.name = BRUTUS_NAMES[to - 1]; b.maxHp = Math.round(b.mhp0 * BRUTUS_STAGE_HP[to - 1]); b.hp = b.maxHp;
             b.atk = Math.round(b.atk0 * BRUTUS_STAGE_ATK[to - 1]); b.def = Math.round(b.def0 * BRUTUS_STAGE_DEF[to - 1]); b.spd += 1; b.status = {}; b.guardRounds = 0;
             b.species = to === 2 ? 'demon' : 'dragon';
@@ -24044,7 +24044,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "26 DEC 2026", "title": "CHESTS OPEN WITH A BANG", "items": ["Every chest has an opening now: it drops in, shakes and bursts open. Soul fire burns out of it, and the rune stones round it catch fire one by one: green, blue, purple, gold. The more stones burn, the better the find that leaps out, and a legendary one sets the whole floor on fire.", "One click, tap or key skips it. Whoever has turned animations off sees the chest window right away.", "Empty chests only cough up dust, and mimics snap at you."]},
             {"date": "26 DEC 2026", "title": "A LEXICON YOU CAN READ", "items": ["The Lexicon opens on a table of contents now: ten chapters, each with how much of it you have found.", "One kind at a time, with arrows and a list to jump to another. Tap a picture and its name stands below, OPEN turns to its page. Held sideways and on a big screen it is an open book: choose on the left, read on the right.", "Bosses are sorted into STATS, ATTACKS and LOOT, and the chapter is simply called BOSSES. On the PC the arrow keys choose and Escape goes back."]},
             {"date": "26 DEC 2026", "title": "A NEW BATTLE MENU", "items": ["SKILLS, SPELLS and ITEMS share one window in battle now, with three tabs and two columns of fields. A tap picks a field, the golden button uses it.", "Before you use something, the bars show what it does: your HP and MP, and about how much the foe will lose. The damage is counted against the foe you have chosen. Pick another one and the numbers change.", "What you cannot use right now tells you why. On the PC the arrow keys move through the fields, ENTER uses one and 2, 3, 4 switch the tab."]},
-            {"date": "26 DEC 2026", "title": "CO-OP FOR UP TO FOUR", "items": ["Co-op is for two, three or four heroes now. One of you hosts, up to three friends join with the same code, and friends can still come in while you play. Your pair becomes a group and keeps its world.", "All of you stand side by side in the fight, against monsters, mini-bosses and bosses. More heroes meet more and tougher monsters, and a boss moves once for every hero.", "Trades, duels, the arcade and the tavern tables ask first whom you mean. Everyone needs the newest version of the game."]},
+            {"date": "26 DEC 2026", "title": "CO-OP FOR UP TO FOUR", "items": ["Co-op is for two, three or four heroes now. One of you hosts, up to three friends join with the same code, and friends can still come in while you play. Your pair becomes a group and keeps its world.", "All of you stand side by side in the fight, against monsters, mini-bosses and bosses. More heroes meet more and tougher monsters, and a boss moves once for every hero.", "Trades, duels, the arcade and the tavern tables ask first whom you mean. Everyone needs the newest version of the game.", "Levers, gates, riddles and story steps in the dungeons now count for the whole group at once, whoever moves them.", "A side quest pays every hero of the group, also one who was not there that evening.", "Bosses with several acts keep their greater life for a group in every act, not only in the first.","Mephisto can be hurt by everyone again after he changes; in co-op he stayed safe from all blows. Osric, Beelzebub and the others with several acts were set right for a group too.","Bosses who answer a blow (Osric, Mephisto, Murdoc, Fynn, William) count every blow once now, also when you play alone."]},
             {"date": "26 DEC 2026", "title": "THE DESCENT: A NEW TRAVEL WINDOW", "items": ["The Warp Scroll and the Wayfarer's Tome have a window of their own: the seven rings lie on top of each other, from Pride down to Sloth. Open one and you see its towns and dungeons as pictures and on a map of the ring.", "A tap only picks a place, TRAVEL takes you there. The window shows where you are, where your quest leads, what you have not visited yet and how many scrolls you have left.", "On the PC up and down choose the ring, left and right the place, Enter travels and Escape goes back."]},
             {"date": "26 DEC 2026", "title": "THE BATTLE SCREEN, CLEARED UP", "items": ["The boxes in battle are see-through now, with thin corners instead of thick frames. More of the painted battlefield shows, and everything stays in its place.", "In a boss fight all corners take the color of the boss's frame and glow with it. The turn order stands at the top left there, so a tall boss no longer hides it.", "Godwyn has a boss battlefield of his own, with a glowing frame and a circle of broken chains. Mephisto stands taller in his first form."]}
         ];
@@ -30143,7 +30143,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         const owFreed = id => { try { return !!((owState().freed || {})[id]); } catch (e) { return false; } };
         const owPrideFreed = () => owFreed('pride');
         // until Godwyn falls, knights of Pride guard the arena of Cinderhollow and the Descent to the Ring of Wrath
-        const owGatesOpen = () => bossWinsOf('godwyn') > 0;   // the arena: closed for renovation until the Chained King has fallen
+        const owGatesOpen = () => bossWinsOf('godwyn') > 0 || (COOP.playing && owStory('godwynFell'));   // the arena: closed for renovation until the Chained King has fallen
         // the Descent: its knights stay at their posts until you beat them, and you may only attack them once the mayor has given you leave (after Godwyn)
         // (saves that already went down to the Ring of Wrath before this rule count as cleared)
         const owDescentOpen = () => { try { const st = owState(), v = st.visited || {}, fr = st.freed || {}; return !!((st.minis || {}).descent_guards || v.wrath || v.wcamp || fr.wrath || v.lust || fr.lust); } catch (e) { return false; } };
@@ -31062,7 +31062,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         function owBuildMines4() { return owBmdFloorMap(OW_TITHE_SPEC, 2, OW_TITHE); }   // the Flooded Drift
         function owBuildMines3() { return owBmdFloorMap(OW_TITHE_SPEC, 3, OW_TITHE); }   // the Chained Hall
         // Godwyn wakes when you come close: he lifts his head, the chains break, he roars, then he attacks
-        const owGodwynDown = () => typeof bossWinsOf === 'function' && bossWinsOf('godwyn') > 0;
+        const owGodwynDown = () => (typeof bossWinsOf === 'function' && bossWinsOf('godwyn') > 0) || (COOP.playing && owStory('godwynFell'));
         let owGodwynFx = null;
         function owGodwynCheck() {
             const m = owMap; if (!m || !m.godwyn || owGodwynDown()) return false;
@@ -46968,7 +46968,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         }
         function murdocNextAct(b) {
             b.stagePending = false; const to = (b.act || 1) + 1; b.act = to; b.level = (b.level | 0) + 1;
-            { const s2 = bossStats(b.level); b.mhp0 = murdocHp(b.level); b.atk0 = s2.atk; b.def0 = s2.def; balNextAct(b); }
+            { const s2 = bossStats(b.level); b.mhp0 = murdocHp(b.level) * (b.coopF || 1); b.atk0 = s2.atk; b.def0 = s2.def; balNextAct(b); }
             b.name = MURDOC_NAMES[to - 1]; b.maxHp = Math.round(b.mhp0 * MURDOC_ACT_HP[to - 1]); b.hp = b.maxHp; b.atk = Math.round(b.atk0 * MURDOC_ACT_ATK[to - 1]); b.def = Math.round(b.def0 * MURDOC_ACT_DEF[to - 1]);
             b.status = {}; b.applause = 0; b.offer = to === 2 && gkGrey() < 3;   // (one hour in a fight, only in the second act, and none from someone who has nothing left)
             b.finePrint = 0; b.drawers = 0;
@@ -47262,7 +47262,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function fynnSay(t) { document.getElementById('battle-log-text').textContent = t; }
         function fynnNextStage(b) {
             b.stagePending = false; const to = (b.stage || 1) + 1; b.stage = to; b.level = (b.level | 0) + 1;
-            { const s2 = bossStats(b.level); b.mhp0 = fynnHp(b.level); b.atk0 = s2.atk; b.def0 = s2.def; }
+            { const s2 = bossStats(b.level); b.mhp0 = fynnHp(b.level) * (b.coopF || 1); b.atk0 = s2.atk; b.def0 = s2.def; }
             b.name = FYNN_NAMES[to - 1]; b.maxHp = Math.round(b.mhp0 * FYNN_STAGE_HP[to - 1]); b.hp = b.maxHp; b.atk = Math.round(b.atk0 * FYNN_STAGE_ATK[to - 1]); b.def = Math.round(b.def0 * FYNN_STAGE_DEF[to - 1]);
             b.status = {}; b.guardRounds = 0; b.markAt = 0; b.eyed = null; b.cloakUntil = 0; b.thorns = 0; b.mist = false; b.mistAt = 0;
             if (b.stolen) { battleBuffs[b.stolen.k] = Math.max(battleBuffs[b.stolen.k] || 0, b.stolen.n); b.stolen = null; try { fxFloat(playerMonster, 'BUFF BACK', '#a3e635'); } catch (x) {} }   // (what he took comes back to you)
@@ -47734,7 +47734,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         }
         function willNextStage(b) {
             b.stagePending = false; const to = (b.stage || 1) + 1; b.stage = to; b.level = (b.level | 0) + 1;
-            { const s2 = bossStats(b.level); b.mhp0 = willHp(b.level); b.atk0 = s2.atk; b.def0 = s2.def; balNextAct(b); }
+            { const s2 = bossStats(b.level); b.mhp0 = willHp(b.level) * (b.coopF || 1); b.atk0 = s2.atk; b.def0 = s2.def; balNextAct(b); }
             b.name = WILL_NAMES[to - 1]; b.maxHp = Math.round(b.mhp0 * WILL_STAGE_HP[to - 1]); b.hp = b.maxHp; b.atk = Math.round(b.atk0 * WILL_STAGE_ATK[to - 1]); b.def = Math.round(b.def0 * WILL_STAGE_DEF[to - 1]);
             b.status = {}; b.guardRounds = 0; b.napUntil = 0; b.angry = false; b.heat = 0; b.openUntil = 0; b.note = '';
             enemyGroup.forEach(e => { if (e !== b && e.hp > 0) { e.fled = true; e.hp = 0; } });   // (Fetch and Carry run away; the bots of the stage are gone)
@@ -47778,7 +47778,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 const dmg = hit(1.0, 'magic'); return { dmg, fx: 'zap', inflict: Math.random() < 0.2 ? 'stun' : null, log: `${note}${gtx}Remote Zap! A bolt from the remote control. (${dmg} damage)` };
             }
             if (st === 2) {
-                if (b.napUntil >= currentRound) { const h = Math.round(b.maxHp * 0.06); b.hp = Math.min(b.maxHp, b.hp + h); try { fxHeal(b, h); } catch (x) {} return { dmg: 0, resolved: true, fx: 'nap', log: `${note}William snores. (+${h} HP)` }; }
+                if (b.napUntil >= currentRound) { const h = Math.round(b.maxHp * 0.06 * coopBossShare()); b.hp = Math.min(b.maxHp, b.hp + h); try { fxHeal(b, h); } catch (x) {} return { dmg: 0, resolved: true, fx: 'nap', log: `${note}William snores. (+${h} HP)` }; }
                 const orb = b.orb || 'bolt'; b.orb = ['bolt', 'fire', 'ice'].filter(o => o !== orb)[Math.floor(Math.random() * 2)];
                 const nxt = ` The orb of Ptah turns ${({ bolt: 'white-blue: next a bolt', fire: 'orange: next a flame', ice: 'pale blue: next frost' })[b.orb]}.`;
                 if (Math.random() < 0.22) { let dmg = hit(0.6); let crit = ''; if (Math.random() < 0.5) { dmg = g2(Math.min(capV, Math.round(raw(0.6) * 1.5))); crit = ' Critical!'; } b.orb = orb; return { dmg, fx: 'tail', log: `${note}${gtx}William is too lazy to cast and whips you with his tail!${crit} (${dmg} damage)` }; }   // (the orb keeps its colour)
@@ -50544,7 +50544,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (b.guardRounds > 0) b.guardRounds--;
             let note = b.note || ''; b.note = '';
             if (b.sleeping) {   // the sleeper wakes: the laser cannon fires a beam through everyone, and he has healed in his sleep
-                b.sleeping = false; const h = Math.round(b.maxHp * 0.03); b.hp = Math.min(b.maxHp, b.hp + h);
+                b.sleeping = false; const h = Math.round(b.maxHp * 0.03 * coopBossShare()); b.hp = Math.min(b.maxHp, b.hp + h);
                 const r = mephStrike(b, 0.9, true, 0.12); note += MB(`He wakes up and his laser cannon fires a beam through everything! (+${h} HP for him)`, `Er wacht auf, und seine Laserkanone feuert einen Strahl durch alles! (+${h} LP fuer ihn)`) + mephApply(b, r, 'lightning', 300) + ' ';
                 try { fxFloat(b, '+' + h, '#93c5fd'); } catch (e) {}
             }
@@ -51108,7 +51108,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 b.rt = (b.rt | 0) + 1; let note = '';
                 if (!b.rage && (b.lfPh | 0) >= 3) { b.rage = true; b.stage = 2; try { startBossMusic('beelzebub'); fxCallout(LB('Lift-off', 'Er hebt ab'), '#bef264'); } catch (e) {} note += LB('He rises from the table on clear, humming wings. [Airborne: weapons deal half, spells deal full damage.] ', 'Er erhebt sich auf klaren, summenden Fluegeln von der Tafel. [In der Luft: Waffen treffen halb, Zauber voll.] '); }
                 if (b.rt % 3 === 0) { if (b.choke) { b.choke = false; b.skip = true; note += LB('He chokes on the first bite and coughs up something with buttons on it. [Choked: no feast, and he loses this round.] ', 'Er verschluckt sich am ersten Bissen und hustet etwas mit Knoepfen daran aus. [Verschluckt: kein Festmahl, und er verliert diese Runde.] '); }
-                    else { const h = Math.round(b.maxHp * 0.08); b.hp = Math.min(b.maxHp, b.hp + h); try { fxFloat(b, '+' + h + ' HP', '#86efac'); fxCallout(LB('The Feast', 'Das Festmahl'), '#bef264'); } catch (e) {} note += LB(`The feast: he gorges on the refuse and heals ${h}. `, `Das Festmahl: Er schlingt den Abfall hinunter und heilt ${h}. `); } }
+                    else { const h = Math.round(b.maxHp * 0.08 * coopBossShare()); b.hp = Math.min(b.maxHp, b.hp + h); try { fxFloat(b, '+' + h + ' HP', '#86efac'); fxCallout(LB('The Feast', 'Das Festmahl'), '#bef264'); } catch (e) {} note += LB(`The feast: he gorges on the refuse and heals ${h}. `, `Das Festmahl: Er schlingt den Abfall hinunter und heilt ${h}. `); } }
                 else if (b.rt % 3 === 2) note += LB('He looks at the refuse the way others look at a sunset. [Next round he feasts and heals. A skill or a spell now makes him choke.] ', 'Er sieht den Abfall an, wie andere einen Sonnenuntergang ansehen. [Naechste Runde schlemmt er und heilt sich. Eine Faehigkeit oder ein Zauber jetzt laesst ihn sich verschlucken.] ');
                 if (b.rt % 4 === 1 && !LFS.flies) { LFS.flies = 4; try { fxCallout(LB('Plague of Flies', 'Plage der Fliegen'), '#4a5a1a'); fxMagic('lfFlies', playerMonster, 0); } catch (e) {} note += LB('The swarm comes to sit on you, the way guests sit down. [PLAGUE OF FLIES: you miss more often, 3 rounds, or until a spell burns them away.] ', 'Der Schwarm setzt sich auf dich, so wie Gaeste sich setzen. [PLAGE DER FLIEGEN: du verfehlst oefter, 3 Runden, oder bis ein Zauber sie verbrennt.] '); }
                 return { note };
@@ -52103,7 +52103,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 if (id === 'baal' && ph >= 2 && b.clouds < 2) b.clouds++;
                 if (id === 'beelzebub' && ph >= 2 && (b.rt | 0) % 3 === 2 && !LFS.flies) { LFS.flies = 4; try { fxMagic('lfFlies', playerMonster, 0); } catch (e) {} pre += LB('The swarm settles on you again. ', 'Der Schwarm setzt sich wieder auf dich. '); }
                 const hp0 = b.hp, r = _lfB[id].call(L, b) || { note: '' };
-                if (id === 'beelzebub' && ph >= 2 && b.hp > hp0) { const more = Math.round(b.maxHp * 0.04); b.hp = Math.min(b.maxHp, b.hp + more); r.note += LB(`(Second helping: +${more} more.) `, `(Nachschlag: +${more} mehr.) `); }
+                if (id === 'beelzebub' && ph >= 2 && b.hp > hp0) { const more = Math.round(b.maxHp * 0.04 * coopBossShare()); b.hp = Math.min(b.maxHp, b.hp + more); r.note += LB(`(Second helping: +${more} more.) `, `(Nachschlag: +${more} mehr.) `); }
                 if (id === 'samael' && ph >= 3) b.heavy = true;
                 if (id === 'belial' && ph >= 2) { b.worthless = 'both'; r.note += LB('He writes it all on one ticket. [Weapon and armor are both worthless this round.] ', 'Er schreibt alles auf einen einzigen Schein. [Waffe und Ruestung sind diese Runde beide wertlos.] '); }
                 if (id === 'astaroth' && ph >= 3) { const imgs = lfMinions('mirror'); imgs.forEach(m => { m.hp = 0; }); lfSweep(); }
@@ -54040,7 +54040,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         // (COOPNET.links), and he passes on what is meant for the others. Everybody has a side: A is the host, B, C and D are the guests (P1 to P4, each in his
         // own colour). COOP.P holds the others, by side: { hero, pp (where he is), pd (where he is drawn), st (how he is), cache (his pictures), watch, bub }.
         // What concerns only two of you (trade, duel, arcade, a table in the tavern) goes to the one in focus: coopFocus(). =====
-        const COOP_MAX = 4, COOP_SIDES = ['A', 'B', 'C', 'D'], COOP_COL = { A: COOP_C1, B: COOP_C2, C: '#4ade80', D: '#38bdf8' }, COOP_V = 2;
+        const COOP_MAX = 4, COOP_SIDES = ['A', 'B', 'C', 'D'], COOP_COL = { A: COOP_C1, B: COOP_C2, C: '#4ade80', D: '#38bdf8' }, COOP_V = 3;
         COOP.P = {}; COOP.ctx = ''; COOP.with = '';
         const coopOthers = () => Object.keys(COOP.P).sort();
         function coopFocus() { return COOP.ctx || (COOP.P[COOP.with] ? COOP.with : coopOthers()[0] || ''); }   // (whose message is being read; else whom I deal with; else the first one)
@@ -54311,7 +54311,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             L.hear = o => { L.last = Date.now(); if (o.k === 'bye') { L.end(); return; }
                 if (o.k === 'd' && L.onmessage) L.onmessage({ data: o.d });
                 if (o.k === 'c') { const P = L.parts[o.id] = L.parts[o.id] || []; P[o.i] = o.d; if (P.filter(x => x !== undefined).length === o.n) { delete L.parts[o.id]; if (L.onmessage) L.onmessage({ data: P.join('') }); } } };
-            L.open = () => { if (L.readyState !== 'connecting') return; L.readyState = 'open'; L.watch = setInterval(() => { if (Date.now() - L.last > 15000) L.end(); }, 3000); if (L.onopen) L.onopen(); };
+            L.open = () => { if (L.readyState !== 'connecting') return; L.readyState = 'open'; let tk = Date.now(); L.watch = setInterval(() => { const n = Date.now(), gap = n - tk - 3000; tk = n; if (gap > 1500) L.last += gap; if (n - L.last > 30000) L.end(); }, 3000); if (L.onopen) L.onopen(); };
             L.end = () => { if (L.readyState === 'closed') return; L.readyState = 'closed'; clearInterval(L.watch); if (own) conn.close(); if (L.onclose) L.onclose(); };
             L.close = () => { if (L.readyState === 'closed') return; try { conn.pub(outTopic, JSON.stringify({ k: 'bye' })); } catch (e) {} const cb = L.onclose; L.onclose = null; L.end(); L.onclose = cb; };
             return L;
@@ -54477,7 +54477,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 const got = await coopAskWorld(l); if (!got || got.pair !== id) return;
                 const mine = w; if (!w || (got.rev | 0) > (w.rev | 0)) w = got;
                 const sa = mine && mine.state && mine.state.shared, sb = got.state && got.state.shared;
-                if (sa || sb) { w.state = Object.assign({}, w.state); const o = {}; COOP_SHARED.forEach(k => { const v = coopMerge(sa ? sa[k] : undefined, sb ? sb[k] : undefined); if (v !== undefined) o[k] = v; }); w.state.shared = o; }
+                if (sa || sb) { w.state = Object.assign({}, w.state); const o = {}; const newer = w === got; COOP_SHARED.forEach(k => { const a = sa ? sa[k] : undefined, b = sb ? sb[k] : undefined, v = newer ? coopMergeKey(k, a, b) : coopMergeKey(k, b, a); if (v !== undefined) o[k] = v; }); w.state.shared = o; }
             }));
             const go = coopGoing(); N.busy = false; if (gen !== N.gen || N.role !== 'host') return; if (!go.length) { coopNetUi(); return; }
             if (!w) w = { v: 1, pair: id, made: now, rev: 0, state: {} };
@@ -54498,10 +54498,10 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         }
         // ----- STEP 3: both of you in the world of the pair -----
         // what belongs to the pair (it goes across while you play, and is kept in the world): everything else stays the hero's own
-        const COOP_SHARED = ['keys', 'doors', 'pz', 'minis', 'freed', 'lift', 'sq', 'talked', 'gatesNote', 'mayorThanks', 'cr'];   // ('cr': the double seals opened)
+        const COOP_SHARED = ['keys', 'doors', 'pz', 'minis', 'freed', 'lift', 'sq', 'talked', 'gatesNote', 'mayorThanks', 'cr', 'story', 'bmd', 'ivaNet', 'covetCharm', 'brassRing', 'botName', 'r5morrow'];   // ('cr': the double seals opened; 'bmd': levers, gates and riddles of the dungeons)
         const COOP_CHAT = ['HERE!', 'WAIT', 'HEAL ME', 'THANKS', 'FOLLOW ME'];
         function coopMerge(a, b) {   // progress only goes forward: flags stay set, numbers keep the higher value, objects are joined
-            if (b === undefined) return a; if (a === undefined || a === null) return b;
+            if (b === undefined || b === null) return a; if (a === undefined || a === null) return b;
             if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
             if (typeof a === 'boolean' || typeof b === 'boolean') return (a || b) ? (typeof a === 'number' ? a : typeof b === 'number' ? b : true) : false;
             if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(b) ? (Array.isArray(a) && a.length > b.length ? a : b) : a;
@@ -54513,12 +54513,13 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function coopEnterWorld() {
             const N = COOPNET, k = N.k, rec = coopRead(k); if (!rec || !rec.pair || COOP.playing) return;
             const w = coopWorldGet(rec.pair.id) || {}, sh = (w.state && w.state.shared) || {}, pm = rec.playerMonster, ow = Object.assign({}, pm.ow || {});
-            COOP_SHARED.forEach(key => { if (sh[key] !== undefined) ow[key] = coopMerge(ow[key], sh[key]); });
+            COOP_SHARED.forEach(key => { if (sh[key] !== undefined) ow[key] = coopMergeKey(key, ow[key], sh[key]); });
+            if (!ow.sqPaid) { ow.sqPaid = {}; Object.keys(ow.sq || {}).forEach(id => { if ((ow.sq[id] | 0) >= 3) ow.sqPaid[id] = 1; }); }   // (what the group had finished before he came pays him nothing)
             let fresh = false;
             if (!ow.map) { fresh = true; let sp = null; try { sp = owMayorSpot(); } catch (e) {}   // (a new world: all start at the mayor's desk, side by side)
                 if (sp) { const at = [[0, 0], [1, 0], [-1, 0], [0, 1], [1, 1], [-1, 1]].map(([a, b]) => [sp[0] + a, sp[1] + b]).filter(([x, y], i) => { if (!i) return true; try { owBuildMaps(); return !owBlocked(owMaps.mayor, x, y); } catch (e) { return false; } }), q = at[Math.min(COOP_SIDES.indexOf(N.side), at.length - 1)]; ow.map = 'mayor'; ow.x = q[0]; ow.y = q[1]; ow.dir = sp[2]; } }
             pm.ow = ow;
-            COOP.playing = true; COOP.k = k; COOP.prevSlot = currentSaveSlot; COOP.last = {}; COOP_SHARED.forEach(key => { COOP.last[key] = JSON.stringify(ow[key]); });
+            COOP.playing = true; COOP.k = k; COOP.prevSlot = currentSaveSlot; COOP.last = {}; COOP_SHARED.forEach(key => { COOP.last[key] = JSON.stringify(ow[key]); }); COOP.lastB = coopFlat(ow.bmd); COOP.dirty = true;
             COOP.bub = {}; COOP.with = ''; COOP.ctx = ''; COOP.pause = false; COOP.lastPos = '';
             COOP.peerName = coopNames(coopOthers());
             coopAchOn(true);
@@ -54552,15 +54553,21 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (t % 2 === 0) { try { coopChamberTick(); } catch (e) {} }
             if (t % 40 === 0 && N.role === 'host') { try { coopSend({ t: 'clk', c: owClock() }); } catch (e) {} }
             if (t % 12 === 0) { const ow = playerMonster.ow || {}, p = {}; let any = false;
-                COOP_SHARED.forEach(key => { const v = JSON.stringify(ow[key]); if (v !== COOP.last[key] && ow[key] !== undefined) { p[key] = ow[key]; COOP.last[key] = v; any = true; } });
-                if (any) coopSend({ t: 'ow', p }); }
+                if (owGodwynDown()) owStorySet('godwynFell');
+                COOP_SHARED.forEach(key => { if (key === 'bmd') return; const v = JSON.stringify(ow[key]); if (v !== COOP.last[key] && ow[key] !== undefined) { p[key] = ow[key]; COOP.last[key] = v; any = true; } });
+                const now = coopFlat(ow.bmd), was = COOP.lastB || {}, b = {}; let nb = 0;   // (the levers, gates and riddles of the dungeons: only what changed, the last hand wins)
+                Object.keys(now).forEach(k => { if (now[k] !== was[k]) { b[k] = ow.bmd[k]; nb++; } }); Object.keys(was).forEach(k => { if (now[k] === undefined) { b[k] = null; nb++; } }); COOP.lastB = now;
+                if (any || nb) coopSend(nb ? { t: 'ow', p, b } : { t: 'ow', p }); }
+            if (COOP.dirty && t % 4 === 0 && !battleInProgress && !owBusy && !owMsg) { COOP.dirty = false; try { coopSqPay(); } catch (e) { console.warn('co-op quest', e); } try { coopMapFresh(); } catch (e) { console.warn('co-op map', e); } }
         }
         function coopPlayMsg(m) {   // (a message of the one in focus)
             const P = COOP.P[coopFocus()]; if (!P) return;
             if (m.t === 'pos') { P.pp = m; P.fresh = true; if (!P.pd || P.pd.m !== m.m) P.pd = { m: m.m, x: m.x, y: m.y, ph: 0 };
                 if (m.f || !P.watch) P.noF = 0; else if (!P.noF) P.noF = performance.now(); else if (performance.now() - P.noF > 3000) { P.watch = null; P.noF = 0; coopWatchFill(); } return; }
             if (m.t === 'st') { P.st = m; coopHudFill(); return; }
-            if (m.t === 'ow' && m.p) { const ow = playerMonster.ow || (playerMonster.ow = {}); Object.keys(m.p).forEach(key => { if (!COOP_SHARED.includes(key)) return; ow[key] = coopMerge(ow[key], m.p[key]); COOP.last[key] = JSON.stringify(m.p[key]); }); return; }
+            if (m.t === 'ow' && m.p) { const ow = playerMonster.ow || (playerMonster.ow = {}); Object.keys(m.p).forEach(key => { if (!COOP_SHARED.includes(key)) return; if (key === 'bmd') return; ow[key] = coopMerge(ow[key], m.p[key]); COOP.last[key] = JSON.stringify(m.p[key]); });
+                if (m.b) { const S = ow.bmd || (ow.bmd = {}), L = COOP.lastB || (COOP.lastB = {}); Object.keys(m.b).forEach(k => { if (m.b[k] === null) delete S[k]; else S[k] = m.b[k]; if (COOPNET.role === 'host') L[k] = '?'; else if (m.b[k] === null) delete L[k]; else L[k] = JSON.stringify(m.b[k]); }); }   // (two hands on one lever at once: what the host has in the end goes to everybody again)
+                COOP.dirty = true; return; }
             if (m.t === 'emote') { P.bub = { i: m.i | 0, until: performance.now() + 3200 }; return; }
             if (m.t === 'call') { coopCalled(m); return; }
             if (m.t && (m.t[0] === 'b' || m.t[0] === 'x')) coopBattleMsg(m);
@@ -54856,11 +54863,12 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const P = CB.inf[side] || {};
             return { id: 'coop-' + side + '-' + kind, name: kind === 'player' ? P.name : kind, isPlayer: false, isAlly: true, coopPeer: true, coopSide: side, spd: 0, data: kind === 'player' ? { species: 'doppel', look: P.look, name: P.name } : (kind === 'essau' ? { species: 'essau' } : { isAlly: true }) };
         }
-        function coopGuard(e) {   // (a boss cannot fall before his last act: the same guard on the copy in this browser)
-            if (!e || typeof e !== 'object' || e.__cg) return; try { Object.defineProperty(e, '__cg', { value: true, enumerable: false }); } catch (x) {}
+        function coopGuard(e, again) {   // (a boss cannot fall before his last act: the same guard on the copy in this browser)
+            if (!e || typeof e !== 'object' || (e.__cg && !again)) return; if (!e.__cg) try { Object.defineProperty(e, '__cg', { value: true, enumerable: false }); } catch (x) {}
             const d = Object.getOwnPropertyDescriptor(e, 'hp'); if (d && d.get) return;
             try {
-                if (e.isBoss) { const g = { brutus: 'brutusGuard', marishasu: 'lucipherGuard', murdoc: 'murdocGuard', fynn: 'fynnGuard', william: 'willGuard' }[e.bossId]; if (g && typeof window[g] === 'function') window[g](e); else if (g === 'brutusGuard') brutusGuard(e); else if (g === 'lucipherGuard') lucipherGuard(e); else if (g === 'murdocGuard') murdocGuard(e); else if (g === 'fynnGuard') fynnGuard(e); else if (g === 'willGuard') willGuard(e); }
+                if (e.isBoss && e.bossId === 'mephisto') mephGuard(e); else if (e.isBoss && e.bossId === 'osric') osricGuard(e);   // (these two were missing: a fellow hero could fell them before their last stage)
+                else if (e.isBoss) { const g = { brutus: 'brutusGuard', marishasu: 'lucipherGuard', murdoc: 'murdocGuard', fynn: 'fynnGuard', william: 'willGuard' }[e.bossId]; if (g && typeof window[g] === 'function') window[g](e); else if (g === 'brutusGuard') brutusGuard(e); else if (g === 'lucipherGuard') lucipherGuard(e); else if (g === 'murdocGuard') murdocGuard(e); else if (g === 'fynnGuard') fynnGuard(e); else if (g === 'willGuard') willGuard(e); }
                 else if (e.species === 'doppel') { let dh = e.hp; Object.defineProperty(e, 'hp', { configurable: true, enumerable: true, get: () => dh, set: v => { dh = v; if (dh <= 0) { const f = enemyGroup.find(x => x && x.bossId === 'fynn'); if (f && f.stage === 2) f.stagePending = true; } } }); }
             } catch (x) {}
         }
@@ -54872,8 +54880,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function coopApplySnap(s, from) {
             if (!s || !CB) return; const me = coopSide();
             const dt = performance.now() - (s.t || performance.now()), inc = s.en || [];
-            inc.forEach((ne, i) => { coopShiftTimes(ne, dt); const cur = enemyGroup[i]; if (!cur) { enemyGroup[i] = ne; coopGuard(ne); return; }
-                const d = (cur.hp | 0) - (ne.hp | 0); coopGuard(cur); Object.assign(cur, ne); if (d > 0) { try { fxHit(cur, d, 'slash', false); } catch (e) {} } });
+            inc.forEach((ne, i) => { coopShiftTimes(ne, dt); const cur = enemyGroup[i]; if (!cur) { enemyGroup[i] = ne; coopGuard(ne); coopChange(ne); return; }
+                const d = (cur.hp | 0) - (ne.hp | 0); coopGuard(cur); coopTake(cur, ne); coopChange(cur); if (d > 0) { try { fxHit(cur, d, 'slash', false); } catch (e) {} } });
             try { const br = enemyGroup.find(e => e && e.bossId === 'brutus'); if (br && br.stage) BRUTUS_STAGE = br.stage; } catch (e) {}
             if (enemyGroup.length > inc.length) enemyGroup.length = inc.length;
             Object.keys(s.hv || {}).forEach(x => { if (x === me || !CB.mem.includes(x)) return; const v = s.hv[x], old = CB.hv[x]; CB.hv[x] = v; CB.down[x] = !!v.down; if (v.down) CB.anyDown = true; if (old && old.hp !== undefined && v.hp < old.hp) coopPeerHurt(x, old.hp - v.hp); });
@@ -55060,8 +55068,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (!CB || CB.phase !== 'lead-start') return; const yes = CB.yes, h = yes.length + 1;
             if (!yes.length) { CB = null; if (battleInProgress) processCurrentTurn(); return; }
             if (!battleInProgress || !enemyGroup.length) { coopSend({ t: 'bcancel' }, yes); CB = null; return; }   // (the boss did not come: nothing to share)
-            if (boss) { const f = coopScale('boss', h); enemyGroup.forEach(e => { if (e.isBoss) { if (e.mhp0) e.mhp0 = Math.round(e.mhp0 * f); e.maxHp = Math.round(e.maxHp * f); e.hp = e.maxHp; } }); }   // (a boss: more HP in every act, and one move a round for every hero)
-            else enemyGroup.forEach((e, i) => { e.maxHp = Math.round(e.maxHp * coopScale(CB.mini && i === 0 ? 'mini' : 'mob', h)); e.hp = e.maxHp; if (!CB.mini) e.atk = Math.round(e.atk * COOP_ATK); });   // (more HP, and for normal monsters more attack: see COOP_ATK; a mini-boss gets no more attack)
+            if (boss) { const f = coopScale('boss', h); enemyGroup.forEach(e => { if (e.isBoss) { e.coopF = f; if (e.mhp0) e.mhp0 = Math.round(e.mhp0 * f); e.maxHp = Math.round(e.maxHp * f); e.hp = e.maxHp; } }); }   // (a boss: more HP in every act, and one move a round for every hero)
+            else enemyGroup.forEach((e, i) => { e.maxHp = Math.round(e.maxHp * coopScale(CB.mini && i === 0 ? 'mini' : 'mob', h)); e.hp = e.maxHp; if (CB.mini && i === 0 && e.mhp0) e.mhp0 = Math.round(e.mhp0 * coopScale('mini', h)); if (!CB.mini) e.atk = Math.round(e.atk * COOP_ATK); });   // (more HP, and for normal monsters more attack: see COOP_ATK; a mini-boss gets no more attack)
             coopCollectOwn(); CB.phase = 'await-ready'; CB.wait = new Set(yes); CB.rdy = [];
             coopSend({ t: 'bstart', en: coopEnemiesOut(), r: 1, info: coopHeroInfo(), boss: CB.boss || null, n: h, with: [coopSide()].concat(yes) }, yes);
             setCommandButtonsEnabled(false); updateBattleUI(); coopLog(boss ? coopFaces(enemyGroup[0].name, h) : `Together with ${coopNames(yes)}! ${enemyGroup.length} monsters appear!`);
@@ -55947,7 +55955,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         // someone comes later, while the others play already
         async function coopAdmit(l) {
             const N = COOPNET; if (!COOP.playing || N.role !== 'host' || !l.open || l.playing || l.adm || !l.ready || !l.chk || !l.chk.ok) return; l.adm = true;
-            if (l.chk.kind === 'same' && l.rev > 0) { const got = await coopAskWorld(l), sh = got && got.pair === coopRead(COOP.k).pair.id && got.state && got.state.shared; if (sh) { const ow = playerMonster.ow || (playerMonster.ow = {}); COOP_SHARED.forEach(k => { if (sh[k] !== undefined) ow[k] = coopMerge(ow[k], sh[k]); }); } }
+            if (l.chk.kind === 'same' && l.rev > 0) { const got = await coopAskWorld(l), sh = got && got.pair === coopRead(COOP.k).pair.id && got.state && got.state.shared; if (sh) { const ow = playerMonster.ow || (playerMonster.ow = {}); COOP_SHARED.forEach(k => { if (sh[k] !== undefined) ow[k] = coopMergeKey(k, sh[k], ow[k]); }); COOP.dirty = true; } }
             l.adm = false; if (!COOP.playing || !N.links.includes(l) || !l.ready) return;
             coopPairSave(COOP.k, coopRead(COOP.k).pair.id, [l.hero]); coopSaveNow();
             l.playing = true; coopStartMsg(l, coopWorldGet(coopRead(COOP.k).pair.id));
@@ -55966,6 +55974,27 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             try { coopFightLeave(s); } catch (e) { console.warn('co-op leave', e); }
             delete COOP.P[s]; if (COOP.soloWait && COOP.soloWait.wait.delete(s)) coopSoloCheck(); if (COOP.sleepW && COOP.sleepW.delete(s)) coopSleepCheck();
             COOP.peerName = coopNames(coopOthers()) || nm; coopHud(); if (!quiet) coopToast(`${nm} has left.`);
+        }
+        const coopFlat = o => { const r = {}; Object.keys(o || {}).forEach(k => { if (o[k] !== undefined && o[k] !== null) r[k] = JSON.stringify(o[k]); }); return r; };
+        const coopMergeKey = (key, a, b) => key === 'bmd' ? (a || b ? Object.assign({}, a, b) : undefined) : coopMerge(a, b);   // (levers go both ways: there the newer copy, b, wins)
+        // a quest is done for the whole group: whoever hands it in, all of you get the reward (also who was not there that evening)
+        function coopSqPay() {
+            const st = owState(), P = st.sqPaid || (st.sqPaid = {});
+            Object.keys(st.sq || {}).forEach(id => { if ((st.sq[id] | 0) < 3 || P[id]) return; const d = OW_SQ[id];
+                if (!d) { P[id] = 1; return; }
+                st.sq[id] = 1; COOP.sqPay = true; let got = '';
+                try { owSqSet(id, 3); P[id] = 1; const rw = id === 'r8_lunch' ? (owStory('lunchKept') ? { gold: 5000 } : {}) : id === 'pit' ? { gold: 400, items: [['ac_be', 1]] } : d.reward; got = owSqGive(rw || {}); } finally { COOP.sqPay = false; }
+                const nm = T(d.t); owLog(TM_L(`Your group finished "${nm}".`, `Eure Gruppe hat "${nm}" erledigt.`) + (got ? TM_L(` Your share: ${got}.`, ` Dein Anteil: ${got}.`) : '')); coopToast(TM_L(`QUEST DONE: ${nm}`, `QUEST ERLEDIGT: ${nm}`)); saveGameToSlot(currentSaveSlot); });
+        }
+        // something in the world changed by the hand of another: gates, bars, statues, people of this map as they are now
+        function coopMapFresh() {
+            const m = owMap; if (!m || !owHero) return;
+            if (m.bmdRules) { const S = owBmdS(), g = k => S['g:' + m.id + ':' + k]; m.bmdBlk = (m.bmdBlk || []).filter(b => !g(b.hk));
+                (S['n:' + m.id] || []).forEach(e => { const [k, kind, pd] = e.split('|'); if (!g(k) && !m.bmdBlk.some(b => b.hk === k)) m.bmdBlk.push({ k, hk: k, kind, pd: pd || undefined, st: 0, dx: 0, dy: 0 }); });
+                owBmdSync(m); try { owBeamStep(m); } catch (e) {}
+                const sig = Object.keys(S).filter(k => k.indexOf('f:' + m.id + ':') === 0).sort().join(); if (m.bmdFillSig !== sig) { m.bmdFillSig = sig; m.static = m.kit ? m.kit.mod.renderStatic(m.kit.k) : owRenderStatic(m); } }
+            if (m.allNpcs) { const L = m.allNpcs.filter(n => (!n.cond || n.cond()) && owTodHere(n)); if (L.length !== m.npcs.length || L.some(n => !m.npcs.includes(n))) { const old = m.npcs; m.npcs = L; L.forEach(n => { if (!old.includes(n)) owTodPlace(n); }); owNpcSetup(m); } }
+            owPzRefresh(); try { owHud(); } catch (e) {}
         }
         const coopCanWatch = s => { const P = COOP.P[s] || {}; return !!(P.pp && P.pp.f && P.watch && !(CB && CB.on)); };
         const coopCanJoin = s => coopCanWatch(s) && coopNear(s) && !COOP.P[s].watch.boss && (COOP.P[s].watch.mem || [s]).length < COOP_MAX;
@@ -56013,13 +56042,14 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (f.hurt) { v.hp = Math.max(0, (v.hp | 0) - f.hurt); if (v.hp <= 0) { CB.down[f.to] = true; v.down = true; CB.anyDown = true; } coopPeerHurt(f.to, f.hurt); }
         }
         function coopMechFree(s) { const M = CB && CB.mech; if (!M || !CB.lead) return; if (M.charm === s) M.charm = null; if (M.sleep && M.sleep.s === s) M.sleep = null; }
+        const coopBossShare = () => CB && CB.on && CB.mem ? 1 / Math.max(2, CB.mem.length) : 1;   // (a boss moves once for every hero: what he heals with a move is shared out, so a round heals him as much as alone)
         const coopAny = L => L[Math.floor(Math.random() * L.length)];
         function coopFallLog() { const up = coopRest().filter(s => !CB.down[s]); coopLog(up.length > 1 ? `${playerMonster.name} falls! The others fight on.` : `${playerMonster.name} falls! ${coopNames(up)} fights on.`); }
         const coopSleeps = s => { const M = CB.mech || {}; return !!(!CB.down[s] && ((CB.hv[s] && (CB.hv[s].st || []).some(k => COOP_SLEEPS.includes(k))) || M.charm === s || (M.sleep && M.sleep.s === s))); };
         const coopSleeper = () => CB && CB.on ? coopRest().find(coopSleeps) || '' : '', coopFallen = () => CB && CB.on ? coopRest().find(s => CB.down[s]) || '' : '';
         // the fight begins: the leader asks those who stand near him, rolls the monsters, the others take them over
         function coopAskAll(o, list) { CB = Object.assign({ phase: 'ask', lead: true, leadS: coopSide(), ask: new Set(list), yes: [] }, o); coopSend(Object.assign({ t: 'bask', m: owMap.id }, o.boss ? { boss: o.boss } : o.mini ? { mini: o.mini } : {}), list); }
-        function coopGrow(f) { enemyGroup.forEach((e, i) => { if (e.hp > 0) { const q = f(i); e.maxHp = Math.round(e.maxHp * q); e.hp = Math.round(e.hp * q); } }); }
+        function coopGrow(f) { enemyGroup.forEach((e, i) => { if (e.hp > 0) { const q = f(i); e.maxHp = Math.round(e.maxHp * q); e.hp = Math.round(e.hp * q); if (e.mhp0) e.mhp0 = Math.round(e.mhp0 * q); } }); }
         const coopFaces = (n, h) => h > 2 ? `${n} faces all of you!` : `${n} faces both of you!`;
         function coopAllReady() {   // (the leader) everybody who said yes is there, or did not come
             if (!CB || CB.phase !== 'await-ready' || CB.wait.size) return; clearTimeout(CB.readyT); const R = CB.rdy;
@@ -56086,8 +56116,25 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function coopFightDrop() {   // (my own fight ended before the joint one had begun)
             if (!CB) return; if (CB.lead) coopSend({ t: 'bcancel' }, [...(CB.yes || []), ...(CB.ask || []), CB.joiner].filter(Boolean)); else coopSend({ t: 'bcancel' }, CB.leadS); clearTimeout(CB.readyT); CB = null;
         }
+        function coopTake(cur, ne) {   // (the numbers of a message are no blow: a boss who answers blows - mirror feathers, contract, grudge - must not answer them; then he gets his guard back)
+            const d = Object.getOwnPropertyDescriptor(cur, 'hp'), g = !!(d && d.get && cur.isBoss && /^(mephisto|osric|brutus|marishasu|murdoc|fynn|william)$/.test(cur.bossId));
+            if (g) Object.defineProperty(cur, 'hp', { configurable: true, enumerable: true, writable: true, value: ne.hp });
+            Object.assign(cur, ne); if (g) coopGuard(cur, true);
+        }
+        function coopChange(e) {   // (a boss who changes: every browser waits until he is done, and every browser ends the change itself. Mephisto's ended only where it began, everywhere else no blow could hurt him any more)
+            const T = e && e.transform; if (e && e.bossId === 'mephisto' && e.stage > 1 && arenaBg.mephPhase !== e.stage) { arenaBg.mephPhase = e.stage; try { arenaBgPaintStatic(); } catch (x) {} }
+            if (!T || !T.dur) return; const rest = T.start + T.dur - performance.now();
+            if (rest > 0) luciPauseUntil = Math.max(luciPauseUntil, performance.now() + Math.min(rest, 8000) + 300);
+            if (e.bossId !== 'mephisto') return;
+            const end = () => { if (e.transform !== T) return; e.transform = null; if (T.from && e.form === T.from) e.form = T.to === 2 ? 'raven' : 'true'; try { updateBattleUI(); } catch (x) {} };
+            if (rest > 0) setTimeout(end, rest); else end();
+        }
         function coopInstall() {
             if (COOP.installed) return; COOP.installed = true;
+            // (a quest handed in pays every hero of the group once: who hands it in is paid here, the others in coopSqPay)
+            const _sqSet = owSqSet, _sqGive = owSqGive;
+            owSqSet = function (id, v) { if (COOP.playing && v === 3 && !COOP.sqPay) { const st = owState(), P = st.sqPaid || (st.sqPaid = {}); COOP.sqDup = P[id] ? performance.now() : 0; P[id] = 1; } return _sqSet.apply(this, arguments); };
+            owSqGive = function () { if (COOP.playing && COOP.sqDup && performance.now() - COOP.sqDup < 100) { COOP.sqDup = 0; return TM_L('nothing more, your share is already yours', 'nichts mehr, dein Anteil ist schon bei dir'); } return _sqGive.apply(this, arguments); };
             // (installed when the page is ready, so it sits outside every other wrapper of the creator)
             const _fin = finalizeCreator;
             finalizeCreator = function () {
@@ -56134,6 +56181,11 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         DE_RULES.unshift([/^Delete the co-op hero (.+) for good\? His pair and its world are gone too\.$/, 'Den Koop-Helden $1 fuer immer loeschen? Sein Paar und dessen Welt sind dann auch weg.'], [/^Delete the co-op hero (.+) for good\?$/, 'Den Koop-Helden $1 fuer immer loeschen?'], [/^(.+) CALLS YOU!$/, '$1 RUFT DICH!'], [/^The double seal breaks! The coffer opens for both of you\. (.+) receives: (.+)\.$/, 'Das Doppelsiegel bricht! Die Truhe oeffnet sich fuer euch beide. $1 erhaelt: $2.'], [/^You ask (.+) to play Pong\.$/, 'Du fragst $1, ob ihr Pong spielt.'], [/^You ask (.+) to play chess\.$/, 'Du fragst $1, ob ihr Schach spielt.'], [/^(.+) wants to play Pong against you\. Play\?$/, '$1 will gegen dich Pong spielen. Spielen?'], [/^(.+) wants to play chess against you\. Play\?$/, '$1 will gegen dich Schach spielen. Spielen?'], [/^(.+) does not want to play right now\.$/, '$1 will gerade nicht spielen.'], [/^(.+) has left the machine\.$/, '$1 hat den Automaten verlassen.'], [/^CHECKMATE\. (.+) WINS$/, 'SCHACHMATT. $1 GEWINNT'], [/^(.+) THINKS$/, '$1 DENKT NACH'], [/^(.+) WINS$/, '$1 GEWINNT'], [/^(.+) does not sleep now: you may rest, but the night goes on\.$/, '$1 schlaeft jetzt nicht: Du kannst dich ausruhen, aber die Nacht geht weiter.'], [/^(.+) wants to sleep at the inn until morning\. Will you sleep too\? \(The night belongs to both of you\.\)$/, '$1 will im Gasthaus bis zum Morgen schlafen. Schlaefst du auch? (Die Nacht gehoert euch beiden.)'], [/^(.+) stands beside you\. What do you want to do\?$/, '$1 steht neben dir. Was willst du tun?'], [/^GIVE GOLD TO (.+)$/, 'GOLD AN $1 GEBEN'], [/^You give (.+) (\d+)G\.$/, 'Du gibst $1 $2G.'], [/^(.+) gives you (\d+)G\.$/, '$1 gibt dir $2G.'], [/^You ask (.+) to trade\.$/, 'Du fragst $1, ob ihr handelt.'], [/^(.+) wants to trade with you\. Open the trade window\?$/, '$1 will mit dir handeln. Tauschfenster oeffnen?'], [/^(.+) does not want to trade right now\.$/, '$1 will gerade nicht handeln.'], [/^(.+) cancelled the trade\.$/, '$1 hat den Tausch abgebrochen.'], [/^Traded with (.+)\.$/, 'Getauscht mit $1.'], [/^(.+)'S OFFER$/, 'ANGEBOT VON $1'], [/^You challenge (.+) to a duel\.$/, 'Du forderst $1 zum Duell.'], [/^(.+) does not want duel requests right now\.$/, '$1 will gerade keine Duell-Anfragen.'], [/^(.+) is busy right now\.$/, '$1 ist gerade beschaeftigt.'], [/^(.+) declines the duel\.$/, '$1 lehnt das Duell ab.'], [/^Duel against (.+)! Fight (\d) of three\.$/, 'Duell gegen $1! Kampf $2 von drei.'], [/^Duel against (.+)!$/, 'Duell gegen $1!'], [/^(.+) wins the fight!$/, '$1 gewinnt den Kampf!'], [/^(.+) kneels\. (.+) wins the fight\.$/, '$1 kniet. $2 gewinnt den Kampf.'], [/^You ask (.+) for a rematch\.\.\.$/, 'Du bittest $1 um Revanche ...'], [/^(.+) is in the belly of Brutus! The acid burns\. Hit him from inside!$/, '$1 steckt im Bauch von Brutus! Die Saeure brennt. Schlag von innen zu!'], [/^(.+) is charmed and strikes (.+)! \((\d+) damage\)$/, '$1 ist betoert und schlaegt $2! ($3 Schaden)'], [/^(.+) is charmed\.\.\.$/, '$1 ist betoert ...'], [/^(.+) faces both of you!$/, '$1 stellt sich euch beiden!'], [/^(.+) waits until both of you stand before him\. Call (.+) with R, or ask whether you may fight alone\.$/, '$1 wartet, bis ihr beide vor ihm steht. Ruf $2 mit R, oder frag, ob du allein kaempfen darfst.'], [/^Waiting for the answer of (.+)\.\.\.$/, 'Warte auf die Antwort von $1 ...'], [/^(.+) does not answer\.$/, '$1 antwortet nicht.'], [/^(.+) wants to fight (.+) alone, with the solo values\. Allow it\?$/, '$1 will allein gegen $2 kaempfen, mit den Solo-Werten. Erlauben?'], [/^(.+) wants to fight (.+) together\.$/, '$1 will gemeinsam gegen $2 kaempfen.'], [/^Together with (.+)! (\d+) monsters appear!$/, 'Zusammen mit $1! $2 Monster tauchen auf!'], [/^Waiting for (.+)\.\.\.$/, 'Warte auf $1 ...'], [/^(.+)'s turn\. \1 is choosing\.\.\.$/, '$1 ist am Zug und waehlt ...'], [/^(.+) attacks (.+)\.\.\.$/, '$1 greift $2 an ...'], [/^(.+) covers (.+): the next hit on \2 goes to \1\.$/, '$1 deckt $2: Der naechste Treffer auf $2 geht an $1.'], [/^(.+) covers (.+)!$/, '$1 deckt $2!'], [/^(.+) helps (.+) up!$/, '$1 hilft $2 auf!'], [/^(.+) wakes (.+) up!$/, '$1 weckt $2 auf!'], [/^(.+) falls! (.+) fights on\.$/, '$1 geht zu Boden! $2 kaempft weiter.'], [/^(.+) joins the fight! The monsters call for help\.$/, '$1 kommt dazu! Die Monster rufen Verstaerkung.'], [/^You join the fight of (.+)\.$/, 'Du steigst in den Kampf von $1 ein.'], [/^You wake up next to (.+)\. Half of your gold is gone\.$/, 'Du wachst neben $1 auf. Die Haelfte deines Goldes ist weg.'], [/^You were beaten and woke up next to (.+)\.$/, 'Du wurdest besiegt und bist neben $1 aufgewacht.'], [/^> IN A FIGHT · (\d+) ENEM(?:Y|IES) · ROUND (\d+)$/, '> IM KAMPF · $1 GEGNER · RUNDE $2'], [/^You call (.+)\.$/, 'Du rufst $1.'], [/^The connection to (.+) was lost\. The world of your pair pauses; your progress is saved\.$/, 'Die Verbindung zu $1 ist abgebrochen. Die Welt eures Paares pausiert, dein Fortschritt ist gespeichert.'], [/^(.+) already belongs to a pair with (.+)\.$/, '$1 gehoert schon zu einem Paar mit $2.'], [/^(.+) already belongs to another pair\.$/, '$1 gehoert schon zu einem anderen Paar.'], [/^Dissolve the pair of (.+) and (.+)\? (.+) is free again, the world of the pair is deleted\.$/, 'Das Paar aus $1 und $2 loesen? $3 ist wieder frei, die Welt des Paares wird geloescht.']);
         // (UP TO FOUR, 26 DEC 2026: the German of the groups)
         Object.assign(DE_EXACT, {
+            "Levers, gates, riddles and story steps in the dungeons now count for the whole group at once, whoever moves them.": "Hebel, Gitter, Raetsel und Story-Schritte in den Dungeons gelten jetzt sofort fuer die ganze Gruppe, egal wer sie bewegt.",
+            "A side quest pays every hero of the group, also one who was not there that evening.": "Eine Nebenquest belohnt jeden Helden der Gruppe, auch den, der an dem Abend nicht da war.",
+            "Mephisto can be hurt by everyone again after he changes; in co-op he stayed safe from all blows. Osric, Beelzebub and the others with several acts were set right for a group too.": "Mephisto kann nach seiner Verwandlung wieder von allen verletzt werden; im Koop blieb er danach vor jedem Schlag sicher. Auch Osric, Beelzebub und die anderen mit mehreren Akten sind fuer Gruppen berichtigt.",
+            "Bosses who answer a blow (Osric, Mephisto, Murdoc, Fynn, William) count every blow once now, also when you play alone.": "Bosse, die auf einen Schlag antworten (Osric, Mephisto, Murdoc, Fynn, William), zaehlen jetzt jeden Schlag nur einmal, auch wenn du allein spielst.",
+            "Bosses with several acts keep their greater life for a group in every act, not only in the first.": "Bosse mit mehreren Akten behalten ihr hoeheres Leben fuer eine Gruppe in jedem Akt, nicht nur im ersten.",
             "The Warp Scroll and the Wayfarer's Tome have a window of their own: the seven rings lie on top of each other, from Pride down to Sloth. Open one and you see its towns and dungeons as pictures and on a map of the ring.": "Die Warprolle und der Foliant des Wanderers haben ein eigenes Fenster: Die sieben Ringe liegen uebereinander, vom Hochmut bis zur Traegheit. Oeffne einen, und du siehst seine Staedte und Dungeons als Bilder und auf einer Karte des Rings.",
             "A tap only picks a place, TRAVEL takes you there. The window shows where you are, where your quest leads, what you have not visited yet and how many scrolls you have left.": "Ein Tipp waehlt den Ort nur aus, erst REISEN bringt dich hin. Das Fenster zeigt, wo du bist, wohin deine Quest fuehrt, was du noch nicht besucht hast und wie viele Rollen du noch hast.",
             "On the PC up and down choose the ring, left and right the place, Enter travels and Escape goes back.": "Am PC waehlen hoch und runter den Ring, links und rechts den Ort, Enter reist und Escape geht zurueck.",
@@ -57925,9 +57977,9 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const _dr = fxDrain; fxDrain = function (a, b, delay) { if (VHOLD.active) delay = (delay || 0) + VHOLD.pre + VHOLD.post; return _dr.call(this, a, b, delay); };
             const _lh = legendHitFx; legendHitFx = function (w, t, delay, dmg) { if (VHOLD.active) delay = (delay || 0) + VHOLD.pre; return _lh.call(this, w, t, delay, dmg); };
             // what the screen shows: the HP a foe (or the hero, while he drinks) still has until the blow (or the potion) arrives
-            const swap = fn => { const back = []; VHOLD.en.forEach((v, e) => { back.push([e, e.hp]); e.hp = v.hp; });
+            const swap = fn => { const back = [], own = []; VHOLD.en.forEach((v, e) => { own.push([e, Object.getOwnPropertyDescriptor(e, 'hp')]); Object.defineProperty(e, 'hp', { configurable: true, enumerable: true, writable: true, value: v.hp }); });   // (only shown, never booked as a blow: some bosses answer every blow)
                 if (VHOLD.hero && playerMonster) { back.push([playerMonster, playerMonster.hp, playerMonster.mp]); playerMonster.hp = VHOLD.hero.hp; playerMonster.mp = VHOLD.hero.mp; }
-                try { return fn(); } finally { back.forEach(([o, hp, mp]) => { o.hp = hp; if (mp !== undefined) o.mp = mp; }); } };
+                try { return fn(); } finally { own.forEach(([e, d]) => { if (d) Object.defineProperty(e, 'hp', d); else delete e.hp; }); back.forEach(([o, hp, mp]) => { o.hp = hp; if (mp !== undefined) o.mp = mp; }); } };
             const _ub = updateBattleUI; updateBattleUI = function () { const a = arguments, me = this; return swap(() => _ub.apply(me, a)); };
             if (typeof updateHUD === 'function') { const _uh = updateHUD; updateHUD = function () { const a = arguments, me = this; return swap(() => _uh.apply(me, a)); }; }
             // the turn and the end of the battle wait for the last blow
@@ -59616,7 +59668,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
           const _icd3 = incomingDamage; incomingDamage = function () { const d = _icd3.apply(this, arguments); if (isPlayerTurn) return d; const f = balClassF(); return f !== 1 ? Math.max(1, Math.round(d / f)) : d; }; }
         { const _hpa3 = handlePlayerAction; handlePlayerAction = function (kind, key) { const cd = kind === 'spell' && battleInProgress && BAL.spellCd[key]; if (!cd) return _hpa3.apply(this, arguments);
             const id = 'sp_heal', wait = (skillReadyRound[id] || 0) - currentRound, nm = (spellDetails[key] || {}).name || key;
-            if (wait > 0) { log(TM_L(`${nm} is ready again in ${wait} round${wait > 1 ? 's' : ''}.`, `${nm} ist in ${wait} Runde${wait > 1 ? 'n' : ''} wieder bereit.`)); return; }
+            if (wait > 0) { document.getElementById('battle-log-text').textContent = (TM_L(`${nm} is ready again in ${wait} round${wait > 1 ? 's' : ''}.`, `${nm} ist in ${wait} Runde${wait > 1 ? 'n' : ''} wieder bereit.`)); return; }
             const mp0 = playerMonster.mp, r = _hpa3.apply(this, arguments); if (playerMonster.mp < mp0) { skillReadyRound[id] = currentRound + cd; skillReadyRound.sp_healN = (skillReadyRound.sp_healN | 0) + 1; } return r; }; }
         // SPELLS BY LEVEL (22 DEC 2026): a minimum level for every spell, its power grows with the hero's level, Rebirth is the Paladin's alone.
         function spellMinLv(key) { let m = BAL.spellMinLv[key] | 0; try { ((CLASS_SPELL_GIFTS[playerMonster.classId]) || []).forEach(g => { if (g[1] === key) m = Math.min(m, g[0]); }); } catch (e) {} return m; }   // (a gift of the class can be cast at once)
