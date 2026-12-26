@@ -6158,7 +6158,15 @@ KB.real = (() => {
             return out; }
         function recomputeStats(m) { m = m || playerMonster; if (!m) return; Object.assign(m, treeStatsFor(m)); }
         // run after a load, a level-up, a change of class or people
-        const treeTalentPts = L => 5 + Math.floor(1.55 * (L | 0)) + Math.floor((L | 0) / 10);   // Soul Points of a level (the cost of learned fields comes off later)
+        const treeTalentPts = L => 5 + (L | 0) + Math.floor((L | 0) / 15);   // Soul Points of a level: the class branch, one weapon branch and a small rest (the cost of learned fields comes off later). KP in both tree blocks is the same formula
+        // a save from before the smaller amount: a build that costs more than its level gives now is emptied, all its points are free again. The ascension stays (it has its own points)
+        function treeRefit() {
+            const m = playerMonster; let n = 0;
+            Object.entries(m.skillTree || {}).forEach(([cls, st]) => {
+                const L = cls === m.classId ? m.level : ((m.classProfiles || {})[cls] || {}).level, cost = {}; if (!st || !L) return;
+                treeFieldsOf(cls).forEach(f => { cost[f.id] = f.cost; });
+                (st.builds || []).forEach(b => { if (b && b.tree && b.tree.reduce((a, id) => a + (cost[id] || 0), 0) > treeTalentPts(L)) { b.tree = []; n++; } }); });
+            if (n) m.treeNews = 1; }
         function treeLvMsg() { try { playerMonster.treeFreeReset = false; } catch (e) {} return TM_L('Your soul grows stronger: new Soul Points for your Soul Roots!', 'Deine Seele wird staerker: neue Soul Points fuer deine Soul Roots!'); }
         let treeJustConverted = null;
         // the window after the conversion: in the Soul Roots itself, in its own style; then the tour of the tree
@@ -24015,7 +24023,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "26 DEC 2026", "title": "SOUL ROOTS YOU CAN ZOOM", "items": ["On the phone the Soul Roots open on the whole screen now. Two fingers zoom, one finger moves the tree. The tabs jump to a branch, and a tap takes the nearest field.", "Pick a field, read what it does below the tree and press LEARN. No more double tap.", "On the PC the mouse wheel zooms the tree and dragging moves it. Double-click or hold still learns a field."]},
             {"date": "26 DEC 2026", "title": "A NEW SHOP WINDOW", "items": ["All shops and Margit's trophy exchange have a new window. Pick something from the list, see it compared with your own gear, and buy or sell it with one button.", "Weapons and armor that are better than yours stand on top, then what gets better from a higher level on. The rest is folded away.", "Potions can be bought and sold several at once. While selling, things that are better than what you wear are marked.", "On the keyboard: up and down pick, left and right set the number, Enter buys, Escape closes.", "Fix: the comparison with your gear left out a weapon's own bonus on its main stat."]},
             {"date": "26 DEC 2026", "title": "NEW EQUIPMENT MENU", "items": ["CHARACTER, EQUIPMENT: the slots stand round your hero now. Tap one and you see only what fits into it, with its picture, and what it would change. One button puts it on or takes it off.", "A green arrow on a slot means there is something better in your bag. The best piece carries the word BEST. A two-handed weapon tells you that it costs you the shield.", "The rune slots are a strip under the hero: tap one to put a rune in, swap it or take it out.", "CHARACTER, ITEMS: the potions are one button to the potion menu, everything else is sorted by its kind."]},
-            {"date": "26 DEC 2026", "title": "A WINDOW FOR CHESTS", "items": ["Chests show what lies in them now: the finds drop into their slots one after the other, the best one last. The color of a slot tells how rare it is.", "Pick a slot to read what the find does. The button shows everything at once, then it closes the window. Everything is in your bag already."]}
+            {"date": "26 DEC 2026", "title": "A WINDOW FOR CHESTS", "items": ["Chests show what lies in them now: the finds drop into their slots one after the other, the best one last. The color of a slot tells how rare it is.", "Pick a slot to read what the find does. The button shows everything at once, then it closes the window. Everything is in your bag already."]},
+            {"date": "26 DEC 2026", "title": "FEWER SOUL POINTS", "items": ["A level gives fewer Soul Points now: enough for your class, one weapon and a small rest on every level. LV.45 has 53 instead of 78, LV.161 has 176 instead of 270.", "If your Soul Roots cost more than that, all their points are free again and you can learn them anew, at no cost. Everyone else keeps what they have learned."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -26092,6 +26101,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     playerMonster.treeVer = 1; playerMonster.treeIntro = 1;
                     treeJustConverted = slotNumber;
                 }
+                if ((playerMonster.treeVer | 0) < 2) { playerMonster.treeVer = 2; try { treeRefit(); } catch (e) { console.warn('soul points', e); } }   // (SOUL ROOTS: fewer Soul Points since 26 Dec 2026)
                 try { runeConvert(); } catch (e) {}   // (ATTRIBUTE RUNES: the potions of an old save become runes)
                 treeRecompute();   // (SOUL ROOTS: the stats from the formula, HP and MP only kept below the new maximum)
                 const refreshGear = it => (it && gearById[it.id]) ? Object.assign({}, gearById[it.id], { inventoryId: it.inventoryId }) : it;
@@ -26528,7 +26538,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             STAT_DEFS.forEach(d => { playerMonster[d.prop] = d.base + creatorAllocated[d.key] * d.mult + (((SPECIES[creatorLook.species | 0] || SPECIES[0]).bonus[d.key]) || 0) + ((clsPick && clsPick.bonus[d.key]) || 0); });
             playerMonster.balanceVer = 2;
             playerMonster.levelGains = {}; playerMonster.classProfiles = {};
-            playerMonster.treeVer = 1; playerMonster.skillTree = {};   // (SOUL ROOTS: a new hero starts with the tree)
+            playerMonster.treeVer = 2; playerMonster.skillTree = {};   // (SOUL ROOTS: a new hero starts with the tree)
             playerMonster.classId = creatorClass;
             playerMonster.statPoints = creatorPointsAvailable;   // unspent creator points are kept for later
             playerMonster.hp = playerMonster.maxHp;
@@ -56525,6 +56535,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             m.attrPotsOld = { drunk: Object.assign({}, drunk), bag: bag.map(i => i.attr) }; delete m.attrPots; inventoryItems = inventoryItems.filter(i => !(i && i.itemType === 'attr_potion'));
             made.sort((x, y) => y.r - x.r || y.w - x.w).forEach(({ a, r }) => { if (m.runes.length < runeSlots()) m.runes.push({ a, r }); else runeGive(a, r); });
             if (made.length) m.runeNews = 1; }
+        setInterval(() => { try { if (!playerMonster || !playerMonster.treeNews || !bmHeroLive || !owActive || owMsg || owBusy || battleInProgress || playerMonster.treeIntro) return; delete playerMonster.treeNews;
+            owSay(TM_L('A level gives fewer Soul Points now: enough for your class, one weapon and a little more. Your Soul Roots cost more than that, so all their points are free again. Learn them anew under CHARACTER, SOUL ROOTS.', 'Eine Stufe gibt jetzt weniger Soul Points: genug fuer deine Klasse, eine Waffe und etwas mehr. Deine Soul Roots haben mehr gekostet, darum sind alle ihre Punkte wieder frei. Lerne sie neu unter CHARAKTER, SOUL ROOTS.')); saveGameToSlot(currentSaveSlot); } catch (e) {} }, 1500);
         setInterval(() => { try { if (!playerMonster || !playerMonster.runeNews || !bmHeroLive || !owActive || owMsg || owBusy || battleInProgress || playerMonster.treeIntro) return; delete playerMonster.runeNews;
             owSay(TM_L('Your attribute potions have turned to stone: they are attribute runes now. Look under CHARACTER, EQUIPMENT.', 'Deine Attributstraenke sind zu Stein geworden: Sie sind jetzt Attributrunen. Schau unter CHARAKTER, AUSRUESTUNG nach.')); saveGameToSlot(currentSaveSlot); } catch (e) {} }, 1500);
         // ---- the rune slots under CHARACTER, EQUIPMENT ----
@@ -68451,7 +68463,7 @@ const ASC={
           ['Beastmaster','Hero and beast become one',[['T','Feral Merge',14,'3 turns: hero gains 50% of the companion\'s stats'],['P','Wild Heart',0,'Lure +20%, tamed monsters stronger']],[['P','One with the Wild',0,'Feral Merge lasts 5 turns'],['P','Herd Master',0,'Call of the Herd costs 30% less MP']]]]
 };
 const TRIAL=[30,60];
-const KP=L=>5+Math.floor(L*1.55)+Math.floor(L/10),WPP=L=>0;
+const KP=L=>5+L+Math.floor(L/15),WPP=L=>0;
 const ascPts=()=>{const a=ascOf();return a.tr*2-(a.t1!=null?2:0)-(a.t2!=null?2:0)};
 const UP=s=>s.toUpperCase().replace(/Ä/g,'AE').replace(/Ö/g,'OE').replace(/Ü/g,'UE');
 let pop1=null,toastT=null;
@@ -69031,7 +69043,7 @@ const ASC={
           ['Bestienbaendiger','Held und Bestie werden eins',[['T','Feral Merge',14,'3 Runden: Held bekommt 50 % der Werte des Begleiters'],['P','Wild Heart',0,'Lure +20 %, gezaehmte Monster staerker']],[['P','Eins mit der Wildnis',0,'Feral Merge haelt 5 Runden'],['P','Herdenmeister',0,'Call of the Herd kostet 30 % weniger MP']]]]
 };
 const TRIAL=[30,60];
-const KP=L=>5+Math.floor(L*1.55)+Math.floor(L/10),WPP=L=>0;
+const KP=L=>5+L+Math.floor(L/15),WPP=L=>0;
 const ascPts=()=>{const a=ascOf();return a.tr*2-(a.t1!=null?2:0)-(a.t2!=null?2:0)};
 const UP=s=>s.toUpperCase().replace(/Ae/g,'AE').replace(/Oe/g,'OE').replace(/Ue/g,'UE');
 let pop1=null,toastT=null;
