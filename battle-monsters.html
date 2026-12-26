@@ -648,6 +648,45 @@
         .gear-card { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #15151b; border: 1px solid #22222b; padding: 6px 8px; font-size: 9px; }
         .gear-card.locked { opacity: .55; }
         .gear-slot-l { font-size: 7px; letter-spacing: .1em; color: #6c6c78; }
+        /* ===== CHARACTER > EQUIPMENT and ITEMS (26 DEC 2026): the slots round the hero, one list for the picked slot, one button. Only the list scrolls. ===== */
+        #char-box.eqm { display: flex; flex-direction: column; overflow: hidden !important; height: min(94vh, 800px) !important; height: min(94dvh, 800px) !important; }
+        #char-box.eqm > .sticky { flex: none; } #char-box.eqm #char-exp-row, #char-box.eqm #char-side { display: none; }
+        #char-box.eqm > .grid { flex: 1; min-height: 0; display: flex; } #char-box.eqm > .grid > :last-child { flex: 1; min-width: 0; min-height: 0; display: flex; }
+        .eq { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; font-size: 12px; color: #e6e6ea; }
+        .eq.hidden { display: none; } .eq button { font: inherit; color: inherit; cursor: pointer; } .eq img { image-rendering: pixelated; object-fit: contain; }
+        .eq-l { flex: none; display: flex; flex-direction: column; gap: 9px; } .eq-r { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+        .eq-doll { display: grid; grid-template-columns: 80px minmax(0, 1fr) 80px; gap: 8px; } .eq-col { min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+        .eq-slot { position: relative; height: 64px; background: #0a0a0e; border: 2px solid #34343e; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 3px 0 5px; }
+        .eq-slot img { width: 40px; height: 40px; } .eq-slot em { font-style: normal; font-size: 10px; color: #a0a0ac; } .eq-slot .q { width: 34px; height: 34px; margin-top: 3px; border: 2px dashed #4a4a56; }
+        .eq-slot.on { border-color: #fde047; background: #2a230f; } .eq-slot.on em { color: #fde68a; } .eq-slot.off { opacity: .45; }
+        .eq-up { position: absolute; right: 3px; top: 3px; width: 0; height: 0; border: 7px solid transparent; border-top: 0; border-bottom: 10px solid #4ade80; }
+        .eq-hero { position: relative; flex: 1; min-height: 0; border: 3px solid #34343e; background: #15151b; overflow: hidden; } .eq-hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+        .eq .eq-look { position: absolute; right: 0; bottom: 0; min-height: 34px; font-size: 10px; background: rgba(10,10,14,.85); padding: 0 7px; color: #bae6fd; border: 0; } .eq .eq-look.off { color: #a0a0ac; }
+        .eq .eq-opt { flex: none; height: 42px; background: #065f46; border: 2px solid #34d399; font-size: 11px; font-weight: bold; color: #fff; }
+        .eq-runes { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 2px; background: #0a0a0e; border: 2px solid #22222b; padding: 3px; } .eq-runes button { height: 36px; border: 2px solid transparent; background: none; padding: 0; display: flex; align-items: center; justify-content: center; }
+        .eq-runes img { width: 100%; height: 100%; } .eq-runes .on { border-color: #fde047; background: #2a230f; }
+        .eq-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .eq-stats div { display: flex; flex-wrap: wrap; justify-content: space-between; background: #0a0a0e; border: 2px solid #22222b; padding: 5px 5px 4px; font-size: 10px; color: #a0a0ac; white-space: nowrap; }
+        .eq-stats b { width: 100%; color: #fff; font-size: 12px; margin-top: 3px; } .eq .u { color: #4ade80 !important; } .eq .d { color: #f87171 !important; } .eq-stats .ch { border-color: #166534; background: #0b1a12; } .eq-stats .cd { border-color: #7f1d1d; background: #1c0d0f; }
+        .eq-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #fde68a; font-weight: bold; letter-spacing: .05em; padding: 0 2px 7px; } .eq-title span { color: #a0a0ac; font-size: 10px; font-weight: normal; letter-spacing: 0; text-align: right; }
+        .eq-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: #0a0a0e; border: 2px solid #22222b; padding: 4px; }
+        .eq .eq-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 5px 8px 5px 6px; border: 2px solid transparent; border-bottom-color: #1c1c24; background: none; text-align: left; } .eq .eq-row.on { border-color: #fde047; background: #2a230f; }
+        .eq-row img { width: 40px; height: 40px; flex: none; } .eq-row .n { flex: 1; min-width: 0; } .eq-row .n b { display: block; font-size: 12px; line-height: 1.3; color: #fff; overflow-wrap: anywhere; } .eq-row .n i { display: block; font-style: normal; font-size: 10px; line-height: 1.35; color: #a0a0ac; margin-top: 2px; }
+        .eq-row .v { flex: none; max-width: 42%; text-align: right; font-size: 12px; font-weight: bold; color: #a0a0ac; } .eq-row .v small { display: block; font-size: 10px; font-weight: normal; margin-top: 3px; } .eq-row .n b.w, .eq-row .v.w { color: #fbbf24; }
+        .eq-row.no img, .eq-row.no b { opacity: .45; } .eq-row.no .v { font-size: 10px; } .eq-sep { font-size: 10px; line-height: 1.5; color: #8b8b98; padding: 10px 6px 5px; } .eq-tag { display: inline-block; font-size: 10px; color: #0a0a0e; background: #fbbf24; padding: 1px 4px; margin-left: 6px; }
+        .eq-foot { flex: none; min-height: 66px; display: flex; align-items: center; gap: 12px; padding: 10px 0 4px 4px; } .eq-foot > div { flex: 1; min-width: 0; } .eq-foot b { display: block; font-size: 14px; color: #fff; line-height: 1.3; } .eq-foot i { display: block; font-style: normal; font-size: 10px; line-height: 1.45; color: #b8b8cc; margin-top: 3px; }
+        .eq .eq-go { flex: none; min-width: 126px; max-width: 48%; height: 50px; padding: 0 8px; border: 2px solid #c8a040; background: linear-gradient(180deg, #6a4e14, #33250a); color: #fde68a; font-weight: bold; font-size: 13px; letter-spacing: .04em; }
+        .eq .eq-go:hover:not(:disabled) { filter: brightness(1.25); } .eq .eq-go:disabled { opacity: .4; cursor: not-allowed; } .eq .eq-go.tk { background: #15151b; border-color: #4a4a56; color: #cdcdd6; }
+        .eq #char-opt-msg { font-size: 10px; line-height: 1.5; margin-bottom: 4px; } .eq #char-opt-msg button { font-size: 10px; min-height: 40px; }
+        .eq .eq-pot { flex: none; border-color: #c8a040; background: #1b160a; margin-bottom: 8px; } .eq-pot .v { color: #fde68a; } .eq-items { width: 100%; max-width: 640px; margin: 0 auto; }
+        @media (min-width: 760px) { .eq { flex-direction: row; gap: 18px; } .eq-l { width: 43%; } .eq-doll { flex: 1; min-height: 0; } }
+        @media (min-width: 1000px) and (min-height: 600px) { .eq-doll { grid-template-columns: 96px minmax(0, 1fr) 96px; } .eq-slot { height: auto; flex: 1; justify-content: center; gap: 8px; } .eq-slot img, .eq-slot .q { width: 60px; height: 60px; } .eq-runes button { height: 42px; }
+            .eq-stats b { font-size: 14px; } .eq .eq-row { min-height: 60px; } .eq-row img { width: 48px; height: 48px; } .eq-row .n b, .eq-row .v { font-size: 14px; } .eq-row .n i { font-size: 11px; } .eq-foot b { font-size: 17px; } .eq-foot i { font-size: 12px; } .eq .eq-go { min-width: 170px; height: 56px; font-size: 17px; } }
+        @media (max-height: 480px) and (min-width: 600px) { #char-box.eqm { height: 98vh !important; height: 98dvh !important; padding-bottom: 8px !important; } #char-box.eqm > .sticky { display: flex; flex-direction: row-reverse; gap: 10px; align-items: center; padding-top: 8px !important; } #char-box.eqm > .sticky > * { margin: 0 !important; padding: 0 !important; } #char-box.eqm #char-level-header { display: none; } #char-box.eqm #char-tabs { flex: 1; } #char-box.eqm > .grid { padding-top: 8px; }
+            .eq { gap: 12px; } .eq-l { width: 46%; gap: 6px; } .eq-slot { height: auto; flex: 1; min-height: 0; justify-content: center; padding: 0; } .eq-slot em { display: none; } .eq-stats div { padding: 4px; flex-wrap: nowrap; } .eq-stats b { width: auto; margin: 0; font-size: 10px; } .eq-stats span { display: none; } .eq .eq-opt { height: 36px; } .eq-runes { padding: 1px; } .eq-runes button { height: 28px; } .eq .eq-row { min-height: 46px; } .eq-foot { min-height: 50px; padding: 7px 0 0 4px; } .eq .eq-go { height: 42px; } .eq-title { padding-bottom: 5px; } }
+        .eq #char-opt-msg { border-color: #065f46 !important; }
+        @media (max-width: 599px) { #char-box.eqm { height: calc(100vh - 28px) !important; height: calc(100dvh - 28px) !important; } }
+        @media (max-width: 599px) and (max-height: 780px) { .eq { gap: 7px; } .eq-l { gap: 6px; } .eq-slot { height: 52px; padding: 1px 0 3px; } .eq-slot img { width: 32px; height: 32px; } .eq-slot .q { width: 26px; height: 26px; } .eq-stats div { flex-wrap: nowrap; padding: 4px; } .eq-stats b { width: auto; margin: 0; font-size: 10px; } .eq-stats span { display: none; } .eq-runes button { height: 32px; } .eq-foot { min-height: 58px; padding: 6px 0 2px 4px; } .eq-title { padding-bottom: 5px; } }
+        @media (max-width: 599px) and (max-height: 690px) { .eq { overflow-y: auto; } .eq-r { flex: none; } .eq-r .eq-list { flex: none; height: 176px; } .eq-foot { position: sticky; bottom: 0; background: #17171e; } .eq-items { flex: 1; } .eq-items .eq-list { flex: 1; height: auto; } }
         /* ===== shop ===== */
         #shop-modal { background: rgba(0,0,0,.74); }
         #shop-modal .sx-box { position: relative; width: 100%; max-width: 1080px; height: min(96dvh, 800px); display: flex; flex-direction: column; padding: 16px 14px 14px; font-size: 12px; line-height: 1.35; color: #e2e8f0; box-sizing: border-box; }
@@ -3964,7 +4003,7 @@ button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
                         <button onclick="closeCharacterModal()" class="rpg-btn bg-slate-900 border border-slate-600 px-2.5 py-1 text-[9px] font-bold text-slate-200" title="Close">CLOSE</button>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 text-[8px] sm:text-[9px]">
+                <div id="char-exp-row" class="flex items-center gap-2 text-[8px] sm:text-[9px]">
                     <span class="text-amber-300 font-bold">EXP</span>
                     <div class="flex-1 bg-slate-900 h-2 border border-slate-700 p-[1px]"><div id="char-xp-bar" class="bg-amber-400 h-full w-0 transition-all duration-300"></div></div>
                     <span id="char-xp-text" class="text-slate-300 font-bold whitespace-nowrap">0/25</span>
@@ -3978,9 +4017,9 @@ button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
 
             <div class="grid grid-cols-1 md:grid-cols-[250px_1fr] gap-3 sm:gap-4 pt-3">
                 <!-- the hero: always in view, so a change of gear shows at once (beside its details on a phone, above them on a big screen) -->
-                <div class="flex flex-col gap-3 self-start min-w-0">
+                <div id="char-side" class="flex flex-col gap-3 self-start min-w-0">
                 <div class="bg-slate-950 p-2.5 sm:p-3 border-2 border-slate-800 flex flex-row md:flex-col items-center gap-3 md:gap-2">
-                    <div class="shrink-0 w-[112px] h-[112px] sm:w-[150px] sm:h-[150px] md:w-[224px] md:h-[224px] bg-slate-900 border-4 border-slate-600 relative overflow-hidden shadow-inner">
+                    <div id="char-hero-home" class="shrink-0 w-[112px] h-[112px] sm:w-[150px] sm:h-[150px] md:w-[224px] md:h-[224px] bg-slate-900 border-4 border-slate-600 relative overflow-hidden shadow-inner">
                         <canvas id="charCanvas" width="80" height="80" class="w-full h-full pixel-art"></canvas>
                     </div>
                     <div class="flex-1 min-w-0 w-full flex flex-col gap-1.5 md:gap-2">
@@ -4034,30 +4073,9 @@ button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
                         </div>
                     </div>
 
-                    <!-- EQUIPMENT: what the hero wears, and the gear in the bag -->
-                    <div id="char-panel-equip" class="hidden space-y-3">
-                        <div class="bg-slate-950 p-3 border-2 border-slate-800 space-y-2">
-                            <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-1.5">
-                                <div class="text-yellow-300 font-bold text-xs tracking-wider">WORN</div>
-                                <button onclick="optimizeGear()" id="opt-btn" title="Put on the best gear you carry, for your class" class="rpg-btn px-2 py-1 bg-emerald-800 hover:bg-emerald-700 text-white border border-emerald-400 font-bold text-[8px] tracking-wider">&#10022; OPTIMIZE</button>
-                            </div>
-                            <div id="char-opt-msg" class="hidden text-[8px] leading-relaxed bg-slate-900 border border-emerald-800 p-2"></div>
-                            <div id="char-equipped-slots" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
-                        </div>
-                        <div class="bg-slate-950 p-3 border-2 border-slate-800 space-y-2">
-                            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5 gap-2">
-                                <div class="text-yellow-300 font-bold text-xs tracking-wider">GEAR IN THE BAG <span id="char-gear-count" class="text-slate-500 text-[9px]"></span></div>
-                            </div>
-                            <div id="char-gear-filters" class="flex flex-wrap gap-1"></div>
-                            <div id="char-equipment-selector" class="space-y-1.5"></div>
-                        </div>
-                    </div>
-
-                    <!-- ITEMS: potions and spell scrolls -->
-                    <div id="char-panel-items" class="hidden bg-slate-950 p-3 border-2 border-slate-800 space-y-2">
-                        <div class="text-emerald-400 font-bold text-xs tracking-wider border-b border-slate-800 pb-1.5">POTIONS &amp; SCROLLS</div>
-                        <div id="char-inventory-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
-                    </div>
+                    <!-- EQUIPMENT and ITEMS: drawn by eqRender -->
+                    <div id="char-panel-equip" class="hidden eq"></div>
+                    <div id="char-panel-items" class="hidden eq"></div>
                 </div>
             </div>
         </div>
@@ -23980,7 +23998,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "25 DEC 2026", "title": "KAMARKOS PLAYS THE FIDDLE", "items": ["At the Bench of the Four in the Ring of Wrath, Kamarkos really plays his fiddle now: under his chin, with a moving bow. Go closer and you hear him. Talk to him and he lowers it."]},
             {"date": "26 DEC 2026", "title": "ATTRIBUTE RUNES", "items": ["The attribute potions are attribute runes now: eight signs in four rarities. Common gives 5 points, Rare 10, Epic 15 and Legendary 25 (a point of Vigor is 3 HP, of Intelligence 2 MP).", "Put them into your rune slots under CHARACTER, EQUIPMENT, and swap them for free outside a fight. The same attribute may lie in several slots.", "Every hero has three rune slots. Each level reset (Potion of Rebirth) opens one more, up to nine. You can start over as often as you like, but it no longer gives a potion.", "One great chest in ten holds a rune, most of them common. Trophy-Keeper Margit in the arena trades them for boss tokens: 100, 250, 500 and 1000.", "The attribute potions of an older save, drunk or in the bag, turn into runes: one of a kind is a Common rune, two a Rare, three an Epic, four or more a Legendary one. The strongest go into your slots, the others into the bag."]},
             {"date": "26 DEC 2026", "title": "SOUL ROOTS YOU CAN ZOOM", "items": ["On the phone the Soul Roots open on the whole screen now. Two fingers zoom, one finger moves the tree. The tabs jump to a branch, and a tap takes the nearest field.", "Pick a field, read what it does below the tree and press LEARN. No more double tap.", "On the PC the mouse wheel zooms the tree and dragging moves it. Double-click or hold still learns a field."]},
-            {"date": "26 DEC 2026", "title": "A NEW SHOP WINDOW", "items": ["All shops and Margit's trophy exchange have a new window. Pick something from the list, see it compared with your own gear, and buy or sell it with one button.", "Weapons and armor that are better than yours stand on top, then what gets better from a higher level on. The rest is folded away.", "Potions can be bought and sold several at once. While selling, things that are better than what you wear are marked.", "On the keyboard: up and down pick, left and right set the number, Enter buys, Escape closes.", "Fix: the comparison with your gear left out a weapon's own bonus on its main stat."]}
+            {"date": "26 DEC 2026", "title": "A NEW SHOP WINDOW", "items": ["All shops and Margit's trophy exchange have a new window. Pick something from the list, see it compared with your own gear, and buy or sell it with one button.", "Weapons and armor that are better than yours stand on top, then what gets better from a higher level on. The rest is folded away.", "Potions can be bought and sold several at once. While selling, things that are better than what you wear are marked.", "On the keyboard: up and down pick, left and right set the number, Enter buys, Escape closes.", "Fix: the comparison with your gear left out a weapon's own bonus on its main stat."]},
+            {"date": "26 DEC 2026", "title": "NEW EQUIPMENT MENU", "items": ["CHARACTER, EQUIPMENT: the slots stand round your hero now. Tap one and you see only what fits into it, with its picture, and what it would change. One button puts it on or takes it off.", "A green arrow on a slot means there is something better in your bag. The best piece carries the word BEST. A two-handed weapon tells you that it costs you the shield.", "The rune slots are a strip under the hero: tap one to put a rune in, swap it or take it out.", "CHARACTER, ITEMS: the potions are one button to the potion menu, everything else is sorted by its kind."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -27453,14 +27472,6 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             M.forEach((r, y) => { for (let x = 0; x < 16; x++) if (r[x] !== '.') { g.fillStyle = C[r[x]]; g.fillRect(x, y, 1, 1); } });
             return (TAMER_ICON[k] = c.toDataURL());
         }
-        function tamerBagRows(box) {
-            [['bait', TAMER_BAIT, '#fda4af'], ['tamer_whistle', TAMER_WHISTLE, '#fde68a']].forEach(([k, tpl, col]) => {
-                const n = inventoryItems.filter(i => i.itemType === k).length; if (!n) return;
-                const row = document.createElement('div'); row.className = 'gear-card';
-                row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><img src="${tamerItemIcon(tpl)}" alt="" style="width:24px;height:24px;image-rendering:pixelated" class="shrink-0"><div class="min-w-0"><div style="font-size:9px;color:${col}">${tpl.name}${n > 1 ? ' x' + n : ''}</div><div class="text-slate-400" style="font-size:7px">${k === 'bait' ? TM_L('Used up by your next Lure: +15%.', 'Wird beim naechsten Lockruf verbraucht: +15%.') : TM_L('Use it in the Magic Mirror (CLASS) for a free change to the Tamer.', 'Im Zauberspiegel (KLASSE) benutzen: kostenloser Wechsel zum Baendiger.')}</div></div></div>`;
-                box.appendChild(row);
-            });
-        }
         // the classes a hero can pick: the Tamer only once it is unlocked
         function tamerClassList() { return CLASSES.filter(c => c.id !== 'tamer' || tamerUnlocked()); }
         function tamerUseWhistle() {
@@ -29583,7 +29594,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         }
 
         // the character menu has three tabs; the hero stays in view beside them
-        let charTab = 'status', charGearFilter = 'all';
+        let charTab = 'status';
         function setCharTab(t) {
             charTab = t;
             ['status', 'equip', 'items'].forEach(k => {
@@ -29591,6 +29602,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 if (pnl) pnl.classList.toggle('hidden', k !== t);
                 if (tab) tab.classList.toggle('on', k === t);
             });
+            eqRender();
         }
         function openCharacterModal() {
             if (resumeLock) { lockNote(); return; }
@@ -29631,237 +29643,9 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 });
             }
 
-            const invContainer = document.getElementById('char-inventory-list');
-            invContainer.innerHTML = '';
-
-            const potionGroups = {};
-            if (playerMonster.potions > 0) {
-                potionGroups['Start Potion'] = { name: 'Start Potion', healAmt: 15, count: playerMonster.potions };
-            }
-            inventoryItems.filter(i => i.itemType === 'potion' || i.itemType === 'mana_potion' || i.itemType === 'trans_potion' || i.itemType === 'class_potion' || i.itemType === 'remedy').forEach(p => {
-                const key = p.name;
-                if (!potionGroups[key]) potionGroups[key] = { name: p.name, healAmt: p.healAmt || 15, mpAmt: p.mpAmt || 0, trans: p.itemType === 'trans_potion' || p.itemType === 'class_potion', remedy: p.itemType === 'remedy', count: 0 };
-                potionGroups[key].count++;
-            });
-
-            Object.keys(potionGroups).forEach(key => {
-                const g = potionGroups[key];
-                const pRow = document.createElement('div');
-                pRow.className = 'gear-card';
-                const pItem = shopCatalogData.items.find(i => i.name === g.name) || shopCatalogData.items[0];
-                pRow.innerHTML = `<div class="flex items-center gap-2 min-w-0"><img src="${itemIconURL(pItem)}" alt="" style="width:24px;height:24px;image-rendering:pixelated" class="shrink-0"><span class="${g.trans ? 'text-violet-300' : (g.mpAmt ? 'text-cyan-300' : 'text-amber-300')} font-bold">${g.name} (${g.trans ? 'Magic Mirror' : (g.remedy ? 'cures burn and poison' : potionEffectText(g))})</span></div><div class="flex items-center gap-1.5 shrink-0"><span class="text-amber-400 font-bold">x${g.count}</span></div>`;
-                if (!g.trans && !g.remedy && !battleInProgress) {   // heal and mana potions can be drunk from the bag at any time outside a fight
-                    const ub = document.createElement('button');
-                    ub.className = 'rpg-btn px-2 py-0.5 bg-emerald-800 text-white border border-emerald-500 font-bold text-[8px]'; ub.textContent = 'USE';
-                    ub.onclick = () => {
-                        const res = consumePotion({ name: g.name, healAmt: g.healAmt, mpAmt: g.mpAmt, type: g.name === 'Start Potion' ? 'stack_potion' : 'inventory_potion' });
-                        window.__bagMsg = res.msg; if (res.ok) saveGameToSlot(currentSaveSlot);
-                        try { updateHUD(); } catch (e) {} openCharacterModal();
-                    };
-                    pRow.lastChild.appendChild(ub);
-                }
-                invContainer.appendChild(pRow);
-            });
-
-            try { attrBagRows(invContainer, () => openCharacterModal()); } catch (e) {}   // (the Potion of Rebirth)
-            try { tamerBagRows(invContainer); } catch (e) {}   // the Tamer's bait and Kesh's whistle
-            const travel = {}; inventoryItems.filter(i => i.type === 'scroll' && i.warp).forEach(i => { (travel[i.name] = travel[i.name] || { item: i, n: 0 }).n++; });
-            Object.values(travel).forEach(({ item, n }) => {
-                const row = document.createElement('div'); row.className = 'gear-card';
-                row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><img src="${itemIconURL(item)}" alt="" style="width:24px;height:24px;image-rendering:pixelated" class="shrink-0"><div class="min-w-0"><div class="gear-slot-l">${shopKindLabel(item)}</div><div class="text-cyan-300 font-bold">${item.name}</div><div class="text-[8px] text-slate-400">${item.desc}</div></div></div><div class="flex items-center gap-1.5 shrink-0">${item.keep ? '' : `<span class="text-amber-400 font-bold">x${n}</span>`}</div>`;
-                const ok = !battleInProgress && owIsVisible(), ub = document.createElement('button');
-                ub.className = 'rpg-btn px-2 py-0.5 font-bold text-[8px] ' + (ok ? 'bg-cyan-800 text-white border border-cyan-500' : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed');
-                ub.textContent = ok ? 'USE' : 'ON THE MAP'; ub.disabled = !ok;
-                ub.onclick = () => owUseTravel(item);
-                row.lastChild.appendChild(ub); invContainer.appendChild(row);
-            });
-            const scrollsList = inventoryItems.filter(i => i.type === 'scroll' && !i.warp);
-            scrollsList.forEach((item) => {
-                const row = document.createElement('div');
-                row.className = 'gear-card';
-                row.innerHTML = `<div class="min-w-0"><div class="gear-slot-l">SPELL SCROLL</div><div class="text-indigo-300 font-bold">${item.name.replace(/^Spell Scroll: /, '')}</div><div class="text-[8px] text-slate-400">${item.desc || ''}</div></div>`;
-                const actionBox = document.createElement('div');
-                const isLearned = playerMonster.spellsKnown.includes(item.spellKey);
-                const btn = document.createElement('button');
-                if (isLearned) {
-                    btn.className = 'rpg-btn px-2 py-0.5 bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed font-bold text-[8px]';
-                    btn.textContent = 'LEARNED';
-                    btn.disabled = true;
-                } else if (!spellAllowed(item.spellKey)) {   // not a spell of your class
-                    btn.className = 'rpg-btn px-2 py-0.5 bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed font-bold text-[8px]';
-                    btn.textContent = 'NOT FOR YOUR CLASS';
-                    btn.disabled = true;
-                } else {
-                    btn.className = 'rpg-btn px-2 py-0.5 bg-indigo-700 text-white border border-indigo-500 font-bold text-[8px]';
-                    btn.textContent = 'LEARN';
-                    btn.onclick = () => {
-                        playerMonster.spellsKnown.push(item.spellKey);
-                        inventoryItems.splice(inventoryItems.indexOf(item), 1);
-                        audio.sfxSpell();
-                        openCharacterModal();
-                    };
-                }
-                actionBox.appendChild(btn);
-                row.appendChild(actionBox);
-                invContainer.appendChild(row);
-            });
-
-            if (!invContainer.children.length) invContainer.innerHTML = '<div class="text-slate-500 text-[9px] p-2">No potions or scrolls. The Potion Shop and the Spell Shop sell them.</div>';
-            if (window.__bagMsg) { const m = document.createElement('div'); m.className = 'col-span-full text-[9px] text-emerald-300 p-1'; m.textContent = window.__bagMsg; invContainer.insertBefore(m, invContainer.firstChild); window.__bagMsg = ''; }   // what the last potion did
-            const equipContainer = document.getElementById('char-equipment-selector');
-            equipContainer.innerHTML = '';
-            const slotsContainer = document.getElementById('char-equipped-slots');
-            slotsContainer.innerHTML = '';
-            const slotHtml = (label, color, it, emptyText) => `<div class="min-w-0"><div class="gear-slot-l">${label.toUpperCase()}</div><div class="${it ? color : 'text-slate-500'} font-bold">${it ? it.name : emptyText}</div>${it ? `<div class="text-[8px] text-slate-400">${gearStatText(it)}</div>` : ''}</div>`;
-
-            const wRow = document.createElement('div');
-            wRow.className = 'gear-card';
-            wRow.innerHTML = slotHtml('Weapon', 'text-amber-300', playerMonster.equippedWeapon, 'None');
-            if (playerMonster.equippedWeapon) {
-                const unequipBtn = document.createElement('button');
-                unequipBtn.className = 'rpg-btn bg-slate-800 text-slate-300 px-2 py-0.5 border border-slate-600 text-[8px] font-bold';
-                unequipBtn.textContent = 'UNEQUIP';
-                unequipBtn.onclick = () => {
-                    inventoryItems.push(playerMonster.equippedWeapon);
-                    playerMonster.equippedWeapon = null;
-                    if (playerMonster.equippedOffhand) { inventoryItems.push(playerMonster.equippedOffhand); playerMonster.equippedOffhand = null; }
-                    clampVitals();
-                    openCharacterModal();
-                    updateBattleUI();
-                };
-                wRow.appendChild(unequipBtn);
-            }
-            slotsContainer.appendChild(wRow);
-
-            const aRow = document.createElement('div');
-            aRow.className = 'gear-card';
-            aRow.innerHTML = slotHtml('Armor', 'text-cyan-300', playerMonster.equippedArmor, 'None');
-            if (playerMonster.equippedArmor) {
-                const unequipBtn = document.createElement('button');
-                unequipBtn.className = 'rpg-btn bg-slate-800 text-slate-300 px-2 py-0.5 border border-slate-600 text-[8px] font-bold';
-                unequipBtn.textContent = 'UNEQUIP';
-                unequipBtn.onclick = () => {
-                    inventoryItems.push(playerMonster.equippedArmor);
-                    playerMonster.equippedArmor = null;
-                    clampVitals();
-                    openCharacterModal();
-                    updateBattleUI();
-                };
-                aRow.appendChild(unequipBtn);
-            }
-            slotsContainer.appendChild(aRow);
-
-            // extra slot: shield for shield classes, second weapon for dual-wield classes
-            const slotRow = (label, color, key, emptyText) => {
-                const it = playerMonster[key];
-                const r = document.createElement('div');
-                r.className = 'gear-card';
-                r.innerHTML = slotHtml(label, color, it, emptyText);
-                if (it) {
-                    const ub = document.createElement('button');
-                    ub.className = 'rpg-btn bg-slate-800 text-slate-300 px-2 py-0.5 border border-slate-600 text-[8px] font-bold';
-                    ub.textContent = 'UNEQUIP';
-                    ub.onclick = () => { inventoryItems.push(playerMonster[key]); playerMonster[key] = null; clampVitals(); openCharacterModal(); updateBattleUI(); };
-                    r.appendChild(ub);
-                }
-                slotsContainer.appendChild(r);
-            };
-            const hand = getPlayerClass() ? getPlayerClass().hand : 'shield';
-            if (hand === 'shield') slotRow('Shield', 'text-sky-300', 'equippedShield', 'None');
-            if (hand === 'dual') slotRow('Off-hand', 'text-amber-300', 'equippedOffhand', 'None (2nd weapon = 2 strikes)');
-            slotRow('Ring 1', 'text-pink-300', 'equippedRing', 'None');
-            slotRow('Ring 2', 'text-pink-300', 'equippedRing2', 'None');
-            slotRow('Amulet', 'text-violet-300', 'equippedAmulet', 'None');
-            try { runePanel(); } catch (e) {}   // (ATTRIBUTE RUNES)
-
-            const allGear = inventoryItems.filter(i => i.type === 'weapon' || i.type === 'armor' || i.type === 'shield' || i.type === 'accessory');
-            const gearUsable = g => levelOk(g) && (g.type === 'weapon' ? canUseWeapon(g) : g.type === 'armor' ? canUseArmor(g) : g.type === 'shield' ? canUseShield(g) : true);
-            const GEAR_FILTERS = [['all', 'ALL'], ['usable', 'USABLE'], ['weapon', 'WEAPONS'], ['armor', 'ARMOR'], ['shield', 'SHIELDS'], ['ring', 'RINGS'], ['amulet', 'AMULETS']];
-            const fitsFilter = (g, f) => f === 'all' || (f === 'usable' ? gearUsable(g) : (f === 'ring' || f === 'amulet') ? (g.type === 'accessory' && g.slot === f) : g.type === f);
-            const chips = document.getElementById('char-gear-filters'); chips.innerHTML = '';
-            GEAR_FILTERS.forEach(([k, lab]) => { const n = allGear.filter(g => fitsFilter(g, k)).length; if (k !== 'all' && k !== 'usable' && !n) return;
-                const c = document.createElement('button'); c.className = 'char-chip' + (charGearFilter === k ? ' on' : ''); c.textContent = `${lab} ${n}`; c.onclick = () => { charGearFilter = k; openCharacterModal(); }; chips.appendChild(c); });
-            const typeOrder = { weapon: 0, shield: 1, armor: 2, accessory: 3 };
-            const availableGear = allGear.filter(g => fitsFilter(g, charGearFilter)).sort((a, b) => (gearUsable(b) - gearUsable(a)) || (typeOrder[a.type] - typeOrder[b.type]) || ((b.minLevel || 1) - (a.minLevel || 1)) || ((b.price || 0) - (a.price || 0)));   // what you can wear first, then by kind, the strongest on top
-            document.getElementById('char-gear-count').textContent = allGear.length ? `(${allGear.length})` : '';
-            if (!availableGear.length) equipContainer.innerHTML = `<div class="text-slate-500 text-[9px] p-2">${allGear.length ? 'Nothing of this kind in the bag.' : 'No gear in the bag. What you buy or take off lands here.'}</div>`;
-            availableGear.forEach(gear => {
-                const gRow = document.createElement('div');
-                gRow.className = 'gear-card';
-                const statStr = `(${gearStatText(gear)})`;
-                const kind = gear.type === 'accessory' ? (gear.slot === 'ring' ? 'RING' : 'AMULET') : gear.type === 'weapon' ? (gear.category || 'weapon').toUpperCase() : gear.type === 'shield' ? 'SHIELD' : ((gear.weight || '') + ' armor').toUpperCase();
-                gRow.innerHTML = `<div class="min-w-0"><div class="gear-slot-l">${kind} ${levelTag(gear)}</div><div class="text-yellow-300 font-bold">${gear.name}</div><div class="text-[8px] text-amber-400">${statStr} ${gearUsable(gear) ? compareHtml(gear) : ''}</div></div>`;
-                
-                const eqBtn = document.createElement('button');
-                eqBtn.className = 'rpg-btn px-2 py-0.5 bg-emerald-700 text-white border border-emerald-500 font-bold text-[8px]';
-                eqBtn.textContent = 'EQUIP';
-                const lowLv = !levelOk(gear);
-                const locked = lowLv || (gear.type === 'weapon' && !canUseWeapon(gear)) || (gear.type === 'armor' && !canUseArmor(gear)) || (gear.type === 'shield' && (!canUseShield(gear) || isTwoHanded(playerMonster.equippedWeapon)));
-                if (locked) {
-                    eqBtn.disabled = true; eqBtn.textContent = lowLv ? `LV.${gear.minLevel}` : 'LOCKED';
-                    eqBtn.className = 'rpg-btn px-2 py-0.5 bg-slate-800 text-slate-500 border border-slate-700 font-bold text-[8px] cursor-not-allowed';
-                    gRow.title = lowLv ? `Your hero needs LV.${gear.minLevel} to wear this` : 'Your class cannot use this item';
-                    gRow.classList.add('locked');
-                }
-                eqBtn.onclick = () => {
-                    if (locked) return;
-                    if (gear.type === 'weapon') {
-                        if (playerMonster.equippedWeapon) inventoryItems.push(playerMonster.equippedWeapon);
-                        playerMonster.equippedWeapon = gear;
-                        inventoryItems.splice(inventoryItems.indexOf(gear), 1);
-                        enforceGearRules();   // a two-handed weapon puts the shield / off-hand weapon back into the bag
-                        clampVitals(); openCharacterModal(); updateBattleUI(); return;
-                    } else if (gear.type === 'accessory') {
-                        const ak = gear.slot === 'ring' ? (!playerMonster.equippedRing ? 'equippedRing' : (!playerMonster.equippedRing2 ? 'equippedRing2' : 'equippedRing')) : 'equippedAmulet';   // a ring takes a free hand; with both full, EQUIP swaps ring 1
-                        if (playerMonster[ak]) inventoryItems.push(playerMonster[ak]);
-                        playerMonster[ak] = gear;
-                    } else if (gear.type === 'shield') {
-                        if (playerMonster.equippedShield) inventoryItems.push(playerMonster.equippedShield);
-                        playerMonster.equippedShield = gear;
-                    } else {
-                        if (playerMonster.equippedArmor) inventoryItems.push(playerMonster.equippedArmor);
-                        playerMonster.equippedArmor = gear;
-                    }
-                    inventoryItems.splice(inventoryItems.indexOf(gear), 1);
-                    clampVitals();
-                    openCharacterModal();
-                    updateBattleUI();
-                };
-                const btnBox = document.createElement('div');
-                btnBox.className = 'flex gap-1';
-                if (!locked && gear.type === 'weapon' && canDualWield()) eqBtn.textContent = 'MAIN';
-                const ringsFull = gear.type === 'accessory' && gear.slot === 'ring' && playerMonster.equippedRing && playerMonster.equippedRing2;
-                if (!locked && ringsFull) { eqBtn.textContent = 'RING 1'; eqBtn.title = `Swap for ${playerMonster.equippedRing.name}`; }
-                btnBox.appendChild(eqBtn);
-                if (!locked && ringsFull) {   // both hands wear a ring: choose which one to swap
-                    const r2Btn = document.createElement('button');
-                    r2Btn.className = eqBtn.className; r2Btn.textContent = 'RING 2'; r2Btn.title = `Swap for ${playerMonster.equippedRing2.name}`;
-                    r2Btn.onclick = () => { inventoryItems.push(playerMonster.equippedRing2); playerMonster.equippedRing2 = gear; inventoryItems.splice(inventoryItems.indexOf(gear), 1); clampVitals(); openCharacterModal(); updateBattleUI(); };
-                    btnBox.appendChild(r2Btn);
-                }
-                // dual-wield classes can also put a fitting weapon into the off-hand
-                if (!lowLv && gear.type === 'weapon' && canDualWield() && canUseOffhand(gear)) {
-                    const offBtn = document.createElement('button');
-                    offBtn.textContent = 'OFF';
-                    const ready = !!playerMonster.equippedWeapon && !isTwoHanded(playerMonster.equippedWeapon);
-                    offBtn.className = 'rpg-btn px-2 py-0.5 border font-bold text-[8px] ' + (ready ? 'bg-amber-700 text-white border-amber-500' : 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed');
-                    offBtn.disabled = !ready;
-                    offBtn.title = ready ? 'Hold it in the off-hand' : 'Equip a one-handed main weapon first';
-                    offBtn.onclick = () => {
-                        if (playerMonster.equippedOffhand) inventoryItems.push(playerMonster.equippedOffhand);
-                        playerMonster.equippedOffhand = gear;
-                        inventoryItems.splice(inventoryItems.indexOf(gear), 1);
-                        clampVitals(); openCharacterModal(); updateBattleUI();
-                    };
-                    btnBox.appendChild(offBtn);
-                }
-                gRow.appendChild(btnBox);
-                equipContainer.appendChild(gRow);
-            });
-
-            try { optRenderMsg(); } catch (e) {}   // (what the OPTIMIZE button just changed)
             drawMonsterOnCanvas('charCanvas', playerMonster, false);
-            document.getElementById('character-modal').classList.remove('hidden');
+            const was = document.getElementById('character-modal').classList.contains('hidden'); document.getElementById('character-modal').classList.remove('hidden');
+            if (was) { eqPick = null; eqRune = -1; eqNote = ''; eqRender(); }   // (freshly opened: the best piece is picked, and the list can measure itself)
         }
 
         function closeCharacterModal() { document.getElementById('character-modal').classList.add('hidden'); }
@@ -56732,23 +56516,6 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function runePutIn(id) { const L = playerMonster.runes = playerMonster.runes || [], i = inventoryItems.findIndex(x => x.itemType === 'rune' && x.id === id); if (i < 0 || battleInProgress || L.length >= runeSlots()) return;
             const it = inventoryItems[i]; inventoryItems.splice(i, 1); L.push({ a: it.attr, r: it.rar | 0 }); runeChanged(); }
         const runeSlotURL = {};
-        function runePanel() {
-            const worn = document.getElementById('char-equipped-slots').parentElement; let box = document.getElementById('char-runes');
-            if (!document.getElementById('rune-css')) { const st = document.createElement('style'); st.id = 'rune-css'; st.textContent = '.rune-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}.rune-slot{min-width:0;text-align:center;background:#0c0b12;border:2px solid;padding:7px 2px 6px;display:block;width:100%;font:inherit}.rune-slot img{width:48px;height:48px;image-rendering:pixelated;margin:0 auto}.rune-slot b{display:block;font-size:8px;margin-top:5px;overflow:hidden;text-overflow:ellipsis}.rune-slot i{display:block;font-style:normal;font-size:9px;color:#6ee7b7;margin-top:2px;min-height:13px}button.rune-slot:not(:disabled){cursor:pointer}button.rune-slot:not(:disabled):hover{background:#1c1926}@media (max-width:900px){.rune-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}'; document.head.appendChild(st); }
-            if (!box) { box = document.createElement('div'); box.id = 'char-runes'; box.className = 'bg-slate-950 p-3 border-2 border-slate-800 space-y-2'; }
-            if (innerWidth <= 900) worn.before(box); else worn.after(box);
-            const L = playerMonster.runes || [], open = runeSlots(), sl = k => runeSlotURL[k] || (runeSlotURL[k] = runeSlotCanvas(k).toDataURL()); let h = '';
-            for (let i = 0; i < RUNE_SLOTS_MAX; i++) { const r = L[i], it = r && runeItem(r.a, r.r);
-                h += it ? `<button class="rune-slot" data-rune-out="${i}" ${battleInProgress ? 'disabled' : ''} title="${TM_N(it.name)}" style="border-color:${it.attrCol}66"><img src="${itemIconURL(it)}" alt=""><b style="color:${it.attrCol}">${TM_L(it.short.replace('Rune of ', ''), it.shortDe.replace(/^Rune (der|des) /, '')).toUpperCase()}</b><i>${TM_L(it.fx, it.fxDe).replace(/max\.? /, '')}</i></button>`
-                    : i < open ? `<div class="rune-slot" style="border-color:#c9962a66"><img src="${sl('empty')}" alt=""><b style="color:#c9962a">${TM_L('EMPTY', 'FREI')}</b><i></i></div>` : `<div class="rune-slot" style="border-color:#6b6f7c66"><img src="${sl('locked')}" alt=""><b style="color:#6b6f7c">${TM_L('LOCKED', 'ZU')}</b><i></i></div>`; }
-            const hint = battleInProgress ? TM_L('You cannot swap runes in a fight.', 'Im Kampf kannst du keine Runen tauschen.') : (L.length ? TM_L('Tap a rune to take it out.', 'Tippe auf eine Rune, um sie herauszunehmen.') : TM_L('Great chests and Trophy-Keeper Margit in the arena have runes.', 'Runen gibt es in grossen Truhen und bei Trophaeenwaechterin Margit in der Arena.')) + (open < RUNE_SLOTS_MAX ? ' ' + TM_L('Every level reset opens one more slot.', 'Jeder Level-Reset oeffnet einen weiteren Slot.') : '');
-            const bag = {}; inventoryItems.filter(x => x && x.itemType === 'rune').forEach(x => { (bag[x.id] = bag[x.id] || { it: runeItem(x.attr, x.rar | 0) || x, n: 0 }).n++; });
-            const rows = Object.values(bag).sort((a, b) => b.it.rar - a.it.rar || a.it.name.localeCompare(b.it.name)), full = L.length >= open;
-            box.innerHTML = `<div class="border-b border-slate-800 pb-1.5 text-yellow-300 font-bold text-xs tracking-wider">${TM_L('RUNES', 'RUNEN')} <span class="text-slate-400 text-[9px]">(${TM_L(`${open} of ${RUNE_SLOTS_MAX} slots open`, `${open} von ${RUNE_SLOTS_MAX} Slots offen`)})</span></div><div class="rune-grid">${h}</div><div class="text-[8px] text-slate-400 leading-relaxed">${hint}</div>`
-                + (rows.length ? `<div class="gear-slot-l">${TM_L('IN THE BAG', 'IN DER TASCHE')}</div>` + rows.map(({ it, n }) => `<div class="gear-card"><div class="flex items-center gap-2 min-w-0"><img src="${itemIconURL(it)}" alt="" style="width:36px;height:36px;image-rendering:pixelated" class="shrink-0"><div class="min-w-0"><div class="gear-slot-l" style="color:${it.attrCol}">${TM_L(RUNE_RAR[it.rar][0], RUNE_RAR[it.rar][1])}</div><div class="font-bold" style="color:${it.attrCol}">${TM_L(it.short, it.shortDe)}${n > 1 ? ' x' + n : ''}</div><div class="text-[8px] text-emerald-300">${TM_L(it.fx, it.fxDe)}</div></div></div>`
-                    + (battleInProgress ? '' : `<button data-rune-in="${it.id}" ${full ? 'disabled' : ''} class="rpg-btn shrink-0 px-2 py-0.5 font-bold text-[8px] ${full ? 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed' : 'bg-emerald-700 text-white border border-emerald-500'}">${full ? TM_L('SLOTS FULL', 'SLOTS VOLL') : TM_L('PUT IN', 'EINSETZEN')}</button>`) + '</div>').join('') : '');
-            box.querySelectorAll('[data-rune-out]').forEach(b => { b.onclick = () => runeTakeOut(+b.dataset.runeOut); }); box.querySelectorAll('[data-rune-in]').forEach(b => { b.onclick = () => runePutIn(b.dataset.runeIn); });
-        }
         // ---- the window that asks before the Potion of Rebirth is opened ----
         function attrModal(html) {
             let m = document.getElementById('attr-modal');
@@ -56781,12 +56548,6 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 try { owWarp('village', 19, 30, 'up', 'travel'); } catch (e) {}   // (home: where he stood may be far too strong for him now)
                 setTimeout(() => { try { owSay(msg); } catch (e) {} }, 1800); };
         }
-        // ---- its row under CHARACTER, ITEMS ----
-        function attrBagRows(box, after) {
-            const L = inventoryItems.filter(i => i.itemType === 'rebirth_potion'); if (!L.length) return 0; const it = L[0], row = document.createElement('div'); row.className = 'gear-card flex items-center justify-between gap-2';
-            row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><img src="${itemIconURL(it)}" alt="" style="width:24px;height:24px;image-rendering:pixelated" class="shrink-0"><div class="min-w-0"><div class="font-bold text-[9px]" style="color:#fbbf24">${TM_N(it.name)} x${L.length}</div><div class="text-[8px] text-slate-400">${TM_N(REBIRTH_POT.desc)}</div></div></div>`;
-            if (!battleInProgress) { const b = document.createElement('button'); b.className = 'rpg-btn shrink-0 px-2 py-1 bg-emerald-800 text-white border border-emerald-500 font-bold text-[8px]'; b.dataset.attrUse = it.id; b.textContent = TM_L('DRINK', 'TRINKEN'); b.onclick = () => attrUse(it, after); row.appendChild(b); }
-            box.appendChild(row); return 1; }
         // the counters of the hall
         const arenaHallSpot = () => { const m = owMaps && owMaps.arena; let x = 7, y = 9; if (m && m.grid) for (let yy = 0; yy < m.H; yy++) for (let xx = 0; xx < m.W; xx++) if (m.grid[yy][xx] === 'x') { x = xx; y = yy - 1; } return [x, y]; };
         OW_SQ_HOOK.bk_n_arena_bram = n => {
@@ -57433,7 +57194,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             enforceGearRules(); clampVitals();
         }
         function optimizeUndo() { if (!optUndo) return; optApply(optUndo); optUndo = null; optMsg = null; openCharacterModal(); try { updateBattleUI(); } catch (e) {} }
-        // the line under WORN
+        // the line on top of the list
         function optRenderMsg() {
             const box = document.getElementById('char-opt-msg'); if (!box) return;
             if (!optKeep) { optMsg = null; optUndo = null; } optKeep = false;
@@ -57444,6 +57205,165 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const rows = optMsg.changed.map(([k, a, b]) => `<div class="opt-row"><span class="text-slate-400">${OPT_LABEL[k]}</span><span>:</span> <span class="text-slate-500">${a ? esc(a.name) : 'None'}</span> <span class="text-emerald-400">&rarr;</span> <span class="text-yellow-300">${b ? esc(b.name) : 'None'}</span></div>`).join('');
             const d = Object.keys(optMsg.after).filter(s => optMsg.after[s] !== optMsg.before[s]).map(s => { const v = optMsg.after[s] - optMsg.before[s]; return `<span class="${v > 0 ? 'text-emerald-400' : 'text-red-400'}">${s} ${v > 0 ? '+' : ''}${v}</span>`; }).join(' ');
             box.innerHTML = `<div class="flex items-start justify-between gap-2"><div class="min-w-0 space-y-0.5"><div class="text-emerald-300 font-bold">OPTIMIZED</div>${rows}${d ? `<div class="pt-0.5">${d}</div>` : ''}</div><button onclick="optimizeUndo()" class="rpg-btn shrink-0 px-2 py-0.5 bg-slate-800 text-slate-200 border border-slate-600 font-bold text-[8px]">UNDO</button></div>`;
+        }
+
+        // ===== CHARACTER > EQUIPMENT AND ITEMS (26 DEC 2026): the slots stand round the hero. Tap one and the list shows only what fits into it, the best on top; the
+        // picked piece is tried on at once (picture and numbers), and one button puts it on or takes it off. The numbers and the word BEST come from the reckoning of OPTIMIZE. =====
+        let eqSlot = 'equippedWeapon', eqPick = null, eqRune = -1, eqItem = '', eqNote = '', eqTry = null, eqView = '';   // eqPick: a piece from the bag, 'cur' (the worn one) or null (the best); eqTry: what the picture wears
+        const EQ_STATS = ['ATK', 'DEF', 'MAG', 'BLK', 'HP', 'MP', 'SPD', 'LUCK'], EQ_WEIGHT = { ATK: 2, DEF: 1.5, MAG: .8, HP: .4, MP: .2, SPD: .8, LUCK: .6 };
+        const eqStats = () => Object.assign(optStats(), { BLK: Math.round(blockChance() * 100) });
+        const eqEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+        const eqSlots = () => [['equippedWeapon', TM_L('WEAPON', 'WAFFE')], canDualWield() ? ['equippedOffhand', TM_L('OFFHAND', '2. HAND')] : ['equippedShield', TM_L('SHIELD', 'SCHILD')], ['equippedRing', 'RING 1'], ['equippedArmor', TM_L('ARMOR', 'RUESTUNG')], ['equippedAmulet', TM_L('AMULET', 'AMULETT')], ['equippedRing2', 'RING 2']];
+        const eqNow = () => { const c = {}; OPT_SLOTS.forEach(k => { c[k] = playerMonster[k] || null; }); return c; };
+        // the hero's gear with this piece in this slot: two hands put the shield and the second weapon away, a shield puts a two-handed weapon away
+        function eqWith(k, it) {
+            const c = eqNow(); c[k] = it;
+            if (it && k === 'equippedShield' && isTwoHanded(c.equippedWeapon)) c.equippedWeapon = null;
+            if (isTwoHanded(c.equippedWeapon)) c.equippedShield = c.equippedOffhand = null;
+            if (!c.equippedWeapon) c.equippedOffhand = null;
+            return c;
+        }
+        const eqKind = (k, i) => k === 'equippedWeapon' ? i.type === 'weapon' : k === 'equippedOffhand' ? i.type === 'weapon' && canUseOffhand(i) : k === 'equippedShield' ? i.type === 'shield' : k === 'equippedArmor' ? i.type === 'armor' : i.type === 'accessory' && i.slot === (k === 'equippedAmulet' ? 'amulet' : 'ring');
+        function eqWhy(k, it) {   // why it cannot be worn ('' = it can)
+            if (!levelOk(it)) return 'LV.' + it.minLevel;
+            if (it.type === 'weapon' ? !canUseWeapon(it) : it.type === 'armor' ? !canUseArmor(it) : it.type === 'shield' ? !canUseShield(it) : false) return TM_L('NOT YOUR CLASS', 'NICHT DEINE KLASSE');
+            if (k === 'equippedOffhand' && (!playerMonster.equippedWeapon || isTwoHanded(playerMonster.equippedWeapon))) return TM_L('NEEDS A ONE-HANDED WEAPON FIRST', 'ERST EINE EINHANDWAFFE ANLEGEN');
+            return '';
+        }
+        // everything in the bag for a slot, equal pieces on one row, the best first and what he cannot wear last
+        function eqBag(k) {
+            const seen = {}, L = [];
+            inventoryItems.forEach(it => { if (!it || !eqKind(k, it)) return; const id = it.id + '|' + it.name + '|' + gearStatText(it); if (seen[id]) { seen[id].n++; if (it === eqPick) seen[id].it = it; return; }
+                const why = eqWhy(k, it); L.push(seen[id] = Object.assign({ it, n: 1, why }, why ? { sc: 0, st: null } : optWith(eqWith(k, it), () => ({ sc: optScore(), st: eqStats() })))); });
+            return L.sort((a, b) => (a.why ? 1 : 0) - (b.why ? 1 : 0) || (a.why ? (a.it.minLevel || 1) - (b.it.minLevel || 1) : b.sc - a.sc));
+        }
+        // the pictures: cut to the drawing itself and enlarged by whole (or half) steps, so every sprite fills its place
+        const eqArt = {};
+        function eqPics(root) {
+            root.querySelectorAll('img[data-eq]').forEach(im => {
+                const put = a => { const box = im.clientWidth || 40, k = Math.max(1, Math.floor(box * 2 / Math.max(a.w, a.h)) / 2); im.style.objectFit = 'none'; im.src = a.src; im.style.padding = '0'; const w = a.w * k, h = a.h * k; im.style.objectFit = 'fill'; im.style.width = w + 'px'; im.style.height = h + 'px'; im.style.margin = `${(box - h) / 2}px ${(box - w) / 2}px`; };
+                const key = im.getAttribute('src'); if (eqArt[key]) { put(eqArt[key]); return; }
+                im.decode().then(() => {
+                    const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+                    const D = g.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+                    for (let i = 0; i < w * h; i++) if (D[i * 4 + 3] > 150) { const x = i % w, y = (i / w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+                    if (x1 < 0) return; const t = document.createElement('canvas'); t.width = x1 - x0 + 1; t.height = y1 - y0 + 1; t.getContext('2d').drawImage(c, -x0, -y0);
+                    eqArt[key] = { src: t.toDataURL(), w: t.width, h: t.height }; if (im.isConnected) put(eqArt[key]);
+                }).catch(() => {});
+            });
+        }
+        const eqImg = it => `<img data-eq src="${itemIconURL(it)}" alt="">`;
+        const eqRow = (attrs, cls, img, name, sub, val, valCls) => `<button ${attrs} class="eq-row ${cls}">${img}<span class="n"><b>${name}</b><i>${sub}</i></span><span class="v ${valCls || ''}">${val}</span></button>`;
+        const eqGear = it => TM_N(gearStatText(it).replace(/ Def\b/g, ' DEF')).replace('[2H]', TM_L('[TWO HANDS]', '[ZWEI HAENDE]'));
+        const eqSigned = (n, s) => `${n > 0 ? '+' : ''}${n} ${s}`;
+        // what a piece changes, in two short lines: the number the slot is for, and the biggest other change
+        function eqDiff(k, x, base) {
+            const D = Object.keys(EQ_WEIGHT).map(s => [s, x.st[s] - base[s]]).filter(d => d[1]).sort((a, b) => Math.abs(b[1]) * EQ_WEIGHT[b[0]] - Math.abs(a[1]) * EQ_WEIGHT[a[0]]);
+            const main = k === 'equippedWeapon' || k === 'equippedOffhand' ? (playerMonster.classId === 'mage' ? 'MAG' : 'ATK') : k === 'equippedArmor' || k === 'equippedShield' ? 'DEF' : '';
+            const a = D.find(d => d[0] === main) || D[0], b = D.find(d => d !== a), col = n => n > 0 ? 'u' : 'd';
+            const lost = k === 'equippedWeapon' && isTwoHanded(x.it) ? (playerMonster.equippedShield ? TM_L('NO SHIELD', 'OHNE SCHILD') : playerMonster.equippedOffhand ? TM_L('NO OFF-HAND', 'OHNE 2. HAND') : '') : '';
+            return (a ? `<span class="${col(a[1])}">${eqSigned(a[1], a[0])}</span>` : '=') + (lost ? `<small class="d">${lost}</small>` : b ? `<small class="${col(b[1])}">${eqSigned(b[1], b[0])}</small>` : '');
+        }
+        // the numbers with another set of runes
+        function eqRuneStats(L) { const m = playerMonster, keep = m.runes, hp = m.hp, mp = m.mp; m.runes = L; recomputeStats(); try { return eqStats(); } finally { m.runes = keep; recomputeStats(); m.hp = hp; m.mp = mp; } }
+        function eqRunePut(id, i) {   // into slot i; a rune that lies there goes back into the bag
+            const L = playerMonster.runes = playerMonster.runes || [], b = inventoryItems.findIndex(x => x && x.itemType === 'rune' && x.id === id); if (b < 0 || battleInProgress) return;
+            if (!L[i]) { runePutIn(id); return; }
+            const it = inventoryItems[b], old = L[i]; inventoryItems.splice(b, 1); L[i] = { a: it.attr, r: it.rar | 0 }; runeGive(old.a, old.r); runeChanged();
+        }
+        // the one place where the menu is drawn; called on every tap
+        function eqRender() {
+            const box = document.getElementById('char-box'), home = document.getElementById('char-hero-home'), cv = document.getElementById('charCanvas'), on = charTab === 'equip' || charTab === 'items';
+            box.classList.toggle('eqm', on); eqTry = null;
+            if (charTab !== 'equip' && cv.parentElement !== home) home.appendChild(cv);
+            if (charTab === 'equip') eqRenderGear(); else if (charTab === 'items') eqRenderItems();
+        }
+        function eqDraw(pnl, html, view) {   // the list keeps its place while the same slot is open, and the picked row is in sight
+            const cv = document.getElementById('charCanvas'), home = document.getElementById('char-hero-home'), old = pnl.querySelector('.eq-list'), top = old && eqView === view ? old.scrollTop : 0; eqView = view;
+            if (pnl.contains(cv)) home.appendChild(cv);
+            pnl.innerHTML = html; const list = pnl.querySelector('.eq-list'), sel = list && list.querySelector('.on'); if (list) list.scrollTop = top;
+            if (sel) { const a = sel.getBoundingClientRect(), b = list.getBoundingClientRect(); if (a.top < b.top) list.scrollTop += a.top - b.top - 4; else if (a.bottom > b.bottom) list.scrollTop += a.bottom - b.bottom + 4; }
+            eqPics(pnl);
+        }
+        function eqRenderGear() {
+            const pnl = document.getElementById('char-panel-equip'), S = eqSlots(), runes = eqRune >= 0;
+            if (!S.some(s => s[0] === eqSlot)) { eqSlot = S[1][0]; eqPick = null; }
+            const base = eqStats(), sc0 = optScore(), better = x => !x.why && x.sc > sc0 * 1.005 + 0.01, bags = {}; S.forEach(([k]) => { bags[k] = eqBag(k); });
+            let after = base, title, side, rows, foot, act = null;
+            if (runes) {
+                const R = playerMonster.runes || [], open = runeSlots(); eqRune = Math.min(eqRune, Math.min(R.length, open - 1)); const cur = R[eqRune], curIt = cur && runeItem(cur.a, cur.r), G = {};
+                inventoryItems.forEach(x => { if (x && x.itemType === 'rune') (G[x.id] = G[x.id] || { it: runeItem(x.attr, x.rar | 0) || x, n: 0 }).n++; });
+                const L = Object.values(G).sort((a, b) => b.it.rar - a.it.rar || a.it.name.localeCompare(b.it.name)), nm = it => eqEsc(TM_L(it.short, it.shortDe)), fx = it => TM_L(it.fx, it.fxDe).replace(/max\.? /, ''), rr = it => TM_L(RUNE_RAR[it.rar][0], RUNE_RAR[it.rar][1]);
+                const pick = eqPick === 'cur' && cur ? null : L.find(x => x.it.id === eqPick) || (cur ? null : L[0]);
+                title = TM_L('RUNE SLOT ', 'RUNENPLATZ ') + (eqRune + 1); side = TM_L(`${open} of ${RUNE_SLOTS_MAX} open`, `${open} von ${RUNE_SLOTS_MAX} offen`);
+                rows = (curIt ? eqRow('data-pick="cur"', pick ? '' : 'on', eqImg(curIt), `<span style="color:${curIt.attrCol}">${nm(curIt)}</span>`, rr(curIt) + ', ' + fx(curIt), TM_L('IN SLOT', 'DRIN'), 'w') : '')
+                    + L.map(x => eqRow(`data-pick="${x.it.id}"`, x === pick ? 'on' : '', eqImg(x.it), `<span style="color:${x.it.attrCol}">${nm(x.it)}</span>`, rr(x.it), `<span class="u">${fx(x.it)}</span><small>x${x.n}</small>`)).join('')
+                    + `<div class="eq-sep">${TM_L('Runes lie in great chests, and Trophy-Keeper Margit in the arena trades them.', 'Runen liegen in großen Truhen, und Trophäenwächterin Margit in der Arena tauscht sie ein.')}${open < RUNE_SLOTS_MAX ? ' ' + TM_L('Every level reset opens one more slot.', 'Jeder Level-Reset öffnet einen weiteren Platz.') : ''}</div>`;
+                if (pick) { const N = R.slice(); N[eqRune] = { a: pick.it.attr, r: pick.it.rar | 0 }; after = eqRuneStats(N); }
+                const it = pick ? pick.it : curIt, note = battleInProgress ? TM_L('You cannot swap runes in a fight', 'Im Kampf kannst du keine Runen tauschen') : !pick ? TM_L('Lies in this slot', 'Liegt in diesem Platz') : cur ? TM_L('Replaces ', 'Ersetzt ') + nm(curIt) : TM_L('Goes into the free slot', 'Kommt in den freien Platz');
+                foot = it ? [nm(it), note, pick ? TM_L('PUT IN', 'EINSETZEN') : TM_L('TAKE OUT', 'HERAUS'), battleInProgress, !pick] : ['', TM_L('You have no rune in the bag', 'Du hast keine Rune in der Tasche')];
+                act = () => { const i = eqRune, id = pick && pick.it.id; eqPick = pick ? 'cur' : null; if (id) eqRunePut(id, i); else runeTakeOut(i); };
+            } else {
+                const L = bags[eqSlot], cur = playerMonster[eqSlot] || null, best = L[0] && better(L[0]) ? L[0] : null, good = L.filter(x => !x.why), bad = L.filter(x => x.why);
+                const pick = eqPick === 'cur' && cur ? null : L.find(x => x.it === eqPick) || best || (cur ? null : L[0]) || null, dead = eqSlot === 'equippedShield' && getPlayerClass() && getPlayerClass().hand !== 'shield';
+                const nm = x => eqEsc(TM_N(x.it.name)) + (x.n > 1 ? ' x' + x.n : '');
+                title = S.find(s => s[0] === eqSlot)[1]; side = TM_L(`${good.length} you can wear`, `${good.length} passend`);
+                rows = (cur ? eqRow('data-pick="cur"', pick ? '' : 'on', eqImg(cur), `<span style="color:#fbbf24">${eqEsc(TM_N(cur.name))}</span>`, eqGear(cur), TM_L('WORN', 'AN'), 'w') : '')
+                    + good.map(x => eqRow(`data-pick="${L.indexOf(x)}"`, x === pick ? 'on' : '', eqImg(x.it), nm(x) + (x === best ? `<span class="eq-tag">${TM_L('BEST', 'TOP')}</span>` : ''), eqGear(x.it), eqDiff(eqSlot, x, base))).join('')
+                    + (bad.length ? `<div class="eq-sep">${TM_L('YOU CANNOT WEAR THESE', 'DAS KANNST DU NICHT TRAGEN')}</div>` + bad.map(x => eqRow(`data-pick="${L.indexOf(x)}"`, 'no ' + (x === pick ? 'on' : ''), eqImg(x.it), nm(x), eqGear(x.it), x.why, 'd')).join('') : '');
+                if (!L.length) rows += `<div class="eq-sep">${dead ? TM_L('Your class carries no shield.', 'Deine Klasse trägt keinen Schild.') : TM_L('Nothing for this slot in the bag. What you buy, find or take off lands here.', 'Nichts für diesen Platz in der Tasche. Was du kaufst, findest oder ablegst, landet hier.')}</div>`;
+                const cfg = pick && !pick.why ? eqWith(eqSlot, pick.it) : null; if (cfg) { after = pick.st; eqTry = cfg; }
+                const it = pick ? pick.it : cur, now = playerMonster, gone = cfg && OPT_SLOTS.filter(k => k !== eqSlot && now[k] && !cfg[k]).map(k => TM_N(now[k].name));
+                const note = !pick ? TM_L('You wear this now', 'Das trägst du gerade') : pick.why ? (/^LV/.test(pick.why) ? TM_L(`Your hero needs LV.${it.minLevel}`, `Dein Held braucht LV.${it.minLevel}`) : pick.why === eqWhy('', it) ? TM_L('Your class cannot use this', 'Deine Klasse kann das nicht tragen') : TM_L('Wear a one-handed weapon first', 'Lege erst eine Einhandwaffe an'))
+                    : gone.length ? `<span class="d">${TM_L('Two hands: ', 'Zwei Hände: ')}${eqEsc(gone.join(', '))}${TM_L(' goes into the bag', ' kommt in die Tasche')}</span>` : cur ? TM_L('Replaces ', 'Ersetzt ') + eqEsc(TM_N(cur.name)) : TM_L('The slot is empty', 'Der Platz ist leer');
+                foot = it ? [eqEsc(TM_N(it.name)), note, pick ? TM_L('EQUIP', 'ANLEGEN') : TM_L('TAKE OFF', 'ABLEGEN'), !!(pick && pick.why), !pick] : ['', TM_L('The slot is empty', 'Der Platz ist leer')];
+                act = () => { if (pick && pick.why) return; eqPick = pick ? 'cur' : null; optApply(pick ? cfg : eqWith(eqSlot, null)); if (!pick) eqPick = inventoryItems.find(x => x === cur) || null; openCharacterModal(); try { updateBattleUI(); } catch (e) {} };
+            }
+            const slots = S.map(([k, lab]) => { const it = playerMonster[k], off = k === 'equippedShield' && !it && getPlayerClass() && getPlayerClass().hand !== 'shield'; return `<button data-slot="${k}" aria-label="${eqEsc(lab)}" class="eq-slot ${!runes && k === eqSlot ? 'on' : ''} ${off ? 'off' : ''}">${it ? eqImg(it) : '<span class="q"></span>'}${bags[k].some(better) ? '<u class="eq-up"></u>' : ''}<em>${lab}</em></button>`; });
+            const R = playerMonster.runes || [], open = runeSlots(), url = k => runeSlotURL[k] || (runeSlotURL[k] = runeSlotCanvas(k).toDataURL());
+            const strip = Array.from({ length: RUNE_SLOTS_MAX }, (_, i) => `<button data-rune="${i}" aria-label="${TM_L('Rune slot ', 'Runenplatz ')}${i + 1}" class="${runes && i === eqRune ? 'on' : ''}"><img src="${R[i] ? itemIconURL(runeItem(R[i].a, R[i].r)) : url(i < open ? 'empty' : 'locked')}" alt=""></button>`).join('');
+            const nums = EQ_STATS.map(s => { const d = after[s] - base[s], c = d > 0 ? 'u' : d < 0 ? 'd' : ''; return `<div class="${d > 0 ? 'ch' : d < 0 ? 'cd' : ''}">${s === 'LUCK' ? TM_L('LUCK', 'GLK') : s}${d ? `<span class="${c}">${d > 0 ? '+' : ''}${d}</span>` : ''}<b class="${c}">${after[s]}${s === 'BLK' ? '%' : ''}</b></div>`; }).join('');
+            eqDraw(pnl, `<div class="eq-l"><div class="eq-doll"><div class="eq-col">${slots.slice(0, 3).join('')}</div><div class="eq-col"><div class="eq-hero"><button class="eq-look ${armorLookOn ? '' : 'off'}">${TM_L('ARMOR', 'RUESTUNG')} ${armorLookOn ? TM_L('ON', 'AN') : TM_L('OFF', 'AUS')}</button></div><button id="opt-btn" class="eq-opt" title="Put on the best gear you carry, for your class">OPTIMIZE</button></div><div class="eq-col">${slots.slice(3).join('')}</div></div><div class="eq-runes">${strip}</div><div class="eq-stats">${nums}</div></div>`
+                + `<div class="eq-r"><div class="eq-title">${title}<span>${side}</span></div><div class="eq-list"><div id="char-opt-msg" class="hidden bg-slate-900 border border-emerald-800 p-2"></div>${rows}</div><div class="eq-foot"><div><b>${foot[0]}</b><i>${foot[1]}</i></div>${foot[2] ? `<button class="eq-go ${foot[4] ? 'tk' : ''}" ${foot[3] ? 'disabled' : ''}>${foot[2]}</button>` : ''}</div></div>`, runes ? 'rune' + eqRune : eqSlot);
+            const hero = pnl.querySelector('.eq-hero'); hero.insertBefore(document.getElementById('charCanvas'), hero.firstChild); drawMonsterOnCanvas('charCanvas', playerMonster, false);
+            if (optMsg && optKeep) pnl.querySelector('.eq-list').scrollTop = 0; try { optRenderMsg(); } catch (e) {}   // (what the OPTIMIZE button just changed)
+            pnl.querySelectorAll('[data-slot]').forEach(b => { b.onclick = () => { eqSlot = b.dataset.slot; eqRune = -1; eqPick = null; eqRender(); }; });
+            pnl.querySelectorAll('[data-rune]').forEach(b => { b.onclick = () => { eqRune = +b.dataset.rune; eqPick = null; eqRender(); }; });
+            pnl.querySelectorAll('[data-pick]').forEach(b => { b.onclick = () => { const v = b.dataset.pick; eqPick = v === 'cur' || runes ? v : bags[eqSlot][+v].it; eqRender(); }; });
+            pnl.querySelector('.eq-look').onclick = () => { toggleArmorLook(); eqRender(); }; pnl.querySelector('.eq-opt').onclick = () => { eqRune = -1; eqPick = 'cur'; optimizeGear(); };
+            const go = pnl.querySelector('.eq-go'); if (go) go.onclick = act;
+        }
+        // the picture in the menu wears what is picked, with weapon and shield in hand
+        const _eqDrawMonster = drawMonsterOnCanvas;
+        drawMonsterOnCanvas = function (id, m) {
+            if (id !== 'charCanvas' || charTab !== 'equip' || m !== playerMonster || battleInProgress) return _eqDrawMonster.apply(this, arguments);
+            const armed = heroArmed, a = arguments; heroArmed = true; try { return optWith(eqTry || eqNow(), () => _eqDrawMonster.apply(this, a)); } finally { heroArmed = armed; }
+        };
+        // ---- ITEMS: everything that is not gear, by its kind; the potions have a menu of their own (in the arena, where that one stays shut, they stand here) ----
+        function eqRenderItems() {
+            const pnl = document.getElementById('char-panel-items'), here = !battleInProgress && !owArenaMode, G = {}, order = ['potion', 'spell', 'travel', 'fight', 'mirror', 'tamer'];
+            const add = (g, key, x) => { const m = G[g] = G[g] || {}; if (m[key]) m[key].n += x.n || 1; else m[key] = Object.assign({ n: 1, g, key: g + key }, x); };
+            const again = msg => { eqNote = msg || ''; try { saveGameToSlot(currentSaveSlot); } catch (e) {} try { updateHUD(); } catch (e) {} openCharacterModal(); };
+            let pots = 0; bagGroups().forEach(p => { pots += p.count; if (here) return; const it = shopCatalogData.items.find(i => i.name === p.name) || shopCatalogData.items[0];
+                add('potion', p.name, { n: p.count, it, sub: potionEffectText(p), note: battleInProgress ? TM_L('In a fight, drink it with ITEMS', 'Im Kampf trinkst du sie über ITEMS') : TM_L('Works at once', 'Wirkt sofort'), btn: TM_L('DRINK', 'TRINKEN'), off: battleInProgress, go: () => { const r = consumePotion({ name: p.name, healAmt: p.healAmt, mpAmt: p.mpAmt, type: p.type }); again(r && r.msg); } }); });
+            inventoryItems.forEach(i => { if (!i) return; const t = i.itemType;
+                if (t === 'rebirth_potion') { pots++; if (!here) add('potion', i.name, { it: i, sub: TM_N(i.desc), note: TM_L('Drink it out on the map', 'Trink ihn draußen auf der Karte'), btn: TM_L('DRINK', 'TRINKEN'), off: battleInProgress, go: () => attrUse(i, () => openCharacterModal()) }); }
+                else if (i.type === 'scroll' && i.warp) { const ok = !battleInProgress && owIsVisible(); add('travel', i.name, { it: i, sub: TM_N(i.desc), keep: i.keep, note: ok ? TM_L('Works at once', 'Wirkt sofort') : TM_L('Only works on the map', 'Wirkt nur auf der Karte'), btn: TM_L('USE', 'BENUTZEN'), off: !ok, go: () => owUseTravel(i) }); }
+                else if (i.type === 'scroll') { const known = playerMonster.spellsKnown.includes(i.spellKey), ok = spellAllowed(i.spellKey), sp = spellDetails[i.spellKey] || {};
+                    add('spell', i.name, { it: i, name: TM_N(i.name.replace(/^Spell Scroll: /, '')), sub: TM_N(i.desc || ''), no: !ok || known, val: !ok ? TM_L('NOT YOUR CLASS', 'NICHT DEINE KLASSE') : known ? TM_L('LEARNED', 'GELERNT') : sp.mpCost ? `<span style="color:#7dd3fc">${sp.mpCost} MP</span>` : '', bad: !ok, note: !ok ? TM_L('Your class cannot learn this', 'Deine Klasse kann das nicht lernen') : known ? TM_L('You know this spell already', 'Diesen Zauber kannst du schon') : TM_L('You learn this spell for good', 'Du lernst diesen Zauber für immer'), btn: TM_L('LEARN', 'LERNEN'), off: !ok || known,
+                        go: () => { playerMonster.spellsKnown.push(i.spellKey); inventoryItems.splice(inventoryItems.indexOf(i), 1); audio.sfxSpell(); again(TM_L('You learned ', 'Gelernt: ') + TM_N(sp.name || i.name) + '.'); } }); }
+                else if (t === 'remedy') add('fight', i.name, { it: i, sub: TM_N(i.desc), note: TM_L('Use it with ITEMS in a fight', 'Benutze es im Kampf über ITEMS') });
+                else if (t === 'trans_potion' || t === 'class_potion') add('mirror', i.name, { it: i, sub: TM_N(i.desc), note: TM_L('Used up in the Magic Mirror', 'Wird im Zauberspiegel verbraucht'), btn: TM_L('MIRROR', 'SPIEGEL'), go: () => openRedesign() });
+                else if (t === 'bait') add('tamer', t, { it: TAMER_BAIT, img: tamerItemIcon(TAMER_BAIT), sub: TM_L('Your next Lure: +15%', 'Dein nächster Lockruf: +15%'), note: TM_L('Used up by your next Lure', 'Wird beim nächsten Lockruf verbraucht') });
+                else if (t === 'tamer_whistle') add('tamer', t, { it: TAMER_WHISTLE, img: tamerItemIcon(TAMER_WHISTLE), sub: TM_L('A free change to the Tamer', 'Kostenloser Wechsel zum Bändiger'), note: TM_L('Use it in the Magic Mirror, CLASS', 'Benutze sie im Zauberspiegel, KLASSE'), btn: TM_L('MIRROR', 'SPIEGEL'), go: () => openRedesign() }); });
+            const head = { potion: TM_L('POTIONS', 'TRAENKE'), spell: TM_L('SPELL SCROLLS', 'ZAUBERROLLEN'), travel: TM_L('TRAVEL', 'REISEN'), fight: TM_L('FOR A FIGHT', 'FUER DEN KAMPF'), mirror: TM_L('MAGIC MIRROR', 'ZAUBERSPIEGEL'), tamer: TM_L('TAMER', 'BAENDIGER') };
+            const L = order.filter(g => G[g]).flatMap(g => Object.values(G[g]).sort((a, b) => (a.no ? 1 : 0) - (b.no ? 1 : 0))), pick = L.find(x => x.key === eqItem) || L[0], nm = x => x.name || eqEsc(TM_N(x.it.name)), msg = eqNote; eqNote = '';
+            let g0 = ''; const rows = L.map(x => { const h = x.g !== g0 ? `<div class="eq-sep">${head[g0 = x.g]}</div>` : ''; return h + eqRow(`data-item="${eqEsc(x.key)}"`, (x === pick ? 'on ' : '') + (x.no ? 'no' : ''), x.img ? `<img data-eq src="${x.img}" alt="">` : eqImg(x.it), nm(x), x.sub, x.val != null ? x.val + (x.n > 1 ? `<small>x${x.n}</small>` : '') : x.keep ? '' : 'x' + x.n, x.bad ? 'd' : ''); }).join('');
+            eqDraw(pnl, `<div class="eq-r eq-items">${here ? eqRow('', 'eq-pot', eqImg(shopCatalogData.items.find(i => i.name === 'Super Potion') || shopCatalogData.items[0]), TM_L('Potions', 'Tränke'), TM_L('Opens the potion menu', 'Hier geht es zum Trank-Menü'), `x${pots} &gt;`) : ''}<div class="eq-list">${rows || `<div class="eq-sep">${TM_L('No scrolls or other items. The Spell Shop and the Potion Shop sell them.', 'Keine Rollen oder anderen Dinge. Der Zauberladen und der Trankladen verkaufen sie.')}</div>`}</div>`
+                + `<div class="eq-foot"><div><b>${pick ? nm(pick) : ''}</b><i ${msg ? 'class="u"' : ''}>${msg || (pick ? pick.note : '')}</i></div>${pick && pick.btn ? `<button class="eq-go" ${pick.off ? 'disabled' : ''}>${pick.btn}</button>` : ''}</div></div>`, 'items');
+            const pot = pnl.querySelector('.eq-pot'); if (pot) pot.onclick = () => { closeCharacterModal(); openBagModal(); };
+            pnl.querySelectorAll('[data-item]').forEach(b => { b.onclick = () => { eqItem = b.dataset.item; eqRender(); }; });
+            const go = pnl.querySelector('.eq-go'); if (go) go.onclick = () => pick.go();
         }
 
         Object.assign(DE_EXACT, {"OPTIMIZE": "OPTIMIEREN", "OPTIMIZED": "OPTIMIERT", "UNDO": "RUECKGAENGIG", "Your best gear is already on.": "Deine beste Ausruestung ist schon angelegt.", "Put on the best gear you carry, for your class": "Die beste Ausruestung anlegen, die du dabei hast, passend zu deiner Klasse", "OFF-HAND": "ZWEITHAND"});   // (German for the OPTIMIZE button)
