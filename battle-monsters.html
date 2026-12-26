@@ -832,6 +832,15 @@
         @media (max-width: 520px) { #chest-modal { padding: 10px !important; } #chest-modal .pb-box { padding: 18px 16px 16px; } .cw-slots { gap: 6px; padding: 6px; } #chest-modal .pb-title { font-size: 15px; } #chest-modal .pb-drink { font-size: 12px; letter-spacing: .02em; } #chest-modal .pb-nm { font-size: 13px; line-height: 1.3; } }
         @media (max-width: 370px) { .cw-pic { zoom: .8; } } @media (max-height: 420px) { #chest-modal .pb-box { padding-top: 10px; padding-bottom: 10px; } .cw-slot { aspect-ratio: auto; height: 56px; } #chest-modal .pb-head { padding-bottom: 5px; margin-bottom: 7px; } .cw-slots { margin-bottom: 8px; } }
         @media (prefers-reduced-motion: reduce) { .cw-slot.new, .cw-slot.new .cw-pic { animation: none; } }
+        /* THE OPENING OF A CHEST: a canvas over the whole screen, the sprites of the finds and the name above it */
+        #chest-modal.cg-on { background: rgba(4,4,10,.86); padding: 0 !important; } #chest-modal > .cg { max-height: none; } .cg { position: absolute; inset: 0; overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; } .cg canvas, .cg img { image-rendering: pixelated; display: block; max-width: none; } .cg > canvas { position: absolute; left: 0; top: 0; }
+        .cg-fly { position: absolute; inset: 0; pointer-events: none; } .cg-it { position: absolute; transform: translate(-50%, -50%) scale(var(--s)); }
+        .cg-it.best { animation: cgBest .42s steps(8); filter: drop-shadow(1px 0 0 var(--g)) drop-shadow(-1px 0 0 var(--g)) drop-shadow(0 1px 0 var(--g)) drop-shadow(0 -1px 0 var(--g)); } .cg-it.best > * { animation: cgFloat 1.2s steps(4) .42s infinite alternate; } .cg-it.more { animation: cgMore .22s steps(5); }
+        @keyframes cgBest { 0% { transform: translate(-50%, 40%) scale(.3); } 40% { transform: translate(-50%, -62%) scale(calc(var(--s) * 1.7)); } 65% { transform: translate(-50%, -50%) scale(calc(var(--s) * 1.45)); } } @keyframes cgFloat { to { transform: translateY(-3px); } } @keyframes cgMore { from { transform: translate(-50%, -20%) scale(.2); opacity: 0; } }
+        .cg-say { position: absolute; left: 8px; right: 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-weight: bold; pointer-events: none; text-shadow: 2px 2px 0 #000, -1px 0 0 #000, 0 -1px 0 #000, 1px 0 0 #000; opacity: 0; } .cg-say.on { opacity: 1; }
+        .cg-say b { color: var(--c); font-size: 15px; letter-spacing: .12em; display: flex; } .cg-say b i { font-style: normal; animation: cgLet .3s steps(5) calc(var(--i) * 30ms) backwards; } .cg-say span { font-size: 13px; line-height: 1.4; max-width: 520px; padding: 3px 10px; background: rgba(8,6,14,.78); animation: cgMore2 .3s steps(4) .18s backwards; } .cg-say.t3 b { font-size: 20px; } .cg-say.t4 b { font-size: 26px; } .cg-say.t4 b i { animation: cgLet .3s steps(5) calc(var(--i) * 45ms) backwards, cgWave .9s steps(6) calc(var(--i) * 70ms + .5s) infinite; }
+        @keyframes cgLet { from { transform: translateY(-14px) scale(1.8); opacity: 0; } } @keyframes cgWave { 30% { transform: translateY(-5px); color: #fff; } 60% { transform: none; } } @keyframes cgMore2 { from { opacity: 0; transform: translateY(6px); } }
+        .cg-skip { position: absolute; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom)); text-align: center; font-size: 10px; letter-spacing: .08em; color: #a0a0ac; text-shadow: 1px 1px 0 #000; pointer-events: none; } @media (min-width: 900px) { .cg-say b { font-size: 20px; } .cg-say span { font-size: 16px; } .cg-say.t3 b { font-size: 28px; } .cg-say.t4 b { font-size: 38px; } .cg-skip { font-size: 12px; } } @media (max-height: 420px) { .cg-say { gap: 3px; } .cg-say b, .cg-say.t3 b, .cg-say.t4 b { font-size: 16px; } .cg-say span { font-size: 12px; } }
         /* ===== overworld (beta) ===== */
         #overworld-screen { width: 100%; max-width: 72rem; flex-direction: column; gap: 6px; }
         #ow-stage { position: relative; width: 100%; height: min(80vh, 760px); height: min(80dvh, 760px); overflow: hidden; padding: 0 !important; background: #07060a; touch-action: none; }
@@ -5566,6 +5575,14 @@ KB.real = (() => {
                 stairsUp: () => ok() && notes([392, 523, 659, 784], 0.06, 0.03),
                 chest: () => ok() && (tone('sawtooth', 200, 140, 0, 0.12, 0.04, ['lowpass', 900]), notes([0, 0, 523, 659, 784, 1047], 0.07, 0.035)),
                 item: () => ok() && notes([784, 988, 1175, 1568, 0, 1568], 0.08, 0.03, 'triangle'),
+                // (THE OPENING OF A CHEST: knocks, the lid, a beam that climbs with the rarity, the flicker of things, the hush, the find itself)
+                cgKnock: i => ok() && (tone('triangle', 130 + i * 22, 70, 0, 0.09, 0.09, ['lowpass', 900]), hiss('lowpass', 900, 300, 0, 0.06, 0.07)),
+                chest0: () => ok() && (tone('sawtooth', 200, 140, 0, 0.12, 0.04, ['lowpass', 900]), hiss('bandpass', 700, 3400, 0.03, 0.22, 0.09, 1.5)),
+                cgBeam: i => { if (!ok()) return; const f = [262, 330, 392, 523, 659][i]; tone('triangle', f, f * 1.01, 0, 0.42, 0.05); tone('square', f * 1.5, f * 2, 0, 0.3, 0.018, ['lowpass', 2600]); hiss('bandpass', 600 + i * 300, 2400 + i * 900, 0, 0.3, 0.05 + i * 0.012, 1.5); if (i > 2) tone('sine', 90, 45, 0, 0.35, 0.1); },
+                cgTick: q => ok() && sq(700 + q * 700, 0, 0.022, 0.018),
+                cgHush: () => ok() && (tone('sine', 520, 90, 0, 0.5, 0.05), hiss('bandpass', 2400, 200, 0, 0.45, 0.05, 2)),
+                cgBoom: () => ok() && (hiss('lowpass', 1400, 200, 0, 0.3, 0.07), sq(1400 + Math.random() * 700, 0.04, 0.06, 0.012)),
+                cgPop: i => { if (!ok()) return; notes([[659, 784], [659, 784, 1047], [523, 659, 784, 1047, 1319], [523, 659, 784, 1047, 784, 1047, 1319, 1568], [523, 523, 523, 659, 784, 659, 784, 1047, 0, 1047, 1319, 1568, 2093]][i], [0.08, 0.08, 0.075, 0.08, 0.1][i], 0.035); if (i > 1) { hiss('highpass', 5000, 3000, 0, 0.5, 0.04 + i * 0.012); tone('sine', 110, 45, 0, 0.4, 0.06 + i * 0.02); } if (i > 2) notes([262, 330, 392, 523, 523, 523], 0.16, 0.03, 'triangle'); if (i > 3) [523, 659, 784, 1047].forEach(f => tone('triangle', f, f, 1.3, 1.1, 0.03)); },
                 inn: () => ok() && notes([523, 659, 784, 659, 523, 0, 659, 784, 1047, 0, 0, 1047], 0.16, 0.035, 'triangle'),
                 encounter: () => ok() && (hiss('bandpass', 400, 4000, 0, 0.35, 0.12, 2), notes([220, 233, 247, 262, 277, 294], 0.04, 0.03)),
                 poof: () => ok() && (hiss('bandpass', 3000, 400, 0, 0.3, 0.1, 1.5), tone('square', 600, 150, 0, 0.25, 0.025, ['lowpass', 2000])),
@@ -24024,7 +24041,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "26 DEC 2026", "title": "A NEW SHOP WINDOW", "items": ["All shops and Margit's trophy exchange have a new window. Pick something from the list, see it compared with your own gear, and buy or sell it with one button.", "Weapons and armor that are better than yours stand on top, then what gets better from a higher level on. The rest is folded away.", "Potions can be bought and sold several at once. While selling, things that are better than what you wear are marked.", "On the keyboard: up and down pick, left and right set the number, Enter buys, Escape closes.", "Fix: the comparison with your gear left out a weapon's own bonus on its main stat."]},
             {"date": "26 DEC 2026", "title": "NEW EQUIPMENT MENU", "items": ["CHARACTER, EQUIPMENT: the slots stand round your hero now. Tap one and you see only what fits into it, with its picture, and what it would change. One button puts it on or takes it off.", "A green arrow on a slot means there is something better in your bag. The best piece carries the word BEST. A two-handed weapon tells you that it costs you the shield.", "The rune slots are a strip under the hero: tap one to put a rune in, swap it or take it out.", "CHARACTER, ITEMS: the potions are one button to the potion menu, everything else is sorted by its kind."]},
             {"date": "26 DEC 2026", "title": "A WINDOW FOR CHESTS", "items": ["Chests show what lies in them now: the finds drop into their slots one after the other, the best one last. The color of a slot tells how rare it is.", "Pick a slot to read what the find does. The button shows everything at once, then it closes the window. Everything is in your bag already."]},
-            {"date": "26 DEC 2026", "title": "FEWER SOUL POINTS", "items": ["A level gives fewer Soul Points now: enough for your class, one weapon and a small rest on every level. LV.45 has 53 instead of 78, LV.161 has 176 instead of 270.", "If your Soul Roots cost more than that, all their points are free again and you can learn them anew, at no cost. Everyone else keeps what they have learned."]}
+            {"date": "26 DEC 2026", "title": "FEWER SOUL POINTS", "items": ["A level gives fewer Soul Points now: enough for your class, one weapon and a small rest on every level. LV.45 has 53 instead of 78, LV.161 has 176 instead of 270.", "If your Soul Roots cost more than that, all their points are free again and you can learn them anew, at no cost. Everyone else keeps what they have learned."]},
+            {"date": "26 DEC 2026", "title": "CHESTS OPEN WITH A BANG", "items": ["Every chest has an opening now: it drops in, shakes and bursts open. A beam of light climbs through the colors of the rarities, and the best find leaps out of it. The better the find, the grander the show, up to gold rain and fireworks for a legendary one.", "One click, tap or key skips it. Whoever has turned animations off sees the chest window right away.", "Empty chests only cough up dust, and mimics snap at you."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -38674,18 +38692,21 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (info.def.lock && owKeyTier() < info.def.lock) { const kn = ['', 'brass', 'silver', 'gold'][info.def.lock] || 'special', kd = ['', 'Messing', 'Silber', 'Gold'][info.def.lock] || 'besonderen';   // (VILLAGE FEATURES: a locked chest)
                 owSay(TM_L(`The chest is locked. A ${kn} key would fit the lock.`, `Die Truhe ist verschlossen. Ein ${kd}schluessel wuerde ins Schloss passen.`)); return; }
             if (info.def.mimic) {   // it was never a chest
-                SFX.ui.chest(); setTimeout(() => { try { SFX.cry('ch_mimic'); } catch (e) {} }, 250);
-                owSay(`${playerMonster.name} lifts the lid... and the chest bites back! A Chest Mimic!`, [{ label: 'FIGHT', fn: () => {
+                const bites = () => owSay(`${playerMonster.name} lifts the lid... and the chest bites back! A Chest Mimic!`, [{ label: 'FIGHT', fn: () => {
                     owMimicFight = { id, def: info.def, won: false };
                     owNextFoe = { kam: 'ch_mimic', sp: 'beast', pal: { primaryColor: '#7a4a2a', secondaryColor: '#d4a430' }, eyes: 'evil', mouth: 0, elite: Math.random() < eliteChance(playerMonster.level), solo: true };
                     owMonGrace = 3; owStartEncounter(); } }]);
+                if (ANIM_ON) try { owChestScene('mimic', info.big, null, (s, p) => { if (s) try { SFX.cry('ch_mimic'); } catch (e) {} bites(); }); return; } catch (e) { try { owChestSceneRun.stop(); } catch (x) {} }
+                SFX.ui.chest(); setTimeout(() => { try { SFX.cry('ch_mimic'); } catch (e) {} }, 250); bites();
                 return;
             }
             st.chests[id] = true;
             if (info.def.empty) {   // nothing in it: the lid creaks, no jingle
-                SFX.ui.chest(); saveGameToSlot(currentSaveSlot);
+                saveGameToSlot(currentSaveSlot);
                 const ch = info.big ? 'great chest' : 'chest', lines = [`${playerMonster.name} opens the ${ch}. Nothing inside but dust.`, `${playerMonster.name} opens the ${ch}. Empty. Someone was here first.`, `${playerMonster.name} opens the ${ch}. Only a dead spider. It does not count as loot.`];
-                owSay(lines[Math.floor(owChestHash(id + ':say') * lines.length)]); owHud(); return;
+                const dust = () => { owSay(lines[Math.floor(owChestHash(id + ':say') * lines.length)]); owHud(); };
+                if (ANIM_ON) try { owChestScene('empty', info.big, null, dust); return; } catch (e) { try { owChestSceneRun.stop(); } catch (x) {} }
+                SFX.ui.chest(); dust(); return;
             }
             const def = info.def, got = [], gold0 = playerMonster.gold, bag0 = inventoryItems.length; let fit = null;   // (what was there before: the rest is what the chest gave)
             if (def.gold) { const g = owChestGold(def.gold); playerMonster.gold += g; got.push(g + ' GOLD'); }
@@ -38696,7 +38717,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (def.dmap) got.push(LANG === 'de' ? 'die Karte dieses Dungeons (MAP zeigt jetzt den ganzen Plan)' : 'the map of this dungeon (MAP now shows the whole plan)');   // (THE DUNGEON MAP)
             if (def.compass) got.push(LANG === 'de' ? 'den Kompass dieses Dungeons (MAP zeigt jetzt Truhen und Geheimnisse)' : 'the compass of this dungeon (MAP now shows chests and secrets)');
             try { const om = typeof outfitChestDrop === 'function' ? outfitChestDrop(id, info) : null; if (om) { got.push(om); fit = om; } } catch (e) {}   // (the wardrobe: an outfit now and then)
-            SFX.ui.chest();   // the lid creaks open (the little jingle of a find comes with the last slot)
+            if (!ANIM_ON) SFX.ui.chest();   // the lid creaks open (with animations the opening has its own sounds)
             if (typeof updateHUD === 'function') updateHUD();
             saveGameToSlot(currentSaveSlot);
             const list = got.length > 1 ? got.slice(0, -1).join(', ') + ' and ' + got[got.length - 1] : got[0];
@@ -70247,6 +70268,127 @@ function tfSignsKick() {
 }
 </script>
 
+<script id="bm-chest-scene">
+// ===== THE OPENING OF A CHEST (26 DEC 2026) =====
+// owChestScene(kind, big, list, done): the chest drops in, shakes, bursts open; a beam climbs through the colours of the rarities up to that of the best find,
+// things flicker by in the light, then the best find leaps out. kind 0..4 = common..legendary, 'empty' = only dust, 'mimic' = it bites. One press ends it: done(skipped).
+// Everything is painted on a small canvas (S screen pixels per pixel, the grain of the chest itself); only the sprites of the finds lie above it.
+(() => {
+    const C = [['#8a8a9c', '#c9ccda', '#ffffff'], ['#1f9a48', '#88ff88', '#eafff0'], ['#2563c8', '#77c4ff', '#f0faff'], ['#a02ad0', '#e08cff', '#fdf0ff'], ['#d98a10', '#ffdd66', '#fffbe0'], ['#8a1010', '#ff4030', '#ffd0a0']];   // dark, light, core; the last one is the mimic's
+    const SHAKES = [1, 1, 2, 3, 4], ROLL = [0, .5, .75, 1.05, 1.4], HOLD = [.75, .95, 1.2, 1.7, 2.7], STEP = .3, HUSH = .6, KN = .27, A = 1.15;
+    const L = (en, de) => TM_L(en, de), R = Math.random, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), sfx = (n, ...a) => { try { SFX.ui[n](...a); } catch (e) {} };
+    let Z = null;   // the scene that is running
+    function plan(kind) {   // when what happens, in seconds
+        const k = typeof kind === 'number' ? kind : 0, open = .3 + (kind === 'mimic' ? 2 : SHAKES[k]) * KN + .08;
+        if (kind === 'empty') return { open, end: open + .75 }; if (kind === 'mimic') return { open, bite: open + .5, end: open + 1.15 };
+        const top = open + (k ? k * STEP + (k === 4 ? HUSH : 0) : 0), pop = top + .28 + ROLL[k]; return { open, top, pop, end: pop + HOLD[k] };
+    }
+    const colAt = (t, k, P) => { if (t < P.open) return 0; const i = Math.floor((t - P.open) / STEP); if (k === 4) return i < 4 ? Math.min(3, i) : t < P.top ? -1 : 4; return Math.min(k, i); };   // (-1: the hush before the gold)
+    window.owChestScene = function (kind, big, list, done) {
+        stop(); const m = document.getElementById('chest-modal'), k = typeof kind === 'number' ? kind : 0, P = plan(kind), best = list && list[list.length - 1], W0 = innerWidth, H0 = innerHeight;
+        const S = clamp(Math.min(Math.floor(W0 / 74), Math.floor(H0 / 122)), 3, 9), W = Math.ceil(W0 / S), H = Math.ceil(H0 / S), cx = W >> 1, base = Math.round(H * (H0 > W0 ? .64 : .8)), top = base - 16, up = Math.max(1, Math.round(S / 2.3)), iy = top - Math.round(24 * up / S) - 7;
+        m.innerHTML = `<div class="cg" data-noi18n><canvas width="${W}" height="${H}" style="width:${W * S}px;height:${H * S}px" aria-hidden="true"></canvas><div class="cg-fly"></div><div class="cg-say" role="status"></div><div class="cg-skip">${matchMedia('(pointer: coarse)').matches ? L('TAP TO SKIP', 'TIPPEN: UEBERSPRINGEN') : L('CLICK TO SKIP', 'KLICK: UEBERSPRINGEN')}</div></div>`;
+        m.classList.add('cg-on'); m.classList.remove('hidden');
+        const el = m.firstChild, cv = el.querySelector('canvas'), g = cv.getContext('2d'), fly = el.querySelector('.cg-fly'), say = el.querySelector('.cg-say');
+        Z = { kind, k, big, list, done, P, el, m, g, W, H, S, cx, base, top, iy, up, fly, say, best, parts: [], rings: [], shake: 0, flash: 0, t0: performance.now(), last: 0, ev: {}, raf: 0, rays: [] };
+        el.onclick = skip;
+        if (kind !== 'empty' && kind !== 'mimic' && k) {   // what flickers by in the beam: things of the shops, the real one comes last
+            const pool = shopCatalogData.items.concat(shopCatalogData.weapons, shopCatalogData.armors, shopCatalogData.accessories).filter(i => !i.spellKey); Z.roll = [];
+            for (let i = 0; i < 9; i++) { const it = pool[Math.floor(R() * pool.length)], im = new Image(); im.alt = ''; try { im.src = itemIconURL(it); } catch (e) {} place(im, cx * S, (iy + 6) * S, 1); im.style.visibility = 'hidden'; Z.roll.push(im); }
+        }
+        frame(); return true;
+    };
+    window.owChestScenePlan = plan;
+    function place(e, x, y, s) { const d = document.createElement('div'); d.className = 'cg-it'; d.style.left = Math.round(x) + 'px'; d.style.top = Math.round(y) + 'px'; d.style.setProperty('--s', s); d.appendChild(e); Z.fly.appendChild(d); return d; }
+    function stop() { if (!Z) return; cancelAnimationFrame(Z.raf); Z.m.classList.remove('cg-on'); Z.m.innerHTML = ''; Z.m.classList.add('hidden'); Z = null; }
+    function skip() { if (!Z || performance.now() - Z.t0 < 220) return; finish(true); }
+    function finish(skipped) { const d = Z.done, pop = !!Z.ev.pop; stop(); owModalAt = -1; owKeysDown = []; owPadDir = null; d(skipped, pop); }
+    window.owChestSceneRun = { on: () => !!Z, skip, stop, state: () => Z };
+    // ---- the painter ----
+    const once = (n, at, t, fn) => { if (t >= at && !Z.ev[n]) { Z.ev[n] = 1; fn(); } };
+    const px = (x, y, w, h, c) => { Z.g.fillStyle = c; Z.g.fillRect(Math.round(x), Math.round(y), w, h); };
+    const spark = (x, y, vx, vy, life, col, o) => Z.parts.push(Object.assign({ x, y, vx, vy, t: 0, life, col, gr: 90, s: 1 }, o));
+    function burst(x, y, n, v, cols, o) { for (let i = 0; i < n; i++) { const a = R() * 6.283, q = v * (.35 + R() * .65); spark(x, y, Math.cos(a) * q, Math.sin(a) * q, .4 + R() * .5, cols[i % cols.length], Object.assign({ gr: 50, s: R() < .3 ? 2 : 1 }, o)); } }
+    const coin = (x, y, vx, vy, life) => spark(x, y, vx, vy, life, '#ffcf40', { coin: 1, ph: R() * 9 });
+    // one beam from the mouth of the chest: whole pixel rows, a dark cloak, a light body and a white heart
+    function beam(ang, w0, sp, c, a, len) {
+        const { g, cx, top } = Z, n = Math.min(len, top + 6), tn = Math.tan(ang);
+        [[1, c[0], .5], [.62, c[1], .62], [.24, c[2], .85]].forEach(([q, col, al]) => { g.fillStyle = col; for (let i = 0; i < n; i += 2) { const h = Math.max(1, Math.round((w0 + i * sp) * q)), f = 1 - i / (n + 26); g.globalAlpha = a * al * (f > .66 ? 1 : f > .33 ? .72 : .42); g.fillRect(Math.round(cx + tn * i - h / 2), top + 5 - i, h, 2); } }); g.globalAlpha = 1;
+    }
+    // the turning star behind the find
+    function star(x, y, r, n, rot, c, a) {
+        const g = Z.g, TW = Math.PI * 2 / n; r = Math.round(r); [[c[0], 0, 1, a * .75], [c[1], .62, .66, a]].forEach(([col, lim, q, al]) => { g.fillStyle = col; g.globalAlpha = al;
+            for (let j = -r; j <= r; j++) { let run = null; for (let i = -r; i <= r + 1; i++) { const d = i * i + j * j, u = (Math.atan2(j, i) + rot + 12.566) / TW, f = u - Math.floor(u), long = Math.floor(u) % 2 ? .72 : 1, on = i <= r && d < (r * q * long) ** 2 && Math.abs(f - .5) < (lim ? .13 : .25); if (on && run === null) run = i; else if (!on && run !== null) { g.fillRect(x + run, y + j, i - run, 1); run = null; } } } }); g.globalAlpha = 1;
+    }
+    function ring(x, y, r, col, a) { const g = Z.g; g.fillStyle = col; g.globalAlpha = a; const n = Math.ceil(r * 6.5); for (let i = 0; i < n; i++) { const q = i / n * 6.283; g.fillRect(Math.round(x + Math.cos(q) * r), Math.round(y + Math.sin(q) * r), 1, 1); } g.globalAlpha = 1; }
+    function chest(t) {
+        const { P, big, cx, base, top, kind, k } = Z, open = t >= P.open, s = owChestSprite(open, big); let x = cx - 9, y = base - 16, g = Z.g;
+        if (t < .22) y -= Math.round((1 - (t / .22) ** 2) * 46); else if (t < .3) y -= Math.round(Math.sin((t - .22) / .08 * Math.PI) * 2);
+        else if (!open) { const q = (t - .3) / KN, i = Math.floor(q), f = q - i, go = i < (kind === 'mimic' ? 2 : SHAKES[k]); if (go && f < .7) { const amp = 1 + Math.min(2, i); x += Math.round(Math.sin(f / .7 * Math.PI * 4) * amp); y -= Math.round(Math.sin(f / .7 * Math.PI) * (1 + i)); } }
+        else { const d = t - P.open; if (d < .1) y += 1; const c = colAt(t, k, P); if (typeof kind === 'number' && d > .1 && t < P.top + .2 && c >= 0) x += Math.floor(t * 24) % 2 && c > 1 ? 1 : 0; }
+        g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(cx - 10, base - 2, 20, 2);
+        if (!open) { g.drawImage(s, x, y); const i = Math.floor((t - .3) / KN); if (t > .3 && i >= 1 && kind !== 'empty') { px(x + 3, y + 7, 12, 1, kind === 'mimic' ? C[5][1] : C[Math.min(k, i - 1)][2]); } return; }   // (light in the crack: a first hint)
+        const lid = Math.round(Math.max(0, .16 - (t - P.open)) / .16 * 4); g.drawImage(s, 0, 0, 18, 5, x, y - lid, 18, 5); g.drawImage(s, 0, 5, 18, 11, x, y + 5, 18, 11);
+        if (typeof kind === 'number') { const c = colAt(t, k, P); if (c >= 0) { px(x + 3, y + 5, 12, 3, C[c][1]); px(x + 5, y + 5, 8, 2, C[c][2]); } }
+        if (kind === 'mimic') { px(x + 5, y + 5, 2, 2, '#ff5030'); px(x + 11, y + 5, 2, 2, '#ff5030'); for (let i = 0; i < 6; i++) { px(x + 3 + i * 2, y + 4, 1, 1, '#efe8d8'); px(x + 4 + i * 2, y + 7, 1, 1, '#efe8d8'); } }
+    }
+    function bite(d) {   // the chest leaps at the hero: two rows of teeth close over the picture
+        const { W, H, g } = Z, q = clamp(d / .22, 0, 1), c = Math.round(H / 2 * q * q), n = 7, w = Math.ceil(W / n), th = Math.round(H * .16); g.fillStyle = '#2a0e12'; g.fillRect(0, 0, W, Math.max(0, c - th)); g.fillRect(0, H - c + th, W, H);
+        for (let i = -1; i < n; i++) for (let j = 0; j < th; j++) { const h = Math.round(w * (1 - j / th)); g.fillStyle = j < th * .25 ? '#c9bfa6' : '#efe8d8'; g.fillRect(i * w + ((w - h) >> 1), c - th + j, h, 1); g.fillRect(i * w + ((w - h) >> 1) + (w >> 1), H - c + th - j - 1, h, 1); }
+    }
+    function pop() {   // the best find leaps out of the light
+        const { best, cx, iy, S, up, k, list, say, W } = Z; if (Z.roll) Z.roll.forEach(d => d.remove());
+        let e = null; try { e = best.pic(); } catch (x) {} if (e) { const d = place(e, cx * S, iy * S, up); d.classList.add('best'); d.style.setProperty('--g', C[k][1]); }
+        const rest = list.slice(0, -1).reverse(), side = Math.ceil(rest.length / 2), sm = up > 2 && W * S > 900 ? 2 : 1, x0 = 24 * up + 24 * sm + 12, gap = Math.min(56 * sm + 8, (W * S / 2 - 26 * sm - x0) / Math.max(1, side - 1));   // (the other finds stand left and right of it)
+        rest.forEach((f, i) => { const s = i % 2 ? 1 : -1, r = i >> 1, x = cx * S + s * (x0 + r * gap); setTimeout(() => { if (!Z || Z.best !== best) return; let q = null; try { q = f.pic(); } catch (x) {} if (q) place(q, x, iy * S + 14 + r * 16, sm).classList.add('more'); }, 160 + i * 80); });
+        const lab = best.rar ? SHOP_RARITY[best.rar][LANG === 'de' ? 2 : 1] : '', b = document.createElement('b'), n = document.createElement('span'); [...lab].forEach((c, i) => { const s = document.createElement('i'); s.textContent = c; s.style.setProperty('--i', i); b.appendChild(s); }); n.textContent = best.name + (best.n > 1 && best.weight >= 0 ? ' x' + best.n : '');
+        say.style.setProperty('--c', C[k][1]); say.className = 'cg-say on t' + k; if (lab) say.append(b); n.style.color = best.col; say.append(n); say.style.bottom = `calc(100% - ${Math.max(58, iy * S - 24 * up - 14)}px)`;
+        Z.shake = [0, 1, 2, 3, 5][k]; Z.flash = k > 1 ? .75 : .35; for (let i = 0; i < [0, 1, 2, 2, 3][k]; i++) Z.rings.push({ t: -i * .12, v: 80 + k * 14, c: C[k][1 + i % 2] });
+        burst(cx, iy, [8, 16, 30, 46, 80][k], 40 + k * 16, C[k].slice(1)); for (let i = 0; i < [2, 4, 9, 18, 34][k]; i++) coin(cx + R() * 8 - 4, Z.top + 4, (R() - .5) * (40 + k * 16), -60 - R() * (40 + k * 12), 1.6);
+        if (k > 0) for (let i = 0; i < 6 + k * 7; i++) Z.rays.push({ x: Math.round(cx + (R() - .5) * (12 + k * 13)), y: iy - 6 - R() * 30, h: 8 + R() * (14 + k * 6), t: -R() * .12 });   // (golden streaks fly up behind it)
+        sfx('cgPop', k);
+    }
+    function frame() {
+        if (!Z) return; Z.raf = requestAnimationFrame(frame); const z = Z, { g, W, H, P, k, kind, cx, base, top, iy, S } = z, t = (performance.now() - z.t0) / 1000 * A, dt = Math.min(.05, t - z.last); z.last = t; const num = typeof kind === 'number', d = t - P.open, c = num ? colAt(t, k, P) : 0, popped = num && t >= P.pop;
+        if (t >= P.end) { finish(false); return; }
+        // what happens now
+        once('drop', .2, t, () => { sfx('cgKnock', 0); z.shake = 1; for (let i = 0; i < 8; i++) spark(cx + (i - 3.5) * 3, base - 1, (i - 3.5) * 7, -6 - R() * 8, .4, '#8a8078', { gr: 20 }); });
+        for (let i = 0; i < (kind === 'mimic' ? 2 : SHAKES[k]); i++) once('k' + i, .3 + i * KN, t, () => sfx('cgKnock', i + 1));
+        once('open', P.open, t, () => { sfx('chest0'); z.shake = num ? 1 + (k > 1) : 1; if (num) { z.flash = .3; burst(cx, top + 5, 12, 50, C[0].slice(1)); } else for (let i = 0; i < 16; i++) spark(cx + (R() - .5) * 10, top + 5, (R() - .5) * 26, -10 - R() * 22, .5 + R() * .4, i % 2 ? '#a89c8c' : '#6e655a', { gr: 26, s: 2 }); });
+        if (num) {
+            if (c !== z.col && t >= P.open) { z.col = c; if (c < 0) sfx('cgHush'); else { sfx('cgBeam', c); if (c) { z.shake = Math.max(z.shake, c); z.rings.push({ t: 0, v: 70, c: C[c][1], y: top + 4 }); burst(cx, top + 4, 8 + c * 6, 60 + c * 10, C[c].slice(1), { gr: 70 }); } if (c === 4) { z.flash = .9; z.shake = 5; } } }
+            if (z.roll && t >= P.top + .2 && !popped) { const q = (t - P.top - .2) / (P.pop - P.top - .2), n = Math.floor((1 - (1 - q) ** 2) * (5 + k * 4)); if (n !== z.rn) { z.rn = n; z.roll.forEach((e, i) => { e.style.visibility = i === n % z.roll.length ? '' : 'hidden'; }); sfx('cgTick', q); } }
+            once('pop', P.pop, t, pop);
+        }
+        if (kind === 'mimic') once('bite', P.bite, t, () => { z.shake = 5; try { SFX.cry('ch_mimic'); } catch (e) {} });
+        // paint
+        const sh = Math.ceil(z.shake), ox = sh ? Math.round((R() * 2 - 1) * sh) : 0, oy = sh ? Math.round((R() * 2 - 1) * sh) : 0; z.shake = Math.max(0, z.shake - dt * 14); z.fly.style.transform = sh ? `translate(${ox * S}px,${oy * S}px)` : '';
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.translate(ox, oy); const beat = Math.floor(t * 14);
+        if (num && t >= P.open && c >= 0) {   // the glow of the room, in broad steps
+            g.fillStyle = C[c][0]; const w = popped ? iy : top, gr = (22 + c * 9) * clamp(d * 5, 0, 1); [1.9, 1.35, .85].forEach(q => { const r = Math.round(gr * q); g.globalAlpha = .07 + c * .012; for (let j = -r; j <= r; j += 1) { const h = Math.round(Math.sqrt(r * r - j * j)); g.fillRect(cx - h, w + j, h * 2, 1); } }); g.globalAlpha = 1;
+            const grow = clamp((t - P.open) / .12, 0, 1), fade = popped ? clamp(1 - (t - P.pop) / .35, k > 2 ? .3 : 0, 1) : 1, fl = (beat % 2 ? 1 : .88) * fade, len = Math.round((H + 20) * grow);
+            const n = [0, 1, 1, 2, 3][c], fan = [0, .3, .36, .34, .32][c]; for (let i = n; i > 0; i--) { const a = i * fan + Math.sin(t * 1.7 + i) * .03; beam(a, 3, .1 + c * .012, C[c], fl * .75, len); beam(-a, 3, .1 + c * .012, C[c], fl * .75, len); }
+            beam(0, 10 + (beat % 3), .02 + c * .012, C[c], fl, len);
+            if (!popped) for (let i = -5; i <= 5; i++) { const h = Math.round((3 + R() * (5 + c * 5)) * (1 - Math.abs(i) / 7)); g.fillStyle = C[c][2]; g.globalAlpha = .85; g.fillRect(cx + i, top + 6 - h, 1, h); } g.globalAlpha = 1;   // (tongues of light at the mouth)
+            if (c === 4 && !popped) [0, Math.PI].forEach(o => { for (let y = 0; y < top; y++) { const u = y / 9 - t * 9 + o, w2 = 3 + Math.min(24, y * .3); g.fillStyle = Math.cos(u) > 0 ? '#ffffff' : C[4][1]; g.fillRect(Math.round(cx + Math.sin(u) * w2), top + 4 - y, Math.cos(u) > 0 ? 2 : 1, 1); } });   // (two ribbons wind round the golden beam)
+            if (R() < dt * (8 + c * 14)) spark(cx + R() * 10 - 5, top + 4, (R() - .5) * (20 + c * 12), -50 - R() * 50, .8, C[c][1 + (R() < .4)], { gr: 20 }); if (c > 1 && R() < dt * c * 5) coin(cx + R() * 8 - 4, top + 3, (R() - .5) * 60, -70 - R() * 40, 1.6);
+        }
+        if (num && k > 2 && t < P.open) for (let i = 0; i < 3; i++) if (R() < .5) { const a = R() * 6.283, r = 24 + R() * 14; spark(cx + Math.cos(a) * r, top + 8 + Math.sin(a) * r, -Math.cos(a) * r * 2.4, -Math.sin(a) * r * 2.4, .38, C[0][1 + (R() < .5)], { gr: 0 }); }   // (it draws the light in)
+        if (popped) { const q = t - P.pop, r = ([18, 22, 27, 32, 36][k] + (beat % 4 < 2 ? 1 : 0)) * clamp(q / .16, 0, 1) * (q < .3 ? 1.25 : 1); star(cx, iy, r, [8, 10, 12, 14, 16][k], Math.floor(q * 12) / 12 * .8, C[k], k ? .8 : .45); if (k === 4) star(cx, iy, r * 1.7, 12, -Math.floor(q * 12) / 12 * .5, C[4], .3); }
+        z.rays = z.rays.filter(o => (o.t += dt) < .5); z.rays.forEach(o => { if (o.t < 0) return; const f = o.t / .5; px(o.x, o.y - f * 40, 1, Math.round(o.h * (1 - f)) + 1, f < .5 ? '#fff6c0' : '#e8b838'); });
+        chest(t);
+        z.rings = z.rings.filter(o => (o.t += dt) < .6); z.rings.forEach(o => { if (o.t > 0) { ring(cx, o.y || iy, o.t * o.v + 4, o.c, 1 - o.t / .6); ring(cx, o.y || iy, o.t * o.v + 3, o.c, .6 - o.t); } });
+        if (num && k === 4 && popped) for (let i = 0; i < 6; i++) once('fw' + i, P.pop + .15 + i * .36, t, () => { const x = cx + (i % 2 ? 1 : -1) * W * (.22 + R() * .2), y = H * (.1 + R() * .3), cc = [C[4], C[3], C[2], C[1]][i % 4]; for (let j = 0; j < 26; j++) { const a = j / 26 * 6.283, v = j % 2 ? 42 : 26; spark(x, y, Math.cos(a) * v, Math.sin(a) * v, .75, cc[1 + j % 2], { gr: 22 }); } sfx('cgBoom'); });
+        if (num && k === 4 && popped && R() < dt * 26) coin(R() * W, -4, (R() - .5) * 8, 20 + R() * 30, 2.4);   // (it rains gold)
+        z.parts = z.parts.filter(o => (o.t += dt) < o.life && o.y < H + 6);
+        z.parts.forEach(o => { o.vy += o.gr * dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.coin) { const w = [3, 2, 1, 2][Math.floor(o.t * 12 + o.ph) % 4], q = 3 - w >> 1; px(o.x + q, o.y, w, 3, '#d99a1c'); px(o.x + q, o.y, w, 2, w > 1 ? '#ffd84a' : '#fff2b0'); } else if (o.t / o.life < .75 || beat % 2) px(o.x, o.y, o.s, o.s, o.col); });
+        if (kind === 'mimic' && t >= P.bite) bite(t - P.bite);
+        if (z.flash > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = Math.min(.8, z.flash); g.fillStyle = num && c >= 0 ? C[c][2] : '#fff'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; z.flash -= dt * 4.2; }
+    }
+    document.addEventListener('keydown', e => { if (!Z || e.ctrlKey || e.metaKey || e.altKey || e.code === 'Tab') return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) skip(); }, true);
+})();
+</script>
+
 <script id="bm-chest-window">
 // ===== THE CHEST WINDOW (26 DEC 2026) =====
 // What lies in a chest shows in slots, one find after the other. Everything is in the bag already when the window opens: its button only closes it.
@@ -70282,7 +70424,7 @@ const compass = () => grid(['.......000.......', '......03330......', '.......00
     function ofItem(it, n) {
         const rar = shopRarity(it), R = SHOP_RARITY[rar], gear = ['weapon', 'armor', 'shield', 'accessory'].includes(it.type), rune = it.itemType === 'rune';
         const fx = rune ? L(it.fx, it.fxDe) : it.itemType === 'potion' ? healText(it.healAmt) : it.itemType === 'mana_potion' ? mpText(it.mpAmt) : gear ? gearStatText(it) : itemDescText(it).split(' | ')[0];
-        return { name: rune ? L(it.name, it.nameDe) : TM_N(it.name), n, col: rar === 'common' ? '#e2e8f0' : R[0], tint: rar === 'common' ? '#8a8a9c' : R[0], text: (LANG === 'de' ? R[2].charAt(0) + R[2].slice(1).toLowerCase() + ', ' : R[1].charAt(0) + R[1].slice(1).toLowerCase() + ' ') + kindOf(it) + (gear && it.minLevel ? ', LV.' + it.minLevel : ''), fx: rune ? fx : TM_N(fx), pic: () => itemPic(it), weight: ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(rar) };
+        return { name: rune ? L(it.name, it.nameDe) : TM_N(it.name), n, col: rar === 'common' ? '#e2e8f0' : R[0], tint: rar === 'common' ? '#8a8a9c' : R[0], text: (LANG === 'de' ? R[2].charAt(0) + R[2].slice(1).toLowerCase() + ', ' : R[1].charAt(0) + R[1].slice(1).toLowerCase() + ' ') + kindOf(it) + (gear && it.minLevel ? ', LV.' + it.minLevel : ''), fx: rune ? fx : TM_N(fx), pic: () => itemPic(it), weight: ['common', 'uncommon', 'rare', 'epic', 'legendary'].indexOf(rar), rar };
     }
     // the finds of a chest: gold first, then the things from common to legendary, the best one last
     function finds(o) {
@@ -70298,7 +70440,7 @@ const compass = () => grid(['.......000.......', '......03330......', '.......00
         return out.map((f, i) => [f, i]).sort((a, b) => a[0].weight - b[0].weight || a[1] - b[1]).map(q => q[0]);
     }
     let V = null;   // the open window: { list, shown, sel, timer, t }
-    const open = () => !!V;
+    const open = () => !!V || owChestSceneRun.on();
     function foot() {
         const f = V.list[V.sel], all = V.shown >= V.list.length;
         $('.pb-nm').textContent = f ? f.name : ''; $('.pb-nm').style.color = f ? f.col : ''; $('.cw-tx').textContent = f ? f.text : ''; $('.cw-fx').textContent = f ? f.fx : '';
@@ -70311,23 +70453,29 @@ const compass = () => grid(['.......000.......', '......03330......', '.......00
         if (f.n > 1) { const n = document.createElement('span'); n.className = 'cw-n'; n.textContent = f.n; s.appendChild(n); }
         s.onclick = () => { if (V && i < V.shown) { V.sel = i; V.hand = true; foot(); } };
         if (!V.hand) V.sel = i; if (!quiet) try { SFX.ui.blip(); } catch (e) {}
-        if (V.shown >= V.list.length) { clearInterval(V.timer); V.timer = 0; try { SFX.ui.item(); } catch (e) {} }   // (the little jingle of a find)
+        if (V.shown >= V.list.length) { clearInterval(V.timer); V.timer = 0; if (!V.jingle) try { SFX.ui.item(); } catch (e) {} }   // (the little jingle of a find, unless the opening had its own)
         foot();
     }
     function showAll() { clearInterval(V.timer); while (V.shown < V.list.length) reveal(true); }
-    function close() { if (!V) return; clearInterval(V.timer); V = null; const m = document.getElementById('chest-modal'); m.classList.add('hidden'); m.innerHTML = ''; owModalAt = -1; owKeysDown = []; owPadDir = null; }
-    function press() { if (!V || performance.now() - V.t < 300) return; if (V.shown < V.list.length) showAll(); else close(); }
+    function close() { owChestSceneRun.stop(); if (!V) return; clearInterval(V.timer); V = null; const m = document.getElementById('chest-modal'); m.classList.add('hidden'); m.innerHTML = ''; owModalAt = -1; owKeysDown = []; owPadDir = null; }
+    function press() { if (owChestSceneRun.on()) return owChestSceneRun.skip(); if (!V || performance.now() - V.t < 300) return; if (V.shown < V.list.length) showAll(); else close(); }
+    // how grand the opening is: the rarity of the best find; an outfit counts as epic, a key, a map, a compass or much gold as uncommon
+    const tierOf = (list, o) => { const w = list[list.length - 1].weight; return w === 2.5 ? 3 : Math.max(w > 0 ? w : 0, o.key || o.dmap || o.compass || o.gold >= 400 ? 1 : 0); };
     window.owChestWindow = function (big, o) {
         const list = finds(o); if (!list.length) return false; close();
+        if (ANIM_ON) try { return owChestScene(tierOf(list, o), big, list, (skipped, jingle) => show(big, list, skipped, jingle)); } catch (e) { try { owChestSceneRun.stop(); } catch (x) {} }   // (THE OPENING OF A CHEST)
+        return show(big, list, true);
+    };
+    function show(big, list, all, jingle) {
         const m = document.getElementById('chest-modal'), N = Math.max(big ? 10 : 5, Math.ceil(list.length / 5) * 5);
         m.innerHTML = `<div class="bm-plate rpg-box pb-box" role="dialog" aria-modal="true" data-noi18n>${['a', 'b', 'c', 'd'].map(k => `<i class="mm-cn ${k}" aria-hidden="true"></i>`).join('')}<div class="pb-head"><span class="pb-title">${big ? L('GREAT CHEST', 'GROSSE TRUHE') : L('CHEST', 'TRUHE')}</span><span class="cw-purse">${esc(playerMonster.gold | 0)}G</span></div>`
             + `<div class="pb-list cw-slots">${'<button type="button" class="cw-slot" disabled></button>'.repeat(N)}</div><div class="pb-foot"><div aria-live="polite"><div class="pb-nm"></div><div class="pb-ef cw-tx"></div><div class="pb-ef cw-fx"></div></div><button type="button" class="rpg-btn pb-drink"></button></div></div>`;
         const c = document.createElement('canvas'), s = owChestSprite(true, big); c.width = 18; c.height = 16; c.getContext('2d').drawImage(s, 0, 0); $('.pb-title').prepend(c);
-        $('.pb-drink').onclick = press; V = { list, shown: 0, sel: -1, timer: 0, t: performance.now() };
+        $('.pb-drink').onclick = press; V = { list, shown: 0, sel: -1, timer: 0, t: performance.now(), jingle };
         m.classList.remove('hidden'); owModalAt = -1; owKeysDown = []; owPadDir = null; foot();
-        if (ANIM_ON) V.timer = setInterval(() => { if (V.shown || performance.now() - V.t > 350) reveal(); }, 190); else showAll();
+        if (all) showAll(); else V.timer = setInterval(reveal, 70);   // (after the opening the slots fill quickly)
         return true;
-    };
+    }
     window.owChestWin = { open, close, press, state: () => V };
     document.addEventListener('keydown', e => {   // the arrows pick a find, Space, Enter and E show the rest and then close
         if (!V || e.ctrlKey || e.metaKey || e.altKey) return; const d = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1, ArrowUp: -5, KeyW: -5, ArrowDown: 5, KeyS: 5 }[e.code];
