@@ -24046,6 +24046,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "26 DEC 2026", "title": "A NEW BATTLE MENU", "items": ["SKILLS, SPELLS and ITEMS share one window in battle now, with three tabs and two columns of fields. A tap picks a field, the golden button uses it.", "Before you use something, the bars show what it does: your HP and MP, and about how much the foe will lose. The damage is counted against the foe you have chosen. Pick another one and the numbers change.", "What you cannot use right now tells you why. On the PC the arrow keys move through the fields, ENTER uses one and 2, 3, 4 switch the tab."]},
             {"date": "26 DEC 2026", "title": "CO-OP FOR UP TO FOUR", "items": ["Co-op is for two, three or four heroes now. One of you hosts, up to three friends join with the same code, and friends can still come in while you play. Your pair becomes a group and keeps its world.", "All of you stand side by side in the fight, against monsters, mini-bosses and bosses. More heroes meet more and tougher monsters, and a boss moves once for every hero.", "Trades, duels, the arcade and the tavern tables ask first whom you mean. Everyone needs the newest version of the game."]},
             {"date": "26 DEC 2026", "title": "THE DESCENT: A NEW TRAVEL WINDOW", "items": ["The Warp Scroll and the Wayfarer's Tome have a window of their own: the seven rings lie on top of each other, from Pride down to Sloth. Open one and you see its towns and dungeons as pictures and on a map of the ring.", "A tap only picks a place, TRAVEL takes you there. The window shows where you are, where your quest leads, what you have not visited yet and how many scrolls you have left.", "On the PC up and down choose the ring, left and right the place, Enter travels and Escape goes back."]},
+            {"date": "26 DEC 2026", "title": "THE BATTLE SCREEN, CLEARED UP", "items": ["The boxes in battle are see-through now, with thin corners instead of thick frames. More of the painted battlefield shows, and everything stays in its place.", "In a boss fight all corners take the color of the boss's frame and glow with it. The turn order stands at the top left there, so a tall boss no longer hides it.", "Godwyn has a boss battlefield of his own, with a glowing frame and a circle of broken chains. Mephisto stands taller in his first form."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -50662,7 +50663,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 const c = document.createElement('canvas'); c.width = 80; c.height = 52; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
                 const hold = atkP >= 0 && b.mact && b.mact.hold, t = now / 1000;
                 try { drawMephSprite(g, 1, 30, 12, Object.assign({ form: 'limbo', t, idle: ANIM_ON, blink: isBlinking(b, now) }, hold ? { attack: atkP } : { trident: 'float' })); if (!hold) mephHadesDraw(g, mephBeastB.hc || (mephBeastB.hc = bphPaint({ m: {}, c: HADES_PAL, outline: '#1a0610' }, HADES_ROWS)), 54, 8 + [0, -1, -1, 0][frame % 4], frame, 'limbo', 0.55); } catch (e) {}
-                return { c, ax: 42, ay: 46, ps: 3 };
+                return { c, ax: 42, ay: 46, ps: 6 };   // (he fills his box like the other lords)
             }
             let sp = F.sp; const mode = atkP >= 0 && b.mact && b.mact.hold ? (form === 'pride' ? b.prideGrip : 'hold') : '';
             if (form === 'true' && b.mact && b.mact.kind === 'swarm' && atkP >= 0 && atkP < 0.45) sp = 'hw5'; else if (form === 'true' && b.stumps) sp = 'hw6';   // (his wings break apart into ravens; then he stands on stumps)
@@ -56136,6 +56137,10 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             "The Warp Scroll and the Wayfarer's Tome have a window of their own: the seven rings lie on top of each other, from Pride down to Sloth. Open one and you see its towns and dungeons as pictures and on a map of the ring.": "Die Warprolle und der Foliant des Wanderers haben ein eigenes Fenster: Die sieben Ringe liegen uebereinander, vom Hochmut bis zur Traegheit. Oeffne einen, und du siehst seine Staedte und Dungeons als Bilder und auf einer Karte des Rings.",
             "A tap only picks a place, TRAVEL takes you there. The window shows where you are, where your quest leads, what you have not visited yet and how many scrolls you have left.": "Ein Tipp waehlt den Ort nur aus, erst REISEN bringt dich hin. Das Fenster zeigt, wo du bist, wohin deine Quest fuehrt, was du noch nicht besucht hast und wie viele Rollen du noch hast.",
             "On the PC up and down choose the ring, left and right the place, Enter travels and Escape goes back.": "Am PC waehlen hoch und runter den Ring, links und rechts den Ort, Enter reist und Escape geht zurueck.",
+            "The boxes in battle are see-through now, with thin corners instead of thick frames. More of the painted battlefield shows, and everything stays in its place.": "Die Kaestchen im Kampf sind jetzt durchsichtig, mit duennen Ecken statt dicker Rahmen. Man sieht mehr vom gemalten Kampffeld, und alles bleibt an seinem Platz.",
+            "In a boss fight all corners take the color of the boss's frame and glow with it. The turn order stands at the top left there, so a tall boss no longer hides it.": "Im Bosskampf nehmen alle Ecken die Farbe des Bossrahmens an und leuchten mit ihm. Die Zugreihenfolge steht dort links oben, damit ein grosser Boss sie nicht mehr verdeckt.",
+            "Godwyn has a boss battlefield of his own, with a glowing frame and a circle of broken chains. Mephisto stands taller in his first form.": "Godwyn hat ein eigenes Boss-Kampffeld mit leuchtendem Rahmen und einem Kreis aus zerbrochenen Ketten. Mephisto steht in seiner ersten Form groesser da.",
+            "THE BATTLE SCREEN, CLEARED UP": "DER KAMPFBILDSCHIRM, AUFGERAEUMT",
             "THE DESCENT: A NEW TRAVEL WINDOW": "DER ABSTIEG: EIN NEUES REISEFENSTER",
             "Co-op is for two, three or four heroes now. One of you hosts, up to three friends join with the same code, and friends can still come in while you play. Your pair becomes a group and keeps its world.": "Der Koop ist jetzt fuer zwei, drei oder vier Helden. Einer hostet, bis zu drei Freunde kommen mit demselben Code dazu, auch noch waehrend ihr spielt. Aus eurem Paar wird eine Gruppe, sie behaelt ihre Welt.", "All of you stand side by side in the fight, against monsters, mini-bosses and bosses. More heroes meet more and tougher monsters, and a boss moves once for every hero.": "Im Kampf steht ihr alle nebeneinander, gegen Monster, Mini-Bosse und Bosse. Mehr Helden treffen auf mehr und zaehere Monster, und ein Boss ist fuer jeden Helden einmal am Zug.", "Trades, duels, the arcade and the tavern tables ask first whom you mean. Everyone needs the newest version of the game.": "Beim Handeln, beim Duell, an den Automaten und an den Tischen der Tavernen waehlst du zuerst, wen du meinst. Alle brauchen die neueste Version des Spiels.", "CO-OP FOR UP TO FOUR": "KOOP FUER BIS ZU VIER", "ROOM HOST": "GASTGEBER",
             "2 TO 4 PLAYERS · HOST / JOIN": "2 BIS 4 SPIELER · HOSTEN / BEITRETEN",
@@ -58792,7 +58797,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const box = document.getElementById('battle-log'), el = document.getElementById('battle-log-text'); if (!box || !el || !box.offsetParent) return;
             box.style.removeProperty('font-size'); const base = parseFloat(getComputedStyle(box).fontSize) || 12; let fs = base;
             const fits = () => el.scrollHeight <= box.clientHeight - (parseFloat(getComputedStyle(box).paddingTop) + parseFloat(getComputedStyle(box).paddingBottom)) + 1;
-            while (!fits() && fs > 7) { fs -= 1; box.style.setProperty('font-size', fs + 'px', 'important'); }
+            while (!fits() && fs > 5) { fs -= 1; box.style.setProperty('font-size', fs + 'px', 'important'); }
         }
         function blTurnMark() { const box = document.getElementById('battle-log'); if (!box) return; let on = false; try { on = !!(battleInProgress && isPlayerTurn); } catch (e) {} box.classList.toggle('bl-turn', on); }
         function blRender() {
@@ -73547,6 +73552,185 @@ body.brainrot.kf-on #hero-stage { visibility: hidden; } @media (orientation: lan
         else if (k === 'Escape' || k === 'Backspace') { if (V.sel) { V.sel = null; box().querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); foot(); } else close(); } }, true);
     window.addEventListener('resize', () => { if (V && V.side !== sideways()) draw(); });
     window.owTravelWin = { open, close, pick, go, state: () => V };
+})();
+</script>
+<style id="bm-battle-ui-css">
+/* ===== THE BATTLE SCREEN (26 DEC 2026, kami's draft I): see-through boxes with corners. Script id="bm-battle-ui" =====
+   The picture of the battle ends at its frame, message and commands stand below it. --bu = the colour of the corners: gold, in a boss fight the colour of the boss's frame. */
+#game-screen { --bu: #c8a040; --gb: rgba(10,10,16,.46); --gt: 1px 1px 0 #000, -1px 0 0 #000, 0 -1px 0 #000, 0 2px 3px #000; }
+.bu-c { position: absolute; inset: 0; margin: 0 !important; pointer-events: none; z-index: 5; --k: var(--bu); --l: 14px; --w: 2px; }
+.bu-c, .bu-c::before { background:
+  linear-gradient(var(--k),var(--k)) 0 0 / var(--l) var(--w), linear-gradient(var(--k),var(--k)) 0 0 / var(--w) var(--l),
+  linear-gradient(var(--k),var(--k)) 100% 0 / var(--l) var(--w), linear-gradient(var(--k),var(--k)) 100% 0 / var(--w) var(--l),
+  linear-gradient(var(--k),var(--k)) 0 100% / var(--l) var(--w), linear-gradient(var(--k),var(--k)) 0 100% / var(--w) var(--l),
+  linear-gradient(var(--k),var(--k)) 100% 100% / var(--l) var(--w), linear-gradient(var(--k),var(--k)) 100% 100% / var(--w) var(--l); background-repeat: no-repeat; }
+#game-screen.bu-boss .bu-c { --l: 18px; --w: 3px; }
+#game-screen.bu-boss .bu-c::before { content: ''; position: absolute; inset: 0; filter: drop-shadow(0 0 3px var(--k)) drop-shadow(0 0 8px var(--k)); animation: buGlow 2.4s ease-in-out infinite; }
+@keyframes buGlow { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+body.bm-calm #game-screen.bu-boss .bu-c::before { animation: none; opacity: .8; }
+
+/* the frame of the picture outside of boss fights, the MENU button */
+#battle-arena:not(.boss-arena) { border-color: #0a0a0e !important; box-shadow: 0 0 0 2px rgba(200,160,64,.55), 0 6px 0 2px #000; }
+#game-screen #btn-arena-menu { background: var(--gb) !important; border: 0 !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--bu) 60%, transparent) !important; color: #e2e8f0 !important; text-shadow: var(--gt); }
+#game-screen.bu-boss #btn-arena-menu { box-shadow: 0 0 0 2px var(--bu), 0 0 8px color-mix(in srgb, var(--bu) 60%, transparent) !important; }
+#boss-deco .boss-crest { display: none; }
+
+/* the hero */
+#hero-panel#hero-panel { background: var(--gb) !important; border: 0 !important; box-shadow: none; position: relative; }
+#game-screen:has(#coop-myring) #hero-panel#hero-panel { border-top: 2px solid var(--me, #facc15) !important; }
+#hero-panel > :nth-child(3):empty { display: none; }
+#hero-panel span { text-shadow: var(--gt); }
+#hero-panel .h-3 { background: #08080c !important; border: 2px solid #000 !important; box-shadow: 0 1px 0 rgba(255,255,255,.09); }
+body.brainrot #hero-panel .h-3 { height: 12px !important; border-width: 1px !important; padding: 1px !important; }
+#hero-panel .hb-fill, #enemy-group-container [data-ehb] { box-shadow: inset 0 2px 0 rgba(255,255,255,.28), inset 0 -3px 0 rgba(0,0,0,.25); }
+.coop-ally [data-p=bar] { background: var(--gb) !important; border: 0 !important; border-top: 2px solid var(--q, #facc15) !important; }
+.coop-ally [data-p=bar] span { text-shadow: var(--gt); }
+
+/* the turn order */
+#bu-ini { position: relative; max-width: 100%; min-width: 0; background: var(--gb); }
+#bu-ini > #initiative-bar { background: none !important; border: 0 !important; }
+body.brainrot #bu-ini { flex: 0 1 auto; }
+.ini-frame { border-radius: 0; border: 2px solid #0a0a0e; background: linear-gradient(#34343f, #15151b); box-shadow: 0 0 0 1px #4a4a56; }
+.ini-cur .ini-frame { box-shadow: 0 0 0 2px #fde047; } .ini-frame.ini-counter { box-shadow: 0 0 0 2px #60a5fa; }
+.ini-team { height: 4px; opacity: 1; }
+#init-block > div:first-child > span:first-child { display: none; }
+#battle-round-text { border: 0 !important; padding: 0 !important; color: #fde68a !important; }
+
+/* the foes: picture, then name, bar and states */
+#enemy-label { display: none; } #enemy-label.prov { display: block; font-size: 9px; } body.brainrot #enemy-label.prov { font-size: 8px; }
+#enemy-group-container > .rpg-box.dn { position: relative; padding: 0 !important; transform: none !important; border: 0 !important; background: var(--gb) !important; box-shadow: var(--ring, none) !important; justify-content: flex-end; }
+#enemy-group-container > .rpg-box.dn.on { background: rgba(80,58,14,.46) !important; }
+#enemy-group-container > .rpg-box.dn > * { margin: 0 !important; } #enemy-group-container > .rpg-box.dn > div:first-child { margin: 8px 0 7px !important; }
+.on > .bu-c, .bsel > .bu-c, #game-screen.bu-boss .bsel > .bu-c { --k: #fde047; --l: 22px; --w: 4px; }
+#enemy-group-container > .target-sel.dn::after { display: none; }
+.foe-p { width: 100%; box-sizing: border-box; padding: 4px 8px 8px; display: flex; flex-direction: column; gap: 5px; justify-content: flex-end; }
+body.brainrot .foe-p { padding: 3px 4px 6px; }
+.foe-n { width: 100%; text-align: center; font-size: 9px; line-height: 1.35; color: #f1f1f5; overflow-wrap: anywhere; } .foe-n.ch { color: #fb923c; } .foe-n.el { color: #f0abfc; } .foe-n.ko { color: #ef4444; text-decoration: line-through; }
+.foe-r { display: flex; align-items: center; gap: 6px; width: 100%; } .foe-r i { font-style: normal; font-size: 8px; color: #d6d6de; white-space: nowrap; }
+.foe-r > div { flex: 1; min-width: 0; height: 12px !important; background: #08080c !important; border: 2px solid #000 !important; padding: 0 !important; }
+.foe-s { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 0 !important; } .foe-s:empty { display: none; }
+.foe-n, .foe-r i, .boss-card span { text-shadow: var(--gt); }
+body.brainrot .foe-n { font-size: 8px; } body.brainrot .foes5 .foe-n { display: none; } body.brainrot .foes5 .foe-r { flex-direction: column; gap: 3px; } body.brainrot .foes5 .foe-r > div { width: 100%; flex: none; height: 10px !important; }
+#foe-line { display: none; } body.brainrot #enemy-block:has(.foes5) #foe-line { display: block; text-align: center; font-size: 9px; color: #fde68a; text-shadow: var(--gt); margin-top: 8px; }
+@media (min-width: 1280px) and (min-height: 880px) { body:not(.brainrot) .foe-n { font-size: 12px; } body:not(.brainrot) .foe-r i { font-size: 10px; } }
+
+/* the bosses: name over the whole width, bar, then level, states and HP in one row */
+html body #battle-arena #enemy-group-container > .boss-card.dn { position: relative; border: 0 !important; outline: none !important; box-shadow: var(--ring, none) !important; background: rgba(10,10,16,.42) !important; padding: 8px 0 0 !important; }
+html body #battle-arena #enemy-group-container > .boss-card.dn.cursor-pointer:not(.lf-mir-card) { position: absolute !important; padding: 5px 6px 7px !important; }
+html body #battle-arena #enemy-group-container > .boss-card.dn.bsel { background: rgba(60,46,14,.34) !important; }
+.boss-card.cursor-pointer.dn > div { max-width: 100%; position: relative; z-index: 6; }
+.foe-p.bp { padding: 8px 10px 9px; gap: 6px; z-index: 4; position: relative; } body.brainrot .foe-p.bp { padding: 6px 7px 8px; }
+.foe-p.bp > div { margin: 0 !important; } .foe-p.bp > div.bp-b { background: #08080c; border: 2px solid rgba(0,0,0,.9); padding: 0 !important; } body.brainrot .foe-p.bp > div.bp-b { height: 13px; } body:not(.brainrot) .foe-p.bp > div.bp-b { height: 16px; }
+.bp-nm > span { white-space: normal !important; overflow: visible !important; line-height: 1.35; } .bp-nm:not(.own) > span { color: color-mix(in srgb, var(--bu) 45%, #fff) !important; }
+.bp-r { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; width: 100%; } .bp-r span { white-space: nowrap; } .bp-n { font-size: 8px; color: #e2e8f0; }
+body.brainrot .bp-r .foe-s { order: 3; justify-content: flex-start; width: 100%; } @media (min-width: 1280px) and (min-height: 880px) { body:not(.brainrot) .bp-n { font-size: 11px; } }
+
+/* boss fights on the PC: the turn order stands at the top left, so a tall boss does not hide it; whoever fights alone stands a little lower */
+@media (min-width: 640px) {
+  body:not(.brainrot) .boss-arena > #init-block { position: absolute !important; left: 26px; top: 6px; width: auto; max-width: 34%; align-items: flex-start; }
+  body:not(.brainrot) .boss-arena > #enemy-block { margin-top: clamp(34px, calc(100vh - 788px), 112px); }
+  body:not(.brainrot) .boss-arena > #enemy-block:has(.boss-beast) { margin-top: clamp(34px, calc(100vh - 772px), 128px); }
+  body:not(.brainrot) .boss-arena > #enemy-block:has(.lf-mir-card) { margin-top: clamp(34px, calc(100vh - 820px), 80px); }
+  body:not(.brainrot) .boss-arena > #enemy-block:has(.boss-card.cursor-pointer:not(.lf-mir-card)) { margin-top: clamp(24px, calc(100vh - 850px), 50px); }
+}
+@media (min-width: 1280px) and (min-height: 880px) { html body:not(.brainrot) #battle-arena #enemy-group-container > .boss-card.dn > canvas#enemy-canvas-0.boss-cv.boss-beast { width: 743px !important; height: 515px !important; margin: -288px -318px -86px !important; } }
+
+/* message and commands */
+html body #game-screen > #battle-log#battle-log, html body #game-screen > #command-area#command-area > .rpg-box { border: 4px solid transparent !important; box-shadow: none !important; background: rgba(36,33,46,.5) !important; background-clip: border-box !important; }
+#game-screen > #battle-log > .bu-c, #command-area > .rpg-box > .bu-c { inset: -4px; }
+html body #game-screen > #command-area#command-area > .rpg-box { position: relative; } body.brainrot #game-screen > #command-area#command-area > .rpg-box:has(#btn-next-opponent) { position: absolute; background: #15151b !important; }
+html body #game-screen #battle-log.bl2::before { display: none; } #battle-log, #command-box > button { text-shadow: var(--gt); } #battle-log.bl2 #bl-hist > div, #battle-log.bl2 #bl-hist > div:last-child { opacity: .85; }
+html body.brainrot #command-area#command-area { background: none; }
+html body #command-box#command-box > button { --c: #fca5a5; border: 3px solid transparent !important; background: rgba(10,10,16,.4) !important; box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--c) 55%, #000), inset 0 1px 0 rgba(255,255,255,.1) !important; }
+html body #command-box#command-box > button:hover:not(:disabled) { background: rgba(60,56,74,.5) !important; }
+html body #command-box#command-box > #skills-btn { --c: #f9a8d4; } html body #command-box#command-box > #cmd-spells { --c: #67e8f9; } html body #command-box#command-box > button:nth-child(4) { --c: #fcd34d; } html body #command-box#command-box > #cmd-analyze { --c: #fde68a; }
+#command-box > button:has(> .sub) { flex-direction: column; gap: 7px; } body.brainrot #command-box > button:has(> .sub) { gap: 4px; }
+#command-box .sub { font-size: 8px; line-height: 1.2; color: #d6d6de; letter-spacing: 0; max-width: 96%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } body.brainrot #command-box .sub { font-size: 7px; }
+#coop-cmds button { border: 2px solid transparent !important; background: rgba(10,10,16,.4) !important; box-shadow: inset 4px 0 0 currentColor, inset 0 1px 0 rgba(255,255,255,.1); text-shadow: var(--gt); } body.brainrot #coop-cmds button { box-shadow: inset 0 -3px 0 currentColor; font-size: 8px !important; }
+/* the commands take the whole width while NEXT BATTLE has nothing to do */
+@media (min-width: 768px) { body:not(.brainrot) #command-area.solo > .rpg-box:has(#btn-next-opponent) { display: none; } body:not(.brainrot) #command-area.solo > #command-box { grid-column: 1 / -1; } }
+@media (max-width: 375px) { body.brainrot .foe-n { font-size: 7px; } body.brainrot .foe-p { padding: 3px 3px 5px; } }
+#enemy-group-container > .rpg-box.dn.duel > div:first-child { margin-bottom: 2.6rem !important; }   /* (another hero is taller than a monster: his name stands below his feet) */
+@media (orientation: landscape) and (max-height: 500px) { #enemy-group-container > .boss-card.dn > canvas.boss-beast { zoom: .8; } }   /* (Behemoth sideways on the phone: his bar and HP fit below him) */
+</style>
+<script id="bm-battle-ui">
+// ===== THE BATTLE SCREEN (26 DEC 2026): see-through boxes with corners; in a boss fight the corners take the colour of his frame and glow like it =====
+// The cards are still built by updateBattleUIBase (and lfMirrorCards); dress() only puts their parts in a new order. Styles: id="bm-battle-ui-css".
+(() => {
+  const $ = id => document.getElementById(id), el = (t, c, h) => { const e = document.createElement(t); e.className = c; if (h != null) e.textContent = h; return e; };
+  const gs = $('game-screen'), ar = $('battle-arena'), corners = box => { if (box && !box.querySelector(':scope > .bu-c')) box.append(el('i', 'bu-c')); };
+  { const bar = $('initiative-bar'), w = el('div', ''); w.id = 'bu-ini'; bar.before(w); w.append(bar); corners(w); }   // (the bar scrolls sideways, so its corners need a box of their own)
+  corners($('hero-panel')); corners($('battle-log')); document.querySelectorAll('#command-area > .rpg-box').forEach(corners);
+  { const l = el('div', ''); l.id = 'foe-line'; $('enemy-block').append(l); }
+
+  // the colour of the corners follows the frame of the arena, whoever sets it (class, --lfc, a phase, Mephisto's forms)
+  const tint = () => { const boss = ar.classList.contains('boss-arena'); gs.classList.toggle('bu-boss', boss); const c = boss ? getComputedStyle(ar).borderTopColor : ''; if (gs.dataset.bu !== c) { gs.dataset.bu = c; if (c) gs.style.setProperty('--bu', c); else gs.style.removeProperty('--bu'); } };
+  new MutationObserver(tint).observe(ar, { attributes: true, attributeFilter: ['class', 'style'] });
+
+  function dress() {
+    const gc = $('enemy-group-container'), many = enemyGroup.length > 3 && !enemyGroup.some(e => e && e.isBoss); gc.classList.toggle('foes5', many);
+    enemyGroup.forEach((en, i) => {
+      const cv = $('enemy-canvas-' + i), card = cv && gc.contains(cv) && cv.closest('#enemy-group-container > *'); if (!card || card.classList.contains('dn')) return; card.classList.add('dn');
+      if (!card.classList.contains('boss-card')) {   // a monster: picture | name, LV and bar, states
+        const [pic, nm, st, ba] = card.children, p = el('div', 'foe-p'), r = el('div', 'foe-r'); if (!ba) return;
+        const n = el('div', 'foe-n' + (en.hp <= 0 ? ' ko' : en.isElite ? ' el' : en.isChampion ? ' ch' : ''), en.name); r.append(el('i', '', 'LV.' + en.level), ba); st.className = 'foe-s'; p.append(n, r, st); nm.remove(); card.append(p);
+        if (i === selectedTargetIndex) card.classList.add('on'); try { card.classList.toggle('duel', !!(DU && DU.on)); } catch (e) {}
+      } else if (card.style.getPropertyValue('--bh')) { if (selectedTargetIndex === i) card.classList.add('bsel'); }   // a companion keeps its order
+      else {   // a boss: picture | name, bar, then level, states and HP
+        const [pic, nm, st, ba, hp] = card.children, p = el('div', 'foe-p bp'), r = el('div', 'bp-r'), n = el('span', 'bp-n'); if (!hp) return;
+        nm.classList.add('bp-nm'); if (nm.querySelector('.brutus-glow') || (en.bossId === 'mephisto' && (en.stage || 1) >= 3)) nm.classList.add('own');   // (these two have a name with a light of its own)
+        ba.classList.add('bp-b'); st.className = 'foe-s'; n.append(...hp.childNodes); r.append(nm.lastElementChild, st, n); hp.remove(); p.append(nm, ba, r); card.append(p);
+        if (card.style.outlineStyle && card.style.outlineStyle !== 'none') card.classList.add('bsel');
+      }
+      corners(card);
+    });
+    $('foe-line').textContent = many && enemyGroup[selectedTargetIndex] ? enemyGroup[selectedTargetIndex].name : '';
+    let pv = false; try { pv = enemyGroup.some(e => e && e.isBoss) && !!playerProvoked(); } catch (e) {} $('enemy-label').classList.toggle('prov', pv);
+    try { ehbDraw(hbNow()); } catch (e) {}   // (the bars have another width now)
+    enemyGroup.forEach((en, i) => { const c = $('enemy-canvas-' + i); if (c && en && en.hp > 0) try { enemyKeepIn(c, true); } catch (e) {} });
+  }
+  // under ATTACK the weapon in your hand, under SKILLS and SPELLS how many you know
+  function subs() {
+    const cls = getPlayerClass(), w = playerMonster.equippedWeapon, sk = (cls ? cls.skills.filter(s => playerMonster.level >= s.level).length : 0) + gearSkillList().length, sp = (playerMonster.spellsKnown || []).filter(k => spellDetails[k] && spellAllowed(k)).length;
+    const T = [['cmd-attack', w ? w.name : TM_L('Bare hands', 'Blosse Haende')], ['skills-btn', sk ? sk + ' ' + TM_L('learned', 'gelernt') : TM_L('none yet', 'noch keine')], ['cmd-spells', sp ? sp + ' ' + TM_L('known', 'bekannt') : TM_L('none yet', 'noch keine')]];
+    T.forEach(([id, t]) => { const b = $(id); if (!b) return; let s = b.querySelector('.sub'); if (!s) { s = el('span', 'sub'); b.append(s); } if (s.dataset.t !== t) { s.dataset.t = t; s.textContent = t; } });
+    const nb = $('btn-next-opponent'), re = $('btn-boss-rematch'); $('command-area').classList.toggle('solo', !!nb && nb.disabled && !$('coop-cmds') && !(CB && CB.on) && !(DU && DU.on) && (!re || re.classList.contains('hidden')));
+  }
+  { const b = updateBattleUIBase; updateBattleUIBase = function () { const r = b.apply(this, arguments); try { godwynArena(); dress(); } catch (e) { console.warn('battle screen', e); } return r; }; }
+  { const u = updateBattleUI; updateBattleUI = function () { const r = u.apply(this, arguments); try { subs(); tint();
+      document.querySelectorAll('#enemy-group-container > .dn').forEach(c => { const s = c.style.boxShadow; if (s) c.style.setProperty('--ring', s); else c.style.removeProperty('--ring'); });   // (whom the others aim at, whose reflection it is, the glow of a mini-boss)
+    } catch (e) { console.warn('battle screen', e); } return r; }; }
+  { const nb = $('btn-next-opponent'), re = $('btn-boss-rematch'), f = () => { try { subs(); } catch (e) {} }; new MutationObserver(f).observe(nb, { attributes: true, attributeFilter: ['disabled'] }); if (re) new MutationObserver(f).observe(re, { attributes: true, attributeFilter: ['class'] }); }
+  { const d = coopDuelUi; coopDuelUi = function () { $('command-area').classList.remove('solo'); const r = d.apply(this, arguments); try { subs(); } catch (e) {} return r; }; }   // (their buttons go into the box of NEXT BATTLE: it has to be there when they look for it)
+  { const c = coopFightUi; coopFightUi = function () { $('command-area').classList.remove('solo'); const r = c.apply(this, arguments); try { subs(); $('hero-panel').style.setProperty('--me', coopMyCol()); document.querySelectorAll('.coop-ally').forEach(a => a.style.setProperty('--q', coopSideCol(a.dataset.s))); } catch (e) {} return r; }; }
+
+  // ===== GODWYN'S BATTLEFIELD: the glowing frame of the boss fights round his hall, a circle of broken chains burning on the floor =====
+  const GOD = '#e0b04a', godOn = () => enemyGroup.some(e => e && e.bossId === 'godwyn');
+  function godwynArena() {
+    const on = godOn() && arenaBg.region === 'chained', had = ar.classList.contains('god-arena'); if (on && had && ar.classList.contains('boss-arena')) return;
+    if (on) { ar.classList.add('boss-arena', 'lf-arena', 'god-arena'); ar.style.setProperty('--lfc', GOD); $('boss-deco').classList.remove('hidden'); }
+    else if (had && enemyGroup.length) { ar.classList.remove('god-arena'); if (!enemyGroup.some(e => e && e.isBoss)) { ar.classList.remove('boss-arena', 'lf-arena'); $('boss-deco').classList.add('hidden'); } }
+    else return;
+    if (arenaBg.st) { arenaBgPaintStatic(); arenaBgTick(); }
+  }
+  { const s = setBossArena; setBossArena = function () { const had = ar.classList.contains('god-arena'); ar.classList.remove('god-arena'); return s.apply(this, arguments); }; }
+  { const g = GODWYN_DEF.after; GODWYN_DEF.after = function () { const r = g.apply(this, arguments); godwynArena(); updateBattleUI(); return r; }; }
+  const seal = (A, put) => {   // the circle: links of a chain on an ellipse, torn in three places, a crown in the middle
+    const cx = A.w / 2, hz = A.h * 0.6, tall = A.h > A.w, rx = A.w * (tall ? .26 : .165), ry = tall ? rx * .62 : Math.min((A.h - hz) * .3, rx * .34), cy = hz + (A.h - hz) * (tall ? .5 : .54);
+    const ring = (k, step, f) => { const n = Math.round(Math.PI * 2 * Math.sqrt((rx * rx + ry * ry) / 2) * k / step); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; f(Math.round(cx + Math.cos(a) * rx * k), Math.round(cy + Math.sin(a) * ry * k), i, i / n, n); } };
+    ring(1, 2.6, (x, y, i, q) => { if ((q > .07 && q < .1) || (q > .4 && q < .44) || (q > .74 && q < .77)) return; if (i % 2) put(x, y, 2, 1, i); else { put(x - 1, y - 1, 3, 1, i); put(x - 1, y + 1, 3, 1, i); put(x - 2, y, 1, 1, i); put(x + 2, y, 1, 1, i); } });
+    ring(.76, 2, (x, y, i) => put(x, y, 1, 1, i));
+    ['#..#..#', '##.#.##', '#######', '.#####.'].forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') put(Math.round(cx - 7 + x * 2), Math.round(cy - 3 + y * 2 - (y > 1 ? 1 : 0)), 2, 1, x); }));
+  };
+  { const p = arenaBgPaintStatic; arenaBgPaintStatic = function () { const r = p.apply(this, arguments), A = arenaBg; if (ar.classList.contains('god-arena') && A.region === 'chained' && A.st && A.w > 8) try { const g = A.st.getContext('2d');
+      const gr = g.createRadialGradient(A.w / 2, A.h, 4, A.w / 2, A.h, A.w * .55); gr.addColorStop(0, 'rgba(224,150,40,.30)'); gr.addColorStop(1, 'rgba(224,150,40,0)'); g.fillStyle = gr; g.fillRect(0, A.h * .55, A.w, A.h * .45);
+      seal(A, (x, y, w, h, i) => { g.fillStyle = '#1a0e08'; g.fillRect(x, y + 1, w, h); g.fillStyle = i % 2 ? '#c9962a' : '#8a6420'; g.fillRect(x, y, w, h); }); } catch (e) {} return r; }; }
+  { const t0 = arenaBgTick; arenaBgTick = function () { const r = t0.apply(this, arguments), A = arenaBg; if (ar.classList.contains('god-arena') && A.region === 'chained' && A.st && A.w > 8) try { const cv = $('arena-bg'), g = cv.getContext('2d'), t = ANIM_ON ? performance.now() / 1000 : 0;
+      seal(A, (x, y, w, h, i) => { g.globalAlpha = Math.max(0, .35 + .45 * Math.sin(t * 1.6 - i * .22)); g.fillStyle = '#ffdf7a'; g.fillRect(x, y, w, h); });
+      if (ANIM_ON) for (let i = 0; i < 12; i++) { const q = (t * .12 + hash2(i, 5, 77)) % 1; g.globalAlpha = .8 * (1 - q); g.fillStyle = i % 3 ? '#ffcf5a' : '#fff0b0'; g.fillRect(Math.round(A.w * (.24 + hash2(i, 2, 77) * .52) + Math.sin(t + i) * 4), Math.round(A.h * (.95 - q * .6)), 1, 1); }   // gold dust rises
+      g.globalAlpha = 1; } catch (e) {} return r; }; }
+  Object.assign(BOSS_UI.godwyn, { label: GOD });
+  tint();
 })();
 </script>
 </body>
