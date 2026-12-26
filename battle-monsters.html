@@ -649,36 +649,56 @@
         .gear-card.locked { opacity: .55; }
         .gear-slot-l { font-size: 7px; letter-spacing: .1em; color: #6c6c78; }
         /* ===== shop ===== */
-        #shop-box { display: flex; flex-direction: column; height: min(94vh, 780px); height: min(94dvh, 780px); }
-        .shop-tabs { display: flex; gap: 3px; overflow-x: auto; }
-        .shop-tabs .char-tab { flex: 1 0 auto; }
-        .shop-chips { display: flex; flex-wrap: wrap; gap: 3px; }
-        .shop-chips.hidden { display: none; }
+        #shop-modal { background: rgba(0,0,0,.74); }
+        #shop-modal .sx-box { position: relative; width: 100%; max-width: 1080px; height: min(96dvh, 800px); display: flex; flex-direction: column; padding: 16px 14px 14px; font-size: 12px; line-height: 1.35; color: #e2e8f0; box-sizing: border-box; }
+        #shop-modal * { box-sizing: border-box; }
+        #shop-modal button { font: inherit; color: inherit; cursor: pointer; }
+        .sx-head { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid rgba(200,160,64,.35); padding-bottom: 8px; }
+        .sx-title { flex: 1; min-width: 0; color: #fde68a; font-size: 14px; letter-spacing: .04em; text-shadow: 0 0 8px rgba(251,191,36,.4), 1px 1px 0 #000; }
+        .sx-gold { color: #fcd34d; white-space: nowrap; }
+        .sx-x { width: 44px; height: 40px; background: #15151b; border: 2px solid #0a0a0e; box-shadow: inset 2px 2px 0 rgba(255,255,255,.07); }
+        .sx-tools { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 9px 0; }
+        .sx-seg, .sx-cats { display: flex; flex-wrap: wrap; gap: 4px; }
+        .sx-seg button, .sx-cats button { height: 40px; padding: 0 11px; background: #15151b; border: 2px solid #34343e; color: #a0a0ac; font-size: 11px; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .sx-seg button { min-width: 74px; }
+        .sx-cats button.ico { width: 44px; padding: 0; } .sx-cats img { width: 28px; height: 28px; image-rendering: pixelated; }
+        .sx-seg .on.buy { background: #065f46; border-color: #10b981; color: #fff; } .sx-seg .on.sell { background: #7f1d1d; border-color: #ef4444; color: #fff; }
+        .sx-cats .on { background: #3d2c0a; border-color: #fbbf24; color: #fde68a; }
+        .sx-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+        .sx-list { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 4px; background: rgba(8,8,12,.55); border: 2px solid #0a0a0e; box-shadow: inset 2px 2px 0 #000, 0 0 0 1px #3a3a48; }
+        #shop-modal .sx-sec { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 6px 6px; font-size: 10px; letter-spacing: .04em; color: var(--c); background: none; border: 0; text-align: left; }
+        .sx-sec::after { content: ''; flex: 1; height: 2px; background: color-mix(in srgb, var(--c) 30%, transparent); }
+        button.sx-sec { min-height: 40px; }
+        .sx-row { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 54px; padding: 4px 8px 4px 5px; text-align: left; background: transparent; border: 2px solid transparent; border-bottom-color: #22222b; }
+        .sx-pic { flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, #2b2b36, #101016 72%); border: 1px solid #2b2b36; }
+        .sx-pic img { width: 40px; height: 40px; image-rendering: pixelated; }
+        .sx-nm { flex: 1; min-width: 0; color: #f4f4f8; hyphens: auto; overflow-wrap: anywhere; } .sx-nm small { display: block; margin-top: 3px; font-size: 10px; color: #a0a0ac; }
+        .sx-r { flex: none; text-align: right; font-size: 11px; display: flex; flex-direction: column; gap: 5px; }
+        .sx-up { color: #34d399; } .sx-dn { color: #f87171; } .sx-eq { color: #a0a0ac; } .sx-fx { color: #cdcdd6; } .sx-pr { color: #fcd34d; } .sx-pr.poor { color: #f87171; }
+        #shop-modal .sel { border-color: #fde047; background-color: rgba(251,191,36,.16); }
+        .off .sx-pic, .off .sx-nm { opacity: .6; }
+        .sx-det { flex: none; display: flex; flex-direction: column; gap: 9px; padding: 10px; background: linear-gradient(180deg, #1d1d26, #131319); border: 2px solid #0a0a0e; box-shadow: 0 0 0 1px rgba(200,160,64,.45); }
+        .sx-top { display: flex; gap: 10px; align-items: center; } .sx-top .sx-pic { width: 52px; height: 52px; border-color: var(--r); } .sx-top .sx-pic img { width: 44px; height: 44px; }
+        .sx-top b { display: block; font-weight: 400; font-size: 13px; color: #fff; } .sx-top small { display: block; margin-top: 5px; font-size: 10px; color: #a0a0ac; } .sx-top em { font-style: normal; color: var(--r); }
+        .sx-vs { font-size: 10px; color: #a0a0ac; } .sx-vs button { background: #15151b; border: 2px solid #34343e; padding: 7px 8px; font-size: 10px; } .sx-vs button.on { border-color: #fbbf24; color: #fde68a; } .sx-vs div { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+        .sx-st { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 11px; } .sx-st > div { display: flex; justify-content: space-between; gap: 4px; white-space: nowrap; } .sx-st i { font-style: normal; color: #a0a0ac; } .sx-st .old { display: none; }
+        .sx-note { font-size: 10px; color: #cdcdd6; line-height: 1.5; } .sx-note.w { color: #fbbf24; } .sx-note.bad { color: #f87171; }
+        .sx-buy { display: flex; align-items: center; gap: 10px; margin-top: auto; } .sx-cost { flex: 1; min-width: 0; font-size: 12px; } .sx-cost small { display: block; margin-top: 5px; font-size: 10px; color: #a0a0ac; }
+        .sx-go { flex: none; min-width: 124px; padding: 0 10px; height: 48px; background: linear-gradient(180deg, #6a4e14, #33250a); border: 2px solid #c8a040; color: #fde68a !important; font-size: 14px !important; } .sx-go.sell { background: linear-gradient(180deg, #7f1d1d, #3d0c0c); border-color: #ef4444; color: #fecaca !important; }
+        .sx-q { display: flex; align-items: center; } .sx-q button { width: 44px; height: 44px; background: #15151b; border: 2px solid #4a4a56; font-size: 15px; } .sx-q span { min-width: 34px; text-align: center; font-size: 13px; }
+        @media (min-width: 700px) {
+          #shop-modal .sx-box { padding: 20px 22px; height: min(96dvh, 640px); } .sx-title { font-size: 17px; } .sx-main { flex-direction: row; gap: 14px; } .sx-det { width: 42%; padding: 16px; gap: 14px; overflow-y: auto; }
+          .sx-st { grid-template-columns: 1fr; gap: 10px; font-size: 13px; } .sx-st > div { display: grid; grid-template-columns: 60px 1fr 1fr 66px; justify-content: initial; } .sx-st > div > * { text-align: right; } .sx-st > div > i { text-align: left; } .sx-st .old { display: block; color: #a0a0ac; }
+          .sx-st .hd { font-size: 10px; color: #a0a0ac; border-bottom: 1px solid #34343e; padding-bottom: 6px; }
+          .sx-top .sx-pic { width: 76px; height: 76px; } .sx-top .sx-pic img { width: 66px; height: 66px; } .sx-top b { font-size: 16px; line-height: 1.4; }
+        }
+        @media (max-width: 699px) { .sx-buy.many { flex-wrap: wrap; } .sx-buy.many .sx-go { flex: 1; } .sx-buy.many .sx-cost { flex: 1 1 100%; display: flex; justify-content: space-between; } .sx-buy.many small { margin: 0; } #shop-modal .sx-cats button:not(.ico) { padding: 0 7px; font-size: 10px; } .sx-cats.rar { width: 100%; } #shop-modal .sx-cats.rar button { flex: 1 1 auto; padding: 0 2px; font-size: 9px; } .sx-st { column-gap: 24px; } .sx-st .hd { display: none !important; } .sx-title { font-size: 13px; } }
+        @media (min-width: 700px) and (max-height: 520px) { #shop-modal .sx-box { padding: 12px 16px; } .sx-head { padding-bottom: 5px; } .sx-tools { padding: 6px 0; } .sx-det { padding: 9px; gap: 7px; } .sx-top .sx-pic { width: 46px; height: 46px; } .sx-top .sx-pic img { width: 40px; height: 40px; } .sx-top b { font-size: 12px; } .sx-st { gap: 4px; font-size: 11px; } .sx-buy { position: sticky; bottom: -9px; background: #131319; padding: 4px 0; } }
+        .sx-note.ok { color: #34d399; } .sx-lv { color: #fbbf24; } .sx-vs > span { color: #e2e8f0; } .sx-row.flash { background: rgba(52,211,153,.3) !important; } #shop-modal button:focus-visible { outline: 2px solid #fde047; outline-offset: 1px; }
+        .sx-go:disabled { opacity: .45; cursor: not-allowed !important; } .sx-foot { padding: 14px 8px; font-size: 10px; line-height: 1.6; color: #a0a0ac; text-align: center; }
         .char-chip.sort { background: #1e1b4b; border-color: #6366f1; color: #c7d2fe; }
         .char-chip.mine { color: #f9a8d4; border-color: #9d174d; }
         .char-chip.mine.on { color: #fff; background: #b45309; border-color: #fbbf24; }
-        #shop-catalog { display: grid; grid-template-columns: 1fr; gap: 5px; align-content: start; }
-        @media (min-width: 640px) { #shop-catalog { grid-template-columns: 1fr 1fr; } }
-        .shop-card { display: flex; align-items: stretch; gap: 6px; background: #15151b; border: 1px solid #22222b; padding: 6px 6px 6px 8px; font-size: 9px; }
-        .shop-card.locked { opacity: .6; }
-        .shop-icon { flex: 0 0 44px; align-self: center; height: 44px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, #26262f, #101016 70%); border: 1px solid #22222b; }
-        .shop-icon img { width: 40px; height: 40px; image-rendering: crisp-edges; image-rendering: pixelated; }   /* the weapon's own sprite, drawn diagonally like an item icon */
-        .shop-card.flash { border-color: #34d399; box-shadow: 0 0 0 1px #34d399 inset; }
-        .shop-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-        .shop-top { display: flex; gap: 6px; align-items: center; font-size: 7px; letter-spacing: .1em; color: #6c6c78; }
-        .shop-top .own { margin-left: auto; color: #93c5fd; }
-        .shop-name { color: #fde047; font-weight: 700; font-size: 10px; }
-        .shop-desc { color: #cdcdd6; }
-        .shop-sub { color: #6c6c78; font-size: 8px; }
-        .shop-cmp { font-size: 8px; }
-        .shop-buy { flex: 0 0 64px; align-self: center; min-height: 44px; padding: 4px 2px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; background: #065f46; border: 1px solid #10b981; color: #fff; font-weight: 700; font-size: 8px; cursor: pointer; }
-        .shop-buy b { font-size: 10px; color: #fde68a; }
-        .shop-buy:hover { background: #047857; }
-        .shop-buy.sell { background: #7f1d1d; border-color: #ef4444; }
-        .shop-buy.sell:hover { background: #991b1b; }
-        .shop-buy.poor { background: #22222b; border-color: #34343e; color: #6c6c78; cursor: not-allowed; }
-        .shop-buy.poor b { color: #f87171; }
-        .shop-empty { grid-column: 1 / -1; color: #6c6c78; font-style: italic; text-align: center; padding: 14px; font-size: 9px; }
         .attr-simple { margin-bottom: 7px; }
         .attr-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 9px; margin-bottom: 3px; }
         .attr-right { display: flex; align-items: center; gap: 4px; }
@@ -838,8 +858,6 @@
         @media (max-width: 640px) { #ow-msg { height: 184px; } }
         #battle-log { height: 64px; min-height: 64px; max-height: 64px; overflow-y: auto; box-sizing: border-box; }
         #battle-log-text { display: block; width: 100%; }
-        .shop-card { height: 108px; overflow: hidden; box-sizing: border-box; }
-        .shop-buy { height: 46px; flex: 0 0 64px; }
         .gear-card { min-height: 46px; box-sizing: border-box; }
         .ach-card { height: 74px; overflow: hidden; box-sizing: border-box; }
         .lex-tile { box-sizing: border-box; }
@@ -4090,82 +4108,7 @@ button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
     </div>
 
     <!-- DEDICATED SINGLE SHOP MODAL -->
-    <div id="shop-modal" class="bm-slab hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-1.5 sm:p-4">
-        <div id="shop-box" class="rpg-box w-full max-w-3xl p-2.5 sm:p-4 text-[10px]">
-            <div class="space-y-2 border-b-2 border-slate-700 pb-2">
-                <div class="flex justify-between items-center gap-2">
-                    <div class="text-yellow-400 font-bold text-[11px]" id="shop-title-display">ITEM SHOP</div>
-                    <div class="flex items-center gap-2">
-                        <div class="text-amber-300 font-bold">GOLD <span id="shop-gold-display">0</span>G</div>
-                        <button onclick="closeShopModal()" class="rpg-btn bg-slate-900 border-2 border-slate-600 px-3 py-1 text-white font-bold">CLOSE</button>
-                    </div>
-                </div>
-                <div class="shop-tabs" style="display:none">   <!-- each shop sells only its own goods: no switching to the other shops from inside one -->
-                    <button id="shop-tab-weapons" class="char-tab" onclick="switchShopTab('weapons')">WEAPONS</button>
-                    <button id="shop-tab-armors" class="char-tab" onclick="switchShopTab('armors')">ARMOR</button>
-                    <button id="shop-tab-accessories" class="char-tab" onclick="switchShopTab('accessories')">JEWELER</button>
-                    <button id="shop-tab-items" class="char-tab" onclick="switchShopTab('items')">POTIONS</button>
-                    <button id="shop-tab-scrolls" class="char-tab" onclick="switchShopTab('scrolls')">SPELLS</button>
-                </div>
-                <div class="flex items-start gap-2">
-                    <div class="flex gap-1 shrink-0">
-                        <button onclick="setShopMode('buy')" id="shop-mode-buy-btn" class="rpg-btn text-[8px] px-2.5 py-1 font-bold">BUY</button>
-                        <button onclick="setShopMode('sell')" id="shop-mode-sell-btn" class="rpg-btn text-[8px] px-2.5 py-1 font-bold">SELL</button>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                <div id="weapon-category-filters" class="hidden shop-chips">
-                    <button onclick="filterWeaponCategory('mine')" id="wpn-filter-mine" class="char-chip mine">MY CLASS</button>
-                    <button onclick="filterWeaponCategory('all')" id="wpn-filter-all" class="char-chip">ALL</button>
-                    <button onclick="filterWeaponCategory('swords')" id="wpn-filter-swords" class="char-chip">SWORDS</button>
-                    <button onclick="filterWeaponCategory('spears')" id="wpn-filter-spears" class="char-chip">SPEARS</button>
-                    <button onclick="filterWeaponCategory('boomerangs')" id="wpn-filter-boomerangs" class="char-chip">BOOMERANGS</button>
-                    <button onclick="filterWeaponCategory('axes')" id="wpn-filter-axes" class="char-chip">AXES</button>
-                    <button onclick="filterWeaponCategory('clubs')" id="wpn-filter-clubs" class="char-chip">CLUBS</button>
-                    <button onclick="filterWeaponCategory('scythes')" id="wpn-filter-scythes" class="char-chip">SCYTHES</button>
-                    <button onclick="filterWeaponCategory('staves')" id="wpn-filter-staves" class="char-chip">STAVES</button>
-                    <button onclick="filterWeaponCategory('bows')" id="wpn-filter-bows" class="char-chip">BOWS</button>
-                    <button onclick="filterWeaponCategory('whips')" id="wpn-filter-whips" class="char-chip">WHIPS</button>
-                    <button onclick="filterWeaponCategory('knives')" id="wpn-filter-knives" class="char-chip">KNIVES</button>
-                    <button onclick="filterWeaponCategory('claws')" id="wpn-filter-claws" class="char-chip">CLAWS</button>
-                    <button onclick="filterWeaponCategory('harps')" id="wpn-filter-harps" class="char-chip">HARPS</button>
-                    <button onclick="toggleWeaponSortOrder()" id="wpn-sort-btn" class="char-chip sort">PRICE: LOW-HIGH</button>
-                </div>
-                <div id="acc-category-filters" class="hidden shop-chips">
-                    <button onclick="filterAccCategory('all')" id="acc-filter-all" class="char-chip">ALL</button>
-                    <button onclick="filterAccCategory('ring')" id="acc-filter-ring" class="char-chip">RINGS</button>
-                    <button onclick="filterAccCategory('amulet')" id="acc-filter-amulet" class="char-chip">AMULETS</button>
-                    <button onclick="toggleAccSort()" id="acc-sort-btn" class="char-chip sort">PRICE: LOW-HIGH</button>
-                </div>
-                <div id="spell-category-filters" class="hidden shop-chips">
-                    <button onclick="filterSpellCategory('all')" id="spell-filter-all" class="char-chip">ALL</button>
-                    <button onclick="filterSpellCategory('attack')" id="spell-filter-attack" class="char-chip">ATTACK</button>
-                    <button onclick="filterSpellCategory('heal')" id="spell-filter-heal" class="char-chip">HEAL</button>
-                    <button onclick="filterSpellCategory('support')" id="spell-filter-support" class="char-chip">SUPPORT</button>
-                    <button onclick="filterSpellCategory('travel')" id="spell-filter-travel" class="char-chip">TRAVEL</button>
-                    <button onclick="toggleSpellSort()" id="spell-sort-btn" class="char-chip sort">PRICE: LOW-HIGH</button>
-                </div>
-                <div id="armor-category-filters" class="hidden shop-chips">
-                    <button onclick="filterArmorCategory('mine')" id="armor-filter-mine" class="char-chip mine">MY CLASS</button>
-                    <button onclick="filterArmorCategory('all')" id="armor-filter-all" class="char-chip">ALL</button>
-                    <button onclick="filterArmorCategory('light')" id="armor-filter-light" class="char-chip">LIGHT</button>
-                    <button onclick="filterArmorCategory('medium')" id="armor-filter-medium" class="char-chip">MEDIUM</button>
-                    <button onclick="filterArmorCategory('heavy')" id="armor-filter-heavy" class="char-chip">HEAVY</button>
-                    <button onclick="filterArmorCategory('shields')" id="armor-filter-shields" class="char-chip">SHIELDS</button>
-                    <button onclick="toggleArmorSortOrder()" id="armor-sort-btn" class="char-chip sort">PRICE: LOW-HIGH</button>
-                </div>
-                <div id="potion-category-filters" class="hidden shop-chips">
-                    <button onclick="filterPotionCategory('all')" id="potion-filter-all" class="char-chip">ALL</button>
-                    <button onclick="filterPotionCategory('heal')" id="potion-filter-heal" class="char-chip">HEAL</button>
-                    <button onclick="filterPotionCategory('mana')" id="potion-filter-mana" class="char-chip">MANA</button>
-                    <button onclick="filterPotionCategory('special')" id="potion-filter-special" class="char-chip">SPECIAL</button>
-                    <button onclick="togglePotionSortOrder()" id="potion-sort-btn" class="char-chip sort">PRICE: LOW-HIGH</button>
-                </div>
-                    </div>
-                </div>
-            </div>
-            <div id="shop-catalog" class="flex-1 min-h-0 overflow-y-auto pt-2 pr-1"></div>
-        </div>
-    </div>
+    <div id="shop-modal" class="hidden fixed inset-0 backdrop-blur-sm z-50 flex items-center justify-center p-1.5 sm:p-4"></div>   <!-- filled by renderShop -->
 
     <!-- MAGIC MIRROR (redesign) MODAL -->
     <div id="redesign-modal" class="bm-slab hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
@@ -5295,6 +5238,12 @@ KB.real = (() => {
             if (it.type === 'armor') { const c = getPlayerClass(); const spec = c && it.weight && (c.armor || []).includes(it.weight) && c.mastery !== false; return (it.bonusDef || 0) + (spec ? Math.floor((it.bonusDef || 0) * 0.25) + 1 : 0); }
             return it.bonusDef || 0;
         }
+        // everything a piece of gear gives this hero: its bonuses, and its strength (with the mastery of the class) on the stat it is made for
+        function gearTotals(it) {
+            const t = Object.assign({}, it && it.bonus), k = !it || it.type === 'accessory' ? '' : it.type === 'weapon' ? weaponStatKey(it) : 'def';
+            if (k) t[k] = (t[k] || 0) + gearPower(it);
+            return t;
+        }
         function compareHtml(item) {
             if (item && item.type === 'accessory') {
                 if (item.slot === 'ring') { const r1 = playerMonster.equippedRing, r2 = playerMonster.equippedRing2; return (!r1 || !r2) ? '<span class="text-emerald-400">&#9650; free ring slot</span>' : `<span class="text-slate-400">replaces ${r1.name} or ${r2.name}</span>`; }
@@ -5303,8 +5252,8 @@ KB.real = (() => {
             const usable = item.type === 'weapon' ? canUseWeapon(item) : item.type === 'armor' ? canUseArmor(item) : canUseShield(item);
             if (!usable) return '';
             const cur = item.type === 'weapon' ? playerMonster.equippedWeapon : item.type === 'armor' ? playerMonster.equippedArmor : playerMonster.equippedShield;
-            const unit = item.type === 'weapon' ? (weaponStatKey(item) === 'dex' ? 'DEX' : 'STR') : 'DEF', d = gearPower(item) - gearPower(cur);
-            if (!cur) return `<span class="text-emerald-400">&#9650; +${gearPower(item)} ${unit}</span>`;
+            const key = item.type === 'weapon' ? weaponStatKey(item) : 'def', unit = key.toUpperCase(), power = gearTotals(item)[key], d = power - (gearTotals(cur)[key] || 0);
+            if (!cur) return `<span class="text-emerald-400">&#9650; +${power} ${unit}</span>`;
             if (d === 0) return '<span class="text-slate-400">= same as yours</span>';
             return d > 0 ? `<span class="text-emerald-400">&#9650; +${d} ${unit} vs yours</span>` : `<span class="text-red-400">&#9660; ${d} ${unit} vs yours</span>`;
         }
@@ -5382,14 +5331,6 @@ KB.real = (() => {
             { id: 'start_pot_3', name: 'Start Potion', desc: 'Heals 15 HP', type: 'consumable', itemType: 'potion', healAmt: 15 }
         ];
 
-        let currentShopTab = 'weapons';
-        let currentWeaponCategory = 'mine';
-        let weaponSortAscending = true;
-        let currentArmorCategory = 'mine';
-        let armorSortAscending = true;
-        let currentPotionCategory = 'all';
-        let potionSortAscending = true;
-        let currentShopMode = 'buy';
         let soundEnabled = true;
 
         const spellDetails = {
@@ -24038,7 +23979,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "25 DEC 2026", "title": "A FIDDLE AND A LANTERN", "items": ["Kamarkos carries his fiddle and its bow now, and Lucy her lantern. It lights up the dark around her at night.", "Both are new parts of the hero creator and the Magic Mirror: CLOTHES, IN THE HAND. Pick the colour of the wood or of the light under it. In battle your hands belong to your weapon."]},
             {"date": "25 DEC 2026", "title": "KAMARKOS PLAYS THE FIDDLE", "items": ["At the Bench of the Four in the Ring of Wrath, Kamarkos really plays his fiddle now: under his chin, with a moving bow. Go closer and you hear him. Talk to him and he lowers it."]},
             {"date": "26 DEC 2026", "title": "ATTRIBUTE RUNES", "items": ["The attribute potions are attribute runes now: eight signs in four rarities. Common gives 5 points, Rare 10, Epic 15 and Legendary 25 (a point of Vigor is 3 HP, of Intelligence 2 MP).", "Put them into your rune slots under CHARACTER, EQUIPMENT, and swap them for free outside a fight. The same attribute may lie in several slots.", "Every hero has three rune slots. Each level reset (Potion of Rebirth) opens one more, up to nine. You can start over as often as you like, but it no longer gives a potion.", "One great chest in ten holds a rune, most of them common. Trophy-Keeper Margit in the arena trades them for boss tokens: 100, 250, 500 and 1000.", "The attribute potions of an older save, drunk or in the bag, turn into runes: one of a kind is a Common rune, two a Rare, three an Epic, four or more a Legendary one. The strongest go into your slots, the others into the bag."]},
-            {"date": "26 DEC 2026", "title": "SOUL ROOTS YOU CAN ZOOM", "items": ["On the phone the Soul Roots open on the whole screen now. Two fingers zoom, one finger moves the tree. The tabs jump to a branch, and a tap takes the nearest field.", "Pick a field, read what it does below the tree and press LEARN. No more double tap.", "On the PC the mouse wheel zooms the tree and dragging moves it. Double-click or hold still learns a field."]}
+            {"date": "26 DEC 2026", "title": "SOUL ROOTS YOU CAN ZOOM", "items": ["On the phone the Soul Roots open on the whole screen now. Two fingers zoom, one finger moves the tree. The tabs jump to a branch, and a tap takes the nearest field.", "Pick a field, read what it does below the tree and press LEARN. No more double tap.", "On the PC the mouse wheel zooms the tree and dragging moves it. Double-click or hold still learns a field."]},
+            {"date": "26 DEC 2026", "title": "A NEW SHOP WINDOW", "items": ["All shops and Margit's trophy exchange have a new window. Pick something from the list, see it compared with your own gear, and buy or sell it with one button.", "Weapons and armor that are better than yours stand on top, then what gets better from a higher level on. The rest is folded away.", "Potions can be bought and sold several at once. While selling, things that are better than what you wear are marked.", "On the keyboard: up and down pick, left and right set the number, Enter buys, Escape closes.", "Fix: the comparison with your gear left out a weapon's own bonus on its main stat."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -29071,69 +29013,9 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
 
         function closeShopsSelectionModal() { document.getElementById('shops-selection-modal').classList.add('hidden'); }
 
-        const SHOP_TITLES = { weapons: 'WEAPON SHOP', armors: 'ARMOR SHOP', items: 'POTION SHOP', scrolls: 'SPELL SHOP', accessories: 'JEWELER' };
-        const SHOP_FILTER_BOX = { weapons: 'weapon-category-filters', armors: 'armor-category-filters', accessories: 'acc-category-filters', scrolls: 'spell-category-filters', items: 'potion-category-filters' };
-        function openSpecificShop(shopType) {
-            closeShopsSelectionModal();
-            currentShopMode = 'buy';
-            switchShopTab(shopType);
-            document.getElementById('shop-modal').classList.remove('hidden');
-        }
-        // the five shops are tabs inside one window; BUY or SELL stays as it was when you switch
-        function switchShopTab(shopType) {
-            currentShopTab = shopType;
-            document.getElementById('shop-title-display').textContent = SHOP_TITLES[shopType] || 'ITEM SHOP';
-            Object.keys(SHOP_TITLES).forEach(t => { const b = document.getElementById('shop-tab-' + t); if (b) b.classList.toggle('on', t === shopType); });
-            Object.entries(SHOP_FILTER_BOX).forEach(([t, id]) => document.getElementById(id).classList.toggle('hidden', t !== shopType));
-            markShopChips();
-            setShopMode(currentShopMode);
-            document.getElementById('shop-catalog').scrollTop = 0;
-        }
-        function markShopChips() {
-            const mark = (prefix, list, cur) => list.forEach(c => { const b = document.getElementById(prefix + c); if (b) b.classList.toggle('on', c === cur); });
-            mark('wpn-filter-', ['all', 'mine', 'swords', 'spears', 'boomerangs', 'axes', 'clubs', 'scythes', 'staves', 'bows', 'whips', 'knives', 'claws', 'harps'], currentWeaponCategory);
-            ['swords', 'spears', 'boomerangs', 'axes', 'clubs', 'scythes', 'staves', 'bows', 'whips', 'knives', 'claws', 'harps'].forEach(c => { const b = document.getElementById('wpn-filter-' + c); if (b && !weaponTypeInUse(c)) b.style.display = 'none'; });
-            mark('armor-filter-', ['all', 'mine', 'light', 'medium', 'heavy', 'shields'], currentArmorCategory);
-            mark('acc-filter-', ['all', 'ring', 'amulet'], currentAccCategory);
-            mark('spell-filter-', ['all', 'attack', 'heal', 'support', 'travel'], currentSpellCategory);
-            mark('potion-filter-', ['all', 'heal', 'mana', 'special'], currentPotionCategory);
-            [['wpn-sort-btn', weaponSortAscending], ['armor-sort-btn', armorSortAscending], ['acc-sort-btn', accSortAscending], ['spell-sort-btn', spellSortAscending], ['potion-sort-btn', potionSortAscending]]
-                .forEach(([id, asc]) => { const b = document.getElementById(id); if (b) b.textContent = asc ? 'PRICE: LOW-HIGH' : 'PRICE: HIGH-LOW'; });
-        }
-
-        function setShopMode(mode) {
-            currentShopMode = mode;
-            const buyBtn = document.getElementById('shop-mode-buy-btn');
-            const sellBtn = document.getElementById('shop-mode-sell-btn');
-            const on = 'rpg-btn text-[8px] px-2.5 py-1 font-bold text-white border ', off = 'rpg-btn text-[8px] px-2.5 py-1 font-bold bg-slate-900 text-slate-400 border border-slate-700';
-            buyBtn.className = mode === 'buy' ? on + 'bg-emerald-700 border-emerald-400' : off;
-            sellBtn.className = mode === 'sell' ? on + 'bg-red-700 border-red-400' : off;
-            // in SELL the shop's own filters do not apply, only the potion kinds do
-            Object.entries(SHOP_FILTER_BOX).forEach(([t, id]) => document.getElementById(id).classList.toggle('hidden', t !== currentShopTab || (mode === 'sell' && t !== 'items')));
-            renderShopCatalog(currentShopTab);
-        }
-
         // weapon types that no class can use any more are not sold
         const weaponTypeInUse = cat => tamerClassList().some(c => (c.weapons || []).includes(cat));
-        let currentAccCategory = 'all', accSortAscending = true, currentSpellCategory = 'all', spellSortAscending = true;
         const spellShopCategory = key => { const s = spellDetails[key]; return !s ? 'support' : (s.type === 'damage' ? 'attack' : (s.type === 'heal' ? 'heal' : 'support')); };
-        function filterWeaponCategory(cat) { currentWeaponCategory = cat; markShopChips(); renderShopCatalog('weapons'); }
-        function filterAccCategory(cat) { currentAccCategory = cat; markShopChips(); renderShopCatalog('accessories'); }
-        function filterSpellCategory(cat) { currentSpellCategory = cat; markShopChips(); renderShopCatalog('scrolls'); }
-        function filterArmorCategory(cat) { currentArmorCategory = cat; markShopChips(); renderShopCatalog('armors'); }
-        function filterPotionCategory(cat) { currentPotionCategory = cat; markShopChips(); renderShopCatalog('items'); }
-        function toggleWeaponSortOrder() { weaponSortAscending = !weaponSortAscending; markShopChips(); renderShopCatalog('weapons'); }
-        function toggleArmorSortOrder() { armorSortAscending = !armorSortAscending; markShopChips(); renderShopCatalog('armors'); }
-        function toggleAccSort() { accSortAscending = !accSortAscending; markShopChips(); renderShopCatalog('accessories'); }
-        function toggleSpellSort() { spellSortAscending = !spellSortAscending; markShopChips(); renderShopCatalog('scrolls'); }
-        function togglePotionSortOrder() { potionSortAscending = !potionSortAscending; markShopChips(); renderShopCatalog('items'); }
-
-
-        function closeShopModal() {
-            document.getElementById('shop-modal').classList.add('hidden'); shopWindow = null;
-            updateBattleUI();
-        }
-
         // small label above the name: what kind of thing it is
         function shopKindLabel(item) {
             if (item.type === 'weapon') return ({ swords: 'SWORD', knives: 'KNIFE', claws: 'CLAWS', axes: 'AXE', clubs: 'CLUB', spears: 'SPEAR', staves: 'STAFF', scythes: 'SCYTHE', bows: 'BOW', boomerangs: 'BOOMERANG', whips: 'WHIP', harps: 'HARP' })[item.category] || 'WEAPON';
@@ -29186,15 +29068,6 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 url = big.toDataURL();
             }
             WEAPON_ICON_CACHE.set(key, url); return url;
-        }
-        function shopCardHtml(item, extra) {
-            const parts = itemDescText(item).split(' | ');
-            const usable = shopUsable(item);
-            const sub = parts[1] ? `<div class="shop-sub">${parts[1]}</div>` : '';
-            const cmp = !usable ? '<div class="shop-cmp text-red-400">Your class cannot use this</div>' : (compareHtml(item) ? `<div class="shop-cmp">${compareHtml(item)}</div>` : '');
-            const icon = itemIconURL(item);
-            return (icon ? `<div class="shop-icon"><img src="${icon}" alt=""></div>` : '') + `<div class="shop-main"><div class="shop-top"><span>${shopKindLabel(item)}</span>${item.minLevel ? levelTag(item) : ''}${item.spellKey && spellDetails[item.spellKey] ? spellLvTag(item.spellKey) : ''}${extra || ''}</div>`
-                + `<div class="shop-name">${item.name}</div><div class="shop-desc">${parts[0]}</div>${sub}${cmp}</div>`;
         }
         // ===== ICONS FOR EVERYTHING THE SHOPS SELL =====
         // Like the weapons, every item has its own picture now, used in the shops, in the bag and in the Lexicon:
@@ -29408,11 +29281,6 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             withIt.getContext('2d').putImageData(im, 0, 0);
             return withIt;
         }
-        function shopRefreshGold() {
-            document.getElementById('shop-gold-display').textContent = playerMonster.gold;
-            const g = document.getElementById('shops-gold-val'); if (g) g.textContent = playerMonster.gold;
-        }
-
         // ===== WHAT THE RINGS SELL =====
         // Pride sells only weapons and armour (by the Luxury Edict of the Supreme King, potions, scrolls and jewels are his alone), Wrath sells everything, Lust only potions and jewels.
         // Every ring keeps its stock within its own levels, and the stock grows as the rulers fall:
@@ -29444,101 +29312,229 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (ring === 'sloth') return { ring, lo: 35, hi: fr.sloth ? 50 : 45 };
             return { ring, lo: 1, hi: fr.pride ? 25 : (fr.lust ? 20 : (fr.wrath ? 15 : 5)) };
         }
-        function renderShopCatalog(tab) {
-            const catalog = document.getElementById('shop-catalog');
-            catalog.innerHTML = '';
-            shopRefreshGold();
-
-            if (currentShopMode === 'sell') {
-                let sellable = inventoryItems.filter(i => tab === 'weapons' ? i.type === 'weapon' : tab === 'armors' ? (i.type === 'armor' || i.type === 'shield') : tab === 'accessories' ? i.type === 'accessory' : tab === 'scrolls' ? i.type === 'scroll' : (i.itemType === 'potion' || i.itemType === 'mana_potion' || i.itemType === 'trans_potion' || i.itemType === 'remedy' || i.itemType === 'class_potion'));
-                if (tab === 'items' && currentPotionCategory !== 'all') {
-                    const want = { heal: 'potion', mana: 'mana_potion', special: 'trans_potion' }[currentPotionCategory];
-                    sellable = sellable.filter(i => i.itemType === want || (currentPotionCategory === 'special' && (i.itemType === 'remedy' || i.itemType === 'class_potion')));
-                }
-                sellable = sellable.filter(i => !i.noSell);   // unique items (Anubis) cannot be sold
-                // the same item several times is one card with a count
-                const groups = [];
-                sellable.forEach(i => { const g = groups.find(x => x.item.name === i.name && x.item.price === i.price); if (g) g.list.push(i); else groups.push({ item: i, list: [i] }); });
-                if (groups.length === 0) { catalog.innerHTML = '<div class="shop-empty">Nothing to sell in this category.</div>'; return; }
-                groups.forEach(({ item, list }) => {
-                    const sellVal = Math.floor((item.price || 0) * 0.6);
-                    const row = document.createElement('div');
-                    row.className = 'shop-card';
-                    row.innerHTML = shopCardHtml(item, list.length > 1 ? `<span class="own">IN BAG x${list.length}</span>` : '');
-                    const btn = document.createElement('button');
-                    btn.className = 'shop-buy sell';
-                    btn.innerHTML = `SELL<b>${sellVal}G</b>`;
-                    btn.onclick = () => {
-                        const it = list[list.length - 1], idx = inventoryItems.indexOf(it);
-                        if (idx < 0) return;
-                        playerMonster.gold += sellVal;
-                        inventoryItems.splice(idx, 1);
-                        audio.sfxBuy();
-                        renderShopCatalog(tab);
-                        updateHUD();
-                    };
-                    row.appendChild(btn);
-                    catalog.appendChild(row);
-                });
-                return;
-            }
-
-            let itemsToDisplay = [...shopCatalogData[tab]].filter(it => !it.shopIf || it.shopIf());   // (the bait: only after Kesh's first quest)
-            if (shopWindow && currentShopMode !== 'sell') itemsToDisplay = itemsToDisplay.filter(it => { const t = it.anyRing ? shopWindow.lo : shopTier(it); return t >= shopWindow.lo && t <= shopWindow.hi; });   // each ring sells its own levels
-            if (tab === 'items') {
-                if (currentPotionCategory !== 'all') itemsToDisplay = itemsToDisplay.filter(m => m.category === currentPotionCategory);
-                itemsToDisplay.sort((a, b) => potionSortAscending ? (a.price - b.price) : (b.price - a.price));
-            }
-            if (tab === 'accessories') {
-                if (currentAccCategory !== 'all') itemsToDisplay = itemsToDisplay.filter(a => a.slot === currentAccCategory);
-                itemsToDisplay.sort((a, b) => accSortAscending ? (a.price - b.price) : (b.price - a.price));
-            }
-            if (tab === 'scrolls') {
-                if (currentSpellCategory !== 'all') itemsToDisplay = itemsToDisplay.filter(s => (s.warp ? 'travel' : spellShopCategory(s.spellKey)) === currentSpellCategory);
-                itemsToDisplay.sort((a, b) => spellSortAscending ? (a.price - b.price) : (b.price - a.price));
-            }
-            if (tab === 'armors') {
-                if (currentArmorCategory === 'mine') itemsToDisplay = itemsToDisplay.filter(a => a.type === 'shield' ? canUseShield(a) : canUseArmor(a));
-                else if (currentArmorCategory === 'shields') itemsToDisplay = itemsToDisplay.filter(a => a.type === 'shield');
-                else if (currentArmorCategory !== 'all') itemsToDisplay = itemsToDisplay.filter(a => a.type === 'armor' && a.weight === currentArmorCategory);
-                itemsToDisplay.sort((a, b) => armorSortAscending ? (a.price - b.price) : (b.price - a.price));
-            }
-            if (tab === 'weapons') {
-                itemsToDisplay = itemsToDisplay.filter(w => weaponTypeInUse(w.category));
-                if (currentWeaponCategory === 'mine') itemsToDisplay = itemsToDisplay.filter(w => canUseWeapon(w));
-                else if (currentWeaponCategory !== 'all') itemsToDisplay = itemsToDisplay.filter(w => w.category === currentWeaponCategory);
-                itemsToDisplay.sort((a, b) => weaponSortAscending ? (a.price - b.price) : (b.price - a.price));
-            }
-
-            if (itemsToDisplay.length === 0) {
-                catalog.innerHTML = '<div class="shop-empty">No items available in this category.</div>';
-                return;
-            }
-
-            itemsToDisplay.forEach(item => {
-                const row = document.createElement('div');
-                const owned = shopOwned(item), poor = playerMonster.gold < item.price;
-                row.className = 'shop-card' + (shopUsable(item) ? '' : ' locked');
-                row.dataset.shopId = item.id || item.name;
-                row.innerHTML = shopCardHtml(item, owned ? `<span class="own">OWNED ${owned}</span>` : '');
-                const btn = document.createElement('button');
-                btn.className = 'shop-buy' + (poor ? ' poor' : '');
-                btn.innerHTML = `${poor ? 'NOT ENOUGH' : 'BUY'}<b>${item.price}G</b>`;
-                btn.onclick = () => {
-                    if (playerMonster.gold < item.price) return;
-                    playerMonster.gold -= item.price;
-                    audio.sfxBuy();
-                    inventoryItems.push({ ...item, inventoryId: Date.now() + Math.random() }); try { noteGearFound(); } catch (e) {}   // bought once = known in the lexicon, even if it is sold again
-                    updateHUD();
-                    updateBattleUI();
-                    renderShopCatalog(tab);
-                    const card = [...catalog.children].find(c => c.dataset.shopId === (item.id || item.name));
-                    if (card) { card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 450); }
-                };
-                row.appendChild(btn);
-                catalog.appendChild(row);
-            });
+        // ===== THE SHOP WINDOW (26 DEC 2026) =====
+        // One window for the five shops and for Margit's trophy exchange: a list to pick from, what is picked is compared with your own gear, one button buys or sells it.
+        // Weapons and armour stand in groups: better than yours, better from a higher level on, not better (folded). The first pick is the best thing you can pay.
+        const SHOP_NAMES = { weapons: ['WEAPON SHOP', 'SCHMIED'], armors: ['ARMOR SHOP', 'RUESTUNGSMACHER'], items: ['POTION SHOP', 'ALCHEMIST'], accessories: ['JEWELER', 'JUWELIER'], scrolls: ['SPELL SHOP', 'SPRUCHROLLEN'], tokens: ['TROPHY EXCHANGE', 'TROPHAEEN'] };
+        const SHOP_STATS = { str: 'STR', mag: 'MAG', dex: 'DEX', def: 'DEF', spd: 'SPD', luck: 'LUCK', hp: 'HP', mp: 'MP' };
+        const SHOP_RARITY = { common: ['#a0a0ac', 'COMMON', 'GEWOEHNLICH'], uncommon: ['#88ff88', 'UNCOMMON', 'UNGEWOEHNLICH'], rare: ['#77c4ff', 'RARE', 'SELTEN'], epic: ['#e08cff', 'EPIC', 'EPISCH'], legendary: ['#ffdd66', 'LEGENDARY', 'LEGENDAER'] };
+        let shopView = null;   // what the open window shows: { tab, mode: 'buy' | 'sell', cat, rar, sel, qty, ring, open, note }
+        const shopIsGear = it => ['weapon', 'armor', 'shield', 'accessory'].includes(it.type);
+        const shopNum = n => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
+        const shopText = s => TM_N(String(s)).replace(/</g, '&lt;');
+        const shopKey = it => it.id || it.name;
+        const shopPurse = () => shopView.tab === 'tokens' ? arenaTokens() : playerMonster.gold;
+        function shopRarity(it) {
+            if (it.type === 'weapon') return wpnRarity(it);
+            if (it.type === 'scroll') return it.warp ? 'uncommon' : 'rare';
+            if (it.itemType) return /potion|remedy|rune/.test(it.itemType) ? potionRarity(it) : 'common';
+            return itemRarity(it);
         }
+        // what you wear in the place of this thing (a ring: the one of your two that is picked in the window)
+        function shopRival(it) {
+            if (it.type === 'weapon') return playerMonster.equippedWeapon;
+            if (it.type === 'armor') return playerMonster.equippedArmor;
+            if (it.type === 'shield') return playerMonster.equippedShield;
+            return it.slot === 'amulet' ? playerMonster.equippedAmulet : playerMonster[shopView.ring === 2 ? 'equippedRing2' : 'equippedRing'];
+        }
+        // the stat a thing is bought for (jewels: the biggest one, 4.5 HP or MP count like one point of the others)
+        function shopMainStat(it) {
+            if (it.type === 'weapon') return weaponStatKey(it); if (it.type !== 'accessory') return 'def';
+            const worth = ([k, v]) => k === 'hp' || k === 'mp' ? v / 4.5 : v;
+            return (Object.entries(it.bonus || {}).sort((a, b) => worth(b) - worth(a))[0] || ['luck'])[0];
+        }
+        const shopGain = it => { const k = shopMainStat(it); return (gearTotals(it)[k] || 0) - (gearTotals(shopRival(it))[k] || 0); };
+        const shopMinLv = it => it.minLevel || (it.spellKey ? spellMinLv(it.spellKey) : 0);
+        const shopLvOk = it => levelOk(it) && !(it.spellKey && spellLocked(it.spellKey));
+        const shopKnown = it => !!it.spellKey && playerMonster.spellsKnown.includes(it.spellKey);
+        const shopArrow = (d, unit) => `<span class="${d > 0 ? 'sx-up' : d < 0 ? 'sx-dn' : 'sx-eq'}">${d > 0 ? '&#9650; +' + d : d < 0 ? '&#9660; ' + d : '='}${unit ? ' ' + unit : ''}</span>`;
+
+        // the goods of the open page: { key, it, price, n: how many you have, own: a treasure you hold already, boss }
+        function shopGoods() {
+            const tab = shopView.tab;
+            if (tab === 'tokens' && shopView.mode === 'runes') return RUNES.filter(r => r.rar === shopView.rar).map(it => ({ key: it.id, it, price: RUNE_PRICE[it.rar],
+                n: inventoryItems.filter(i => i.id === it.id).length + (playerMonster.runes || []).filter(q => q.a === it.attr && q.r === it.rar).length }));
+            // (a boss's treasure shows only once he is beaten, or when it is yours already: what an unbeaten boss carries stays a secret)
+            if (tab === 'tokens') return ARENA_TREASURES.filter(t => bossWinsOf(t.boss) > 0 || t.owns()).map(t => ({ key: t.boss, it: t.item(), price: ARENA_TOKEN_PRICE, n: 0, own: t.owns(), boss: arenaBossName(t.boss), treasure: t }));
+            if (shopView.mode === 'sell') {
+                const kinds = { weapons: i => i.type === 'weapon', armors: i => i.type === 'armor' || i.type === 'shield', accessories: i => i.type === 'accessory', scrolls: i => i.type === 'scroll', items: i => ['potion', 'mana_potion', 'trans_potion', 'remedy', 'class_potion'].includes(i.itemType) };
+                const groups = [];   // the same thing several times is one row with a count; unique items (Anubis) cannot be sold
+                inventoryItems.filter(i => kinds[tab](i) && !i.noSell).forEach(i => { const g = groups.find(x => x.it.name === i.name && x.it.price === i.price);
+                    if (g) { g.list.push(i); g.n++; } else groups.push({ key: shopKey(i) + '|' + (i.price || 0), it: i, list: [i], n: 1, price: Math.floor((i.price || 0) * 0.6) }); });
+                return groups;
+            }
+            return shopCatalogData[tab].filter(it => !it.shopIf || it.shopIf())   // (the bait: only after Kesh's first quest)
+                .filter(it => { if (!shopWindow) return true; const t = it.anyRing ? shopWindow.lo : shopTier(it); return t >= shopWindow.lo && t <= shopWindow.hi; })   // each ring sells its own levels
+                .filter(it => it.type !== 'weapon' || weaponTypeInUse(it.category)).map(it => ({ key: shopKey(it), it, price: it.price, n: shopOwned(it) }));
+        }
+        function shopInCategory(it) {
+            const c = shopView.cat; if (c === 'you' || c === 'all') return true;
+            return it.type === 'weapon' ? it.category === c : it.type === 'shield' ? c === 'shields' : it.type === 'armor' ? it.weight === c : it.slot === c;
+        }
+        // the groups of the list: { id, name, col, goods, fold }
+        function shopGroups(goods) {
+            const out = [], add = (id, name, col, list, fold) => { if (list.length) out.push({ id, name, col, goods: list, fold: !!fold }); };
+            const dear = (a, b) => b.price - a.price, best = (a, b) => shopGain(b.it) - shopGain(a.it) || dear(a, b), tab = shopView.tab;
+            if (tab === 'tokens') { add('tokens', shopView.mode === 'runes' ? TM_L('RUNES OF THIS RARITY', 'RUNEN DIESER SELTENHEIT') : TM_L('TREASURES OF BEATEN BOSSES', 'SCHAETZE BESIEGTER BOSSE'), '#fbbf24', goods); return out; }
+            if (shopView.mode === 'sell') {
+                const better = goods.filter(g => ['weapon', 'armor', 'shield'].includes(g.it.type) && shopUsable(g.it) && shopLvOk(g.it) && shopGain(g.it) > 0);
+                add('better', TM_L('BETTER THAN WHAT YOU WEAR', 'BESSER ALS DEINE AUSRUESTUNG'), '#34d399', better); add('bag', TM_L('IN YOUR BAG', 'IN DEINEM BEUTEL'), '#fcd34d', goods.filter(g => !better.includes(g))); return out;
+            }
+            if (tab === 'items') {
+                add('heal', TM_L('HEALING', 'HEILUNG'), '#f87171', goods.filter(g => g.it.category === 'heal').sort(dear)); add('mana', 'MANA', '#60a5fa', goods.filter(g => g.it.category === 'mana').sort(dear));
+                add('other', TM_L('OTHER', 'SONSTIGES'), '#c4b5fd', goods.filter(g => g.it.category !== 'heal' && g.it.category !== 'mana')); return out;
+            }
+            goods = goods.filter(g => shopInCategory(g.it));
+            const mine = goods.filter(g => shopUsable(g.it)), now = mine.filter(g => shopLvOk(g.it)), later = mine.filter(g => !shopLvOk(g.it)).sort((a, b) => shopMinLv(a.it) - shopMinLv(b.it) || dear(a, b));
+            const LATER = TM_L('FROM A HIGHER LEVEL', 'ERST MIT HOEHEREM LEVEL');
+            if (tab === 'scrolls') {
+                add('new', TM_L('NEW SPELLS FOR YOU', 'NEUE ZAUBER FUER DICH'), '#34d399', now.filter(g => g.it.spellKey && !shopKnown(g.it)).sort(dear)); add('travel', TM_L('TRAVEL', 'REISEN'), '#67e8f9', now.filter(g => g.it.warp).sort(dear));
+                add('later', LATER, '#fbbf24', later); add('known', TM_L('ALREADY LEARNED', 'SCHON GELERNT'), '#a0a0ac', now.filter(g => shopKnown(g.it)), true);
+            } else if (tab === 'accessories') {
+                add('ring', TM_L('RINGS', 'RINGE'), '#f9a8d4', now.filter(g => g.it.slot === 'ring').sort(dear)); add('amulet', TM_L('AMULETS', 'AMULETTE'), '#67e8f9', now.filter(g => g.it.slot === 'amulet').sort(dear)); add('later', LATER, '#fbbf24', later);
+            } else {
+                const up = g => shopGain(g.it) > 0;
+                add('better', TM_L('BETTER THAN YOURS', 'BESSER ALS DEINE'), '#34d399', now.filter(up).sort(best)); add('later', LATER, '#fbbf24', later.filter(up));
+                add('weak', TM_L('NOT BETTER THAN YOURS', 'NICHT BESSER ALS DEINE'), '#a0a0ac', mine.filter(g => !up(g)).sort(best), true);
+            }
+            if (shopView.cat === 'all') add('class', TM_L('NOT FOR YOUR CLASS', 'NICHT FUER DEINE KLASSE'), '#a0a0ac', goods.filter(g => !shopUsable(g.it)).sort(dear), true);
+            return out;
+        }
+        // the filter buttons: [value, name, picture, colour]
+        function shopFilters() {
+            const tab = shopView.tab, YOU = ['you', TM_L('FOR YOU', 'FUER DICH')], ALL = ['all', TM_L('ALL', 'ALLE')];
+            if (tab === 'tokens') return shopView.mode === 'runes' ? RUNE_RAR.map((R, r) => [String(r), SHOP_RARITY[R[0].toLowerCase()][LANG === 'de' ? 2 : 1], '', R[2]]) : [];
+            if (shopView.mode === 'sell' || tab === 'items') return [];
+            if (tab === 'scrolls') return [YOU, ALL];
+            if (tab === 'accessories') return [ALL, ['ring', TM_L('RINGS', 'RINGE')], ['amulet', TM_L('AMULETS', 'AMULETTE')]];
+            // a picture for every kind that your class can use: a middling piece of that kind
+            const pic = test => { const L = shopCatalogData[tab].filter(i => test(i) && shopUsable(i)); return L.length ? itemIconURL(L[L.length >> 1]) : ''; };
+            const kinds = tab === 'weapons' ? [...new Set(shopCatalogData.weapons.map(w => w.category))].filter(weaponTypeInUse).map(c => [c, TM_N(c.toUpperCase()), pic(i => i.category === c)])
+                : ['light', 'medium', 'heavy'].map(w => [w, TM_N(w.toUpperCase()), pic(i => i.type === 'armor' && i.weight === w)]).concat([['shields', TM_N('SHIELDS'), pic(i => i.type === 'shield')]]);
+            return [YOU].concat(kinds.filter(k => k[2]), [ALL]);
+        }
+        function shopRowHtml(g) {
+            const it = g.it, sell = shopView.mode === 'sell', usable = shopUsable(it), main = shopIsGear(it) ? shopMainStat(it) : '';
+            let right = '';
+            if (g.boss) right = `<span class="sx-fx">${g.own ? TM_L('OWNED', 'IM BESITZ') : shopText(g.boss)}</span>`;
+            else if (it.itemType === 'rune') right = `<span class="sx-up">${TM_L(it.fx, it.fxDe)}</span>`;
+            else if (it.itemType === 'potion' || it.itemType === 'mana_potion') right = `<span class="sx-fx">${it.healAmt >= 999 || it.mpAmt >= 999 ? 'MAX' : '+' + (it.healAmt || it.mpAmt)} ${TM_N(it.mpAmt ? 'MP' : 'HP')}</span>`;
+            else if (it.type === 'accessory') right = `<span class="sx-up">+${(it.bonus || {})[main] || 0} ${TM_N(SHOP_STATS[main])}</span>`;
+            else if (main && usable) right = shopArrow(shopGain(it), TM_N(SHOP_STATS[main]));
+            const sub = [!sell && !shopIsGear(it) && g.n ? '' : shopText(shopKindLabel(it)), shopLvOk(it) ? '' : `<span class="sx-lv">LV.${shopMinLv(it)}</span>`,
+                sell ? (g.n > 1 ? 'x' + g.n : '') : !g.n ? '' : shopIsGear(it) ? TM_L('OWNED', 'IM BESITZ') : TM_L('YOU HAVE ', 'DU HAST ') + g.n].filter(Boolean).join(' ');
+            return `<button type="button" class="sx-row${g.key === shopView.sel ? ' sel' : ''}${shopLvOk(it) && usable ? '' : ' off'}" data-pick="${g.key.replace(/"/g, '&quot;')}"><span class="sx-pic"><img src="${itemIconURL(it)}" alt=""></span><span class="sx-nm">${it.itemType === 'rune' ? shopName(it).replace(/^\S+ (?=Rune )/, '') : shopName(it)}<small>${sub}</small></span>`
+                + `<span class="sx-r">${right}<span class="sx-pr${!sell && !g.own && g.price > shopPurse() ? ' poor' : ''}">${shopNum(g.price)}${shopView.tab === 'tokens' ? '' : ' G'}</span></span></button>`;
+        }
+        const shopName = it => shopText(it.name).replace(/^(Spell Scroll|Spruchrolle|Zauberrolle): /, '');
+        function shopDetailHtml(g) {
+            const note = (cls, text) => `<div class="sx-note ${cls}">${text}</div>`, said = shopView.note ? note('ok', shopView.note) : '';
+            if (!g) return said || note('', TM_L('Pick something from the list.', 'Waehle etwas aus der Liste.'));
+            const it = g.it, sell = shopView.mode === 'sell', tokens = shopView.tab === 'tokens', cost = g.price * shopView.qty, purse = shopPurse(), poor = !sell && purse < cost, rar = SHOP_RARITY[shopRarity(it)], de = LANG === 'de';
+            const notes = []; let mid = '';
+            if (shopIsGear(it)) {
+                const cur = shopRival(it), a = gearTotals(it), b = gearTotals(cur), main = shopMainStat(it), keys = Object.keys(SHOP_STATS).filter(k => a[k] || b[k]).sort((x, y) => (y === main) - (x === main));
+                if (it.slot === 'ring') mid = `<div class="sx-vs">${TM_L('COMPARE WITH', 'VERGLEICHEN MIT')}<div>${[1, 2].map(n => { const r = playerMonster[n === 2 ? 'equippedRing2' : 'equippedRing']; return `<button type="button" data-ring="${n}" class="${shopView.ring === n ? 'on' : ''}">${r ? shopText(r.name) : TM_L('free slot', 'freier Platz')}</button>`; }).join('')}</div></div>`;
+                else mid = `<div class="sx-vs">${TM_L('YOURS:', 'DEINE:')} <span>${cur ? shopText(cur.name) : TM_L('nothing yet', 'noch nichts')}</span></div>`;
+                mid += `<div class="sx-st"><div class="hd"><i></i><span>${TM_L('YOURS', 'DEINE')}</span><span>${TM_L('THIS', 'NEU')}</span><span></span></div>${keys.map(k => `<div><i>${TM_N(SHOP_STATS[k])}</i><span class="old">${b[k] || 0}</span><span>${a[k] || 0}</span>${shopArrow((a[k] || 0) - (b[k] || 0))}</div>`).join('')}</div>`;
+                const tags = (gearStatText(it).match(/\[[^\]]+\]/g) || []).filter(t => t !== '[2H]').map(t => shopText(t).replace(/^\[|\]$/g, '')); if (it.block) tags.push(TM_L(`${it.block}% BLOCK`, `${it.block}% BLOCKEN`)); if (tags.length) notes.push(['', tags.join(', ')]);
+                if (it.type === 'weapon' && isTwoHanded(it) && shopUsable(it) && (activeShield() || activeOffhand())) notes.push(['w', activeShield() ? TM_L('Two-handed: your shield does not count with it.', 'Zweihaendig: Dein Schild zaehlt damit nicht.') : TM_L('Two-handed: your second weapon does not count with it.', 'Zweihaendig: Deine zweite Waffe zaehlt damit nicht.')]);
+                if (sell && it.type !== 'accessory' && shopUsable(it) && shopLvOk(it) && shopGain(it) > 0) notes.push(['w', TM_L('Better than what you wear.', 'Besser als das, was du traegst.')]);
+            } else notes.push(['', it.itemType === 'rune' ? TM_L(`${it.fx}, once it lies in a rune slot.`, `${it.fxDe}, sobald sie in einem Runen-Slot liegt.`) : shopText(it.desc || '')]);
+            if (shopKnown(it)) notes.push(['w', TM_L('You know this spell already.', 'Diesen Zauber kannst du schon.')]);
+            if (!shopUsable(it)) notes.push(['bad', TM_L('Your class cannot use this.', 'Deine Klasse kann damit nichts anfangen.')]);
+            else if (!shopLvOk(it)) notes.push(['w', TM_L(`You can use it from LV.${shopMinLv(it)}.`, `Nutzbar ab LV.${shopMinLv(it)}.`)]);
+            const many = sell ? g.n > 1 : !tokens && !shopIsGear(it) && !it.keep && !it.spellKey;
+            return `<div class="sx-top" style="--r:${rar[0]}"><span class="sx-pic"><img src="${itemIconURL(it)}" alt=""></span><div><b>${shopName(it)}</b><small>${shopText(shopKindLabel(it))}${shopMinLv(it) ? ` LV.${shopMinLv(it)}` : ''} <em>${rar[de ? 2 : 1]}</em></small></div></div>${mid}${notes.map(n => note(n[0], n[1])).join('')}${said}`
+                + `<div class="sx-buy${many ? ' many' : ''}"><div class="sx-cost"><span class="sx-pr${poor && !g.own ? ' poor' : ''}">${sell ? '+' : ''}${shopNum(cost)} ${tokens ? TM_L('TOKENS', 'MARKEN') : 'G'}</span><small>${g.own ? '' : poor ? TM_L(`${shopNum(cost - purse)} short`, `${shopNum(cost - purse)} fehlen`) : TM_L('then ', 'danach ') + shopNum(sell ? purse + cost : purse - cost)}</small></div>`
+                + (many ? `<div class="sx-q"><button type="button" data-qty="-1" aria-label="${TM_L('Fewer', 'Weniger')}">-</button><span>${shopView.qty}</span><button type="button" data-qty="1" aria-label="${TM_L('More', 'Mehr')}">+</button></div>` : '')
+                + `<button type="button" class="sx-go${sell ? ' sell' : ''}"${g.own || poor ? ' disabled' : ''}>${g.own ? TM_L('OWNED', 'IM BESITZ') : sell ? TM_L('SELL', 'VERKAUFEN') : TM_L('BUY', 'KAUFEN')}</button></div>`;
+        }
+        // what stands under the list of the trophy exchange
+        function shopFootHtml() {
+            if (shopView.tab !== 'tokens' || shopView.mode === 'runes') return '';
+            const hidden = ARENA_TREASURES.filter(t => !(bossWinsOf(t.boss) > 0 || t.owns())).length;
+            return `<div class="sx-foot">${hidden === ARENA_TREASURES.length ? TM_L('Beat a boss, and Margit shows you his treasure.', 'Besiege einen Boss, dann zeigt dir Margit seinen Schatz.') : hidden ? TM_L(`${hidden} more treasure${hidden > 1 ? 's wait' : ' waits'} behind the bosses you have not beaten yet.`, `${hidden === 1 ? 'Ein weiterer Schatz wartet' : hidden + ' weitere Schaetze warten'} hinter den Bossen, die du noch nicht besiegt hast.`) : ''} `
+                + `${TM_L('Every boss you beat in the arena leaves a boss token, and now and then a second one.', 'Jeder Boss, den du in der Arena besiegst, laesst eine Boss-Marke zurueck, manchmal auch zwei.')}</div>`;
+        }
+        // what the list shows now, top to bottom, without the folded groups
+        const shopShown = groups => [].concat(...groups.filter(s => !s.fold || shopView.open.includes(s.id)).map(s => s.goods));
+        function shopPick(key) { shopView.sel = key; shopView.qty = 1; shopView.note = ''; }
+        function renderShop() {
+            const m = document.getElementById('shop-modal'); if (!shopView || !m) return;
+            if (shopView.tab === 'tokens') { try { syncLegendaries(true); } catch (e) {} }
+            const groups = shopGroups(shopGoods()), shown = shopShown(groups), tokens = shopView.tab === 'tokens', sell = shopView.mode === 'sell', purse = shopPurse();
+            if (shopView.sel === null) {   // the first pick: the best thing you can pay; while selling never a thing that is better than what you wear
+                const first = sell ? (groups.find(s => s.id === 'bag') || { goods: [] }).goods[0] : ((groups[0] && !groups[0].fold && groups[0].goods.find(g => g.price <= purse && !g.own)) || shown[0]);
+                shopView.sel = first ? first.key : '';
+            }
+            const cur = shown.find(g => g.key === shopView.sel), old = m.querySelector('.sx-list'), top = old ? old.scrollTop : 0;
+            if (cur && sell) shopView.qty = Math.min(shopView.qty, cur.n);
+            const tabs = tokens ? [['treasures', TM_L('TREASURES', 'SCHAETZE'), 'buy'], ['runes', TM_L('RUNES', 'RUNEN'), 'buy']] : [['buy', TM_L('BUY', 'KAUFEN'), 'buy'], ['sell', TM_L('SELL', 'VERKAUFEN'), 'sell']];
+            const filterOn = tokens ? String(shopView.rar) : shopView.cat;
+            m.innerHTML = `<div class="bm-plate rpg-box sx-box" lang="${LANG === 'de' ? 'de' : 'en'}" data-noi18n>${['a', 'b', 'c', 'd'].map(k => `<i class="mm-cn ${k}" aria-hidden="true"></i>`).join('')}`
+                + `<div class="sx-head"><span class="sx-title">${TM_L(...SHOP_NAMES[shopView.tab])}</span><span class="sx-gold">${shopNum(purse)} ${tokens ? TM_L('TOKENS', 'MARKEN') : 'G'}</span><button type="button" class="sx-x" aria-label="${TM_L('Close', 'Schliessen')}">X</button></div>`
+                + `<div class="sx-tools"><div class="sx-seg">${tabs.map(([k, name, c]) => `<button type="button" data-mode="${k}" class="${c}${shopView.mode === k ? ' on' : ''}">${name}</button>`).join('')}</div>`
+                + `<div class="sx-cats${tokens ? ' rar' : ''}">${shopFilters().map(([k, name, pic, col]) => `<button type="button" data-cat="${k}" title="${name}" aria-label="${name}" class="${filterOn === k ? 'on' : ''}${pic ? ' ico' : ''}"${col ? ` style="color:${col}"` : ''}>${pic ? `<img src="${pic}" alt="">` : name}</button>`).join('')}</div></div>`
+                + `<div class="sx-main"><div class="sx-list">${groups.map(s => { const shut = s.fold && !shopView.open.includes(s.id);
+                    return (s.fold ? `<button type="button" class="sx-sec" data-fold="${s.id}" style="--c:${s.col}">${shut ? '&#9654;' : '&#9660;'} ${s.name} (${s.goods.length})</button>` : `<div class="sx-sec" style="--c:${s.col}">${s.name}</div>`) + (shut ? '' : s.goods.map(shopRowHtml).join('')); }).join('')
+                    || (tokens ? '' : `<div class="sx-foot">${sell ? TM_L('You have nothing of this kind to sell.', 'Davon hast du nichts zu verkaufen.') : TM_L('Nothing of this kind here.', 'Davon gibt es hier nichts.')}</div>`)}${shopFootHtml()}</div><div class="sx-det">${shopDetailHtml(cur)}</div></div></div>`;
+            m.querySelector('.sx-list').scrollTop = top;
+            const on = (attr, fn) => m.querySelectorAll(`[data-${attr}]`).forEach(b => { b.onclick = () => { fn(b.dataset[attr]); renderShop(); }; }), toTop = () => { m.querySelector('.sx-list').scrollTop = 0; };
+            on('pick', shopPick); on('ring', n => { shopView.ring = +n; });
+            on('mode', k => { shopView.mode = k; shopPick(null); toTop(); }); on('cat', k => { if (tokens) shopView.rar = +k; else shopView.cat = k; shopPick(null); toTop(); });
+            on('fold', id => { shopView.open = shopView.open.includes(id) ? shopView.open.filter(x => x !== id) : shopView.open.concat(id); });
+            on('qty', d => { shopView.note = ''; shopView.qty = Math.max(1, Math.min(sell ? cur.n : Math.max(1, Math.min(99, Math.floor(purse / Math.max(1, cur.price)))), shopView.qty + +d)); });
+            m.querySelector('.sx-x').onclick = closeShopModal;
+            const go = m.querySelector('.sx-go'); if (go) go.onclick = () => shopDeal(cur);
+        }
+        // the button: buys or sells what is picked
+        function shopDeal(g) {
+            const it = g.it, qty = shopView.qty, cost = g.price * qty, name = shopName(it) + (qty > 1 ? ' x' + qty : ''), sell = shopView.mode === 'sell', tokens = shopView.tab === 'tokens';
+            if (g.own || (!sell && shopPurse() < cost)) return;
+            if (sell) {
+                const gone = g.list.slice(-qty).filter(i => inventoryItems.includes(i)); if (!gone.length) return;
+                gone.forEach(i => inventoryItems.splice(inventoryItems.indexOf(i), 1)); playerMonster.gold += g.price * gone.length; audio.sfxBuy();
+                shopPick(gone.length < g.n ? g.key : '');   // (nothing else is picked by itself: a second tap must not sell the next thing)
+                shopView.note = TM_L(`Sold: ${name}`, `Verkauft: ${name}`);
+            } else if (tokens) {
+                playerMonster.bossTokens = arenaTokens() - cost;
+                if (it.itemType === 'rune') runeGive(it.attr, it.rar);
+                else { if (g.treasure.sync) syncLegendaries(true); inventoryItems.push(Object.assign({}, it)); syncLegendaries(true); try { noteGearFound(); } catch (e) {} }
+                try { audio.sfxBuy(); SFX.ui.item(); } catch (e) {}
+                try { owLog(it.itemType === 'rune' ? TM_L(`You traded ${cost} boss tokens for the ${it.name}.`, `Du hast ${cost} Boss-Marken gegen eine ${it.nameDe.charAt(0).toLowerCase() + it.nameDe.slice(1)} getauscht.`)
+                    : TM_L(`You traded ${cost} boss tokens for ${it.name} at the arena of Cinderhollow.`, `Du hast in der Arena von Cinderhollow ${cost} Boss-Marken gegen ${it.name} getauscht.`)); } catch (e) {}
+                try { saveGameToSlot(currentSaveSlot); owHud(); } catch (e) {}
+                shopView.note = TM_L(`Yours now: ${name}`, `Gehoert jetzt dir: ${name}`);
+            } else {
+                playerMonster.gold -= cost; audio.sfxBuy();
+                for (let i = 0; i < qty; i++) inventoryItems.push({ ...it, inventoryId: Date.now() + Math.random() });
+                try { noteGearFound(); } catch (e) {}   // bought once = known in the lexicon, even if it is sold again
+                shopPick(g.key); shopView.note = TM_L(`Bought: ${name}`, `Gekauft: ${name}`);
+            }
+            updateHUD(); updateBattleUI(); renderShop();
+            const row = document.querySelector('#shop-modal .sx-row.sel'); if (row && !sell) { row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 450); }
+        }
+        function shopShow(tab, mode) {
+            shopView = { tab, mode, cat: tab === 'accessories' ? 'all' : 'you', rar: 0, sel: null, qty: 1, ring: 1, open: [], note: '' };
+            const m = document.getElementById('shop-modal'); m.innerHTML = ''; renderShop(); m.classList.remove('hidden');
+        }
+        function openSpecificShop(shopType) { closeShopsSelectionModal(); shopShow(shopType, 'buy'); }
+        function closeShopModal() {
+            const m = document.getElementById('shop-modal'); m.classList.add('hidden'); m.innerHTML = ''; shopView = null; shopWindow = null;
+            updateBattleUI();
+        }
+        document.addEventListener('keydown', e => {   // up and down pick, left and right set the number, Enter buys or sells, Escape closes
+            if (!shopView || e.ctrlKey || e.metaKey || e.altKey) return;
+            const m = document.getElementById('shop-modal'), d = { ArrowUp: -1, KeyW: -1, ArrowDown: 1, KeyS: 1 }[e.code], q = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[e.code], yes = e.code === 'Enter' || e.code === 'Space';
+            e.stopImmediatePropagation();
+            if (yes && m.contains(document.activeElement)) return;   // (a button reached with Tab: the key presses that button)
+            if (e.code === 'Escape') { e.preventDefault(); closeShopModal(); return; }
+            if (d) { e.preventDefault(); const rows = [...m.querySelectorAll('[data-pick]')], i = rows.findIndex(r => r.classList.contains('sel')), next = rows[i < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, i + d))];
+                if (next) { next.click(); const r = m.querySelector('.sx-row.sel'); if (r) r.scrollIntoView({ block: 'nearest' }); } return; }
+            if (q) { e.preventDefault(); const b = m.querySelector(`[data-qty="${q}"]`); if (b) b.click(); return; }
+            if (yes) { e.preventDefault(); if (!e.repeat) { const b = m.querySelector('.sx-go'); if (b && !b.disabled) b.click(); } }
+        }, true);
 
         function renderAttributes() {
             const box = document.getElementById('attr-rows');
@@ -56626,61 +56622,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             { boss: 'mephisto', item: () => HADES_ITEM, owns: () => ownsHades(), sync: true, down: () => typeof owMiniDown === 'function' && typeof HF_BOSSES !== 'undefined' && owMiniDown(HF_BOSSES.mephisto.mini) }
         ];
         const arenaBossName = id => { const d = BOSSES.concat([GODWYN_DEF, BRUTUS_DEF, MURDOC_DEF, FYNN_DEF, WILLIAM_DEF]).find(b => b && b.id === id); return d ? d.name : (typeof HF_BOSSES !== 'undefined' && HF_BOSSES[id] ? (id === 'mephisto' ? 'Satanas Mephisto' : HF_BOSSES[id].name) : id); };
-        function arenaTokenShop() {
-            let m = document.getElementById('token-shop-modal');
-            if (!m) {
-                // (built like the shops of the towns: the same box and height, the same header, the same two columns of cards of one size)
-                if (!document.getElementById('token-shop-css')) { const st = document.createElement('style'); st.id = 'token-shop-css';
-                    st.textContent = '#token-shop-box{display:flex;flex-direction:column;height:min(94vh,780px);height:min(94dvh,780px)}#token-shop-list{display:grid;grid-template-columns:1fr;gap:5px;align-content:start}#token-shop-list .shop-desc{display:none}@media (min-width:640px){#token-shop-list{grid-template-columns:1fr 1fr}}';
-                    document.head.appendChild(st); }
-                m = document.createElement('div'); m.id = 'token-shop-modal';
-                m.className = 'bm-slab hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-1.5 sm:p-4';
-                m.innerHTML = '<div id="token-shop-box" class="rpg-box w-full max-w-3xl p-2.5 sm:p-4 text-[10px]"><div class="space-y-2 border-b-2 border-slate-700 pb-2"><div class="flex justify-between items-center gap-2">'
-                    + '<div class="text-yellow-400 font-bold text-[11px]">TROPHY EXCHANGE</div><div class="flex items-center gap-2"><div class="text-amber-300 font-bold">BOSS TOKENS <span id="token-shop-count">0</span></div>'
-                    + '<button onclick="closeTokenShop()" class="rpg-btn bg-slate-900 border-2 border-slate-600 px-3 py-1 text-white font-bold">CLOSE</button></div></div>'
-                    + '<div class="text-[8px] text-slate-400 leading-snug">Every boss you beat in the arena leaves a boss token, and now and then a second one. A hundred tokens buy the treasure of a boss you have beaten, a hundred and more an attribute rune.</div></div>'
-                    + '<div id="token-shop-list" class="flex-1 min-h-0 overflow-y-auto pt-2 pr-1"></div></div>';
-                document.body.appendChild(m);
-                // the stone frame with the gold corners that the shop windows get at the start (the window is made later, so it gets it here)
-                { const box = m.firstElementChild, w = document.createElement('div'); w.className = 'bm-slab-w';
-                  [...box.classList].filter(c => /^((sm|md|lg):)?(w-full|max-w-.+|my-auto)$/.test(c)).forEach(c => { box.classList.remove(c); w.classList.add(c); });
-                  box.classList.add('w-full'); m.insertBefore(w, box); w.appendChild(box);
-                  ['a', 'b', 'c', 'd'].forEach(k => { const i = document.createElement('i'); i.className = 'mm-cn ' + k; i.setAttribute('aria-hidden', 'true'); w.appendChild(i); }); }
-            }
-            renderTokenShop(); m.classList.remove('hidden'); owKeysDown = []; owPadDir = null;
-        }
-        function closeTokenShop() { const m = document.getElementById('token-shop-modal'); if (m) m.classList.add('hidden'); }
-        function renderTokenShop() {
-            try { syncLegendaries(true); } catch (e) {}
-            const list = document.getElementById('token-shop-list'), cnt = document.getElementById('token-shop-count'); if (!list) return;
-            cnt.textContent = arenaTokens(); list.innerHTML = '';
-            // (a boss's treasure shows only once he is beaten, or when it is yours already: what an unbeaten boss carries stays a secret)
-            const shown = ARENA_TREASURES.filter(T0 => bossWinsOf(T0.boss) > 0 || T0.owns()), hidden = ARENA_TREASURES.length - shown.length;
-            shown.forEach(T0 => {
-                const it = T0.item(), owned = T0.owns(), beaten = bossWinsOf(T0.boss) > 0 || !!(T0.down && T0.down()), rich = arenaTokens() >= ARENA_TOKEN_PRICE, bn = arenaBossName(T0.boss);
-                // (the card of the shops: shopCardHtml, one size; the boss stands in its top line, where the shops show the level)
-                const row = document.createElement('div'); row.className = 'shop-card' + (beaten ? '' : ' locked');
-                row.innerHTML = shopCardHtml(it, `<span style="color:#fbbf24">${bn.toUpperCase()}</span>` + (owned ? '<span class="own">OWNED</span>' : (beaten ? '' : `<span class="own" style="color:#f87171">${TM_L(`DEFEAT ${bn.toUpperCase()}`, `BESIEGE ${bn.toUpperCase()}`)}</span>`)));
-                const btn = document.createElement('button'); const can = !owned && beaten && rich;
-                btn.className = 'shop-buy' + (can ? '' : ' poor'); btn.innerHTML = owned ? 'OWNED' : !beaten ? `LOCKED<b>${ARENA_TOKEN_PRICE}</b>` : (rich ? `BUY<b>${ARENA_TOKEN_PRICE}</b>` : `NOT ENOUGH<b>${ARENA_TOKEN_PRICE}</b>`);
-                btn.onclick = () => {
-                    if (!(!T0.owns() && (bossWinsOf(T0.boss) > 0 || !!(T0.down && T0.down())) && arenaTokens() >= ARENA_TOKEN_PRICE)) return;
-                    playerMonster.bossTokens = arenaTokens() - ARENA_TOKEN_PRICE;
-                    if (T0.sync) syncLegendaries(true); inventoryItems.push(Object.assign({}, T0.item())); syncLegendaries(true);
-                    try { noteGearFound(); } catch (e) {} try { audio.sfxBuy(); SFX.ui.item(); } catch (e) {}
-                    try { owLog(TM_L(`You traded ${ARENA_TOKEN_PRICE} boss tokens for ${it.name} at the arena of Cinderhollow.`, `Du hast in der Arena von Cinderhollow ${ARENA_TOKEN_PRICE} Boss-Marken gegen ${it.name} getauscht.`)); } catch (e) {}
-                    try { saveGameToSlot(currentSaveSlot); updateHUD(); owHud(); } catch (e) {}
-                    renderTokenShop();
-                    const card = [...list.children][shown.indexOf(T0)]; if (card) { card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 450); }
-                };
-                row.appendChild(btn); list.appendChild(row);
-            });
-            if (hidden) { const n = document.createElement('div'); n.style.cssText = 'grid-column:1/-1;text-align:center;color:#a8a29e;font-size:9px;line-height:1.7;padding:10px 6px';
-                n.textContent = shown.length ? TM_L(`${hidden} more treasure${hidden > 1 ? 's wait' : ' waits'} behind the bosses you have not beaten yet.`, `${hidden} weitere${hidden > 1 ? '' : 'r'} Schatz${hidden > 1 ? 'e warten' : ' wartet'} hinter den Bossen, die du noch nicht besiegt hast.`)
-                    : TM_L('Beat a boss, and Margit shows you his treasure.', 'Besiege einen Boss, dann zeigt dir Margit seinen Schatz.');
-                list.appendChild(n); }
-            runeTokenCards(list);
-        }
+        function arenaTokenShop() { shopShow('tokens', 'treasures'); owKeysDown = []; owPadDir = null; }
         // ===== ATTRIBUTE RUNES AND THE POTION OF REBIRTH (26 DEC 2026; until then the runes were potions) =====
         // Eight signs in four rarities. A rune works as long as it lies in a slot: playerMonster.runes = [{ a: attribute, r: rarity 0-3 }, ...], added in treeStatBonus.
         // A hero starts with three slots and every level reset opens one more, up to nine. They come from Margit's trophy exchange and out of one great chest in ten.
@@ -56845,20 +56787,6 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             row.innerHTML = `<div class="flex items-center gap-2 min-w-0"><img src="${itemIconURL(it)}" alt="" style="width:24px;height:24px;image-rendering:pixelated" class="shrink-0"><div class="min-w-0"><div class="font-bold text-[9px]" style="color:#fbbf24">${TM_N(it.name)} x${L.length}</div><div class="text-[8px] text-slate-400">${TM_N(REBIRTH_POT.desc)}</div></div></div>`;
             if (!battleInProgress) { const b = document.createElement('button'); b.className = 'rpg-btn shrink-0 px-2 py-1 bg-emerald-800 text-white border border-emerald-500 font-bold text-[8px]'; b.dataset.attrUse = it.id; b.textContent = TM_L('DRINK', 'TRINKEN'); b.onclick = () => attrUse(it, after); row.appendChild(b); }
             box.appendChild(row); return 1; }
-        // ---- Margit's exchange: the runes under the treasures, one rarity at a time ----
-        let runeShopRar = 0;
-        function runeTokenCards(list) {
-            const h = document.createElement('div'); h.id = 'rune-shop'; h.style.cssText = 'grid-column:1/-1;padding:8px 2px 2px'; const y0 = () => { const y = list.scrollTop; renderTokenShop(); list.scrollTop = y; };
-            h.innerHTML = `<div style="color:#fbbf24;font-size:9px;margin-bottom:6px">${TM_L('ATTRIBUTE RUNES', 'ATTRIBUTRUNEN')}</div><div style="display:flex;flex-wrap:wrap;gap:5px">${RUNE_RAR.map((R, r) => `<button data-rune-rar="${r}" class="char-chip${r === runeShopRar ? ' on' : ''}" style="color:${r === runeShopRar ? '#fff' : R[2]}">${TM_L(R[0], R[1])} ${RUNE_PRICE[r]}</button>`).join('')}</div>`;
-            h.querySelectorAll('[data-rune-rar]').forEach(b => { b.onclick = () => { runeShopRar = +b.dataset.runeRar; y0(); }; }); list.appendChild(h);
-            RUNES.filter(p => p.rar === runeShopRar).forEach(p => { const cost = RUNE_PRICE[p.rar], n = inventoryItems.filter(i => i.id === p.id).length + (playerMonster.runes || []).filter(q => q.a === p.attr && q.r === p.rar).length, rich = arenaTokens() >= cost, row = document.createElement('div'); row.className = 'shop-card'; row.dataset.runeCard = p.id;
-                row.innerHTML = shopCardHtml(Object.assign({}, p, { name: TM_N(p.name), desc: TM_L(p.fx, p.fxDe) }), n ? `<span class="own">x${n}</span>` : '').replace('class="shop-desc"', 'class="shop-desc" style="display:block"');
-                const b = document.createElement('button'); b.className = 'shop-buy' + (rich ? '' : ' poor'); b.innerHTML = `${rich ? TM_L('BUY', 'KAUFEN') : TM_L('NOT ENOUGH', 'ZU WENIG')}<b>${cost}</b>`;
-                b.onclick = () => { if (arenaTokens() < cost) return;
-                    playerMonster.bossTokens = arenaTokens() - cost; runeGive(p.attr, p.rar); try { audio.sfxBuy(); SFX.ui.item(); } catch (e) {}
-                    try { owLog(TM_L(`You traded ${cost} boss tokens for the ${p.name}.`, `Du hast ${cost} Boss-Marken gegen eine ${p.nameDe.charAt(0).toLowerCase() + p.nameDe.slice(1)} getauscht.`)); saveGameToSlot(currentSaveSlot); updateHUD(); owHud(); } catch (e) {}
-                    y0(); const c = list.querySelector(`[data-rune-card="${p.id}"]`); if (c) { c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 450); } };
-                row.appendChild(b); list.appendChild(row); }); }
         // the counters of the hall
         const arenaHallSpot = () => { const m = owMaps && owMaps.arena; let x = 7, y = 9; if (m && m.grid) for (let yy = 0; yy < m.H; yy++) for (let xx = 0; xx < m.W; xx++) if (m.grid[yy][xx] === 'x') { x = xx; y = yy - 1; } return [x, y]; };
         OW_SQ_HOOK.bk_n_arena_bram = n => {
