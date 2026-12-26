@@ -73667,6 +73667,15 @@ html body #command-box#command-box > #skills-btn { --c: #f9a8d4; } html body #co
   const tint = () => { const boss = ar.classList.contains('boss-arena'); gs.classList.toggle('bu-boss', boss); const c = boss ? getComputedStyle(ar).borderTopColor : ''; if (gs.dataset.bu !== c) { gs.dataset.bu = c; if (c) gs.style.setProperty('--bu', c); else gs.style.removeProperty('--bu'); } };
   new MutationObserver(tint).observe(ar, { attributes: true, attributeFilter: ['class', 'style'] });
 
+  // no name breaks inside a word (every letter of the font is as wide as it is high); on a small phone several ailments show their sign and rounds only, so the hero does not stand on them
+  const low = matchMedia('(orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 500px)');
+  function fit(card) {
+    const n = card.querySelector('.foe-n'), st = card.querySelector('.foe-s');
+    if (st && st.children.length > 1 && (low.matches || [...st.children].some(c => c.offsetWidth > card.clientWidth - 10)) && document.body.classList.contains('brainrot')) [...st.children].forEach(c => { if (!c.firstElementChild) return; const t = c.textContent.trim(), z = (t.match(/\d+$/) || [''])[0]; c.title = t; [...c.childNodes].forEach(x => { if (x !== c.firstElementChild) x.remove(); }); c.append(z); c.style.padding = '0 2px'; });
+    if (st) [...st.children].forEach(c => { const w = card.clientWidth - 8; if (w > 20 && c.offsetWidth > w) c.style.fontSize = Math.max(5.5, Math.floor(parseFloat(getComputedStyle(c).fontSize) * w / c.offsetWidth * 2) / 2) + 'px'; });   // (a single long one, like the combo of a group)
+    if (n && n.clientWidth) { n.style.overflowWrap = 'normal'; const px = parseFloat(getComputedStyle(n).fontSize), max = n.clientWidth / Math.max(...n.textContent.split(/\s+/).map(w => w.length)); if (max < px) n.style.fontSize = Math.max(5.5, Math.floor(max * 2) / 2) + 'px'; }
+  }
+  const fitAll = () => { try { document.querySelectorAll('#enemy-group-container > .dn').forEach(fit); } catch (e) {} };
   function dress() {
     const gc = $('enemy-group-container'), many = enemyGroup.length > 3 && !enemyGroup.some(e => e && e.isBoss); gc.classList.toggle('foes5', many);
     enemyGroup.forEach((en, i) => {
@@ -73684,6 +73693,7 @@ html body #command-box#command-box > #skills-btn { --c: #f9a8d4; } html body #co
       }
       corners(card);
     });
+    fitAll(); requestAnimationFrame(fitAll);   // (after all of them: the cards share the width; once more when the co-op has added its signs)
     $('foe-line').textContent = many && enemyGroup[selectedTargetIndex] ? enemyGroup[selectedTargetIndex].name : '';
     let pv = false; try { pv = enemyGroup.some(e => e && e.isBoss) && !!playerProvoked(); } catch (e) {} $('enemy-label').classList.toggle('prov', pv);
     try { ehbDraw(hbNow()); } catch (e) {}   // (the bars have another width now)
