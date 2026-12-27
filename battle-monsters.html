@@ -73843,7 +73843,8 @@ window.CrateFields = (() => {
 </script>
 <script id="bm-intro">
 // ===== BEFORE THE WELL (27 DEC 2026) =====
-// Ten seconds between the hero creator and the well of Cinderhollow: Godwyn stands before his golden shield, he turns away, but his shadow in it stays
+// Five seconds between the hero creator and the well of Cinderhollow: King Godwyn, still a man (as on pages 16 and 17 of the Book of the Mountain),
+// stands before his golden shield, he turns away, but his shadow in it stays
 // and grows into Alucipher; chains catch the king and tear him down into the mine; his greed becomes gold, it rises and fills the picture; in it drifts
 // the new hero and loses his memories, each one becomes a coin; the gold sinks back into the well, he lies beside it and opens his eyes.
 // No text in it. Any key or a tap skips it. Calm mode: four still pictures.
@@ -73851,9 +73852,12 @@ window.CrateFields = (() => {
 // Painted on 214 x 120 points and shown in whole screen pixels. Phones upright see the middle 130 points.
 // Only for a new solo hero (finalizeCreator); the talk at the well (owWellIntro) and the music of the town wait for its end.
 (() => {
-    const W = 214, H = 120, NARROW = 130, END = 10, O = '#0d0a1a';   // O: the dark outline of the figures
-    const T = { fall: 3.42, rise: 5.05, river: 5.72, sink: 7.95, well: 8.3, eyes: 9.1, dark: 9.6 };   // when what begins, in seconds
-    const STILLS = [2.7, 4.95, 7.0, 9.35];   // the pictures of the calm mode
+    const W = 214, H = 120, NARROW = 130, END = 5, O = '#0d0a1a';   // O: the dark outline of the figures
+    const T = { fall: 3.42, rise: 5, river: 5.72, sink: 7.95, well: 8.3, eyes: 9.1, dark: 9.6 };   // when what begins, on the clock of the story
+    // the pictures are drawn for a story clock of ten; the scene itself runs five seconds and hurries where little happens: [second of the scene, clock of the story]
+    const PACE = [[0, .4], [.45, 1.22], [.8, 1.8], [1.35, 2.75], [1.6, 3.16], [1.75, 3.42], [2.2, 4.12], [2.4, 5], [2.85, 5.72], [4, 7.95], [4.25, 8.42], [4.48, 8.92], [4.6, 9.1], [4.82, 9.6], [5, 10]];
+    const clock = s => { let i = 1; while (i < PACE.length - 1 && PACE[i][0] < s) i++; const [a, b] = PACE[i - 1], [c, d] = PACE[i]; return b + (s - a) / (c - a) * (d - b); };
+    const STILLS = [1.36, 2.38, 3.42, 4.75];   // the pictures of the calm mode
     const L = (en, de) => TM_L(en, de);
     const clamp = v => Math.max(0, Math.min(1, v)), ease = v => (v = clamp(v), v * v * (3 - 2 * v)), seg = (t, a, b) => clamp((t - a) / (b - a));
     const rnd = i => (i = Math.sin(i * 127.1 + 11.7) * 43758.5453, i - Math.floor(i));   // always the same row of chance
@@ -73911,10 +73915,10 @@ window.CrateFields = (() => {
         x.drawImage(once('shield', 92, 92, e => { e.disc(O, 46, 46, 44); e.disc('#a8621a', 46, 46, 42.5); e.disc('#ffc63c', 45.5, 45.5, 41); e.disc('#a8621a', 46, 46, 35); e.disc('#e8902a', 46, 46, 34); e.disc('#f0a43a', 45, 45, 30); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; e.disc('#fff0b0', 46 + Math.cos(a) * 38, 46 + Math.sin(a) * 38, 1.4); } }), SX - 46, 10);
         const gl = calm ? .4 : seg(t, .35, 1.1); if (gl > 0 && gl < 1) { x.save(); x.beginPath(); x.arc(SX, 56, 33, 0, 7); x.clip(); x.globalAlpha = .55; const g = -40 + gl * 84; d.poly('#ffe08a', [[SX + g, 20], [SX + g + 9, 20], [SX + g - 17, 92], [SX + g - 26, 92]]); x.restore(); }   // the light runs over it once
         // the shadow: first his own, then it grows into Alucipher
-        const q = t < 1.55 ? 0 : seg(t, 1.95, 2.6), away = 26 * ease(seg(t, 1.2, 1.75)), a = S.shGod, b = q > 0 && t > 2.75 ? S.shAlu1 : S.shAlu0, by = G + 1; x.save(); x.beginPath(); x.rect(0, 0, W, G); x.clip();
-        if (q < 1) { const cut = Math.round(a.height * q); x.drawImage(a, 0, 0, a.width, a.height - cut, SX - (a.width >> 1) - 6, by - a.height, a.width, a.height - cut); }
+        const q = t < 1.55 ? 0 : seg(t, 1.95, 2.6), away = 26 * ease(seg(t, 1.2, 1.75)), a = S.shKing, b = q > 0 && t > 2.75 ? S.shAlu1 : S.shAlu0, by = G + 1; x.save(); x.beginPath(); x.rect(0, 0, W, G); x.clip();
+        if (q < 1) { const cut = Math.round(a.height * q); x.drawImage(a, 0, 0, a.width, a.height - cut, SX - (a.width >> 1), by - a.height, a.width, a.height - cut); }
         if (q > 0) { const h = Math.round(b.height * q); for (let j = 0; j < h; j++) { const e = q < 1 ? Math.round((1 - q) * Math.sin(j * .9 + t * 30) * 4) : 0; x.drawImage(b, 0, b.height - 1 - j, b.width, 1, SX - S.shAluX + e, by - 1 - j, b.width, 1); } }
-        const ey = seg(t, 1.6, 1.75), blink = t > 1.86 && t < 1.93; if (ey > 0 && !blink) { const Y = q > .85 ? by - S.shAlu0.height + 20 : by - a.height + 13, X = SX + 1; d.px('#ffe070', X - 6, Y + 1 - ey, 4, 2 * ey); d.px('#ffe070', X + 2, Y + 1 - ey, 4, 2 * ey); } x.restore();
+        const ey = seg(t, 1.6, 1.75), blink = t > 1.86 && t < 1.93; if (ey > 0 && !blink) { const Y = q > .85 ? by - S.shAlu0.height + 20 : by - a.height + 23, X = SX; d.px('#ffe070', X - 6, Y + 1 - ey, 4, 2 * ey); d.px('#ffe070', X + 2, Y + 1 - ey, 4, 2 * ey); } x.restore();
         x.drawImage(once('front', W, H, e => { pillar(e, 4, 84, 1); pillar(e, 38, 66, 1); pillar(e, 169, 70, -1); pillar(e, 197, 86, -1); }), 0, 0);
     }
     function floor(x, t) {   // the ground of the hall and the stone below it, with the shaft that breaks open under the king
@@ -73930,8 +73934,8 @@ window.CrateFields = (() => {
             bands(e, SKY, [10, 22, 36, 54, 74], H); for (const [c, k, y] of [[FAR, 1.7, 8], [DARK, 1, 0]]) for (let a = 0; a < W; a++) { const m = Math.abs(a - KX) / 107, h = y + 12 + Math.sin(a * .06 * k) * 6 + Math.sin(a * .19 + k) * 3 + Math.pow(m, 2.4) * 62; e.px(c, a, 0, 1, h); if (c === DARK) e.px('#6b2a34', a, h, 1, 1); }
             for (const [X, h, w] of [[52, 20, 5], [146, 26, 6], [170, 18, 5]]) e.poly(DARK, [[X - w, 14], [X + w, 14], [X, 24 + h]]); ground(e);
         }), 0, 0);
-        const g = ease(seg(t, 4.25, 5.1)); if (g > 0) for (const [X, w, h] of [[42, 36, 25], [160, 40, 30], [72, 16, 10], [128, 15, 9]]) { const Hh = Math.max(1, Math.round(h * g)), p = once('heap' + X, w * 2 + 4, h + 3, e => { e.poly(O, [[0, h + 3], [w - 2, 0], [w + 6, 0], [w * 2 + 4, h + 3]]); e.poly(GOLD[1], [[2, h + 3], [w, 1], [w + 4, 1], [w * 2 + 2, h + 3]]); for (let i = 0; i < w * h / 4; i++) { const v = rnd(i + X), r = (1 - v) * w; e.px(GOLD[i % 7 === 0 ? 3 : i % 3 ? 2 : 0], w + 2 + (rnd(i * 3 + X) * 2 - 1) * r * .92, h + 1 - v * h, 2, 1); } }); x.drawImage(p, 0, 0, p.width, Hh + 3, X - (p.width >> 1), G - Hh - 2, p.width, Hh + 3); }
-        if (!calm) for (let i = 0; i < 22; i++) { const v = (t - 4.2 - rnd(i) * .9) / .9; if (v > 0 && v < 1) d.px(GOLD[2 + i % 2], KX + (rnd(i + 3) * 2 - 1) * 70 * v, G + 6 - Math.sin(v * 3.14) * (24 + rnd(i + 8) * 34), 2, 2); }   // coins jump out of him
+        for (const [X, w, h] of [[42, 36, 25], [160, 40, 30], [72, 16, 10], [128, 15, 9]]) { const p = once('heap' + X, w * 2 + 4, h + 3, e => { e.poly(O, [[0, h + 3], [w - 2, 0], [w + 6, 0], [w * 2 + 4, h + 3]]); e.poly(GOLD[1], [[2, h + 3], [w, 1], [w + 4, 1], [w * 2 + 2, h + 3]]); for (let i = 0; i < w * h / 4; i++) { const v = rnd(i + X), r = (1 - v) * w; e.px(GOLD[i % 7 === 0 ? 3 : i % 3 ? 2 : 0], w + 2 + (rnd(i * 3 + X) * 2 - 1) * r * .92, h + 1 - v * h, 2, 1); } }); x.drawImage(p, X - (p.width >> 1), G - h - 2); }
+        if (!calm) for (let i = 0; i < 22; i++) { const v = (t - 4.1 - rnd(i) * .5) / 1.5; if (v > 0 && v < 1) d.px(GOLD[2 + i % 2], KX + (rnd(i + 3) * 2 - 1) * 70 * v, G + 6 - Math.sin(v * 3.14) * (24 + rnd(i + 8) * 34), 2, 2); }   // coins jump out of him
         dust(d, KX, G + 10, seg(t, 4.12, 4.6), 18, 26);
     }
     // the edge of the gold: everything below row y is under it
@@ -73969,31 +73973,32 @@ window.CrateFields = (() => {
         const d = brush(x), w = t - T.well;
         x.drawImage(once('basin', 74, 60, e => { e.px(O, 31, 2, 12, 44); e.px('#43203c', 32, 6, 10, 40); e.px('#55294a', 32, 6, 3, 40); e.px('#a03c2c', 41, 6, 1, 40); e.disc(O, 37, 5, 6); e.disc(GOLD[1], 37, 5, 4.5); e.disc(GOLD[2], 36, 4, 3); e.poly(O, [[16, 14], [58, 14], [51, 22], [23, 22]]); e.poly('#43203c', [[18, 16], [56, 16], [50, 21], [24, 21]]); e.px(GOLD[2], 18, 15, 38, 2); bricks(e, 4, 40, 66, 14, 11, 7); e.px(O, 0, 37, 74, 6); e.px('#55294a', 1, 38, 72, 4); e.px('#7a3a5c', 1, 38, 72, 1); e.px(GOLD[1], 4, 38, 66, 3); e.px(GOLD[2], 6, 38, 62, 1); }), WX - 37, G - 46);
         for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const v = (t * 1.6 + i / 7 + (s > 0 ? .07 : 0)) % 1; d.px(i % 2 ? GOLD[3] : GOLD[2], WX + s * 19 - 1, G - 28 + v * 19, 2, 4); }
-        const fly = calm ? 1 : seg(w, .2, .62), lie = fly >= 1, X = WX + 8 + (HERO[0] - WX - 8) * fly, Y = HERO[1] - Math.sin(fly * 3.14) * 44 - (1 - fly) * 20, eyes = t > T.eyes && !(t > T.eyes + .16 && t < T.eyes + .28);
+        const fly = calm ? 1 : seg(w, .2, .62), lie = fly >= 1, X = WX + 8 + (HERO[0] - WX - 8) * fly, Y = HERO[1] - Math.sin(fly * 3.14) * 44 - (1 - fly) * 20, eyes = t > T.eyes;
         if (lie) { d.px(O, X - 17, Y + 7, 34, 2); for (let i = 0; i < 6; i++) d.px(GOLD[1 + i % 2], X - 20 + i * 8, Y + 7 + i % 2, 3, 1); }
         if (!calm && fly > 0) for (let i = 0; i < 26; i++) { const v = seg(w, .2 + rnd(i) * .12, .75 + rnd(i) * .3); if (v > 0 && v < 1) d.px(GOLD[2 + i % 2], WX + 4 + (rnd(i + 3) * 2 - .8) * 34 * v, G - 10 - Math.sin(v * 3.14) * 34 * rnd(i + 8) + v * 14, 2, 2); }
         if (calm || fly > 0) { x.save(); x.translate(Math.round(X), Math.round(Y)); x.rotate(lie ? -Math.PI / 2 : -Math.PI / 2 - (1 - fly) * 3.6); const im = S[eyes ? 'hero_down' : 'hero_blink']; x.drawImage(im, -(im.width >> 1), -(im.height >> 1)); x.restore(); }
         if (lie && !calm) dust(d, HERO[0], HERO[1] + 8, seg(w, .62, 1), 14, 22);
     }
     // ---- the whole picture at second t; returns the middle of what a narrow screen shows ----
-    function paint(x, t, calm) {
+    function paint(x, s, calm) {
+        const t = clock(s);
         x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.imageSmoothingEnabled = false; let mid = 107;
         if (t < T.river + .1) {   // hall and mine are one tall picture, the look falls with the king
             const hit = calm ? 0 : seg(t, 3.16, 3.18) * (1 - seg(t, 3.2, 3.4)) + seg(t, 4.1, 4.12) * (1 - seg(t, 4.14, 4.4)), cam = calm ? (t < T.fall ? 0 : DEEP) : Math.round(DEEP * ease(seg(t, T.fall, 4.16))) + Math.round(Math.sin(t * 90) * 2 * hit);
             x.save(); x.translate(0, -cam); if (cam < DEEP - 2) { hall(x, t, calm); floor(x, t); } if (cam > 40) { x.save(); x.translate(0, DEEP); cave(x, t, calm); x.restore(); }
             const drop = calm ? (t < T.fall ? 0 : 1) : seg(t, T.fall - .05, 4.12), KY = G + 10 + DEEP * drop * drop, held = t > 3.16, step = ease(seg(t, 1.2, 1.75)), d = brush(x);
-            const fall = drop > 0 && drop < 1, k = fall ? 'god_roar' : drop >= 1 ? (t > 4.7 ? 'god_c1' : 'god_c0') : held ? 'god_hurt' : t > 2.1 ? 'god_roar' : Math.sin(t * 5) > .3 ? 'god1' : 'god0';
-            const cy = held ? KY - 14 : -4 + seg(t, 2.98, 3.16) * (KY - 10); if (t > 2.98) for (const s of [-1, 1]) chain(d, KX + s * 11, held ? Math.floor((cam - 8) / 4) * 4 : -4, cy);   // (they hold him all the way down)
-            if (!drop) d.px('#1a0a18', KX - 11 + 14 * (1 - step), G + 9, 23, 2); figure(x, k, KX + (calm ? 0 : fall ? Math.sin(t * 40) : 0) + 14 * (1 - step), KY); if (held) for (const s of [-1, 1]) { d.px(O, KX + s * 11 - 3, cy - 1, 7, 5); d.px('#a89aa8', KX + s * 11 - 2, cy, 5, 3); }
-            x.restore(); dust(brush(x), KX, G + 10 - cam, seg(t, 3.16, 3.6), 14, 24); embers(x, t);
+            const fall = drop > 0 && drop < 1, k = drop >= 1 || held ? 'king_blink' : t < 1.2 ? 'king_up' : t < 1.75 ? 'king_left' + (calm ? 0 : Math.floor(s * 9) % 4) : t < 2.2 ? 'king_down' : 'king_right';
+            const cy = held ? KY - 14 : -4 + seg(t, 2.98, 3.16) * (KY - 10); if (t > 2.98) for (const e of [-1, 1]) chain(d, KX + e * 10, held ? Math.floor((cam - 8) / 4) * 4 : -4, cy);   // (they hold him all the way down)
+            if (!drop) d.px('#1a0a18', KX - 8 + 14 * (1 - step), G + 9, 17, 2); figure(x, k, KX + (calm ? 0 : fall ? Math.sin(t * 40) : 0) + 14 * (1 - step), KY); if (held) for (const e of [-1, 1]) { d.px(O, KX + e * 10 - 3, cy - 1, 7, 5); d.px('#a89aa8', KX + e * 10 - 2, cy, 5, 3); }
+            x.restore(); dust(brush(x), KX, G + 10 - cam, seg(t, 3.16, 3.6), 14, 24); embers(x, s);
             const rise = calm ? 0 : seg(t, T.rise, T.river + .05); if (rise > 0) flood(x, H + 4 - 130 * ease(rise), t, () => river(x, Math.max(0, t - T.river), calm));
-            if (!calm) veil(x, '#000', 1 - t / .4); mid = 110 - 6 * ease(seg(t, T.fall, 4.2));
+            if (!calm) veil(x, '#000', 1 - s / .2); mid = 110 - 6 * ease(seg(t, T.fall, 4.2));
         } else if (t < T.sink) river(x, t - T.river, calm);
-        else { town(x, t, calm); embers(x, t); mid = 114; if (!calm) { const s = seg(t, T.sink, T.well + .12); if (s < 1) flood(x, -8 + (H + 12) * ease(s), t, () => river(x, t - T.river, calm)); veil(x, '#000', seg(t, T.dark, END - .05)); } }
+        else { town(x, t, calm); embers(x, s); mid = 114; if (!calm) { const s = seg(t, T.sink, T.well + .12); if (s < 1) flood(x, -8 + (H + 12) * ease(s), t, () => river(x, t - T.river, calm)); veil(x, '#000', seg(t, T.dark, END - .05)); } }
         return Math.round(mid);
     }
 
-    // ---- the figures, taken from the game: Godwyn and Alucipher as in their fights, and the player's own hero ----
+    // ---- the figures, taken from the game: the king as people are drawn, Alucipher as in his fight, and the player's own hero ----
     function cut(c, box) {
         const g = c.getContext('2d'), D = g.getImageData(0, 0, c.width, c.height).data; let b = box; if (!b) { b = [999, 999, 0, 0]; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (D[(y * c.width + x) * 4 + 3] > 20) b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]; }
         const o = make(Math.max(1, b[2] - b[0] + 1), Math.max(1, b[3] - b[1] + 1)); o.getContext('2d').drawImage(c, -b[0], -b[1]); o.box = b; return o;
@@ -74004,8 +74009,9 @@ window.CrateFields = (() => {
     }
     function figures() {
         S = {}; MADE = {}; const hero = (owHeroCache && owHeroCache.bases) || owBuildHeroBases(); S.hero_down = cut(owHeroFrame('down', -1, {}, hero)); S.hero_blink = cut(owHeroFrame('down', -1, { blink: true }, hero), S.hero_down.box);
-        S.god0 = cut(godwynCanvas({})); const b = S.god0.box; S.god1 = cut(godwynCanvas({ idle: true, t: .6 }), b); S.god_roar = cut(godwynCanvas({ roar: true })); S.god_hurt = cut(godwynCanvas({ hurt: true })); S.god_c0 = cut(godwynCanvas({ chained: true })); S.god_c1 = cut(godwynCanvas({ chained: true, awake: true }));
-        const al = o => { const c = make(90, 90); drawAlucipherSprite(c.getContext('2d'), 1, 28, 34, o); return c; }, a0 = cut(al({})), B = [a0.box[0] - 14, a0.box[1], a0.box[2] + 6, a0.box[3]]; S.shGod = shadow(S.god0); S.shAlu0 = shadow(cut(al({}), B)); S.shAlu1 = shadow(cut(al({ hand: .85, swordAng: -60 }), B)); S.shAluX = 14 * 2 + a0.width;
+        const king = owBuildBases(OW_NPC_LOOK({ species: 0, beard: 3, brows: 1, hairH: 25, hairL: 22, outfit: 4, clothH: 350, clothL: 34, trimH: 43, hat: 8, hatC: '#e8b838' }), null, null), k = (d, f, o) => cut(owHeroFrame(d, f, o || {}, king));
+        for (const d of ['down', 'up', 'right']) S['king_' + d] = k(d, -1); for (let f = 0; f < 4; f++) S['king_left' + f] = k('left', f); S.king_blink = k('down', -1, { blink: true });
+        const al = o => { const c = make(90, 90); drawAlucipherSprite(c.getContext('2d'), 1, 28, 34, o); return c; }, a0 = cut(al({})), B = [a0.box[0] - 14, a0.box[1], a0.box[2] + 6, a0.box[3]]; S.shKing = shadow(S.king_down); S.shAlu0 = shadow(cut(al({}), B)); S.shAlu1 = shadow(cut(al({ hand: .85, swordAng: -60 }), B)); S.shAluX = 14 * 2 + a0.width;
     }
 
     // ---- the sound: made of tones and noise like all sounds of the game; effects and music follow their own volume ----
@@ -74024,23 +74030,20 @@ window.CrateFields = (() => {
     const pluck = (n, at, lvl = .09, dur = .9, det = 0) => { tone('mu', 'triangle', N(n), N(n), at, dur, lvl, { det }); tone('mu', 'sine', N(n + 12), N(n + 12), at, dur * .6, lvl * .35, { det }); };
     const pad = (ns, at, dur, lvl = .035, lp = 700) => ns.forEach((n, i) => { tone('mu', 'sawtooth', N(n), N(n), at, dur, lvl, { lp, att: Math.min(.5, dur * .3), det: i % 2 ? 6 : -6 }); });
     const coin = at => { tone('fx', 'sine', 2100, 2080, at, .3, .035); tone('fx', 'sine', 3150, 3130, at + .05, .4, .03); };
-    const CUES = [
-        [.05, () => { pad([38, 45, 50], 0, 2); [62, 65, 69, 74].forEach((n, i) => pluck(n, .15 + i * .27)); }],   // the king's tune
-        [.4, () => { tone('fx', 'sine', 1500, 2600, 0, .6, .012, { att: .2 }); tone('fx', 'sine', 2250, 3900, .05, .6, .007, { att: .2 }); }],   // the light on the shield
-        [1.6, () => { [74, 69, 65, 61].forEach((n, i) => pluck(n - 12, i * .19, .085, 1, i % 2 ? 24 : -24)); pad([37, 43], .05, 1.6, .045, 420); }],   // the same tune backwards and out of tune
-        [1.95, () => { hiss('lowpass', 160, 700, 0, .9, .11, { att: .5 }); tone('fx', 'sine', 48, 92, 0, .9, .1, { att: .5 }); }],   // the shadow grows
-        [2.75, () => { hiss('bandpass', 1200, 4200, 0, .16, .07, { q: 2 }); [620, 1700, 3300].forEach((f, i) => tone('fx', 'sine', f, f * .99, .03, .5, .03 / (i + 1))); }],   // his sword
-        [2.96, () => { for (let i = 0; i < 9; i++) { const f = 900 + (i * 397) % 700; tone('fx', 'square', f, f * .94, i * .022, .05, .02, { lp: 3500 }); hiss('bandpass', 3200, 2200, i * .022, .03, .05, { q: 4 }); } }],
-        [3.16, () => { tone('fx', 'sine', 100, 34, 0, .5, .18); hiss('lowpass', 900, 200, 0, .3, .14); [410, 1130, 2210].forEach((f, i) => tone('fx', 'sine', f, f, 0, .5, .035 / (i + 1))); }],
-        [3.32, () => { hiss('lowpass', 1500, 180, 0, .7, .2); for (let i = 0; i < 5; i++) hiss('bandpass', 900 - i * 90, 500, i * .07, .06, .09, { q: 2 }); }],   // the floor breaks
-        [T.fall, () => { hiss('bandpass', 1800, 260, 0, .75, .09, { att: .15 }); tone('fx', 'sine', 300, 60, 0, .7, .06, { att: .1 }); }],
-        [4.1, () => { tone('fx', 'sine', 95, 30, 0, .7, .2); hiss('lowpass', 700, 120, 0, .5, .17); [300, 810].forEach(f => tone('fx', 'sine', f, f, .02, .4, .02)); pad([26, 38, 41], .15, 1.7, .06, 300); }],
-        [4.3, () => { for (let i = 0; i < 9; i++) { const f = 1900 + (i * 613) % 1300; tone('fx', 'sine', f, f * .99, i * .085, .22, .02); } [50, 53, 57, 62, 65, 69, 74].forEach((n, i) => pluck(n, .25 + i * .17, .06, .7)); }],   // coins, and the tune climbs
-        [T.rise, () => { hiss('lowpass', 250, 1500, 0, 1, .12, { att: .7 }); tone('fx', 'sine', 90, 330, 0, 1, .06, { att: .5 }); }],
-        [T.river, () => { hiss('lowpass', 700, 450, 0, 2.3, .07, { att: .2 }); pad([46, 53, 58, 62], 0, 2.5, .035, 900); [77, 74, 70, 65].forEach((n, i) => { pluck(n, LOST[i], .1, 1.1); coin(LOST[i] + .72); }); }],   // every memory a note, then a coin
-        [T.sink, () => { hiss('bandpass', 1500, 300, 0, .55, .1, { q: 1.2, att: .1 }); for (let i = 0; i < 6; i++) tone('fx', 'sine', 700 - i * 70, 420 - i * 40, i * .06, .09, .03); }],   // the gold sinks
-        [T.well + .2, () => { hiss('bandpass', 600, 2600, 0, .35, .12, { q: 1.4 }); tone('fx', 'sine', 130, 50, .42, .22, .15); hiss('lowpass', 1200, 400, .42, .12, .11); hiss('bandpass', 1400, 1500, .2, 1.4, .025, { q: 2, att: .2 }); pad([38, 45, 50, 53], .1, 1.7, .035, 600); }],
-        [T.eyes, () => { pluck(74, 0, .08, 1.1); pluck(69, .2, .06, 1); }]
+    const CUES = [   // (in seconds of the scene)
+        [.03, () => { pad([38, 45, 50], 0, 1); [62, 65, 69, 74].forEach((n, i) => pluck(n, .04 + i * .15, .09, .6)); }],   // the king's tune
+        [.72, () => { [74, 69, 65, 61].forEach((n, i) => pluck(n - 12, i * .13, .085, .7, i % 2 ? 24 : -24)); pad([37, 43], 0, .95, .045, 420); }],   // the same tune backwards and out of tune
+        [.88, () => { hiss('lowpass', 160, 700, 0, .55, .11, { att: .3 }); tone('fx', 'sine', 48, 92, 0, .55, .1, { att: .3 }); }],   // the shadow grows
+        [1.36, () => { hiss('bandpass', 1200, 4200, 0, .13, .06, { q: 2 }); [620, 1700, 3300].forEach((f, i) => tone('fx', 'sine', f, f * .99, .02, .35, .025 / (i + 1))); }],   // his sword
+        [1.47, () => { for (let i = 0; i < 6; i++) { const f = 900 + (i * 397) % 700; tone('fx', 'square', f, f * .94, i * .02, .05, .02, { lp: 3500 }); hiss('bandpass', 3200, 2200, i * .02, .03, .05, { q: 4 }); } }],
+        [1.6, () => { tone('fx', 'sine', 100, 34, 0, .4, .18); hiss('lowpass', 900, 200, 0, .25, .14); [410, 1130, 2210].forEach((f, i) => tone('fx', 'sine', f, f, 0, .4, .035 / (i + 1))); }],
+        [1.7, () => { hiss('lowpass', 1500, 180, 0, .5, .18); for (let i = 0; i < 4; i++) hiss('bandpass', 900 - i * 90, 500, i * .05, .05, .08, { q: 2 }); tone('fx', 'sine', 300, 60, .05, .45, .06, { att: .08 }); }],   // the floor breaks, he falls
+        [2.18, () => { tone('fx', 'sine', 95, 30, 0, .5, .2); hiss('lowpass', 700, 120, 0, .35, .17); for (let i = 0; i < 6; i++) { const f = 1900 + (i * 613) % 1300; tone('fx', 'sine', f, f * .99, .05 + i * .06, .18, .02); } }],
+        [2.35, () => { hiss('lowpass', 250, 1500, 0, .6, .12, { att: .4 }); tone('fx', 'sine', 90, 330, 0, .6, .06, { att: .3 }); [50, 57, 62, 69].forEach((n, i) => pluck(n, i * .11, .06, .5)); }],   // the gold rises
+        [2.85, () => { hiss('lowpass', 700, 450, 0, 1.25, .07, { att: .1 }); pad([46, 53, 58, 62], 0, 1.35, .04, 900); [77, 74, 70, 65].forEach((n, i) => { const a = .22 + i * .155; pluck(n, a, .1, .7); coin(a + .36); }); }],   // every memory a note, then a coin
+        [4, () => { hiss('bandpass', 1500, 300, 0, .3, .1, { q: 1.2, att: .05 }); for (let i = 0; i < 4; i++) tone('fx', 'sine', 700 - i * 90, 420 - i * 50, i * .05, .08, .03); }],   // the gold sinks
+        [4.26, () => { hiss('bandpass', 600, 2600, 0, .22, .12, { q: 1.4 }); tone('fx', 'sine', 130, 50, .22, .2, .15); hiss('lowpass', 1200, 400, .22, .1, .11); pad([38, 45, 50, 53], 0, .95, .035, 600); }],
+        [4.6, () => { pluck(74, 0, .08, .9); pluck(69, .13, .06, .8); }]
     ];
 
     // ---- the screen ----
