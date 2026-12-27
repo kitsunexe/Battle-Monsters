@@ -42129,7 +42129,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             owFade(false); owMusic(); owAmbStart();
             if (!opts.afterBattle) owBanner(owMap); else { owBannerLast = owMap.name; document.getElementById('ow-loc').textContent = owMap.name + ((owMap.showSub || owMap.id.indexOf('shrine') === 0) ? ' - ' + owMap.sub.toUpperCase() : ''); }
             if (!owActive) { owActive = true; owLast = performance.now(); owRaf = requestAnimationFrame(owLoop); }
-            if (opts.msg) setTimeout(() => Array.isArray(opts.msg) ? owSayChain(opts.msg) : owSay(opts.msg), 400);
+            if (opts.msg) setTimeout(() => !owActive ? 0 : Array.isArray(opts.msg) ? owSayChain(opts.msg) : owSay(opts.msg), 400);
         }
         // ---------- the sound of the place: wind over the ring, the rumble of lava nearby, the hum of the town, drips in the mines ----------
         // all made from filtered noise, mixed by where you stand; it goes through the sound effect volume
@@ -42729,6 +42729,15 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const msg = owPendingMsg2 ? [owPendingMsg, owPendingMsg2].filter(Boolean) : owPendingMsg; owPendingMsg = null; owPendingMsg2 = null;
             enterOverworld({ afterBattle: true, msg });
             saveGameToSlot(currentSaveSlot);
+        }
+
+        // Leaving a fight for the main menu: one that is won already still counts, one that is not is forgotten. (Without this the next ordinary win,
+        // even of another hero loaded afterwards, counted as the win over the mini-boss, the ruler or the mimic of the fight that was left.)
+        function owDropFight(settle) {
+            const won = (owMiniFight && owMiniWon) || (owMimicFight && owMimicFight.won) || (owBossFight && bossWinsOf(owBossFight.id) > owBossFight.before) || (r5Fight && r5Fight.won) || (ev2Shade && ev2Shade.won);
+            if (settle && won && bmHeroLive && currentSaveSlot !== 'coop') try { owReturnFromBattle(); } catch (e) { console.warn('settle fight', e); }
+            owMiniFight = null; owMiniWon = false; owMimicFight = null; owBossFight = null; owGuardFight = false; owNextFoe = null; owPendingMsg = null; owPendingMsg2 = null; owTrap = null;
+            r5Pending = null; r5Fight = null; ev2Pending = false; ev2Shade = null;
         }
 
         // ---------- the frame ----------
@@ -44014,10 +44023,10 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const _end = checkBattleEnd;
             checkBattleEnd = function () { enemyGroup.forEach(e => { if (e.transformPending && !e.phase2) lucipherRise(e); if (e.stagePending && e.bossId === 'brutus') brutusNextStage(e); if (e.stagePending && e.bossId === 'murdoc') murdocNextAct(e); if (e.stagePending && e.bossId === 'fynn') fynnNextStage(e); if (e.stagePending && e.bossId === 'william') willNextStage(e); }); const r = _end.apply(this, arguments); try { if (owMiniFight && allEnemiesDown()) owMiniWon = true; if (owMimicFight && allEnemiesDown()) owMimicFight.won = true; } catch (e) {} return r; };
             const _toMenu = returnToMainMenu;
-            returnToMainMenu = function () { owArenaMode = false; owArenaMenuBtn(); leaveOverworld(); _toMenu.apply(this, arguments); };
+            returnToMainMenu = function () { owDropFight(true); owArenaMode = false; owArenaMenuBtn(); leaveOverworld(); _toMenu.apply(this, arguments); };
             const _load = loadGameFromSlot;
             loadGameFromSlot = function (slot) {
-                owArenaMode = false; owArenaMenuBtn();
+                owDropFight(); owArenaMode = false; owArenaMenuBtn();
                 _load.apply(this, arguments);
                 try { const st = owState(); if (st.intro === undefined && !st.introGold) st.introGold = true; } catch (e) {}   // saves from before the mayor: they already had their starting gold
                 const gs = document.getElementById('game-screen');
@@ -44025,7 +44034,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             };
             const _fin = finalizeCreator;
             finalizeCreator = function () {
-                owArenaMode = false; owArenaMenuBtn();
+                owDropFight(); owArenaMode = false; owArenaMenuBtn();
                 _fin.apply(this, arguments);
                 const gs = document.getElementById('game-screen');
                 if (owEnabled() && gs && !gs.classList.contains('hidden')) {
