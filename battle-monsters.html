@@ -22207,7 +22207,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 const d = Math.max(1, Math.min(playerMonster.hp - 1, Math.round(getEffectiveMaxHp() * 0.12))); playerMonster.hp -= d; try { fxHit(playerMonster, d, 'magic', false); } catch (x) {} return `${en.name} opens the book: you cannot pay, so he takes blood! (${d} damage)`;
             }
             if (t.rise) { if (en._turns >= t.rise) { const f = r4Foe('ab_sorrowsack', en.level || 1); Object.assign(en, { kam: f.kam, special: f.special, name: f.name, baseName: f.name, maxHp: f.maxHp, hp: Math.round(f.maxHp * 0.6), atk: f.atk, def: f.def, spd: f.spd, status: {}, _shed: true, _turns: 0 }); return `The puddle stands up again: ${en.name}!`; } return `${en.name} trembles. (${t.rise - en._turns} more)`; }   // (THE ABYSS: the puddle of a Sorrowsack rises again)
-            if (t.puddle && !en._shed && en.hp > 0 && en.hp <= en.maxHp / 2 && enemyGroup.filter(e => e.hp > 0).length < 4) { en._shed = true; enemyGroup.push(r4Foe('ab_puddle', en.level || 1)); return `${en.name} weeps a puddle onto the floor!`; }
+            if (t.puddle && !en._shed && en.hp > 0 && en.hp <= en.maxHp / 2 && enemyGroup.filter(e => e.hp > 0).length < 4) { en._shed = true; const pu = r4Foe('ab_puddle', en.level || 1); enemyGroup.push(pu); try { recordPedia(pu, 'seen'); } catch (x) {}   /* (it only ever comes this way: the bestiary has to learn of it here) */ return `${en.name} weeps a puddle onto the floor!`; }
             if (t.toll && en._turns % t.toll === 0) { const o = enemyGroup.filter(e => e && e !== en && e.hp > 0); if (o.length) { o.forEach(e => { e.atk = Math.round(e.atk * 1.12); }); try { SFX.ui.warp(); } catch (x) {} return `${en.name} tolls! The others strike harder.`; } }
             if (t.grow) { en.maxHp = Math.round(en.maxHp * (1 + t.grow)); en.hp = Math.min(en.maxHp, Math.round(en.hp * (1 + t.grow))); en.atk = Math.round(en.atk * (1 + t.grow * 0.75)); try { fxFloat(en, 'LUMP +', '#e0607a'); } catch (x) {} }
             if (t.zero && en._zero) {   // the Zeroed balances the accounts: both move towards the same share of HP, by at most t.zero of the hero's HP (guarding halves it), and it never kills
@@ -23633,7 +23633,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             { id: 'best50', cat: 'collect', name: 'Field Notes', desc: 'Find half of the bestiary.', goal: 1, cur: () => { const b = bestiaryCounts(); return b.found >= Math.ceil(b.total / 2) ? 1 : 0; }, gold: 100 },
             { id: 'bestAll', cat: 'collect', name: 'Complete Bestiary', desc: 'Find every monster in the bestiary.', goal: 1, cur: () => { const b = bestiaryCounts(); return b.found >= b.total ? 1 : 0; }, gold: 500 },
             { id: 'spell5', cat: 'collect', name: 'Apprentice', desc: 'Know 5 spells.', goal: 5, cur: spellCount, gold: 100 },
-            { id: 'spellAll', cat: 'collect', name: 'Archmage', desc: 'Know every spell.', goal: () => Object.keys(spellDetails).length, cur: spellCount, gold: 600 },
+            { id: 'spellAll', cat: 'collect', name: 'Archmage', desc: 'Know every spell a Mage can learn.', goal: () => Object.keys(spellDetails).filter(k => spellAllowed(k, 'mage')).length, cur: () => ((playerMonster && playerMonster.spellsKnown) || []).filter(k => spellAllowed(k, 'mage')).length,   /* (omniheal belongs to the Knight alone, so no Mage could ever know every spell) */ gold: 600 },
             { id: 'gold5k', cat: 'collect', name: 'Treasure Hoard', desc: 'Have 5000 gold at once.', goal: 5000, cur: () => playerMonster.gold | 0, gold: 250 },
             { id: 'earn20k', cat: 'collect', name: 'Gold Rush', desc: 'Earn 20000 gold from battles.', goal: 20000, cur: () => achS().goldEarned, gold: 500 },
             // the arcade of Cinderhollow
@@ -46867,7 +46867,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             'Crimson Waltz': 'Purpurwalzer', 'Win 25 battles with Hathor in your hands.': 'Gewinne 25 Kaempfe mit Hathor in der Hand.', 'Miniboss Down': 'Zwischenboss erledigt', 'Defeat a Luvil miniboss.': 'Besiege einen Luvil-Zwischenboss.',
             'Luvil Tamer': 'Luvilbaendiger', 'Defeat 20 Luvil minibosses.': 'Besiege 20 Luvil-Zwischenbosse.', 'Six of a Kind': 'Sechs auf einen Streich', 'Defeat every kind of wild Luvil: Ember, Venom, Tease, Hex, Void and Blood.': 'Besiege jede Art wilder Luvils: Glut, Gift, Stichel, Fluch, Leere und Blut.',
             'Field Notes': 'Feldnotizen', 'Find half of the bestiary.': 'Fuell das halbe Bestiarium.', 'Complete Bestiary': 'Komplettes Bestiarium', 'Find every monster in the bestiary.': 'Finde jedes Viech im Bestiarium.',
-            'Apprentice': 'Lehrling', 'Know 5 spells.': 'Kenne 5 Zauber.', 'Archmage': 'Erzmagier', 'Know every spell.': 'Kenne jeden Zauber.', 'Treasure Hoard': 'Schatzhort', 'Have 5000 gold at once.': 'Hab 5000 Gold auf einmal.',
+            'Apprentice': 'Lehrling', 'Know 5 spells.': 'Kenne 5 Zauber.', 'Archmage': 'Erzmagier', 'Know every spell a Mage can learn.': 'Kenne jeden Zauber, den ein Magier lernen kann.', 'Treasure Hoard': 'Schatzhort', 'Have 5000 gold at once.': 'Hab 5000 Gold auf einmal.',
             'Gold Rush': 'Goldrausch', 'Earn 20000 gold from battles.': 'Verdiene 20000 Gold mit Kaempfen.', 'ACHIEVEMENT UNLOCKED': 'ERFOLG FREIGESCHALTET'
         });
 
