@@ -29416,7 +29416,9 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             const worth = ([k, v]) => k === 'hp' || k === 'mp' ? v / 4.5 : v;
             return (Object.entries(it.bonus || {}).sort((a, b) => worth(b) - worth(a))[0] || ['luck'])[0];
         }
-        const shopGain = it => { const k = shopMainStat(it); return (gearTotals(it)[k] || 0) - (gearTotals(shopRival(it))[k] || 0); };
+        // a weapon is weighed by the attack it really gives this hero: a dagger hits with STR and a staff with MAG, so their numbers alone cannot be compared (to a Mage with a staff every dagger looked better)
+        const shopAtk = it => optWith(eqWith('equippedWeapon', it), getEffectiveAtk);
+        const shopGain = it => { if (it.type === 'weapon') return shopAtk(it) - getEffectiveAtk(); const k = shopMainStat(it); return (gearTotals(it)[k] || 0) - (gearTotals(shopRival(it))[k] || 0); };
         const shopMinLv = it => it.minLevel || (it.spellKey ? spellMinLv(it.spellKey) : 0);
         const shopLvOk = it => levelOk(it) && !(it.spellKey && spellLocked(it.spellKey));
         const shopKnown = it => !!it.spellKey && playerMonster.spellsKnown.includes(it.spellKey);
@@ -29493,7 +29495,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             else if (it.itemType === 'rune') right = `<span class="sx-up">${TM_L(it.fx, it.fxDe)}</span>`;
             else if (it.itemType === 'potion' || it.itemType === 'mana_potion') right = `<span class="sx-fx">${it.healAmt >= 999 || it.mpAmt >= 999 ? 'MAX' : '+' + (it.healAmt || it.mpAmt)} ${TM_N(it.mpAmt ? 'MP' : 'HP')}</span>`;
             else if (it.type === 'accessory') right = `<span class="sx-up">+${(it.bonus || {})[main] || 0} ${TM_N(SHOP_STATS[main])}</span>`;
-            else if (main && usable) right = shopArrow(shopGain(it), TM_N(SHOP_STATS[main]));
+            else if (main && usable) right = shopArrow(shopGain(it), it.type === 'weapon' ? 'ATK' : TM_N(SHOP_STATS[main]));
             const sub = [!sell && !shopIsGear(it) && g.n ? '' : shopText(shopKindLabel(it)), shopLvOk(it) ? '' : `<span class="sx-lv">LV.${shopMinLv(it)}</span>`,
                 sell ? (g.n > 1 ? 'x' + g.n : '') : !g.n ? '' : shopIsGear(it) ? TM_L('OWNED', 'IM BESITZ') : TM_L('YOU HAVE ', 'DU HAST ') + g.n].filter(Boolean).join(' ');
             return `<button type="button" class="sx-row${g.key === shopView.sel ? ' sel' : ''}${shopLvOk(it) && usable ? '' : ' off'}" data-pick="${g.key.replace(/"/g, '&quot;')}"><span class="sx-pic"><img src="${itemIconURL(it)}" alt=""></span><span class="sx-nm">${it.itemType === 'rune' ? shopName(it).replace(/^\S+ (?=Rune )/, '') : shopName(it)}<small>${sub}</small></span>`
@@ -29509,7 +29511,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 const cur = shopRival(it), a = gearTotals(it), b = gearTotals(cur), main = shopMainStat(it), keys = Object.keys(SHOP_STATS).filter(k => a[k] || b[k]).sort((x, y) => (y === main) - (x === main));
                 if (it.slot === 'ring') mid = `<div class="sx-vs">${TM_L('COMPARE WITH', 'VERGLEICHEN MIT')}<div>${[1, 2].map(n => { const r = playerMonster[n === 2 ? 'equippedRing2' : 'equippedRing']; return `<button type="button" data-ring="${n}" class="${shopView.ring === n ? 'on' : ''}">${r ? shopText(r.name) : TM_L('free slot', 'freier Platz')}</button>`; }).join('')}</div></div>`;
                 else mid = `<div class="sx-vs">${TM_L('YOURS:', 'DEINE:')} <span>${cur ? shopText(cur.name) : TM_L('nothing yet', 'noch nichts')}</span></div>`;
-                mid += `<div class="sx-st"><div class="hd"><i></i><span>${TM_L('YOURS', 'DEINE')}</span><span>${TM_L('THIS', 'NEU')}</span><span></span></div>${keys.map(k => `<div><i>${TM_N(SHOP_STATS[k])}</i><span class="old">${b[k] || 0}</span><span>${a[k] || 0}</span>${shopArrow((a[k] || 0) - (b[k] || 0))}</div>`).join('')}</div>`;
+                mid += `<div class="sx-st"><div class="hd"><i></i><span>${TM_L('YOURS', 'DEINE')}</span><span>${TM_L('THIS', 'NEU')}</span><span></span></div>${it.type === 'weapon' && shopUsable(it) ? `<div><i>${TM_L('ATTACK', 'ANGRIFF')}</i><span class="old">${getEffectiveAtk()}</span><span>${shopAtk(it)}</span>${shopArrow(shopGain(it))}</div>` : ''}${keys.map(k => `<div><i>${TM_N(SHOP_STATS[k])}</i><span class="old">${b[k] || 0}</span><span>${a[k] || 0}</span>${shopArrow((a[k] || 0) - (b[k] || 0))}</div>`).join('')}</div>`;
                 const tags = (gearStatText(it).match(/\[[^\]]+\]/g) || []).filter(t => t !== '[2H]').map(t => shopText(t).replace(/^\[|\]$/g, '')); if (it.block) tags.push(TM_L(`${it.block}% BLOCK`, `${it.block}% BLOCKEN`)); if (tags.length) notes.push(['', tags.join(', ')]);
                 if (it.type === 'weapon' && isTwoHanded(it) && shopUsable(it) && (activeShield() || activeOffhand())) notes.push(['w', activeShield() ? TM_L('Two-handed: your shield does not count with it.', 'Zweihaendig: Dein Schild zaehlt damit nicht.') : TM_L('Two-handed: your second weapon does not count with it.', 'Zweihaendig: Deine zweite Waffe zaehlt damit nicht.')]);
                 if (sell && it.type !== 'accessory' && shopUsable(it) && shopLvOk(it) && shopGain(it) > 0) notes.push(['w', TM_L('Better than what you wear.', 'Besser als das, was du traegst.')]);
