@@ -71956,7 +71956,7 @@ Object.keys(LADEN_).forEach(id => { const [m, ort, glocke, n1, n2, w1, w2] = LAD
 Object.assign(WECKBAR, { g_kesh: 1 });
 
 // ===== THE PEOPLE OUTSIDE THE TOWNS, AND THE MAYOR (25 DEC 2026) =====
-// Out there every map is a region of its own ('r_greed', 'd_mint'); places are written in fields of the map. Who has a bed in the next town walks home in the evening, the others doze on the ground where they work.
+// Out there every map is a region of its own ('r_greed', 'd_mint'); places are written in fields of the map. Who has a bed in the next town walks home in the evening, the others have a house or a tent near their work, or a heap of straw (see KAMMER with bau, and HEU).
 // Without a plan on purpose: Ferrol (the lift must run), the knights of the Descent, the prisoners in their cells.
 const DRAUS = [['r_wrath', 'wrath'], ['r_lust', 'lust'], ['r_glut', 'glut'], ['r_greed', 'greed'], ['r_envy', 'envy'], ['r_sloth', 'sloth'], ['d_yard', 'gyard'], ['d_mint', 'bk_nc_mint_1'], ['d_debt', 'bk_nc_debt_1'], ['d_tongues', 'bk_nc_tongues_1'], ['d_arena', 'arena']].map(([vid, ring]) => ({ vid, ring, ox: 0, oy: 0, draussen: 1 }));
 const frei_ = k => () => owFreed(k);
@@ -71965,38 +71965,38 @@ Object.assign(ORTE, {
     // Mayor Aldric
     aldric_pult: ['mayor', 4, 3, 'down'], aldric_statue: ['dorf', 18, 6, 'down'], aldric_mode: ['v_fashion', 8, 5, 'up'], aldric_rede: ['dorf', 20, 19, 'up'],
     // Wrath
-    tor_wache: ['wrath', 69, 17, 'down'], tor_lager: ['wrath', 63, 16], tor_duenen: ['wrath', 72, 14, 'right'], ash_platz: ['wrath', 60, 63, 'right'], ash_grube: ['wrath', 63, 58, 'right'], ash_abend: ['wrath', 52, 54, 'left'], ash_bett: ['wrath', 57, 61],
-    docht_wrath: ['wrath', 50, 43, 'down'], docht_wrath_buch: ['wrath', 49, 46, 'down'], docht_wrath_bett: ['wrath', 53, 42],
+    tor_wache: ['wrath', 69, 17, 'down'], tor_duenen: ['wrath', 72, 14, 'right'], ash_platz: ['wrath', 60, 63, 'right'], ash_grube: ['wrath', 63, 58, 'right'], ash_abend: ['wrath', 52, 54, 'left'],
+    docht_wrath: ['wrath', 50, 43, 'down'], docht_wrath_buch: ['wrath', 49, 46, 'down'],
     // Lust
     sable_bett: ['lvill_hotel_up', 2, 3], sable_platz: ['lust', 69, 78, 'right'], sable_grund: ['lust', 74, 69, 'up'],
-    docht_lust: ['lust', 56, 50, 'down'], docht_lust_buch: ['lust', 57, 54, 'right'], docht_lust_bett: ['lust', 51, 51],
+    docht_lust: ['lust', 56, 50, 'down'], docht_lust_buch: ['lust', 57, 54, 'right'],
     // Gluttony
     pell_bett: ['gvill_inn_up', 12, 3], pell_platz: ['glut', 69, 77, 'right'], pell_ost: ['glut', 88, 76, 'right'], pell_west: ['glut', 55, 76, 'left'], feuer_pell: ['gvill', 16, 13, 'up'],
-    folio_glut: ['glut', 90, 45, 'left'], folio_malt: ['glut', 80, 46, 'left'], folio_knochen: ['glut', 93, 49, 'right'], folio_lager: ['glut', 93, 47],
-    grist_platz: ['glut', 72, 19, 'down'], grist_pause: ['glut', 75, 15, 'up'], grist_lager: ['glut', 66, 16], tor_l: ['glut', 77, 14, 'down'], tor_r: ['glut', 79, 14, 'down'], tor_l_pause: ['glut', 71, 17, 'right'], tor_r_pause: ['glut', 85, 17, 'left'], tor_bett: ['glut', 91, 16],
-    bram_platz: ['glut', 84, 21, 'up'], bram_waage: ['glut', 73, 20, 'up'], bram_ochse: ['glut', 83, 22, 'up'], bram_lager: ['glut', 88, 22],
-    docht_glut: ['glut', 56, 50, 'down'], docht_glut_buch: ['glut', 58, 47, 'right'], docht_glut_bett: ['glut', 53, 52],
+    folio_glut: ['glut', 90, 45, 'left'], folio_malt: ['glut', 80, 46, 'left'], folio_knochen: ['glut', 93, 49, 'right'],
+    grist_platz: ['glut', 72, 19, 'down'], grist_pause: ['glut', 75, 15, 'up'], tor_l: ['glut', 77, 14, 'down'], tor_r: ['glut', 79, 14, 'down'], tor_l_pause: ['glut', 71, 17, 'right'], tor_r_pause: ['glut', 85, 17, 'left'],
+    bram_platz: ['glut', 84, 21, 'up'], bram_waage: ['glut', 73, 20, 'up'], bram_ochse: ['glut', 83, 22, 'up'],
+    docht_glut: ['glut', 56, 50, 'down'], docht_glut_buch: ['glut', 58, 47, 'right'],
     // Greed
-    ossery_bett: ['ledgerton_3_up', 10, 3], ossery_platz: ['greed', 80, 107, 'down'], ossery_tisch: ['ledgerton_3', 11, 7], tresor_wache: ['greed', 81, 16, 'down'], tresor_tuer: ['greed', 76, 14, 'up'], tresor_lager: ['greed', 69, 16],
-    q1: ['greed', 74, 58, 'up'], q2: ['greed', 74, 59, 'up'], q3: ['greed', 74, 60, 'up'], q4: ['greed', 74, 61, 'up'], q1_bett: ['greed', 73, 58], q2_bett: ['greed', 72, 58], q3_bett: ['greed', 71, 58], q4_bett: ['greed', 70, 58],
+    ossery_bett: ['ledgerton_3_up', 10, 3], ossery_platz: ['greed', 80, 107, 'down'], ossery_tisch: ['ledgerton_3', 11, 7], tresor_wache: ['greed', 81, 16, 'down'], tresor_tuer: ['greed', 76, 14, 'up'],
+    q1: ['greed', 74, 58, 'up'], q2: ['greed', 74, 59, 'up'], q3: ['greed', 74, 60, 'up'], q4: ['greed', 74, 61, 'up'],
     schalter: ['greed', 78, 58, 'down'], schalter_mittag: ['greed', 84, 61, 'down'], schalter_bett: ['ledgerton_3_up', 14, 3],
     bote_bett: ['ledgerton_3_up', 1, 3], bote_platz: ['greed', 86, 59, 'left'], bote_allee: ['greed', 78, 34, 'up'], bote_traeger: ['greed', 29, 58, 'left'], bote_tisch: ['ledgerton_3', 3, 3],
-    a1: ['greed', 74, 40, 'up'], a2: ['greed', 78, 33, 'down'], a3: ['greed', 74, 25, 'up'], a1_akte: ['greed', 77, 33, 'right'], a2_akte: ['greed', 75, 25, 'left'], a3_akte: ['greed', 75, 40, 'left'], a1_bett: ['greed', 68, 31], a2_bett: ['greed', 69, 31], a3_bett: ['greed', 70, 31],
-    traeger: ['greed', 28, 58, 'up'], traeger_west: ['greed', 18, 62, 'down'], traeger_rohr: ['greed', 35, 57, 'up'], traeger_suppe: ['greed', 16, 66, 'left'], traeger_lager: ['greed', 24, 59],
-    docht_greed: ['greed', 82, 75, 'down'], docht_greed_buch: ['greed', 79, 72, 'left'], docht_greed_bett: ['greed', 85, 77],
+    a1: ['greed', 74, 40, 'up'], a2: ['greed', 78, 33, 'down'], a3: ['greed', 74, 25, 'up'], a1_akte: ['greed', 77, 33, 'right'], a2_akte: ['greed', 75, 25, 'left'], a3_akte: ['greed', 75, 40, 'left'],
+    traeger: ['greed', 28, 58, 'up'], traeger_west: ['greed', 18, 62, 'down'], traeger_rohr: ['greed', 35, 57, 'up'], traeger_suppe: ['greed', 16, 66, 'left'],
+    docht_greed: ['greed', 82, 75, 'down'], docht_greed_buch: ['greed', 79, 72, 'left'],
     // Envy
     viri_bett: ['brinewake_3_up', 1, 3], viri_platz: ['envy', 89, 102, 'down'], viri_fluss: ['envy', 88, 90, 'up'], viri_tisch: ['brinewake_3', 11, 5], herold: ['envy', 81, 22, 'down'], herold_augen: ['envy', 72, 16, 'up'], herold_nacht: ['envy', 77, 15, 'up'],
-    docht_envy: ['envy', 82, 75, 'down'], docht_envy_buch: ['envy', 79, 72, 'left'], docht_envy_bett: ['envy', 85, 77],
+    docht_envy: ['envy', 82, 75, 'down'], docht_envy_buch: ['envy', 79, 72, 'left'],
     // Sloth
     dosey_bett: ['idlehaven_3_up', 10, 3], dosey_platz: ['sloth', 80, 107, 'down'], dosey_teich: ['sloth', 77, 109, 'down'], lull_platz: ['sloth', 128, 59, 'down'], lull_betten: ['sloth', 122, 59, 'left'], lull_tor: ['sloth', 130, 58, 'up'], lull_bett: ['nightshift_3_up', 8, 3], lull_tisch: ['nightshift_3', 11, 5],
-    docht_sloth: ['sloth', 82, 75, 'down'], docht_sloth_buch: ['sloth', 79, 72, 'left'], docht_sloth_bett: ['sloth', 85, 79],
+    docht_sloth: ['sloth', 82, 75, 'down'], docht_sloth_buch: ['sloth', 79, 72, 'left'],
     // the Idle Yard
-    linger_platz: ['gyard', 17, 18, 'right'], linger_baum: ['gyard', 22, 13, 'up'], linger_bett: ['gyard', 12, 23], tobble_platz: ['gyard', 23, 18, 'left'], tobble_suppe: ['gyard', 27, 17, 'up'], tobble_bett: ['gyard', 14, 23], suri_topf: ['gyard', 26, 17, 'up'], suri_tisch: ['gyard', 20, 16, 'down'], suri_bett: ['gyard', 25, 23],
-    pip_boot: ['gyard', 15, 20, 'right'], pip_suppe: ['gyard', 25, 16, 'right'], pip_holz: ['gyard', 12, 14, 'left'], pip_bett: ['gyard', 27, 23],
+    linger_platz: ['gyard', 17, 18, 'right'], linger_baum: ['gyard', 22, 13, 'up'], tobble_platz: ['gyard', 23, 18, 'left'], tobble_suppe: ['gyard', 27, 17, 'up'], suri_topf: ['gyard', 26, 17, 'up'], suri_tisch: ['gyard', 20, 16, 'down'],
+    pip_boot: ['gyard', 15, 20, 'right'], pip_suppe: ['gyard', 25, 16, 'right'], pip_holz: ['gyard', 12, 14, 'left'],
     // in the dungeons of Greed, where no foe gets at them, and at the arena
-    praeger: ['bk_nc_mint_1', 14, 19, 'down'], praeger_band: ['bk_nc_mint_1', 21, 19, 'down'], praeger_ecke: ['bk_nc_mint_1', 18, 16, 'up'], praeger_bett: ['bk_nc_mint_1', 11, 17],
-    neun: ['bk_nc_debt_1', 21, 20, 'down'], neun_treppe: ['bk_nc_debt_1', 17, 16, 'up'], neun_schild: ['bk_nc_debt_1', 17, 22, 'left'], neun_bett: ['bk_nc_debt_1', 13, 22], wachs: ['bk_nc_debt_1', 14, 17, 'down'], wachs_gang: ['bk_nc_debt_1', 20, 18, 'right'],
-    maurer: ['bk_nc_tongues_1', 22, 19, 'down'], maurer_wand: ['bk_nc_tongues_1', 12, 14, 'up'], maurer_schild: ['bk_nc_tongues_1', 19, 20, 'right'], maurer_bett: ['bk_nc_tongues_1', 11, 20],
+    praeger: ['bk_nc_mint_1', 14, 19, 'down'], praeger_band: ['bk_nc_mint_1', 21, 19, 'down'], praeger_ecke: ['bk_nc_mint_1', 18, 16, 'up'],
+    neun: ['bk_nc_debt_1', 21, 20, 'down'], neun_treppe: ['bk_nc_debt_1', 17, 16, 'up'], neun_schild: ['bk_nc_debt_1', 17, 22, 'left'], wachs: ['bk_nc_debt_1', 14, 17, 'down'], wachs_gang: ['bk_nc_debt_1', 20, 18, 'right'],
+    maurer: ['bk_nc_tongues_1', 22, 19, 'down'], maurer_wand: ['bk_nc_tongues_1', 12, 14, 'up'], maurer_schild: ['bk_nc_tongues_1', 19, 20, 'right'],
     ferro: ['arena', 11, 3, 'down'], ferro_sand: ['arena', 8, 6, 'down'], ferro_bank: ['arena', 13, 6], bram_brett: ['arena', 4, 3, 'down'], bram_bank: ['arena', 13, 8], margit: ['arena', 1, 7, 'right'], margit_oben: ['arena', 1, 6, 'right'], margit_unten: ['arena', 1, 8, 'right']
 });
 // Mayor Aldric is at his desk whenever the main quest needs him, day and night
@@ -72614,12 +72614,87 @@ const KAMMER = {
         rows: ['##########', '#W##SS##W#', '#.B.....o#', '#.B.....o#', '#....rr..#', '#....rr..#', '#b.......#', '####xx####'], M: [['m_nachttisch', 3, 2], ['m_kommode', 5, 2]],
         schau: [[[[5, 2]], "A shoe, half an oar and a bell without a clapper. Each of them has a name tag.", "Ein Schuh, ein halbes Ruder und eine Glocke ohne Kloeppel. An jedem haengt ein Namensschild."]] }
 };
+// ===== THE PEOPLE OUTSIDE (27 DEC 2026, kami: "entweder Haeuser, Zelte oder Strohhaufen"): nobody dozes on the bare ground any more =====
+// The same rooms as above, but their hall is a ring and the house or tent stands there because of them: bau: { kind of the village kit, v, x, y, w, h, dx: the field of the door in its bottom row, wie: the house whose look the room takes, wer: it only stands while this person is on the ring (Wick takes his tent along) }.
+// Whoever would never leave their place sleeps there in a heap of straw: HEU.
+const ZELT_ = (B, mehr) => ['##########', '##########', B, B.replace(/[^#B]/g, '.'), '#..rrrr..#', mehr || '#..rrrr.e#', '#........#', '####xx####'];
+const DOCHT_ZELT = { wrath: ['wcamp_inn', 51, 39, 0, "The canvas is singed at one corner. Wick has sewn a small cross over it.", "Die Plane ist an einer Ecke angesengt. Docht hat ein kleines Kreuz darueber genaeht."], lust: ['lvill_hotel', 50, 46, 1, "A travelling altar the size of a lunch box. The candle is new.", "Ein Reisealtar, so gross wie eine Brotdose. Die Kerze ist neu."],
+    glut: ['gvill_inn', 51, 48, 2, "Half a loaf, wrapped in cloth. A note says: for whoever comes by.", "Ein halbes Brot, in ein Tuch gewickelt. Auf einem Zettel steht: fuer den, der vorbeikommt."], greed: ['ledgerton_3', 84, 68, 0, "A receipt for the pitch, one for the poles and one for the receipt.", "Eine Quittung fuer den Stellplatz, eine fuer die Stangen und eine fuer die Quittung."],
+    envy: ['brinewake_3', 86, 75, 1, "Everything stands on two bricks. The water has not come in yet.", "Alles steht auf zwei Ziegeln. Bis jetzt ist das Wasser nicht hereingekommen."], sloth: ['idlehaven_3', 83, 71, 2, "Four blankets, and a fifth for the prayer book.", "Vier Decken, und eine fuenfte fuer das Gebetbuch."] };
+Object.entries(DOCHT_ZELT).forEach(([ring, [wie, x, y, v, en, de]]) => { KAMMER['ze_docht_' + ring] = { halle: ring, bau: { art: 'u_zelt', v, x, y, w: 4, h: 3, dx: ring === 'greed' ? 1 : 2, wie, wer: 'k_wick_' + (ring === 'glut' ? 'gluttony' : ring) }, betten: { ['docht_' + ring + '_bett']: 2 }, name: ["WICK'S TENT", 'DOCHTS ZELT'], sub: ['Folded up in a minute, if need be', 'Notfalls in einer Minute abgebaut'],
+    rows: ZELT_('#.B......#'), M: [['m_nachttisch', 3, 2], ['m_kommode', 6, 2]], schau: [[[[6, 2]], en, de]] }; });
+Object.assign(KAMMER, {
+    ze_tor: { halle: 'wrath', bau: { art: 'u_haus', v: 0, x: 73, y: 10, w: 4, h: 3, dx: 1, wie: 'wcamp_inn' }, betten: { tor_lager: 2 }, name: ['THE GUARD HUT', 'DIE WACHHUETTE'], sub: ['The castle has forty rooms. This is not one of them.', 'Die Burg hat vierzig Zimmer. Das hier ist keins davon.'],
+        rows: ['##########', '#W##S##W##', '#.B......#', '#.B......#', '#...rr...#', '#...rr...#', '#b.......#', '####xx####'], M: [['m_nachttisch', 3, 2], ['m_waffen', 6, 2]],
+        schau: [[[[6, 2]], "The spears are polished every day. None of them has ever been used.", "Die Speere werden jeden Tag poliert. Benutzt wurde noch keiner."]] },
+    ze_ash: { halle: 'wrath', bau: { art: 'u_zelt', v: 1, x: 55, y: 58, w: 4, h: 3, dx: 2, wie: 'wcamp_inn' }, betten: { ash_bett: 2 }, name: ["THE PREACHER'S TENT", 'DAS ZELT DES PREDIGERS'], sub: ['There is ash on everything', 'Auf allem liegt Asche'],
+        rows: ZELT_('#.B...q..#'), M: [['m_nachttisch', 3, 2]], schau: [[[[6, 2]], "Sermons, tied up in bundles. The top one has only one sentence. It is crossed out.", "Predigten, zu Buendeln verschnuert. Auf der obersten steht nur ein Satz. Er ist durchgestrichen."]] },
+    ze_folio: { halle: 'glut', bau: { art: 'u_zelt', v: 3, x: 94, y: 41, w: 4, h: 3, dx: 1, wie: 'gvill_inn' }, betten: { folio_lager: 2 }, name: ["THE MAGISTER'S TENT", 'DAS ZELT DES MAGISTERS'], sub: ['Please do not feed the notes', 'Bitte die Notizen nicht fuettern'],
+        rows: ZELT_('#.B....q.#'), M: [['m_nachttisch', 3, 2], ['m_schreibtisch', 5, 2, 2, 1]], schau: [[[[5, 2], [6, 2]], "A drawing of a lizard. Something has bitten off the tail. The tail of the drawing.", "Die Zeichnung einer Echse. Etwas hat den Schwanz abgebissen. Den von der Zeichnung."]] },
+    ze_grist: { halle: 'glut', bau: { art: 'u_haus', v: 1, x: 64, y: 9, w: 5, h: 4, dx: 2, wie: 'gvill_inn' }, betten: { grist_lager: 2 }, name: ["GRIST'S HOUSE", 'DAS WIEGEHAUS'], sub: ['Everything in here has been weighed', 'Hier drin ist alles gewogen'],
+        rows: ['##########', '#W##SS##W#', '#.B......#', '#.B......#', '#...rr...#', '#...rr...#', '#o......o#', '####xx####'], M: [['m_nachttisch', 3, 2], ['m_anrichte', 5, 2, 2, 1]],
+        schau: [[[[5, 2], [6, 2]], "A pair of kitchen scales. On the left a spoon, on the right a spoon. They do not agree.", "Eine Kuechenwaage. Links ein Loeffel, rechts ein Loeffel. Sie sind sich nicht einig."]] },
+    ze_torwache: { halle: 'glut', bau: { art: 'u_haus', v: 2, x: 89, y: 10, w: 5, h: 4, dx: 2, wie: 'gvill_inn' }, betten: { tor_bett: 2 }, name: ['THE GATE LODGE', 'DAS TORHAUS'], sub: ['Two guards, one bed', 'Zwei Waechter, ein Bett'],
+        rows: ['##########', '#W##S##W##', '#.B......#', '#.B......#', '#...rr...#', '#...rr...#', '#b......b#', '####xx####'], M: [['m_nachttisch', 3, 2], ['m_waffen', 5, 2], ['m_standuhr', 7, 2, 1, 1, 1]],
+        schau: [[[[7, 2]], "The clock has two marks: HIS TURN and MY TURN. It does not say who wrote them.", "Auf der Uhr sind zwei Striche: ER und ICH. Wer sie gemalt hat, steht nicht dabei."]] },
+    ze_bram: { halle: 'glut', bau: { art: 'u_zelt', v: 0, x: 90, y: 17, w: 4, h: 3, dx: 1, wie: 'gvill_inn' }, betten: { bram_lager: 2 }, name: ["THE DRIVER'S TENT", 'DAS ZELT DES TREIBERS'], sub: ['The ox has a blanket too', 'Der Ochse hat auch eine Decke'],
+        rows: ZELT_('#.B..ob..#'), M: [['m_nachttisch', 3, 2]], schau: [[[[5, 2], [6, 2]], "Oats for the ox, best quality. Beside them oats for the driver, second quality.", "Hafer fuer den Ochsen, beste Sorte. Daneben Hafer fuer den Treiber, zweite Sorte."]] },
+    ze_tresor: { halle: 'greed', bau: { art: 'u_haus', v: 0, x: 66, y: 10, w: 5, h: 4, dx: 3, wie: 'ledgerton_3' }, betten: { tresor_lager: 2 }, name: ["THE WARDEN'S HOUSE", 'DAS HAUS DES TRESORWAECHTERS'], sub: ['Paid off in only four hundred years', 'In nur vierhundert Jahren abbezahlt'],
+        rows: ['##########', '#W##SS##W#', '#.B......#', '#.B......#', '#...rr...#', '#...rr...#', '#P......P#', '####xx####'], M: [['m_nachttisch', 3, 2], ['m_tresor', 6, 2]],
+        schau: [[[[6, 2]], "A safe of his own. It is open. Inside lies a sandwich.", "Ein eigener Tresor. Er steht offen. Darin liegt ein belegtes Brot."]] },
+    ze_assi: { halle: 'greed', bau: { art: 'u_haus', v: 1, x: 66, y: 36, w: 6, h: 4, dx: 3, wie: 'ledgerton_3' }, betten: { a1_bett: 2, a2_bett: 6, a3_bett: 10 }, name: ["THE ASSISTANTS' HOUSE", 'DAS HAUS DER ASSISTENTEN'], sub: ['Beds are allotted by rank', 'Die Betten gehen nach dem Rang'],
+        rows: ['#############', '#W##S#W#S##W#', '#.B...B...B.#', '#.B...B...B.#', '#...........#', '#...rrrrr...#', '#...rrrrr...#', '#P.........P#', '#####xx######'], M: [['m_nachttisch', 3, 2], ['m_nachttisch', 7, 2], ['m_nachttisch', 9, 2], ['m_kommode', 4, 2]],
+        schau: [[[[4, 2]], "Three drawers, three name tags, and a form for borrowing a sock.", "Drei Schubladen, drei Namensschilder und ein Formular, um sich eine Socke zu leihen."]] },
+    ze_traeger: { halle: 'greed', bau: { art: 'u_haus', v: 2, x: 14, y: 57, w: 5, h: 3, dx: 2, wie: 'ledgerton_3' }, betten: { traeger_lager: 2 }, name: ["THE FILE PORTER'S HOUSE", 'DAS HAUS DER AKTENTRAEGERIN'], sub: ['Filed under H', 'Abgelegt unter H'],
+        rows: ['##########', '#W##SS##W#', '#.B..qqq.#', '#.B......#', '#...rr...#', '#...rr...#', '#b......b#', '####xx####'], M: [['m_nachttisch', 3, 2]],
+        schau: [[[[5, 2], [6, 2], [7, 2]], "Files she has taken home. All of them are about a missing file.", "Akten, die sie mit nach Hause genommen hat. Alle handeln von einer fehlenden Akte."]] },
+    ze_hof: { halle: 'gyard', bau: { art: 'u_haus', v: 1, x: 12, y: 10, w: 5, h: 4, dx: 2, wie: 'ledgerton_3' }, betten: { linger_bett: 2, tobble_bett: 8 }, name: ['THE LAZY HOUSE', 'DAS FAULE HAUS'], sub: ['Finished, more or less', 'Fertig, mehr oder weniger'],
+        rows: ['###########', '#W##S#S##W#', '#.B.....B.#', '#.B.....B.#', '#...rrr...#', '#...rrr...#', '#o.......b#', '#####xx####'], M: [['m_nachttisch', 3, 2], ['m_nachttisch', 7, 2], ['m_kommode', 5, 2]],
+        schau: [[[[5, 2]], "A list of things to do. The first one is: finish the list.", "Eine Liste mit Dingen, die zu tun sind. Der erste Punkt heisst: Liste fertig schreiben."]] },
+    ze_topf: { halle: 'gyard', bau: { art: 'u_zelt', v: 2, x: 25, y: 20, w: 4, h: 3, dx: 1, wie: 'ledgerton_3' }, betten: { suri_bett: 2, pip_bett: 7 }, name: ['THE TENT BY THE POT', 'DAS ZELT AM TOPF'], sub: ['It smells of soup and wood glue', 'Es riecht nach Suppe und Holzleim'],
+        rows: ZELT_('#.B....B.#'), M: [['m_nachttisch', 3, 2], ['m_kommode', 5, 2]],
+        schau: [[[[5, 2]], "A tiny ship made of a soup spoon. The mast is a cinnamon stick.", "Ein winziges Schiff aus einem Suppenloeffel. Der Mast ist eine Zimtstange."]] }
+});
+const HEU = { q1_bett: ['greed', 72, 58], q2_bett: ['greed', 70, 58], q3_bett: ['greed', 68, 58], q4_bett: ['greed', 66, 58],   // (they sleep beside the queue: whoever goes home loses the place in it)
+    praeger_bett: ['bk_nc_mint_1', 11, 17], neun_bett: ['bk_nc_debt_1', 13, 22], maurer_bett: ['bk_nc_tongues_1', 11, 20] };
+Object.assign(ORTE, HEU);
+const bauVon = id => (KAMMER[id] || {}).bau;
+function unterkunft(M, id, r) {   // sets the house or tent on its ring: its fields are shut, the one of the door leads in
+    const H = M[r.halle], b = r.bau, wie = M[b.wie], kit = wie && wie.kit && wie.kit.k && wie.kit.k.m, tx = b.x + b.dx, ty = b.y + b.h - 1; if (M[id] || !H || !H.kit || !kit) return;
+    for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (owBlocked(H, x, y) || (H.triggers || {})[owTile(H, x, y)] || (H.allNpcs || H.npcs || []).some(n => n.x === x && n.y === y)) return;   // (in a world of one's own something else may stand here)
+    if (owBlocked(H, tx, ty + 1)) return;
+    M[id] = raumBau(id, { name: r.name, sub: r.sub, theme: kit.theme, pal: kit.pal, uwi: b.art === 'u_zelt' ? 'zelt' : (kit.uwi || {}).style, M: r.M, rows: r.rows }, r.halle, tx, ty); M[id]._kammer = id;
+    const L = H._bauten = H._bauten || [], z = String.fromCharCode(0xe100 + L.length), F = []; for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) F.push([x, y, H.grid[y][x], x === tx && y === ty ? z : 'X']);
+    H.triggers = Object.assign({}, H.triggers, { [z]: { to: id, x: r.raus, y: r.rows.length - 2, dir: 'up' } }); L.push({ id, b, look: kit.theme, F, n: b.wer && (H.allNpcs || H.npcs || []).find(n => n.id === b.wer) }); aufstellen(H);
+}
+function aufstellen(m, alle) {   // which of them stand now (alle: all, while the ways are looked for)
+    (m && m._bauten || []).forEach(q => { let da = true; if (!alle && q.n && q.n.cond) try { da = !!q.n.cond(); } catch (e) { da = false; } if (q.steht === da) return; q.steht = da; q.F.forEach(([x, y, vor, neu]) => { m.grid[y][x] = da ? neu : vor; }); });
+}
+const BAUBILD = {};
+function bauBild(q) {   // its picture, drawn once by the village kit: { c, x, y } (where it sits on the map)
+    if (BAUBILD[q.id]) return BAUBILD[q.id]; const { b } = q, W = b.w + 6, H = b.h + 8, X = 3, Y = 6;
+    const k = BMWK_DORF.prepare({ format: 'battle-monsters-village', v: 1, id: 'unterkunft', name: '-', look: q.look, start: { m: 'u', x: 0, y: H - 1, dir: 'up' }, maps: [{ id: 'u', kind: 'village', name: '-', sub: '', theme: q.look, W, H, rows: Array(H).fill('0'.repeat(W)), places: [{ id: 'u', kind: b.art, v: b.v, x: X, y: Y, w: b.w, h: b.h, dx: b.dx, name: '', label: false, sign: '', say: '' }], npcs: [], signs: [], chests: [], minis: [], warps: [], labels: [] }] }, 'u');
+    const c = document.createElement('canvas'); c.width = W * OW_T; c.height = H * OW_T; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const L = BMWK_DORF.objects(k); L[L.length - 1].draw(g, 0, 0);
+    return (BAUBILD[q.id] = { c, x: (b.x - X) * OW_T, y: (b.y - Y) * OW_T });
+}
+function heuMalen(g, X, Y, vorn) {   // a heap of straw (X, Y: the corner of its field); vorn: the part in front of whoever lies in it
+    const F = ['#5a4014', '#8a6420', '#b88a30', '#dcb250', '#f4d882'];
+    if (!vorn) { g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(X - 4, Y + 15, 24, 3); }
+    const o = vorn ? 9 : 0, u = 17; for (let y = o; y < u; y++) { const k = vorn ? 1 - Math.max(0, 2 - (y - o)) * 0.12 : Math.sqrt(Math.min(1, (y + 1) / 11)), w = Math.round(12 * k); for (let x = -w; x < w; x++) { const h = ((x * 7349 + y * 9151 + (vorn ? 77 : 0)) ^ (x * y * 31)) >>> 0, rand = x === -w || x === w - 1 || y === u - 1; g.fillStyle = rand ? F[0] : F[(h % 7 < 2 ? 1 : h % 7 < 5 ? 2 : 3) + (y < o + 3 && h % 3 === 0 ? 1 : 0)]; g.fillRect(X + 8 + x, Y + y, h % 5 === 0 && !rand ? 2 : 1, 1); } }
+    g.fillStyle = F[3]; [[-6, 12], [20, 13], [-3, 9], [18, 8]].forEach(([a, b]) => { if (!vorn || b > 10) g.fillRect(X + a, Y + b, 3, 1); });   // (loose straws)
+}
+const heuHier = m => Object.keys(HEU).filter(k => ORTE[k] && ORTE[k][0] === m.id).map(k => [...ORTE[k].slice(0, 3), k[0] === 'q' ? () => !owFreed('greed') : () => true]);   // (once Greed is freed the queue goes home)
+const _bo4 = owBuildObjects; owBuildObjects = function (m) { const o = _bo4.apply(this, arguments);
+    try { (m && m._bauten || []).forEach(q => { const B = bauBild(q); o.objs.push({ y: (q.b.y + q.b.h) * OW_T - 1, x: q.b.x * OW_T, draw: (g, ox, oy) => { if (q.steht) g.drawImage(B.c, B.x - ox, B.y - oy); } }); });
+        if (m) heuHier(m).forEach(([, x, y, da]) => [0, 1].forEach(v => o.objs.push({ y: y * OW_T + (v ? 17.5 : 1), x: x * OW_T, draw: (g, ox, oy) => { if (da()) heuMalen(g, x * OW_T - ox, y * OW_T - oy, v); } }))); } catch (e) { console.warn('shelters', e); }
+    return o; };
+if (typeof owWeltMapImg === 'function') { const _mi = owWeltMapImg; owWeltMapImg = function (m) { const c = _mi.apply(this, arguments); try { const f = c.width / (m.W * OW_T), g = c.getContext('2d'); (m._bauten || []).filter(q => !q.n).forEach(q => { const B = bauBild(q); g.drawImage(B.c, B.x * f, B.y * f, B.c.width * f, B.c.height * f); }); } catch (e) { console.warn('shelters', e); } return c; }; }   // (the map window shows them too, but not Wick's tent, which moves)
 const KAMMER_HOLZ = { wrath: 'wcamp_inn', lust: 'lvill_hotel', gluttony: 'gvill_inn', envy: 'brinewake_3' };   // (their doors look like those of the inns of the ring)
 Object.entries(KAMMER).forEach(([id, r]) => { Object.entries(r.betten).forEach(([ort, x]) => { ORTE[ort] = [id, x, 3]; }); r.raus = r.rows[r.rows.length - 1].indexOf('x'); [r.name, r.sub, ...r.schau.map(s => [s[1], s[2]])].forEach(([e, d]) => { DE_EXACT[e] = d; }); });
 const _ro3 = owRingOf; owRingOf = function (id) { return KAMMER[id] ? _ro3.call(this, KAMMER[id].halle) : _ro3.apply(this, arguments); };
 function kammern(M) {   // built like the rooms of the inns; a hall can have several
     if (!M || typeof BMWK_DORF === 'undefined') return;
-    Object.entries(KAMMER).forEach(([id, r]) => { const H = M[r.halle], kit = H && H.kit && H.kit.k && H.kit.k.m, [tx, ty] = r.tuer; if (M[id] || !kit || !'#SWN'.includes(owTile(H, tx, ty)) || owBlocked(H, tx, ty + 1)) return;   // (in a world of one's own the house may look different: then there is no room, and whoever sleeps in it stays at their usual place)
+    Object.entries(KAMMER).forEach(([id, r]) => { const H = M[r.halle], kit = H && H.kit && H.kit.k && H.kit.k.m, [tx, ty] = r.tuer || []; if (r.bau) { try { unterkunft(M, id, r); } catch (e) { console.warn('shelter', id, e); } return; } if (M[id] || !kit || !'#SWN'.includes(owTile(H, tx, ty)) || owBlocked(H, tx, ty + 1)) return;   // (in a world of one's own the house may look different: then there is no room, and whoever sleeps in it stays at their usual place)
         M[id] = raumBau(id, { name: r.name, sub: r.sub, theme: kit.theme, pal: kit.pal, uwi: (kit.uwi || {}).style, M: r.M, rows: r.rows }, r.halle, tx, ty); M[id]._kammer = id;
         const L = H._ktueren = H._ktueren || [], z = '\u00b6\u00b5\u00a5'[L.length]; H.grid[ty][tx] = z; H.triggers = Object.assign({}, H.triggers, { [z]: { to: id, x: r.raus, y: r.rows.length - 2, dir: 'up' } });
         L.push({ x: tx, y: ty, r: { holz: GAST[KAMMER_HOLZ[owRingOf(r.halle)] || 'inn'].holz } }); });
@@ -72699,25 +72774,25 @@ function bauen() {   // once for the maps of the game; the people of a town only
     OW_TOWNS.forEach(t => { const R = M[t.ring]; if (!R) return; const L = [t.ring]; (R.buildings || []).forEach(b => { if (b._town === t.i && b.room && M[b.room] && !zu.has(b.room)) L.push(b.room); });
         [...L].forEach(id => { if (id !== t.ring) Object.values(M[id].triggers || {}).forEach(q => { if (q.to && M[q.to] && M[q.to].style === 'interior' && !zu.has(q.to)) L.push(q.to); }); });
         new Set(L).forEach(id => { (RT.karte[id] = RT.karte[id] || []).push(t.vid); }); });   // (map -> the towns it belongs to)
-    DRAUS.forEach(t => { if (!M[t.ring]) return; const L = [t.ring]; OW_TOWNS.forEach(q => { if (q.ring === t.ring) Object.keys(RT.karte).forEach(id => { if (id !== t.ring && RT.karte[id].includes(q.vid)) L.push(id); }); }); KURZ.forEach(k => { if (k[3] === t.ring && (t.vid[0] === 'r' || t.vid === 'd_lev') && M[k[0]]) L.push(k[0]); }); L.slice().forEach(id => { const q = M[id]._raum; if (q) L.push(q.id); }); new Set(L).forEach(id => { (RT.karte[id] = RT.karte[id] || []).push(t.vid); }); });   // (the regions outside, with the houses of the towns next to them)
+    DRAUS.forEach(t => { if (!M[t.ring]) return; const L = [t.ring]; OW_TOWNS.forEach(q => { if (q.ring === t.ring) Object.keys(RT.karte).forEach(id => { if (id !== t.ring && RT.karte[id].includes(q.vid)) L.push(id); }); }); KURZ.forEach(k => { if (k[3] === t.ring && (t.vid[0] === 'r' || t.vid === 'd_lev') && M[k[0]]) L.push(k[0]); }); L.slice().forEach(id => { const q = M[id]._raum; if (q) L.push(q.id); }); (M[t.ring]._bauten || []).forEach(q => L.push(q.id)); new Set(L).forEach(id => { (RT.karte[id] = RT.karte[id] || []).push(t.vid); }); });   // (the regions outside, with the houses of the towns next to them)
     Object.keys(ORTE).forEach(k => { const o = ortVon(k); if (o && ORTE[k][0] !== 'tor') RT.steh.push(o); });
     return RT;
 }
 function raumVon(T) {   // for each of them the part of the ring they walk in: round their places, and the town they sleep in
     const M = RT.maps, R = M[T.ring]; if (R.style !== 'field') return; const L = RT.raum[T.ring] = [];
     Object.keys(PLAENE).forEach(id => { if (WOHNT[id] !== T.vid) return; const b = [1e9, 1e9, -1, -1], zu_ = (x0, y0, x1, y1) => { b[0] = Math.min(b[0], x0 - 4); b[1] = Math.min(b[1], y0 - 4); b[2] = Math.max(b[2], x1 + 5); b[3] = Math.max(b[3], y1 + 5); };
-        PLAENE[id].forEach(p => p.stationen.forEach(s => { const o = ortVon(s.ort); if (!o) return; if (o.m === T.ring) { zu_(o.x, o.y, o.x, o.y); return; } const h = RAEUME[o.m] ? RAEUME[o.m].halle : o.m, k = KURZ.find(q => q[0] === h && q[3] === T.ring); if (k) { zu_(k[4], k[5], k[4], k[5]); return; } const t = OW_TOWNS.find(q => q.ring === T.ring && (RT.karte[o.m] || []).includes(q.vid)); if (t) zu_(t.ox, t.oy, t.ox + t.W, t.oy + t.H); }));
+        PLAENE[id].forEach(p => p.stationen.forEach(s => { const o = ortVon(s.ort); if (!o) return; if (o.m === T.ring) { zu_(o.x, o.y, o.x, o.y); return; } const u = bauVon(o.m); if (u) { zu_(u.x, u.y, u.x + u.w, u.y + u.h); return; } const h = RAEUME[o.m] ? RAEUME[o.m].halle : o.m, k = KURZ.find(q => q[0] === h && q[3] === T.ring); if (k) { zu_(k[4], k[5], k[4], k[5]); return; } const t = OW_TOWNS.find(q => q.ring === T.ring && (RT.karte[o.m] || []).includes(q.vid)); if (t) zu_(t.ox, t.oy, t.ox + t.W, t.oy + t.H); }));
         if (b[2] > 0) L.push([Math.max(0, b[0]), Math.max(0, b[1]), Math.min(R.W, b[2]), Math.min(R.H, b[3])]); });
 }
 function stadt(vid) {   // the people of one town get their ways
-    const M = RT.maps, T = alleOrte().find(t => t.vid === vid); if (RT.da[vid] || !T || !M[T.ring]) return; RT.da[vid] = 1;
+    const M = RT.maps, T = alleOrte().find(t => t.vid === vid); if (RT.da[vid] || !T || !M[T.ring]) return; RT.da[vid] = 1; aufstellen(M[T.ring], true);
     try {
         Object.keys(RT.karte).forEach(id => { if (RT.karte[id].includes(vid)) nah.add(id); }); if (T.draussen) raumVon(T); delete RT.netz[T.ring]; KURZ.forEach(k => { delete RT.netz[k[0]]; }); RT.feld = {};
         Object.keys(PLAENE).forEach(id => { if ((WOHNT[id] || VID) !== vid) return; let n = null; for (const m of Object.values(M)) { n = (m.allNpcs || m.npcs || []).find(q => q.id === id); if (n) break; } if (!n) return;
             const L = PLAENE[id].map(p => { let S = null; try { S = planBauen(id, p) || (p.alt && planBauen(id, { stationen: p.alt })); } catch (e) { console.warn('routine', id, e); } if (!S) console.warn('routine left out:', id); return S && { wenn: p.wenn, S }; });
             if (!L[0]) return; n.home0 = null; delete n.at; n.wander = null; n._rt = { id, n, L, T, plan: null, a: { an: false, s: 0, i: 0 } }; RT.P[id] = n._rt; });
     } catch (e) { console.warn('routines', e); }
-    RT.feld = {};
+    RT.feld = {}; aufstellen(M[T.ring]);
 }
 const naehe = id => { if (!RT) return; (RT.karte[id] || []).forEach(stadt); RT.hier = Object.values(RT.P).filter(P => (RT.karte[id] || []).includes(P.T.vid)); };   // (whoever could walk onto this map)
 const planVon = P => { for (let i = P.L.length - 1; i > 0; i--) { try { if (P.L[i] && P.L[i].wenn()) return P.L[i]; } catch (e) {} } return P.L[0]; };
@@ -72809,7 +72884,7 @@ const _up = owNpcUpdate; owNpcUpdate = function (dt) {
     try { const c = owClock(), d = ((c - (RT.c0 === undefined ? c : RT.c0)) % 1440 + 1440) % 1440; RT.c0 = c; if (d > 20 && d < 1420) { stellen(); return; }
         const t = jetzt(); L.forEach(P => einer(P, t, dt)); } catch (e) { if (!RT.err) { RT.err = 1; console.warn('routines', e); } }
 };
-const _lm = owLoadMap; owLoadMap = function (id) { try { if (RT && RT.maps !== owMaps) RT = null; owBuildMaps(); bauen(); naehe(id); } catch (e) { console.warn('routines', e); }
+const _lm = owLoadMap; owLoadMap = function (id) { try { if (RT && RT.maps !== owMaps) RT = null; owBuildMaps(); bauen(); naehe(id); aufstellen(owMaps[id]); } catch (e) { console.warn('routines', e); }
     const r = _lm.apply(this, arguments); RT_ob(); return r; };
 const _sp = owSetPos; owSetPos = function () { const r = _sp.apply(this, arguments); try { if (owMap && RT && RT.stand !== owMap) { RT.stand = owMap; stellen(); } } catch (e) { console.warn('routines', e); } return r; };   // (once the hero stands on the new map)
 const _tr = owTodRefresh; owTodRefresh = function () { const L = RT ? Object.values(RT.P).filter(P => P.a.an && owMap && owMap.npcs && owMap.npcs.includes(P.n)).map(P => P.n) : [], S = L.map(n => [n.seat, n.wander]), r = _tr.apply(this, arguments);
@@ -72826,7 +72901,7 @@ const _bo = owBuildObjects; owBuildObjects = function (m) { const o = _bo.apply(
 
 // ---- asleep: the head on the pillow, the blanket over the rest ----
 const zzz = (g, n, X, Y) => { const t = ANIM_ON ? (owTime * 0.45 + (n.ph || 0)) % 1 : 0.4; g.globalAlpha = Math.min(1, (1 - t) * 1.6); g.fillStyle = '#e8ecff'; const zx = X + 13 + Math.round(t * 5), zy = Y - 2 - Math.round(t * 10); g.fillRect(zx, zy, 4, 1); g.fillRect(zx + 2, zy + 1, 1, 1); g.fillRect(zx + 1, zy + 2, 1, 1); g.fillRect(zx, zy + 3, 4, 1); g.globalAlpha = 1; };
-// out in the open nobody has a bed: they sit on the ground with their eyes shut
+// out in the open nobody has a bed: they sit in their heap of straw with their eyes shut
 const imFreien = n => n && n._schlaf && !n.art && owMap && DRAUS.some(d => d.ring === owMap.id);
 function doesen(n) {
     if (!n._doest || n._doest.B !== n.B) { const c = {}, bild = b => { owSitPose = true; try { return owHeroFrame('down', -1, { blink: true, breath: b }, n.B); } finally { owSitPose = false; } }; c['Sdown-1'] = c['Sdown-1k'] = bild(false); c['Sdown-1b'] = c['Sdown-1bk'] = bild(true); n._doest = { B: n.B, c }; }
