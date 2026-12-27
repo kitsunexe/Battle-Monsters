@@ -27134,7 +27134,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         function tamerUnlocked() { return !!(typeof playerMonster !== 'undefined' && playerMonster && (playerMonster.tamerUnlocked || playerMonster.classId === 'tamer')); }   // (TAMER-HERO: each hero opens it with his own quest chain)
         function tamerPetName(p) {
             if (!p) return '';
-            if (p.name) return p.name;
+            if (p.name) return String(p.name).replace(/[<>&"]/g, '') || 'Monster';
             const w = TM_N(p.base || 'Monster').replace(/^(The|Der|Die|Das)\s+/i, '').split(/[\s-]+/).filter(Boolean); let n = w[w.length - 1] || 'Monster';
             if (n.length > 10) n = n.slice(0, 10);
             return n;
@@ -27375,11 +27375,13 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             playerMonster.pets = playerMonster.pets || []; playerMonster.tamedKinds = playerMonster.tamedKinds || {};
             playerMonster.tamedKinds[rec.base] = 1;
             const nm = tamerPetName(rec);
-            if (tamerSlotsUsed() >= TAMER_MAX) { playerMonster.petWaiting = rec; return TM_L(`${nm} wants to join you, but you already have ${TAMER_MAX} companions. Marga keeps it at her stall in Cinderhollow until you make room.`, `${nm} will sich dir anschliessen, aber du hast schon ${TAMER_MAX} Begleiter. Marga behaelt es an ihrem Stall in Cinderhollow, bis du Platz machst.`); }
+            if (tamerSlotsUsed() >= TAMER_MAX) { if (playerMonster.petWaiting) (playerMonster.petsWaiting = playerMonster.petsWaiting || []).push(rec); else playerMonster.petWaiting = rec; return TM_L(`${nm} wants to join you, but you already have ${TAMER_MAX} companions. Marga keeps it at her stall in Cinderhollow until you make room.`, `${nm} will sich dir anschliessen, aber du hast schon ${TAMER_MAX} Begleiter. Marga behaelt es an ihrem Stall in Cinderhollow, bis du Platz machst.`); }
             playerMonster.pets.push(rec);
             const cur = tamerActivePet(); if (!cur || rec.guest || (!tamerPetFights(cur))) playerMonster.petActive = rec.uid;
             return rec.guest ? TM_L(`${nm} joins you for now!`, `${nm} schliesst sich dir vorerst an!`) : TM_L(`${nm} joins you!${playerMonster.petActive === rec.uid ? '' : " It waits in Marga's stall in Cinderhollow."}`, `${nm} schliesst sich dir an!${playerMonster.petActive === rec.uid ? '' : ' Es wartet im Stall.'}`);
         }
+        // the one that waits for room has decided: the next in line steps up (before, a second one tamed with a full stall pushed the first one out for good)
+        function tamerNextWaiting() { playerMonster.petWaiting = (playerMonster.petsWaiting || []).shift() || null; }
         function tamerInnRest() { tamerPets().forEach(p => { p.ko = false; p.hp = tamerPetStats(p).hp; }); }
         function tamerPetsNeedRest() { return tamerPets().some(p => p.ko || p.hp < tamerPetStats(p).hp); }
         // the follow-up of the attack skills: Sic 'Em and Pack Strike (the companion strikes the same foe; at bond 100 Pack Strike is the family combo), Wild Storm (it strikes every foe)
@@ -27600,13 +27602,13 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             const b = e.target.closest && e.target.closest('[data-tm]'); if (!b || b.disabled) return;
             const k = b.dataset.tm, uid = b.dataset.uid, p = tamerPets().find(q => q.uid === uid), W = playerMonster.petWaiting;
             const done = () => { saveGameToSlot(currentSaveSlot); rerender(); try { updateBattleUI(); } catch (e2) {} };
-            if (k === 'letgo') { playerMonster.petWaiting = null; done(); return; }
-            if (k === 'takein' && W) { playerMonster.petWaiting = null; tamerJoin(W); done(); return; }
+            if (k === 'letgo') { tamerNextWaiting(); done(); return; }
+            if (k === 'takein' && W) { tamerNextWaiting(); tamerJoin(W); done(); return; }
             if (!p) return;
             if (k === 'pick') { playerMonster.petActive = p.uid; done(); return; }
             if (k === 'tac') { p.tactic = b.dataset.k; done(); return; }
             if (k === 'rename') { TAMER_RENAME = p.uid; rerender(); const inp = box.querySelector('[data-tmin]'); if (inp) { inp.focus(); inp.select(); inp.onkeydown = ev => { if (ev.key === 'Enter') { const okb = box.querySelector('[data-tm="nameok"]'); if (okb) okb.click(); } }; } return; }
-            if (k === 'nameok') { const inp = box.querySelector('[data-tmin]'), v = inp ? inp.value.trim().slice(0, 10) : ''; p.name = v || null; TAMER_RENAME = null; done(); return; }
+            if (k === 'nameok') { const inp = box.querySelector('[data-tmin]'), v = inp ? inp.value.replace(/[<>&"]/g, '').trim().slice(0, 10) : ''; p.name = v || null; TAMER_RENAME = null; done(); return; }
             if (k === 'heal') {
                 const pots = inventoryItems.filter(i => i.itemType === 'potion').sort((a, c) => (a.healAmt || 0) - (c.healAmt || 0)), S = tamerPetStats(p), need = S.hp - p.hp;
                 const pick = pots.find(i => (i.healAmt || 0) >= need) || pots[pots.length - 1];
@@ -27618,7 +27620,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 gameConfirm(TM_L(`Release ${tamerPetName(p)}? It goes back to the wild for good.`, `${tamerPetName(p)} freilassen? Es kehrt fuer immer in die Wildnis zurueck.`), () => {
                     playerMonster.pets = tamerPets().filter(q => q !== p);
                     if (playerMonster.petActive === p.uid) playerMonster.petActive = playerMonster.pets[0] ? playerMonster.pets[0].uid : null;
-                    if (k === 'swap' && W) { playerMonster.petWaiting = null; tamerJoin(W); }
+                    if (k === 'swap' && W) { tamerNextWaiting(); tamerJoin(W); }
                     done();
                 }); return;
             }
@@ -27651,6 +27653,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (!pets.length && !wait) h += tamerNote('Your stall is empty. Weaken a monster in battle and use LURE (SKILLS).', 'Dein Stall ist leer. Schwaech ein Monster im Kampf und nutze LOCKRUF (TALENTE).');
             if (pets.length && !isT && !pets.some(p => p.guest)) h += tamerNote('Only a Tamer takes a tamed monster into battle.', 'Nur ein Baendiger nimmt ein gezaehmtes Monster mit in den Kampf.');
             if (wait) h += tamerCardHtml(wait, { waiting: true });
+            const more = (playerMonster.petsWaiting || []).length; if (wait && more) h += tamerNote(`${more} more ${more > 1 ? 'wait' : 'waits'} for room after this one.`, `Danach ${more > 1 ? `warten noch ${more} weitere` : 'wartet noch eines'} auf Platz.`);
             list.forEach(p => { h += tamerCardHtml(p); });
             box.innerHTML = h;
             box.onclick = e => tamerCardAct(e, box, tamerStallRender);
@@ -31554,10 +31557,10 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             const s = owSq('tame3');
             if (s === 1 || s === 2) { const p = Object.create(n); p.sq = 'tame3'; owSqTalk(p); return; }
             if (s >= 3) {   // (a hero who is no Tamer can leave Kesh's raptor here while its quests still run, and take it along again, for the alpha)
-                const g = tamerPets().find(q => q.guest), nm = g ? String(g.name || 'the raptor') : '', ch = [{ label: 'SHOW ME', fn: () => setTimeout(tamerOpenStall, 30) }];
+                const g = tamerPets().find(q => q.guest), nm = tamerPetName(g), ch = [{ label: 'SHOW ME', fn: () => setTimeout(tamerOpenStall, 30) }];
                 if (g && playerMonster.classId !== 'tamer' && !tamerGuestOver()) ch.push(g.stalled
-                    ? { label: 'TAKE ' + nm.toUpperCase() + ' ALONG', fn: () => { g.stalled = false; try { owPet3Place(); } catch (e) {} saveGameToSlot(currentSaveSlot); owSay(TM_L(nm + ' jumps up and trots after you. Kesh will be glad: the alpha wants to see you two together.', nm + ' springt auf und trottet dir hinterher. Kesh wird sich freuen: Der Alpha will euch zwei zusammen sehen.'), null, n); } }
-                    : { label: 'LEAVE ' + nm.toUpperCase() + ' HERE', fn: () => { g.stalled = true; saveGameToSlot(currentSaveSlot); owSay(TM_L(nm + ' can stay with me. I will feed it. Well. I will watch you feed it when you come back. Kesh still wants you to face the alpha together, so fetch it for that.', nm + ' kann bei mir bleiben. Ich fuettere es. Na ja. Ich sehe dir beim Fuettern zu, wenn du wiederkommst. Kesh will trotzdem, dass ihr dem Alpha zusammen gegenuebertretet, also hol es dafuer ab.'), null, n); } });
+                    ? { label: TM_L('TAKE ' + nm.toUpperCase() + ' ALONG', nm.toUpperCase() + ' MITNEHMEN'), fn: () => { g.stalled = false; try { owPet3Place(); } catch (e) {} saveGameToSlot(currentSaveSlot); owSay(TM_L(nm + ' jumps up and trots after you. Kesh will be glad: the alpha wants to see you two together.', nm + ' springt auf und trottet dir hinterher. Kesh wird sich freuen: Der Alpha will euch zwei zusammen sehen.'), null, n); } }
+                    : { label: TM_L('LEAVE ' + nm.toUpperCase() + ' HERE', nm.toUpperCase() + ' HIERLASSEN'), fn: () => { g.stalled = true; saveGameToSlot(currentSaveSlot); owSay(TM_L(nm + ' can stay with me. I will feed it. Well. I will watch you feed it when you come back. Kesh still wants you to face the alpha together, so fetch it for that.', nm + ' kann bei mir bleiben. Ich fuettere es. Na ja. Ich sehe dir beim Fuettern zu, wenn du wiederkommst. Kesh will trotzdem, dass ihr dem Alpha zusammen gegenuebertretet, also hol es dafuer ab.'), null, n); } });
                 ch.push({ label: 'LATER' });
                 owSay("Your beasts are fed and brushed. Well. Brushed. Feeding them is your job. Want to see them?", ch, n); return; }
             const L = ["A stable master without a stable. That is me. The Supreme King took my horses for his parades.", "You want to tame a beast? Then go to Kesh, the hunter of Bonefire, down in the Ring of Gluttony. Nobody knows beasts like Kesh. I only know stables."];
@@ -31569,13 +31572,13 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         const TAMER_GUEST_STALL_S = 300;
         setInterval(() => { try {
             if (typeof owActive === 'undefined' || !owActive || !owMap || battleInProgress || owBusy || owMsg) return;
-            const g = tamerPets().find(q => q.guest); if (!g || playerMonster.classId === 'tamer' || tamerGuestOver()) return;
+            const g = tamerPets().find(q => q.guest), nm = tamerPetName(g); if (!g || playerMonster.classId === 'tamer' || tamerGuestOver()) return;
             const trial = owSq('tame4') === 1 && owMap.id === 'glut' && !owMiniDown('gx_alpha');
-            if (g.stalled) { if (trial) { g.stalled = false; playerMonster.guestT = 0; if (playerMonster.petActive !== g.uid) playerMonster.petActive = g.uid; try { owPet3Place(); } catch (e) {} owLog(g.name + ' came running from Marga\'s stall: the alpha is near.'); owSay(TM_L(g.name + ' comes running out of the bushes and joins you. It smells the alpha.', g.name + ' kommt aus den Bueschen gerannt und schliesst sich dir an. Es wittert den Alpha.')); saveGameToSlot(currentSaveSlot); } return; }
+            if (g.stalled) { if (trial) { g.stalled = false; playerMonster.guestT = 0; if (playerMonster.petActive !== g.uid) playerMonster.petActive = g.uid; try { owPet3Place(); } catch (e) {} owLog(nm + ' came running from Marga\'s stall: the alpha is near.'); owSay(TM_L(nm + ' comes running out of the bushes and joins you. It smells the alpha.', nm + ' kommt aus den Bueschen gerannt und schliesst sich dir an. Es wittert den Alpha.')); saveGameToSlot(currentSaveSlot); } return; }
             if (trial || playerMonster.petActive !== g.uid) return;
             playerMonster.guestT = (playerMonster.guestT | 0) + 5;
-            if (playerMonster.guestT >= TAMER_GUEST_STALL_S) { g.stalled = true; playerMonster.guestT = 0; owLog(g.name + ' went back to Marga\'s stall in Cinderhollow.');
-                owSay(TM_L(g.name + ' sniffs the air, looks at you, and trots off towards Cinderhollow. Without a Tamer it would rather wait in Marga\'s stall. (It comes back by itself in the jungle, for the alpha, or you fetch it from Marga.)', g.name + ' schnuppert, schaut dich an und trottet Richtung Cinderhollow davon. Ohne Tamer wartet es lieber in Margas Stall. (Im Dschungel kommt es fuer den Alpha von selbst zurueck, oder du holst es bei Marga ab.)')); saveGameToSlot(currentSaveSlot); }
+            if (playerMonster.guestT >= TAMER_GUEST_STALL_S) { g.stalled = true; playerMonster.guestT = 0; owLog(nm + ' went back to Marga\'s stall in Cinderhollow.');
+                owSay(TM_L(nm + ' sniffs the air, looks at you, and trots off towards Cinderhollow. Without a Tamer it would rather wait in Marga\'s stall. (It comes back by itself in the jungle, for the alpha, or you fetch it from Marga.)', nm + ' schnuppert, schaut dich an und trottet Richtung Cinderhollow davon. Ohne Tamer wartet es lieber in Margas Stall. (Im Dschungel kommt es fuer den Alpha von selbst zurueck, oder du holst es bei Marga ab.)')); saveGameToSlot(currentSaveSlot); }
         } catch (e) {} }, 5000);
         // ---------- on the map: the companion walks behind the last of the hero's followers ----------
         const owPet3 = { x: 0, y: 0, fx: 0, fy: 0, px: 0, py: 0, dir: 'down', moving: false };
@@ -55540,7 +55543,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if ((playerMonster.gold | 0) < g0) { coopSend({ t: 'tcancel' }); coopTradeClose('The trade was cancelled.'); return; }
             give.forEach(i => inventoryItems.splice(i, 1)); got.forEach(it => inventoryItems.push(it));
             { const out = coopPetList().filter(p => TR.pets.has(p.uid)), inn = (TR.theirs.pets || []).map(p => Object.assign({}, p, { uid: coopId('pet') }));   // (the monsters change hands; a new owner gives them a new tag)
-              if (out.length || inn.length) { playerMonster.pets = (Array.isArray(playerMonster.pets) ? playerMonster.pets : []).filter(p => !out.includes(p)).concat(inn);
+              if (out.length || inn.length) { playerMonster.pets = (Array.isArray(playerMonster.pets) ? playerMonster.pets : []).filter(p => !out.includes(p));
+                inn.forEach(p => { if (tamerSlotsUsed() < TAMER_MAX) playerMonster.pets.push(p); else if (!playerMonster.petWaiting) playerMonster.petWaiting = p; else (playerMonster.petsWaiting = playerMonster.petsWaiting || []).push(p); });   // (a full stall: the new one waits for room at Marga's)
                 if (out.some(p => p.uid === playerMonster.petActive)) { const f = coopPetList()[0]; playerMonster.petActive = f ? f.uid : null; }
                 out.forEach(p => gave.push({ name: coopPetName(p) })); inn.forEach(p => got.push({ name: coopPetName(p), _pet: 1 })); } }
             playerMonster.gold = (playerMonster.gold | 0) - g0 + g1;
@@ -68449,6 +68453,7 @@ window.BRETT = { T: TISCHE, L: LEUTE, get G() { return G; }, start, tisch, luLeg
     };
     try {
         DE_RULES.push([/ NEW OUTFIT: (.+?)!/g, (m, n) => ' NEUES OUTFIT: ' + unMangle(n) + '!']);
+        DE_RULES.push([/^(.+) went back to Marga's stall in Cinderhollow\.$/, '$1 ist in Margas Stall in Cinderhollow zurueckgekehrt.'], [/^(.+) came running from Marga's stall: the alpha is near\.$/, '$1 kam aus Margas Stall gerannt: Der Alpha ist nah.']);
         DE_RULES.push([/\bthe outfit (.+?)(?=, | und | and |!|$)/g, (m, n) => 'das Outfit ' + unMangle(n)]);
         Object.assign(DE_EXACT, { 'THE GILDED NEEDLE': 'DIE GOLDENE NADEL', 'Clothes fit for a subject of the King': 'Kleider, eines Untertanen des Koenigs wuerdig' });
         if (typeof deMemo !== 'undefined' && deMemo.clear) deMemo.clear();
