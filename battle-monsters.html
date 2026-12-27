@@ -35404,6 +35404,11 @@ function bmdDrawProp0(g, X, Y, kind, t, pal, dir, run) {
           const pot = (x, y, w, h) => { P(x, y + 1, w, h - 1, O); P(x + 1, y + 2, w - 2, h - 3, st[1]); P(x + 1, y + 2, 2, h - 3, st[2]); P(x + w - 3, y + 3, 2, h - 4, st[0]); P(x + 1, y, w - 2, 2, O); P(x + 2, y, w - 4, 1, st[3]); };
           const skull = (x, y) => { P(x, y, 6, 5, O); P(x + 1, y, 4, 4, '#e6dac2'); P(x + 1, y + 1, 1, 2, '#1a1010'); P(x + 4, y + 1, 1, 2, '#1a1010'); P(x + 2, y + 4, 2, 1, '#cfc2a6'); };
           const flame = (x, y, w) => fxFlame(g, X + x + 3, Y + y + 1, t || 0, FX_FIRE, w || 1, WX + x);   // (FIRE-2: a candle flame, or a bigger one)
+          // a candle stand of gold: a foot, a pole with a knob, the bar at height y from x0 to x1 and its candles (h high)
+          const candleStand = (y, x0, x1, xs, h) => { const G = ['#6a4610', '#a87820', '#dca834', '#f8dc80'], w = x1 - x0 + 1, k = y + Math.round((12 - y) * 0.45);
+            P(6, y + 1, 4, 12 - y, O); P(3, 12, 10, 4, O); P(5, k - 1, 6, 4, O); P(x0 - 1, y - 1, w + 2, 4, O);
+            P(7, y + 2, 1, 11 - y, G[3]); P(8, y + 2, 1, 11 - y, G[1]); P(6, k, 4, 2, G[2]); P(6, k, 2, 1, G[3]); P(6, k + 1, 4, 1, G[1]); P(5, 12, 6, 1, G[2]); P(4, 13, 8, 2, G[1]); P(4, 13, 8, 1, G[2]); P(5, 13, 2, 1, G[3]); P(4, 14, 8, 1, G[0]);
+            P(x0, y, w, 1, G[3]); P(x0, y + 1, w, 1, G[1]); xs.forEach(x => { P(x, y - h, 2, h, '#efe6d0'); P(x + 1, y - h + 1, 1, h - 1, '#cfc2a6'); flame(x - 2, y - h); }); };
           const vflame = (x, y) => fxFlame(g, X + x + 3, Y + y + 1, t || 0, FX_VIOLET, 5, WX + x);   // (FIRE-2)
           if (!BMD_WALLHUNG.includes(kind) && kind !== 'cage' && kind !== 'skeleton' && kind !== 'ribcage' && kind !== 'pot_broken' && kind !== 'rubble' && kind !== 'banquet' && kind !== 'meathooks') P(2, 13, 12, 3, 'rgba(0,0,0,0.3)');
           const link = (x, y0, y1) => { for (let yy = y0; yy < y1; yy += 3) { P(x - 1, yy, 3, 3, O); P(x, yy, 1, 2, I[2]); P(x - 1, yy + 1, 1, 1, I[1]); } };
@@ -35573,7 +35578,7 @@ function bmdDrawProp0(g, X, Y, kind, t, pal, dir, run) {
             case 'shield': P(2, 8, 12, 7, O); P(3, 9, 10, 5, '#2a4a8a'); P(3, 9, 10, 1, '#4a6aaa'); P(7, 9, 2, 5, '#c8902a'); P(3, 11, 10, 1, '#c8902a'); P(7, 11, 2, 1, '#fde68a'); P(2, 14, 12, 1, 'rgba(0,0,0,.3)'); break;
             case 'wallshield': P(3, -14, 10, 15, O); P(4, -13, 8, 12, '#8a1418'); P(4, -13, 8, 1, '#c8902a'); P(4, -13, 1, 12, '#c8902a'); P(11, -13, 1, 12, '#c8902a'); P(5, -2, 6, 2, O); P(6, -1, 4, 1, '#8a1418'); P(7, -10, 2, 7, '#c8902a'); P(5, -8, 6, 2, '#c8902a'); P(7, -8, 2, 2, '#fde68a'); break;
             case 'cage': P(7, -16, 2, 4, I[0]); P(3, -12, 10, 15, O); for (let i = 4; i < 13; i += 2) P(i, -11, 1, 13, I[1]); P(3, -12, 10, 1, I[2]); P(3, 2, 10, 1, I[2]); P(6, -6, 4, 4, '#e6dac2'); P(7, -5, 1, 1, '#1a1010'); P(6, -2, 4, 4, '#cfc2a6'); P(4, 13, 8, 2, 'rgba(0,0,0,.25)'); break;
-            case 'candelabra': P(7, 3, 2, 12, I[0]); P(5, 13, 6, 2, I[1]); P(3, 2, 10, 2, I[1]); P(3, 2, 10, 1, '#c89a2a'); [3, 7, 11].forEach(x => { P(x, -2, 2, 4, '#efe6d0'); flame(x - 2, -2); }); break;
+            case 'candelabra': candleStand(2, 3, 11, [3, 7, 11], 4); break;
             case 'bookpile': [[2, 11, 9, 3, '#8a2a2a'], [4, 8, 9, 3, '#2a4a8a'], [3, 5, 8, 3, '#3a6a2a']].forEach(([x, y, w, h, c]) => { P(x, y, w, h, O); P(x + 1, y, w - 2, h - 1, c); P(x + 1, y + h - 2, w - 2, 1, '#e6dac2'); }); P(10, 3, 4, 3, '#efe6d0'); P(10, 3, 4, 1, '#c8bca0'); break;
             case 'barrels': barrel(1, 4, 7, 11); barrel(8, 4, 7, 11); barrel(4, -5, 8, 10); break;
             case 'crate': crate(2, 3, 12, 12); break;
@@ -35609,7 +35614,7 @@ function bmdDrawProp0(g, X, Y, kind, t, pal, dir, run) {
             case 'lifecrystal': { const b = Math.round(Math.sin((t || 0) * 3) * 1); P(4, 13, 8, 2, '#3a3a44'); P(6, 3 + b, 4, 10, O); P(4, 5 + b, 8, 6, O); P(5, 6 + b, 6, 4, '#e8324a'); P(7, 4 + b, 2, 8, '#e8324a'); P(6, 6 + b, 2, 2, '#ff9aaa'); P(9, 9 + b, 1, 2, '#9a1a2a'); break; }
             case 'orb': { const b = Math.round(Math.sin((t || 0) * 2) * 1); P(3, 2 + b, 10, 10, O); P(4, 3 + b, 8, 8, '#5a2a8a'); P(5, 4 + b, 6, 6, '#8a4ac8'); P(5, 4 + b, 2, 2, '#e0b8ff'); P(9, 8 + b, 2, 2, '#3a1a5a'); P(6, 13, 4, 2, 'rgba(160,90,220,.5)'); break; }
             case 'altar': P(1, 7, 14, 8, O); P(2, 8, 12, 6, '#3a2a3a'); P(2, 8, 12, 1, '#5a4a5a'); P(3, 5, 2, 3, O); P(11, 5, 2, 3, O); P(3, 4, 2, 2, '#8a1a1a'); P(11, 4, 2, 2, '#8a1a1a'); P(6, 6, 4, 2, '#c2240c'); P(7, 10, 2, 3, '#c2240c'); P(4, 10, 1, 1, '#ff5a1a'); P(11, 11, 1, 1, '#ff5a1a'); break;
-            case 'chandelier': P(7, -14, 2, 8, I[0]); P(2, -6, 12, 2, O); P(3, -6, 10, 1, '#c89a2a'); [2, 7, 12].forEach(x => { P(x, -9, 2, 3, '#efe6d0'); flame(x - 2, -9); }); P(4, 13, 8, 2, 'rgba(0,0,0,.2)'); break;
+            case 'chandelier': candleStand(-6, 2, 13, [2, 7, 12], 3); break;   // (stands on the floor and blocks the way, so it is a tall stand, not a lamp hanging from nothing)
             case 'candles': [[3, 8, 5], [7, 5, 8], [11, 9, 4]].forEach(([x, y, h]) => { P(x, y, 2, h, '#efe6d0'); P(x, y, 2, 1, '#ffffff'); flame(x - 2, y); }); P(2, 13, 12, 2, '#d8ccb4'); break;
             case 'sunflower': P(7, 4, 2, 11, '#3a7a2a'); P(4, 9, 3, 2, '#4a9a34'); P(9, 7, 3, 2, '#4a9a34'); P(3, -4, 10, 10, O); P(4, -3, 8, 8, '#f8c818'); P(6, -1, 4, 4, '#6a3a12'); P(7, 0, 1, 1, '#9a5a22'); break;
             case 'tombstone': P(3, 2, 10, 13, O); P(4, 3, 8, 11, st[2]); P(4, 3, 8, 1, st[3]); P(10, 4, 2, 10, st[1]); P(7, 5, 2, 6, st[0]); P(5, 7, 6, 2, st[0]); P(2, 14, 12, 2, '#3a5a2a'); break;
