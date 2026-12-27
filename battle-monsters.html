@@ -52893,8 +52893,13 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             g.putImageData(d, 0, 0);
             return (T.img = c);
         }
+        function owTownArena(T) {   // (THE BOARDS, 27 DEC 2026) the arena is boarded up until Godwyn falls, for the hero who plays now: the kept pictures of the town are drawn anew when that changes (another hero, Godwyn's fall, a look at the map from another ring)
+            const P = T.V.kit && (T.V.kit.k.m.places || []).find(p => p.kind === 'u_arena'); if (!P) return;
+            if (P.vOpen === undefined) P.vOpen = P.v | 0; P.v = owGatesOpen() ? P.vOpen : 1;
+            if (T.arenaV !== P.v) { T.arenaV = P.v; T.objs = null; T.full = null; }
+        }
         function owTownFull(T) {   // the town with its houses and trees, for the map screen
-            if (T.full) return T.full; const [c, g] = owCv(T.W * OW_T, T.H * OW_T);
+            owTownArena(T); if (T.full) return T.full; const [c, g] = owCv(T.W * OW_T, T.H * OW_T);
             owTownObjs(T).slice().sort((a, b) => a.y - b.y).forEach(o => { try { o.draw(g, T.ox * OW_T, T.oy * OW_T); } catch (e) {} });
             return (T.full = c);
         }
@@ -52906,7 +52911,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         { const _mi = owWeltMapImg; owWeltMapImg = function (m) { const c = _mi(m); try { if (m && m.towns && c) { const f = c.width / m.W, g = c.getContext('2d'); g.imageSmoothingEnabled = true; m.towns.forEach(T => g.drawImage(owTownFull(T), T.ox * f, T.oy * f, T.W * f, T.H * f)); try { owSetTheme(owMap || m); } catch (e) {} } } catch (e) { console.warn('town overview', e); } return c; }; }
         // what stands in the town (its houses, trees, lamps, the wares at the shop doors) stands on the ring; the ring's own things in the town go
         function owTownObjs(T) {
-            if (T.objs) return T.objs;
+            owTownArena(T); if (T.objs) return T.objs;
             const OX = T.ox * OW_T, OY = T.oy * OW_T; let L = [];
             try { L = owWeltObjects(T.V).objs; } catch (e) { console.warn('town objects', e); }
             try { owSetTheme(owMap || T.R); } catch (e) {}
