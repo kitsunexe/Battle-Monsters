@@ -28866,6 +28866,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         function closeAnalyzeModal() { document.getElementById('analyze-modal').classList.add('hidden'); }
 
         let luvilsFreed = false;   // set when Lucy falls for the first time: the victory text tells you about the wild Luvils
+        // the random potion of a boss: one in five is a mana potion (it was every second one; the bag filled up with them)
+        function bossPotId() { const mp = Math.random() < 0.2, l = shopCatalogData.items.filter(it => it.category !== 'special' && (it.itemType === 'mana_potion') === mp); return l[Math.floor(Math.random() * l.length)].id; }
         function checkBattleEnd() {
             const allDead = allEnemiesDown();
             if (allDead) {
@@ -28915,10 +28917,9 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     const lucyWon = enemyGroup.some(e => e.bossId === 'lucy'), mariWon = enemyGroup.some(e => e.bossId === 'marishasu');
                     dropPotion(balPot(foeLv, 'hp'));   // (BALANCE: a boss always gives a healing potion of the right size)
                     if (Math.random() < Math.min(0.9, BAL.bossPotExtra * dropLuckMult())) {
-                        const pool = shopCatalogData.items.filter(it => it.category !== 'special');
-                        if (mariWon) dropPotion(['itm3', 'itm4', 'mpt3'][Math.floor(Math.random() * 3)]);   // Alucipher: one of the big potions
+                        if (mariWon) dropPotion(Math.random() < 0.2 ? 'mpt3' : Math.random() < 0.5 ? 'itm3' : 'itm4');   // Alucipher: one of the big potions
                         else if (lucyWon && Math.random() < LUCY_TRANS_CHANCE) dropPotion('trans1');   // Lucy: 5% of her potion drops are a Trans Potion instead of the normal potion
-                        else dropPotion(pool[Math.floor(Math.random() * pool.length)].id);
+                        else dropPotion(bossPotId());
                     }
                     if (enemyGroup.some(e => e.bossId === 'kamarkos') && !ownsAnubis() && Math.random() < ANUBIS_DROP_CHANCE) {
                         inventoryItems.push(Object.assign({}, ANUBIS_ITEM));
@@ -28987,6 +28988,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     msg += ' ' + treeLvMsg(); setTimeout(() => { try { fxLevelUp(); } catch (e) {} }, VICT.modalIn || 800);   // (SOUL ROOTS: no window for points, only the level-up light)
                 }
 
+                try { if (typeof monChestRoll === 'function') msg += monChestRoll(); } catch (e) {}   // (CHESTS THAT MONSTERS DROP)
                 if (luvilsFreed) { luvilsFreed = false; msg += ' Some of Lucy\'s Luvils stay behind: from now on six wild kinds roam the arena, each with a nasty trick (see the bestiary).'; }
                 document.getElementById('battle-log-text').textContent = msg;
                 updateHUD();
@@ -59578,7 +59580,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             hunterHp: 1.25,          // the Hunter: max HP factor
             gladHp: 0.90,            // the Gladiator: max HP factor (his lifesteal carries him through long chains)
             tamerHp: 1.12, tamerMp: 1.30,   // the Tamer himself: max HP and MP factor (the foes go for him, not for his companion)
-            potHeal: 0.12, potMana: 0.05,   // chance per won normal fight for a healing / a mana potion, its size from the foes' level
+            potHeal: 0.12, potMana: 0.02,   // chance per won normal fight for a healing / a mana potion, its size from the foes' level
             bossPotExtra: 0.25,      // a boss always gives a healing potion of the right size, and with this chance a second, random one
             // the foes: attack and HP per area (normal fights of the journey, mini-bosses, normal arena fights, story bosses, lords, arena bosses)
             foe: { normal: { atk: 2.30, hp: 1.08 }, mini: { atk: 1.40, hp: 1.60 }, arena: { atk: 4.5, hp: 3.2, atkLv: 0.018, hpLv: 0.012 },
@@ -67990,6 +67992,7 @@ window.BRETT = { T: TISCHE, L: LEUTE, get G() { return G; }, start, tisch, luLeg
         const i = lootPick(realBoss || elite ? ['adventure', 'fine'] : ['everyday', 'adventure', 'fine']);
         return i !== null && give(i) ? said(i) : '';
     };
+    window.outfitLoot = fine => { const i = lootPick(fine ? ['adventure', 'fine', 'peoples'] : ['everyday', 'adventure']); return i !== null && grant(i) ? 'the outfit ' + NAMES[i] : null; };   // (CHESTS THAT MONSTERS DROP: no banner, the chest shows it)
     window.outfitChestDrop = function (id, info) {
         if (!PM()) return null;
         const big = !!(info && info.big), h = typeof owChestHash === 'function' ? owChestHash(id + ':outfit') : Math.random();
@@ -74302,6 +74305,86 @@ html body #bl-full .blf-r { padding: 5px 0; border-top: 1px solid color-mix(in s
       g.globalAlpha = 1; } catch (e) {} return r; }; }
   Object.assign(BOSS_UI.godwyn, { label: GOD });
   tint();
+})();
+</script>
+<script id="bm-monster-chests">
+// ===== CHESTS THAT MONSTERS DROP (27 DEC 2026) =====
+// A beaten monster may leave a chest behind, a boss a great chest. checkBattleEnd asks monChestRoll(); the loot goes into the bag at once (so nothing
+// is lost whatever happens next), the chest stands on the battlefield, and after the spoils it opens like every other chest (bm-chest-scene, bm-chest-window).
+// CHANCE: per beaten monster, at most one chest a fight; LUCK raises it; boss: flat, a great chest. ODDS: common, uncommon, rare, epic, legendary, in percent.
+(() => {
+    const CHANCE = { normal: .05, champion: .10, elite: .15, mini: .25, boss: .05 };
+    const ODDS = { small: [50, 30, 14, 5, 1], great: [0, 0, 60, 30, 10] }, GREAT_OUTFIT = .3, MANA = .2;
+    const R = Math.random, pick = a => a[Math.floor(R() * a.length)], L = (en, de) => TM_L(en, de), lv = () => playerMonster.level || 1;
+    let P = null;   // the chest that waits: { big, o, el, timer }
+    const chanceOf = e => (e.isElite ? CHANCE.elite : e.isMini || e.isMiniboss || e.arenaMini ? CHANCE.mini : e.isChampion ? CHANCE.champion : CHANCE.normal) * (typeof dropLuckMult === 'function' ? dropLuckMult() : 1);
+    const rollTier = odds => { let r = R() * odds.reduce((a, b) => a + b, 0); for (let i = 0; i < odds.length; i++) if ((r -= odds[i]) < 0) return i; return 0; };
+
+    // ---- what lies in it ----
+    const copy = it => Object.assign({}, it, { inventoryId: Date.now() + R() });
+    const byId = id => shopCatalogData.items.concat(shopCatalogData.scrolls).find(i => i.id === id);
+    function gear(rar) {   // gear of this rarity the hero can use, from the four newest of his level
+        const C = shopCatalogData, all = [...C.weapons.filter(w => typeof weaponTypeInUse !== 'function' || weaponTypeInUse(w.category)), ...C.armors, ...C.accessories];
+        const l = all.filter(it => shopRarity(it) === rar && shopUsable(it) && (it.minLevel || 1) <= lv() + 1).sort((a, b) => (b.minLevel || 1) - (a.minLevel || 1)).slice(0, 4);
+        return l.length ? pick(l) : null;
+    }
+    function find(t, o) {   // one find of the tier t goes into o
+        const add = (id, n) => { const it = byId(id); if (it) for (let i = 0; i < (n || 1); i++) o.items.push(copy(it)); }, G = rar => { const it = gear(rar); if (it) o.items.push(copy(it)); return !!it; }, l = lv();
+        const outfit = () => { const nm = !o.outfit && typeof outfitLoot === 'function' ? outfitLoot(t === 4) : null; if (nm) o.outfit = nm; return !!nm; };
+        const mana = R() < MANA;   // (kami, 27 Dec: too many mana potions; one potion find in five, and only one bottle)
+        if (t === 0) return mana ? add('mpt1') : add('itm1', 2 + (R() < .5 ? 1 : 0));
+        if (t === 1) return R() < .4 && G('uncommon') ? 0 : add(...pick([mana ? ['mpt2', 1] : ['itm2', 2], mana ? ['mpt2', 1] : ['itm2', 2], ['rem1', 1], ['wrp1', 1], ['wrp2', 1]]));
+        if (t === 2) return R() < .5 && G('rare') ? 0 : mana ? add(l < 35 ? 'mpt3' : l < 50 ? 'mpt5' : 'mpt6') : add('itm3', 2);
+        if (t === 3) { const q = R(); return (q < .35 && G('epic')) || (q < .7 && outfit()) ? 0 : add(l < 50 ? 'itm4' : l < 80 ? 'itm6' : 'itm7', 2); }
+        add('itm5'); if (!G('epic')) outfit();   // the jackpot: an elixir and a treasure
+    }
+    function fill(big, tier) {
+        const o = { gold: 0, items: [] }, t = tier == null ? rollTier(big ? ODDS.great : ODDS.small) : tier;
+        o.gold = owChestGold(big ? 60 + R() * 40 : t === 4 ? 80 : 10 + R() * 20);
+        if (big) {
+            const it = owPickGear(pick(['weapon', 'armor', 'accessory'])); if (it) o.items.push(copy(it));
+            const n = inventoryItems.length; try { runeChestFind('drop:' + Date.now() + ':' + R(), { big: true }); } catch (e) {} o.items.push(...inventoryItems.splice(n));   // (ATTRIBUTE RUNES: one great chest in ten)
+        }
+        find(t, o);
+        if (big && !o.outfit && R() < GREAT_OUTFIT && typeof outfitLoot === 'function') { const nm = outfitLoot(true); if (nm) o.outfit = nm; }
+        return o;
+    }
+
+    // ---- the fight is won: does something stay behind? Gives the line for the battle log ----
+    window.monChestRoll = function () {
+        clear(); if (typeof owMimicFight !== 'undefined' && owMimicFight) return '';   // (a mimic coughs up its own gold)
+        const foes = enemyGroup.filter(e => e && !e.isCompanion && !e.fled && !e.tamed), boss = foes.find(e => e.isBoss);
+        const who = boss ? (R() < CHANCE.boss ? boss : null) : foes.find(e => R() < chanceOf(e)); if (!who) return '';
+        const big = !!boss; let at = null; try { at = spot(who); } catch (e) {}
+        const me = P = { big, o: null, el: null, timer: 0 }, wait = ANIM_ON ? VICT.modalIn || 3000 : 700, lv0 = lv(), hero = playerMonster;
+        setTimeout(() => {   // (after the snapshot of the spoils card, which would give the surprise away)
+            if (playerMonster !== hero) return; const o = me.o = fill(big); playerMonster.gold += o.gold; inventoryItems.push(...o.items); try { saveGameToSlot(currentSaveSlot); } catch (e) {}
+            if (P === me) { me.timer = setTimeout(openNow, wait + (lv() > lv0 ? 1300 : -200)); if (at) me.stand = setTimeout(() => { if (P === me) stand(me, at); }, ANIM_ON ? Math.max(0, wait - 2100) : 0); }
+        }, 0);
+        return ' ' + (big ? L(`${who.name} leaves a GREAT CHEST behind!`, `${T(who.name)} laesst eine GROSSE TRUHE zurueck!`) : L(`${who.name} drops a CHEST!`, `${T(who.name)} laesst eine TRUHE fallen!`));
+    };
+    function spot(e) {   // where the monster stood: the card of a fallen one is hidden already, so all cards are shown for the length of one measurement
+        const own = canvasFor(e), box = document.getElementById('enemy-group-container'), hid = box ? [...box.children].filter(c => getComputedStyle(c).display === 'none').map(c => [c, c.style.getPropertyValue('display'), c.style.getPropertyPriority('display')]) : [];
+        if (!own) return null; hid.forEach(([c]) => c.style.setProperty('display', 'block', 'important')); try { return fxPos(e); } finally { hid.forEach(([c, v, p]) => v ? c.style.setProperty('display', v, p) : c.style.removeProperty('display')); }
+    }
+    function stand(me, at) {   // the closed chest falls onto the spot of the monster; a tap opens it at once
+        const s = owChestSprite(false, me.big), c = document.createElement('canvas'), k = me.big ? 5 : 4; c.width = 18; c.height = 16; c.getContext('2d').drawImage(s, 0, 0); c.className = 'pixel-art mon-chest';
+        c.style.cssText = `position:absolute;left:${Math.round(at.x - 9 * k)}px;top:${Math.round(at.y + at.h * .5 - 16 * k)}px;width:${18 * k}px;height:${16 * k}px;z-index:26;cursor:pointer;image-rendering:pixelated`;
+        c.onclick = e => { e.stopPropagation(); openNow(); }; at.arena.appendChild(c); me.el = c;
+        if (ANIM_ON) c.animate([{ transform: 'translateY(-90px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1, offset: .5, easing: 'ease-out' }, { transform: 'translateY(-14px)', offset: .72, easing: 'ease-in' }, { transform: 'translateY(0)' }], { duration: 560, easing: 'ease-in' });
+    }
+    function clear() { if (!P) return; clearTimeout(P.timer); clearTimeout(P.stand); if (P.el) P.el.remove(); P = null; }
+    function openNow() {
+        const me = P; if (!me || !me.o) return false; if (battleInProgress) { clear(); return false; }
+        if (owModalOpen() || document.getElementById('game-dialog-no') && document.getElementById('game-dialog-no').offsetParent) { clearTimeout(me.timer); me.timer = setTimeout(openNow, 400); return false; }   // (another window is open: the chest waits)
+        clear(); try { updateHUD(); } catch (e) {} try { return owChestWindow(me.big, me.o); } catch (e) { try { owChestWin.close(); } catch (x) {} return false; }
+    }
+    // ---- NEXT BATTLE, BACK TO THE MAP and the like open a waiting chest first; whatever else ends the scene puts it away (the loot is in the bag) ----
+    { const first = f => function () { if (P && !battleInProgress && openNow()) return; return f.apply(this, arguments); };
+      nextBattleClick = first(nextBattleClick); leaveBossBattle = first(leaveBossBattle); bossRematch = first(bossRematch);
+      const away = f => function () { clear(); if (owChestWin.open()) owChestWin.close(); return f.apply(this, arguments); };
+      startNewBattle = away(startNewBattle); startBossBattle = away(startBossBattle); owReturnFromBattle = away(owReturnFromBattle); returnToMainMenu = away(returnToMainMenu); }
+    window.monChest = { CHANCE, ODDS, fill, state: () => P, openNow };   // (for tests)
 })();
 </script>
 </body>
