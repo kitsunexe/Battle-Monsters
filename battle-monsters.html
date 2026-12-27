@@ -22446,7 +22446,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             const list = document.getElementById('boss-list');
             list.innerHTML = '';
             // after his fall in the overworld, Godwyn can be fought again in the arena (no fee, and no gold or EXP)
-            (bossWinsOf('godwyn') > 0 ? [GODWYN_ARENA_DEF] : []).concat(BOSSES, bossWinsOf('brutus') > 0 ? [BRUTUS_ARENA_DEF] : [], bossWinsOf('murdoc') > 0 ? [MURDOC_ARENA_DEF] : [], bossWinsOf('fynn') > 0 ? [FYNN_ARENA_DEF] : [], bossWinsOf('william') > 0 ? [WILLIAM_ARENA_DEF] : [], hfArenaDefs()).map(arenaScaled).forEach(def => {
+            (bossWinsOf('godwyn') > 0 ? [GODWYN_ARENA_DEF] : []).concat(BOSSES, bossWinsOf('brutus') > 0 ? [BRUTUS_ARENA_DEF] : [], bossWinsOf('murdoc') > 0 ? [MURDOC_ARENA_DEF] : [], bossWinsOf('fynn') > 0 ? [FYNN_ARENA_DEF] : [], bossWinsOf('william') > 0 ? [WILLIAM_ARENA_DEF] : [], hfArenaDefs()).filter(def => owJourneyBeaten(def.id)).map(arenaScaled).forEach(def => {   // (27 DEC 2026: nobody stands in the list, not even as a grey picture, before he has fallen on the journey)
                 const lv = def.level(), UI = bossUI(def.id);
                 const wins = (playerMonster.bossWins && playerMonster.bossWins[def.id]) || 0;
                 const lock = bossLockReason(def), canPay = playerMonster.gold >= def.cost;
@@ -22459,7 +22459,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                         <div class="text-[8px] ${UI.sub}">BOSS LEVEL: ${lv}</div>
                         <div class="text-[8px] text-amber-300">${!def.cost ? 'ENTRY: FREE' : `ENTRY: ${def.cost}G`}</div>
                         <div class="text-[8px] text-slate-500">DEFEATED: ${wins}</div>
-                        ${lock ? `<div class="text-[8px] text-orange-300">${def.requires ? 'OPENS AFTER ' + BOSSES.find(b => b.id === def.requires).name.toUpperCase() + ' AND AT LV.' + def.minLevel : 'OPENS AT LV.' + def.minLevel}</div>` : ''}
+                        ${lock ? `<div class="text-[8px] text-orange-300">OPENS AT LV.${def.minLevel}</div>` : ''}
                     </div>`;
                 const bcv = card.querySelector('canvas');
                 drawBossStill(bcv.getContext('2d'), def.id, 4, 0, 0);
