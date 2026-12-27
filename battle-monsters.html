@@ -24054,7 +24054,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "26 DEC 2026", "title": "THE BATTLE SCREEN, CLEARED UP", "items": ["The boxes in battle are see-through now, with thin corners instead of thick frames. More of the painted battlefield shows, and everything stays in its place.", "In a boss fight all corners take the color of the boss's frame and glow with it. The turn order stands at the top left there, so a tall boss no longer hides it.", "Godwyn has a boss battlefield of his own, with a glowing frame and a circle of broken chains. Mephisto stands taller in his first form."]},
             {"date": "27 DEC 2026", "title": "FAIRER BOSSES, TOUGHER CO-OP", "items": ["Some classes had too hard a time against single bosses of the rings. The Mage is stronger there with a dagger or a whip now, up to Murdoc, and against Marishasu with every weapon.", "The Knight is stronger against Fynn, the Berserker and the Tamer against William, and the Hunter with a boomerang around LV.15.", "Co-op: normal monsters have more HP when you are two, three or four, so a fight lasts about as long as alone. Bosses and mini-bosses stay as they were."]},
             {"date": "27 DEC 2026", "title": "BERSERKER AND TAMER, EVENED OUT", "items": ["The Berserker has a fair chance against Fynn in the arena now, most of all around LV.45 to LV.60.", "The Tamer had it too easy against the lords of the side quests from LV.46 to LV.54. There the class is a little weaker now."]},
-            {"date": "27 DEC 2026", "title": "REBIRTH IN IDLEHAVEN", "items": ["The Potion of Rebirth works from LV.50 on now, not from LV.60.", "Only the potion shop in Idlehaven, in the Ring of Sloth, sells it. It still costs 1000G."]}
+            {"date": "27 DEC 2026", "title": "REBIRTH IN IDLEHAVEN", "items": ["The Potion of Rebirth works from LV.50 on now, not from LV.60.", "Only the potion shop in Idlehaven, in the Ring of Sloth, sells it. It still costs 1000G."]},
+            {"date": "28 DEC 2026", "title": "LUCY'S CHARM IN CO-OP", "items": ["In co-op Lucy charms you less often now, and a charmed hero strikes a partner only half as hard as before. Groups lost to her far too often. Alone nothing changes."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -55004,7 +55005,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                     if (en.isBoss) {   // his grip on the one he goes for (only when another one is still up to help)
                         const more = coopAlive(false).length > 1, r = Math.random();
                         if (more && en.bossId === 'godwyn' && !M.chain && r < 0.3) { M.chain = { s: tg, r: CB.round + 2 }; coopNote(tg, 'CHAINED'); }
-                        if (more && en.bossId === 'lucy' && !M.charm && r < 0.25) { M.charm = tg; coopNote(tg, 'CHARMED'); }
+                        if (more && en.bossId === 'lucy' && !M.charm && r < 0.24 / CB.mem.length) { M.charm = tg; coopNote(tg, 'CHARMED'); }
                         if (more && en.bossId === 'brutus' && !M.swallow && r < 0.2) { M.swallow = { s: tg, r: CB.round + 2 }; coopNote(tg, 'SWALLOWED'); }
                         if (more && en.bossId === 'william' && !M.sleep && r < 0.25) { M.sleep = { s: tg, r: CB.round + 2 }; coopNote(tg, 'ASLEEP'); }
                         const rest = coopAlive(true).filter(s => s !== tg);
@@ -55059,8 +55060,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             }
             coopFightUiFill();
         }
-        function coopCharmedMove() {   // (Lucy's charm) this move goes against one of your own, with half of his strength
-            const up = coopRest().filter(s => !CB.down[s]), to = coopAny(up.length ? up : coopRest()), pn = coopNameOf(to); let d = 1; try { d = Math.max(1, Math.round(getEffectiveAtk() * 0.5)); } catch (e) {}
+        function coopCharmedMove() {   // (Lucy's charm) this move goes against one of your own, with a quarter of his strength
+            const up = coopRest().filter(s => !CB.down[s]), to = coopAny(up.length ? up : coopRest()), pn = coopNameOf(to); let d = 1; try { d = Math.max(1, Math.round(getEffectiveAtk() * 0.25)); } catch (e) {}
             CB.fx = { k: CB.k, to, by: coopSide(), hurt: d }; coopFx(CB.fx);
             coopLog(`${playerMonster.name} is charmed and strikes ${pn}! (${d} damage)`); try { fxHeroPose('attack'); } catch (e) {}
             isPlayerTurn = false; setCommandButtonsEnabled(false); updateBattleUI(); setTimeout(advanceTurn, 900);
@@ -56252,6 +56253,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             "BERSERKER AND TAMER, EVENED OUT": "BERSERKER UND BAENDIGER ANGEGLICHEN",
             "The Berserker has a fair chance against Fynn in the arena now, most of all around LV.45 to LV.60.": "Der Berserker hat in der Arena jetzt eine faire Chance gegen Fynn, vor allem um LV.45 bis LV.60.",
             "The Tamer had it too easy against the lords of the side quests from LV.46 to LV.54. There the class is a little weaker now.": "Der Baendiger hatte es gegen die Fuersten der Nebenquests von LV.46 bis LV.54 zu leicht. Dort ist die Klasse jetzt etwas schwaecher.",
+            "LUCY'S CHARM IN CO-OP": "LUCYS VERZAUBERUNG IM KOOP",
+            "In co-op Lucy charms you less often now, and a charmed hero strikes a partner only half as hard as before. Groups lost to her far too often. Alone nothing changes.": "Im Koop verzaubert euch Lucy jetzt seltener, und ein verzauberter Held schlaegt seinen Mitspieler nur noch halb so fest wie vorher. Gruppen haben viel zu oft gegen sie verloren. Allein aendert sich nichts.",
             "THE BATTLE SCREEN, CLEARED UP": "DER KAMPFBILDSCHIRM, AUFGERAEUMT",
             "THE DESCENT: A NEW TRAVEL WINDOW": "DER ABSTIEG: EIN NEUES REISEFENSTER",
             "Co-op is for two, three or four heroes now. One of you hosts, up to three friends join with the same code, and friends can still come in while you play. Your pair becomes a group and keeps its world.": "Der Koop ist jetzt fuer zwei, drei oder vier Helden. Einer hostet, bis zu drei Freunde kommen mit demselben Code dazu, auch noch waehrend ihr spielt. Aus eurem Paar wird eine Gruppe, sie behaelt ihre Welt.", "All of you stand side by side in the fight, against monsters, mini-bosses and bosses. More heroes meet more and tougher monsters, and a boss moves once for every hero.": "Im Kampf steht ihr alle nebeneinander, gegen Monster, Mini-Bosse und Bosse. Mehr Helden treffen auf mehr und zaehere Monster, und ein Boss ist fuer jeden Helden einmal am Zug.", "Trades, duels, the arcade and the tavern tables ask first whom you mean. Everyone needs the newest version of the game.": "Beim Handeln, beim Duell, an den Automaten und an den Tischen der Tavernen waehlst du zuerst, wen du meinst. Alle brauchen die neueste Version des Spiels.", "CO-OP FOR UP TO FOUR": "KOOP FUER BIS ZU VIER", "ROOM HOST": "GASTGEBER",
