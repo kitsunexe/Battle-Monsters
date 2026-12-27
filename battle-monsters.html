@@ -73969,5 +73969,261 @@ window.CrateFields = (() => {
   return { pit, plate, kindsOf };
 })();
 </script>
+<script id="bm-intro">
+// ===== BEFORE THE WELL (27 DEC 2026) =====
+// Ten seconds between the hero creator and the well of Cinderhollow: Godwyn polishes his golden shield, his reflection stays behind and steps out of it
+// as Alucipher; chained up far below, Godwyn's greed turns to gold that climbs through the rock; in it drifts the new hero and loses his memories, each
+// one becomes a coin; then he lies at the well and opens his eyes. No text in it. Any key or a tap skips it. Calm mode: four still pictures.
+// Painted on 214 x 120 points and shown in whole screen pixels, like the scenes of Kamarkos' Adventure. Phones upright see the middle 130 points.
+// Only for a new solo hero (finalizeCreator); the talk at the well (owWellIntro) and the music of the town wait for its end.
+(() => {
+    const W = 214, H = 120, NARROW = 130, END = 10, O = '#0d0a1a';   // O: the dark outline of the figures
+    const T = { mine: 3.75, up: 4.85, river: 5.95, well: 8.35, eyes: 9.0, dark: 9.6 };   // when what begins, in seconds
+    const STILLS = [1.95, 4.7, 7.35, 9.3];   // the pictures of the calm mode
+    const L = (en, de) => TM_L(en, de);
+    const clamp = v => Math.max(0, Math.min(1, v)), ease = v => (v = clamp(v), v * v * (3 - 2 * v)), seg = (t, a, b) => clamp((t - a) / (b - a));
+    const rnd = i => (i = Math.sin(i * 127.1 + 11.7) * 43758.5453, i - Math.floor(i));   // always the same row of chance
+    let Z = null, held = false, wantMusic = false, wantTalk = false, S = {}, MADE = {};
+    const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+    // ---- the brush: polygons, discs and lines of whole points, no soft edges ----
+    function brush(x, ox = 0, oy = 0) {
+        const r = (c, a, b, w, h) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); };
+        const D = {
+            px(c, a, b, w = 1, h = 1) { r(c, ox + a, oy + b, Math.max(1, w), Math.max(1, h)); },
+            poly(c, q) {
+                q = q.map(([a, b]) => [ox + a, oy + b]); const ys = q.map(p => p[1]), hi = Math.max(...ys);
+                for (let y = Math.floor(Math.min(...ys)); y <= hi; y++) {
+                    const m = y + .5, X = [];
+                    q.forEach(([a, b], i) => { const [e, f] = q[(i + 1) % q.length]; if (b <= m !== f <= m) X.push(a + (m - b) / (f - b) * (e - a)); });
+                    X.sort((a, b) => a - b); for (let i = 0; i + 1 < X.length; i += 2) { const a = Math.round(X[i]), w = Math.round(X[i + 1]) - a; if (w > 0) r(c, a, y, w, 1); }
+                }
+            },
+            disc(c, a, b, w, h = w) { const X = ox + a, Y = oy + b; for (let y = Math.floor(Y - h); y <= Y + h; y++) { const v = (y + .5 - Y) / h; if (v * v >= 1) continue; const q = w * Math.sqrt(1 - v * v), l = Math.round(X - q); r(c, l, y, Math.max(1, Math.round(X + q) - l), 1); } },
+            limb(c, a, b, e, f, w) { const l = Math.hypot(e - a, f - b) || 1, n = (f - b) / l / 2 * w, m = (a - e) / l / 2 * w; D.poly(c, [[a + n, b + m], [e + n, f + m], [e - n, f - m], [a - n, b - m]]); if (w > 2.5) { D.disc(c, a, b, w / 2); D.disc(c, e, f, w / 2); } },
+            line(c, q, w) { for (let i = 0; i + 1 < q.length; i++) D.limb(c, ...q[i], ...q[i + 1], w); }
+        };
+        return D;
+    }
+    // painted once: a background, or a piece with the outline of the figures
+    const once = (k, w, h, fn) => { if (!MADE[k]) { MADE[k] = make(w, h); const x = MADE[k].getContext('2d'); fn(brush(x), x); } return MADE[k]; };
+    const piece = (k, w, h, fn) => once(k, w + 2, h + 2, (d, x) => { const c = make(w, h); fn(brush(c.getContext('2d'))); for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) x.drawImage(c, a, b); x.globalCompositeOperation = 'source-in'; x.fillStyle = O; x.fillRect(0, 0, w + 2, h + 2); x.globalCompositeOperation = 'source-over'; x.drawImage(c, 1, 1); });
+    const tinted = (k, c, a) => once('t' + k + c + a, S[k].width, S[k].height, (d, x) => { x.drawImage(S[k], 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = a; x.fillStyle = c; x.fillRect(0, 0, 999, 999); });
+    function figure(x, k, X, Y, o = {}) {   // feet at X, Y (o.mid: the middle there)
+        const i = o.tint && o.ta > 0 ? tinted(k, o.tint, Math.round(o.ta * 10) / 10) : S[k]; x.save(); x.translate(Math.round(X), Math.round(Y)); if (o.rot) x.rotate(o.rot);
+        x.drawImage(i, -(i.width >> 1), o.mid ? -(i.height >> 1) : -i.height); x.restore();
+    }
+    const glow = (x, X, Y, r, c, a) => { if (a <= 0 || r < 1) return; const d = brush(x); x.save(); for (const [m, k] of [[1, .35], [.66, .5], [.36, .8]]) { x.globalAlpha = a * k; d.disc(c, X, Y, r * m); } x.restore(); };
+    const veil = (x, c, a) => { if (a <= 0) return; x.save(); x.globalAlpha = clamp(a); x.fillStyle = c; x.fillRect(0, 0, W, H); x.restore(); };
+    const bands = (d, cols, ys) => cols.forEach((c, i) => { const y = i ? ys[i - 1] : 0; d.px(c, 0, y, W, (ys[i] === undefined ? H : ys[i]) - y); if (i) for (let a = 0; a < W; a += 4) { d.px(c, a, y - 1, 2, 1); d.px(c, a + 1, y - 3, 1, 1); } });
+    function bricks(d, x0, y0, w, h, bw, bh, col) {   // col(x, y): [stone, light, shade, joint]
+        for (let j = 0; j * bh < h; j++) for (let i = -1; i * bw < w; i++) {
+            const X = x0 + i * bw + (j % 2) * (bw >> 1), Y = y0 + j * bh, k = rnd(i * 7 + j * 31);
+            for (let a = 0; a < bw; a++) for (let b = 0; b < bh; b++) { const p = X + a, q = Y + b; if (p < x0 || p >= x0 + w || q >= y0 + h) continue; const c = col(p, q); d.px(a === bw - 1 || b === bh - 1 ? c[3] : b === 0 || a === 0 ? c[1] : b === bh - 2 || (k > .6 && a > 2 && a < 6 && b === 2) ? c[2] : c[0], p, q); }
+        }
+    }
+    function chain(d, X, y0, y1) { for (let y = y0, i = 0; y < y1; y += 4, i++) { d.px(O, X - 2, y - 1, 5, 6); d.px(i % 2 ? '#a89aa8' : '#6b5f72', X - 1, y, i % 2 ? 1 : 3, 4); } }
+    const flame = (d, X, Y, t) => { for (let j = 0; j < 6; j++) { const v = (t * 1.9 + j / 6 + rnd(X)) % 1; d.px(v < .35 ? '#fff0b0' : v < .7 ? '#ffb52a' : '#ff6a20', X - 2 + Math.sin(j * 2.4 + t * 9) * 2, Y - v * 9, 4 - v * 3, 3 - v * 2); } };
+
+    // ---- 1: the throne hall. The king, the shield, the one who does not turn away ----
+    const SX = 138, KX = 90;   // the middle of the shield, the place where the king is chained (his chains hang in the mine at the same place)
+    function hall(x, t, calm) {
+        const d = brush(x), hit = calm ? 0 : seg(t, 2.72, 2.78) * (1 - seg(t, 2.78, 3)) + seg(t, 3.38, 3.42) * (1 - seg(t, 3.42, 3.62)); x.save(); if (hit) x.translate(0, Math.round(Math.sin(t * 90) * 1.6 * hit));
+        x.drawImage(once('hall', W, H, (e, c) => {
+            bricks(e, 0, 0, W, 92, 16, 8, (X, Y) => { const q = Math.hypot((X - SX) * .8, Y - 46); return q < 46 ? ['#6e4a34', '#8a6040', '#5a3a2c', '#3c2420'] : q < 66 ? ['#523430', '#694238', '#432a2a', '#2c1a20'] : ['#372430', '#48303c', '#2c1c28', '#1c121c']; });
+            for (const X of [22, 72]) { e.px('#8a1a2a', X, 0, 16, 54); e.px('#b03038', X, 0, 2, 54); e.poly('#8a1a2a', [[X, 54], [X + 16, 54], [X + 8, 64]]); e.disc('#e8b838', X + 8, 28, 5); e.disc('#8a1a2a', X + 8, 28, 3); }
+            for (const X of [54, 194]) c.drawImage(piece('pillar', 20, 92, q => { q.px('#7a6248', 3, 4, 14, 84); q.px('#a08860', 3, 4, 4, 84); q.px('#523e34', 14, 4, 3, 84); q.px('#c89a40', 0, 0, 20, 5); q.px('#f0cc70', 0, 0, 20, 1); q.px('#c89a40', 0, 86, 20, 6); q.px('#f0cc70', 0, 86, 20, 1); }), X - 10, 0);
+            e.px(O, 0, 92, W, 28); for (let j = 0; j < 3; j++) for (let i = -1; i < 12; i++) { const v = (i + j) % 2, Y = [93, 101, 111][j]; e.px(v ? '#5c3a34' : '#40282c', i * 20 + j * 10, Y, 19, [7, 9, 10][j]); e.px(v ? '#7d5244' : '#553638', i * 20 + j * 10, Y, 19, 1); }
+            e.px('#7a1626', 0, 103, W, 8); e.px('#d8a840', 0, 102, W, 1); e.px('#d8a840', 0, 111, W, 1);
+            for (const X of [54, 194]) { e.px(O, X - 4, 47, 9, 4); e.px('#c89a40', X - 3, 47, 7, 2); e.px('#8a6a2a', X - 1, 49, 3, 5); }
+        }), 0, 0);
+        const out = seg(t, 2.7, 3.2), low = ease(seg(t, 1.8, 2.7));   // (the light goes down when the reflection wakes)
+        for (const X of [54, 194]) { flame(d, X, 45, calm ? 0 : t); glow(x, X, 41, 17 - low * 6, '#ffb040', .2 - low * .08); }
+        glow(x, SX, 46, 46 + (calm ? 0 : Math.sin(t * 2) * 2), '#ffc860', .15 - low * .08);
+        x.drawImage(piece('shield', 66, 74, e => { e.disc('#8a5a18', 33, 37, 33, 37); e.disc('#e8b838', 33, 36, 31, 35); e.disc('#8a5a18', 33, 37, 27, 31); e.disc('#1f2433', 33, 37, 26, 30); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; e.disc('#fff0b0', 33 + Math.cos(a) * 29, 37 + Math.sin(a) * 33, 1.5); } }), SX - 34, 10);
+        // in the glass
+        x.save(); x.beginPath(); x.rect(SX - 28, 16, 57, 64); x.clip(); d.disc('#3a4668', SX, 48, 25, 29); d.disc('#566690', SX - 3, 42, 18, 20);
+        const pol = t < 1.35 && !calm ? Math.round(Math.sin(t * 8) * 2) : 0, grin = t > 1.75;
+        if (t < 2.72) {
+            const near = ease(seg(t, 1.9, 2.7)); figure(x, grin ? 'king_smile' : 'king_down', SX - 6 * (1 - ease(seg(t, 1.35, 1.8))) + pol * .5, 78 + near * 2, { tint: grin ? '#241c40' : '#8aa0d0', ta: grin ? .2 + near * .5 : .3 });
+            if (grin) { const v = seg(t, 1.8, 2.0); d.px('#ffe040', SX - 5, 58 + (1 - v) + near * 2, 3, 2 * v); d.px('#ffe040', SX + 2, 58 + (1 - v) + near * 2, 3, 2 * v); glow(x, SX, 59 + near * 2, 12 + near * 8, '#ffd040', .22 * v); }
+        }
+        d.limb('#c8d8ff', SX - 18, 30, SX - 8, 22, 1);
+        if (t > 2.35) { const n = Math.ceil(seg(t, 2.35, 2.7) * 7), P = [[0, 56], [-9, 47], [-6, 38], [-17, 30], [8, 46], [15, 50], [11, 34], [18, 26]], J = [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [4, 6], [6, 7]]; for (let i = 0; i < n; i++) d.limb('#dfe8ff', SX + P[J[i][0]][0], P[J[i][0]][1], SX + P[J[i][1]][0], P[J[i][1]][1], 1); }
+        x.restore();
+        // he steps out
+        if (t > 2.7) {
+            const o = ease(out); x.save(); x.beginPath(); if (out < 1) x.rect(SX - 40, 8, 80, 74 + o * 34); else x.rect(0, 0, W, H); x.clip(); glow(x, SX, 60, 40 * o, '#ffd040', .24 * (1 - seg(t, 3.2, 3.7) * .5));
+            if (out >= 1) d.disc('#1f101c', SX, 112, 18, 2.5); const h = seg(t, 3.2, 3.36); figure(x, h > .6 ? 'aluci2' : h > .2 ? 'aluci1' : 'aluci0', SX, 80 + o * 33); x.restore();
+            for (let i = 0; i < 22; i++) { const v = seg(t, 2.72 + rnd(i) * .12, 3.45 + rnd(i) * .12); if (v > 0 && v < 1) d.px(i % 3 ? '#c8d8ff' : '#ffe070', SX + (rnd(i) * 2 - 1) * 48 * v, 46 + (rnd(i + 5) * 2 - 1) * 26 * v + v * v * 50, 3 - v * 2, 3 - v * 2); }
+        }
+        // the king: polishes, turns to go, hears the glass, backs off, is caught
+        const back = ease(seg(t, 2.75, 3.15)), kx = 100 - 7 * ease(seg(t, 1.35, 1.8)) - 3 * back, step = k => S['king_' + k + (Math.floor(t * 9) % 4)] ? 'king_' + k + (Math.floor(t * 9) % 4) : 'king_' + k;
+        const pose = t < 1.35 ? 'king_right' : t < 1.8 ? (calm ? 'king_left' : step('left')) : t < 2.4 ? 'king_down' : t < 2.75 ? 'king_right' : t < 3.15 && !calm ? step('right') : 'king_right';
+        d.disc('#4a0f1c', kx, 111, 8, 2);
+        if (t < 3.42) figure(x, pose, kx + pol, 112); else figure(x, 'king_sidek', KX, 113, { tint: '#120a18', ta: .3 });
+        if (t < 1.35) { d.px('#f4f0e0', kx + 8 + pol, 97, 4, 5); d.px('#c8c0b0', kx + 8 + pol, 101, 4, 1); for (let i = 0; i < 3; i++) { const v = (t * 2 + i / 3) % 1; d.px('#fff6d0', SX - 29 + i * 6 + pol, 56 + i * 7 - v * 6, v < .5 ? 2 : 1, v < .5 ? 2 : 1); } }
+        if (t > 3.22) { const Y = -2 + ease(seg(t, 3.22, 3.4)) * 102; for (const s of [-1, 1]) { chain(d, KX + s * 9, -2, Y); if (t > 3.4) { d.px(O, KX + s * 9 - 3, 98, 7, 5); d.px('#a89aa8', KX + s * 9 - 2, 99, 5, 3); } }
+            for (let i = 0; i < 10; i++) { const v = seg(t, 3.4, 3.75); if (v > 0 && v < 1) d.px('#8a6a5a', KX + (rnd(i) * 2 - 1) * (8 + v * 16), 112 - Math.sin(v * 3.14) * 8 * rnd(i + 4), 2, 1); } }
+        for (let i = 0; i < 16; i++) d.px('#c8a878', (rnd(i) * 230 + t * 4) % W, (rnd(i + 30) * 92 + t * 3 * (1 + rnd(i))) % 92);   // dust in the light
+        x.restore();
+    }
+    // ---- 2: far below. His gold climbs through the rock ----
+    const VEIN = [[90, 172], [76, 158], [84, 141], [64, 124], [72, 105], [58, 87], [74, 64], [96, 45], [107, 24], [107, -8]];
+    const along = z => { const a = Math.min(Math.floor(z), VEIN.length - 2), f = z - a; return [VEIN[a][0] + (VEIN[a + 1][0] - VEIN[a][0]) * f, VEIN[a][1] + (VEIN[a + 1][1] - VEIN[a][1]) * f]; };
+    function mine(x, t, cy, calm) {
+        x.drawImage(once('mine', W, 280, e => {
+            e.px('#1c121c', 0, 0, W, 280); for (let i = 0; i < 330; i++) { const X = rnd(i) * W, Y = rnd(i + 400) * 280, w = 6 + rnd(i + 7) * 12; e.px(O, X - 1, Y - 1, w + 2, 8); e.px(i % 3 ? '#33242e' : '#412e38', X, Y, w, 6); e.px(i % 3 ? '#48343e' : '#5a424c', X, Y, w, 1); }
+            e.disc('#0f0810', KX, 222, 78, 52); e.disc('#1f1220', KX, 220, 70, 46); e.px(O, 0, 260, W, 20); e.px('#3a2830', 0, 261, W, 20); e.px('#5a424c', 0, 261, W, 1);
+            for (let i = 0; i < 40; i++) e.px(i % 2 ? '#2c1e26' : '#4a363e', rnd(i + 60) * W, 263 + rnd(i + 90) * 15, 5, 2);
+            for (const [X, w, h] of [[23, 24, 15], [48, 13, 8], [154, 26, 17], [129, 13, 8]]) { e.poly(O, [[X - w - 1, 262], [X - 3, 260 - h], [X + 4, 260 - h], [X + w + 1, 262]]); e.poly('#b8741a', [[X - w, 262], [X - 3, 261 - h], [X + 4, 261 - h], [X + w, 262]]); for (let i = 0; i < w * 2.4; i++) { const v = rnd(i + X), q = (1 - v) * w; e.px(i % 3 ? '#ffc63c' : i % 2 ? '#fff0b0' : '#7a4a10', X + (rnd(i * 3 + X) * 2 - 1) * q * .9, 261 - v * h, 2, 1); } }
+        }), 0, -cy);
+        const D = brush(x, 0, -cy), g = ease(seg(t, T.up - .25, T.river)) * (VEIN.length - 1), wake = t > T.up - .5;
+        D.line('#120a10', VEIN, 7); if (g > 0) { const q = VEIN.slice(0, Math.floor(g) + 1).concat([along(g)]); D.line('#c87a18', q, 6); D.line('#ffc63c', q, 3); const e = along(g); glow(x, e[0], e[1] - cy, 14, '#ffd860', .5); for (let i = 0; i < 9; i++) { const p = along((t * .7 + i / 9) % 1 * g); D.px('#fff6d0', p[0] - 1, p[1], 2, 2); } }
+        glow(x, KX, 240 - cy, 30 + (wake ? 12 : 0), '#e8a020', .22); for (const s of [-1, 1]) chain(D, KX + s * 9, -3, 236);
+        figure(x, wake ? 'godwyn1' : 'godwyn0', KX, 263 - cy);
+        for (let i = 0; i < 34; i++) { const v = (t * .45 + rnd(i)) % 1; D.px(i % 3 ? '#ffc63c' : '#fff0b0', KX + (rnd(i + 9) * 2 - 1) * 62 * (1 - v * .95), 258 - v * 84); }   // gold dust is drawn into the vein
+    }
+    // ---- 3: in the gold. The hero, and what he forgets ----
+    const PICS = [
+        e => { e.disc('#2c4a80', 10, 10, 10); e.px('#3f7a34', 2, 14, 16, 4); e.poly('#a8583a', [[4, 9], [10, 4], [16, 9]]); e.px('#e8d0a0', 5, 9, 10, 6); e.px('#ffd870', 8, 11, 3, 4); },   // a house
+        e => { e.disc('#4a2450', 10, 10, 10); e.limb('#dfe8f5', 5, 15, 15, 4, 2); e.limb('#a8b4c8', 6, 16, 16, 5, 1); e.limb('#d8a840', 4, 11, 9, 16, 2); e.px('#6b3a20', 3, 16, 3, 2); },   // a sword
+        e => { e.disc('#2a5a50', 10, 10, 10); e.disc('#f0c090', 10, 9, 4.5); e.px('#8a3a20', 5, 4, 10, 4); e.px('#8a3a20', 5, 6, 2, 8); e.px('#8a3a20', 14, 6, 2, 8); e.px('#241018', 8, 9, 1, 2); e.px('#241018', 12, 9, 1, 2); e.px('#c04040', 9, 12, 3, 1); e.px('#d8486a', 5, 15, 10, 4); },   // a face
+        e => { e.disc('#1a1c48', 10, 10, 10); e.disc('#f0ecd0', 11, 8, 5); e.disc('#1a1c48', 13, 7, 4); e.px('#fff', 4, 5); e.px('#fff', 6, 13); e.px('#fff', 15, 14); }];   // the moon, there is none down here
+    const LOST = [.4, .68, .96, 1.24], PLACE = [[62, 36], [153, 32], [59, 84], [156, 82]];
+    function river(x, u, len, calm) {
+        x.drawImage(once('river', W, H, d => bands(d, ['#7a3a10', '#5c2410', '#3f1712', '#2a0f16', '#170914'], [20, 42, 66, 90])), 0, 0); const d = brush(x), t = u + 3, fast = 1 + ease(seg(u, len - .7, len)) * 1.5;
+        for (let i = 0; i < 64; i++) { const s = 30 + rnd(i) * 70, Y = ((rnd(i + 20) * 140 - t * s) % 140 + 140) % 140 - 10; d.px(i % 4 ? '#8a4a14' : i % 8 ? '#d8902a' : '#ffd060', rnd(i + 5) * W + Math.sin(t + i) * 5, Y, 1, (4 + rnd(i + 2) * 13) * fast); }
+        for (let i = 0; i < 7; i++) { const Y = ((rnd(i + 60) * 170 - t * 46) % 170 + 170) % 170 - 20, X = rnd(i + 70) * W; d.disc('#6b3212', X, Y, 3 + i % 3, 2 + i % 2); d.px('#b8741a', X - 1, Y - 1, 2, 1); }   // clots of gold
+        const up = ease(seg(u, len - .5, len)), HX = 107, HY = (u < .55 ? 130 - ease(u / .55) * 68 : 62) + (calm ? 0 : Math.sin(t * 1.4) * 2) - up * 74, gone = LOST.filter(q => u > q + .3).length;
+        glow(x, HX, HY, 26, '#ffb040', .3 - gone * .04);
+        LOST.forEach((q, i) => {
+            const v = (u - q) * 1.6; if (v < 0) return; const k = ease(v / .95), X = HX + (PLACE[i][0] - HX) * k, m = clamp((v - 1.05) / .3), f = Math.max(0, v - 1.45), Y = 62 + (PLACE[i][1] - 62) * k + f * f * 80; if (Y > 132) return;
+            if (v < 1.1) for (let j = 1; j < 7; j++) d.px('#ffd87a', HX + (X - HX) * j / 7 + Math.sin(j + t * 8) * 2, HY + (Y - HY) * j / 7);
+            if (m < 1) { const s = .35 + .65 * k, w = Math.max(1, Math.round(23 * s * (1 - m))), h = Math.round(23 * s); x.drawImage(piece('pic' + i, 21, 21, PICS[i]), Math.round(X - w / 2), Math.round(Y - h / 2), w, h); }
+            if (m > .5) { const w = Math.max(1, Math.abs(Math.cos(v * 6)) * 9); d.disc(O, X, Y, w + 1.5, 10.5); d.disc('#b8741a', X, Y, w, 9); d.disc('#ffc63c', X - .5, Y - .5, Math.max(1, w - 1.5), 7.5); if (w > 4) d.px('#fff0b0', X - w * .4, Y - 5, 2, 6); }
+        });
+        figure(x, 'hero_blink', HX, HY, { mid: 1, rot: calm ? 0 : Math.sin(t * 1.7) * .14, tint: '#2a1220', ta: Math.min(.7, gone * .17) });
+    }
+    // ---- 4: the well of Cinderhollow ----
+    function well(x, t, calm) {
+        x.drawImage(once('well', W, H, (d, c) => {
+            bands(d, ['#160a1a', '#260f22', '#3d1528', '#5c1e28', '#7d2c26'], [16, 32, 48, 62]);
+            for (const [X, w, h, r] of [[-6, 40, 30, 14], [40, 30, 24, 12], [150, 34, 28, 14], [186, 40, 34, 16]]) c.drawImage(piece('house' + X, w + 6, h + r + 2, e => { e.poly('#3a2030', [[0, r + 2], [w / 2 + 3, 0], [w + 6, r + 2]]); e.line('#5a3444', [[1, r + 1], [w / 2 + 3, 1]], 1); bricks(e, 3, r + 2, w, h, 7, 5, () => ['#33233c', '#48334f', '#291b31', '#1c1224']); for (const a of [9, w - 10]) { e.px('#ffb84a', a, r + 9, 5, 6); e.px('#7a4a2a', a + 2, r + 9, 1, 6); } }), X, 76 - h - r);
+            bricks(d, 0, 74, W, 12, 12, 6, () => ['#3c2c42', '#594462', '#2f2236', '#1d1424']); d.px(O, 0, 86, W, 34);
+            for (let j = 0; j < 4; j++) for (let i = -2; i < 16; i++) { const X = i * 17 + j * 8, Y = [87, 93, 101, 110][j], h = [6, 8, 9, 10][j], v = rnd(i + j * 30); d.px(v > .6 ? '#4b2c3c' : '#412636', X, Y, 16, h - 1); d.px('#6b4050', X, Y, 16, 1); if (v < .2) d.limb('#2a1626', X + 4, Y + 1, X + 8, Y + h - 2, 1); }
+        }), 0, 0);
+        const d = brush(x), bx = 84, w = t - T.well; glow(x, bx, 84, 58 + (calm ? 0 : Math.sin(t * 3) * 2), '#ff9a30', .22);
+        x.drawImage(piece('basin', 76, 72, e => {
+            e.disc('#4a3a54', 38, 56, 36, 13); e.disc('#6c5876', 38, 52, 36, 12); e.disc('#8f7898', 38, 50.5, 35, 11); e.disc('#2a1c30', 38, 51, 31, 9); e.disc('#e8941c', 38, 52, 30, 8); e.disc('#ffc63c', 37, 51, 26, 6); for (let i = 0; i < 9; i++) e.px('#33263c', 5 + i * 8, 58 + Math.round(Math.sin(i / 8 * 3.14) * 7), 1, 5);
+            e.px('#5a4864', 33, 20, 10, 32); e.px('#8f7898', 33, 20, 3, 32); e.px('#3c2e46', 41, 20, 2, 32); e.disc('#4a3a54', 38, 22, 17, 6); e.disc('#8f7898', 38, 19.5, 17, 5); e.disc('#ffc63c', 38, 19.5, 13, 3); e.px('#6c5876', 35, 8, 6, 11); e.disc('#d8a840', 38, 6, 4); e.px('#fff0b0', 36, 4, 2, 2);
+        }), bx - 39, 42);
+        for (const s of [-1, 1]) for (let i = 0; i < 10; i++) { const v = (t * 1.5 + i / 10 + (s > 0 ? .05 : 0)) % 1; d.px(i % 2 ? '#ffe68a' : '#ffb52a', bx + s * (15 + v * 3), 63 + v * 32, 2, 4); }
+        for (let i = 0; i < 4; i++) { const v = (t * .8 + i / 4) % 1; x.globalAlpha = 1 - v; d.px('#fff0b0', bx - 18 + v * -6 + i % 2 * 36, 94 + i % 3, 4 + v * 4, 1); } x.globalAlpha = 1;
+        // thrown out onto the warm stones, a small roll, then he lies still
+        const fly = clamp(w / .38), X = calm ? 146 : 104 + 42 * fly, Y = calm ? 103 : 103 - Math.sin(fly * 3.14) * 34 - (1 - fly) * 14, lie = calm || fly >= 1, eyes = t > T.eyes && !(t > T.eyes + .16 && t < T.eyes + .28);
+        if (lie) { d.disc('#1f101c', 146, 110, 20, 3); for (let i = 0; i < 7; i++) d.px(i % 2 ? '#ffc63c' : '#e8941c', 128 + i * 6, 107 + (i * 5) % 4, 2, 1); }
+        if (!calm && w < .9) for (let i = 0; i < 18; i++) { const v = seg(w, rnd(i) * .1, .5 + rnd(i) * .35), a = i % 2 ? 104 : 146, o = i % 2 ? 0 : .3, q = i % 2 ? v : seg(w, .36, .8); if (q > 0 && q < 1) d.px(i % 3 ? '#ffc63c' : '#fff0b0', a + (rnd(i + 3) * 2 - 1) * 26 * q, (i % 2 ? 90 : 108) - Math.sin(q * 3.14) * (i % 2 ? 26 : 9) * rnd(i + 8), 2, 2 - o); }
+        x.save(); x.translate(Math.round(X), Math.round(Y)); x.rotate(lie ? -Math.PI / 2 : -Math.PI / 2 - (1 - fly) * 3.2); const im = S[eyes ? 'hero_down' : 'hero_blink']; x.drawImage(im, -(im.width >> 1), -(im.height >> 1)); x.restore();
+        for (let i = 0; i < 14; i++) { const v = (t * (.15 + rnd(i) * .25) + rnd(i + 3)) % 1; d.px(i % 3 ? '#ff7a2a' : '#ffd24a', rnd(i + 7) * W + Math.sin(t * 3 + i) * 4, 116 - v * 116); }
+    }
+    // ---- the whole picture at second t; returns the middle of what a narrow screen shows ----
+    function paint(x, t, calm) {
+        x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.imageSmoothingEnabled = false; const G = '#ffc63c'; let mid = 107;
+        if (t < T.river) {   // hall and mine are one world: the look falls down along the chains and climbs up again with the gold
+            const down = ease(seg(t, T.mine, T.mine + .7)), cam = calm ? (t < T.mine ? 0 : 280) : Math.round(280 * down - 160 * ease(seg(t, T.up, T.river - .05)));
+            if (cam < H) { x.save(); x.translate(0, -cam); hall(x, t, calm); x.restore(); } if (cam > 0) { x.save(); x.beginPath(); x.rect(0, H - cam, W, 999); x.clip(); mine(x, t, cam - H, calm); x.restore(); }
+            mid = 112 - 14 * down + 9 * ease(seg(t, T.up, T.river)); if (!calm) { veil(x, '#000', 1 - t / .4); veil(x, G, seg(t, T.river - .18, T.river)); }
+        } else if (t < T.well) { const u = t - T.river, n = T.well - T.river; river(x, u, n, calm); if (!calm) veil(x, G, Math.max(1 - u / .22, seg(u, n - .2, n))); }
+        else { well(x, t, calm); mid = 113; if (!calm) { veil(x, G, 1 - (t - T.well) / .25); veil(x, '#000', seg(t, T.dark, END - .05)); } }
+        return Math.round(mid);
+    }
+
+    // ---- the figures, taken from the game: the king as people are drawn, Alucipher and Godwyn as in their fights, and the player's own hero ----
+    function cut(c, box) {
+        const g = c.getContext('2d'), D = g.getImageData(0, 0, c.width, c.height).data; let b = box; if (!b) { b = [999, 999, 0, 0]; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (D[(y * c.width + x) * 4 + 3] > 20) b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]; }
+        const o = make(Math.max(1, b[2] - b[0] + 1), Math.max(1, b[3] - b[1] + 1)); o.getContext('2d').drawImage(c, -b[0], -b[1]); o.box = b; return o;
+    }
+    function figures() {
+        S = {}; MADE = {}; const hero = (owHeroCache && owHeroCache.bases) || owBuildHeroBases(), king = owBuildBases(OW_NPC_LOOK({ species: 0, beard: 2, hairH: 35, hairL: 78, outfit: 25, clothH: 355, clothL: 32, hat: 8, hatC: '#e8b838', brows: 2 }), null, null);
+        S.hero_down = cut(owHeroFrame('down', -1, {}, hero)); S.hero_blink = cut(owHeroFrame('down', -1, { blink: true }, hero), S.hero_down.box);
+        for (const d of ['down', 'left', 'right']) S['king_' + d] = cut(owHeroFrame(d, -1, {}, king)); for (const d of ['left', 'right']) for (let f = 0; f < 4; f++) S['king_' + d + f] = cut(owHeroFrame(d, f, {}, king));
+        S.king_smile = cut(owHeroFrame('down', -1, { expr: 'smile' }, king)); S.king_sidek = cut(owHeroFrame('right', -1, { blink: true }, king));
+        [0, .4, .85].forEach((h, i) => { const c = make(90, 90); drawAlucipherSprite(c.getContext('2d'), 1, 28, 34, { hand: h, swordAng: h ? -20 - h * 50 : undefined }); const b = S.aluci0 ? S.aluci0.box : null; S['aluci' + i] = b ? cut(c, [b[0] - 12, b[1] - 24, b[2] + 12, b[3]]) : cut(c); });
+        S.godwyn0 = cut(godwynCanvas({ chained: true })); S.godwyn1 = cut(godwynCanvas({ chained: true, awake: true }), S.godwyn0.box);
+    }
+
+    // ---- the sound: made of tones and noise like all sounds of the game; effects and music follow their own volume ----
+    let A = null, noise = null;
+    function soundOn() { try { if (audioCtx.state === 'suspended') audioCtx.resume(); const g = to => { const n = audioCtx.createGain(); n.connect(to); return n; }; A = { fx: soundEnabled ? g(sfxGain) : null, mu: soundEnabled && musicEnabled ? g(musicBus) : null }; } catch (e) { A = null; } }
+    function soundOff(s) { const a = A; A = null; if (!a) return; for (const n of [a.fx, a.mu]) if (n) try { const t = audioCtx.currentTime; n.gain.setValueAtTime(n.gain.value, t); n.gain.linearRampToValueAtTime(0, t + s); setTimeout(() => { try { n.disconnect(); } catch (e) {} }, s * 1000 + 300); } catch (e) {} }
+    function voice(node, bus, at, dur, lvl, att) { const g = audioCtx.createGain(), t = audioCtx.currentTime + at; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(lvl, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur); node.connect(g); g.connect(bus); return t; }
+    function tone(bus, type, f0, f1, at, dur, lvl, o = {}) { bus = A && A[bus]; if (!bus) return; try { const s = audioCtx.createOscillator(); s.type = type; const t = audioCtx.currentTime + at; s.frequency.setValueAtTime(f0, t); if (f1 !== f0) s.frequency.exponentialRampToValueAtTime(f1, t + dur); s.detune.value = o.det || 0; let n = s; if (o.lp) { n = audioCtx.createBiquadFilter(); n.type = 'lowpass'; n.frequency.value = o.lp; s.connect(n); } voice(n, bus, at, dur, lvl, o.att || .01); s.start(t); s.stop(t + dur + .05); } catch (e) {} }
+    function hiss(type, f0, f1, at, dur, lvl, o = {}) {
+        const bus = A && A.fx; if (!bus) return; try {
+            if (!noise) { noise = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate); const D = noise.getChannelData(0); for (let i = 0; i < D.length; i++) D[i] = Math.random() * 2 - 1; }
+            const s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), t = audioCtx.currentTime + at; s.buffer = noise; s.loop = true; f.type = type; f.Q.value = o.q || 1; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); s.connect(f); voice(f, bus, at, dur, lvl, o.att || .01); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
+        } catch (e) {}
+    }
+    const N = n => 440 * Math.pow(2, (n - 69) / 12);   // (a note by its MIDI number)
+    const pluck = (n, at, lvl = .09, dur = .9, det = 0) => { tone('mu', 'triangle', N(n), N(n), at, dur, lvl, { det }); tone('mu', 'sine', N(n + 12), N(n + 12), at, dur * .6, lvl * .35, { det }); };
+    const pad = (ns, at, dur, lvl = .035, lp = 700) => ns.forEach((n, i) => { tone('mu', 'sawtooth', N(n), N(n), at, dur, lvl, { lp, att: Math.min(.5, dur * .3), det: i % 2 ? 6 : -6 }); });
+    const coin = at => { tone('fx', 'sine', 2100, 2080, at, .3, .035); tone('fx', 'sine', 3150, 3130, at + .05, .4, .03); };
+    const CUES = [
+        [.05, () => { pad([38, 45, 50], 0, 2.3); [62, 65, 69, 74].forEach((n, i) => pluck(n, .15 + i * .3)); }],   // the king's tune
+        [.25, () => hiss('bandpass', 2600, 4200, 0, .2, .035, { q: 3 })], [.65, () => hiss('bandpass', 4200, 2600, 0, .2, .035, { q: 3 })], [1.05, () => hiss('bandpass', 2600, 4600, 0, .22, .035, { q: 3 })],
+        [1.8, () => { [74, 69, 65, 61].forEach((n, i) => pluck(n - 12, i * .2, .08, 1, i % 2 ? 24 : -24)); pad([37, 43], .1, 1.6, .045, 420); }],   // the same tune backwards and out of tune
+        [2.38, () => { for (let i = 0; i < 4; i++) { hiss('highpass', 3500, 5000, i * .08, .05, .05); tone('fx', 'sine', 2600 + i * 370, 2500 + i * 370, i * .08, .12, .018); } }],
+        [2.72, () => { hiss('highpass', 2500, 6000, 0, .4, .11); [1900, 2700, 3400, 4300, 5200].forEach((f, i) => tone('fx', 'sine', f, f * .97, i * .045, .45, .025)); tone('fx', 'sine', 120, 42, 0, .5, .15); }],
+        [3.2, () => { tone('fx', 'sine', 90, 45, 0, .25, .14); [520, 1435, 2800].forEach((f, i) => tone('fx', 'sine', f * .7, f * .69, 0, .3, .03 / (i + 1))); }],   // his step
+        [3.24, () => { for (let i = 0; i < 8; i++) { const f = 900 + (i * 397) % 700; tone('fx', 'square', f, f * .94, i * .024, .05, .02, { lp: 3500 }); hiss('bandpass', 3200, 2200, i * .024, .03, .05, { q: 4 }); } }],
+        [3.4, () => { tone('fx', 'sine', 100, 34, 0, .5, .18); hiss('lowpass', 900, 200, 0, .3, .14); [410, 1130, 2210].forEach((f, i) => tone('fx', 'sine', f, f, 0, .6, .035 / (i + 1))); }],
+        [T.mine, () => { hiss('bandpass', 1800, 260, 0, .8, .1, { att: .2 }); tone('fx', 'sine', 260, 60, 0, .8, .06, { att: .1 }); pad([26, 38, 41], .4, 2, .06, 300); }],
+        [T.up - .3, () => { tone('fx', 'sine', 110, 520, 0, 1.3, .06, { att: .5 }); hiss('lowpass', 300, 1800, 0, 1.4, .08, { att: .7 }); for (let i = 0; i < 9; i++) tone('fx', 'sine', 300 + i * 70, 460 + i * 100, .2 + i * .11, .09, .022); [50, 53, 57, 62, 65, 69].forEach((n, i) => pluck(n, .3 + i * .16, .06, .7)); }],
+        [T.river, () => { hiss('lowpass', 700, 500, 0, 2.5, .07, { att: .3 }); pad([46, 53, 58, 62], 0, 2.7, .035, 900); [77, 74, 70, 65].forEach((n, i) => { pluck(n, LOST[i], .1, 1.1); coin(LOST[i] + .72); }); tone('fx', 'sine', 200, 800, 1.8, .6, .04, { att: .4 }); }],   // every memory a note, then a coin
+        [T.well, () => { hiss('bandpass', 600, 2600, 0, .4, .13, { q: 1.4 }); for (let i = 0; i < 5; i++) tone('fx', 'sine', 420 + i * 130, 800 + i * 170, .04 + i * .06, .08, .035); tone('fx', 'sine', 130, 50, .36, .22, .14); hiss('lowpass', 1200, 400, .36, .12, .1); hiss('bandpass', 1400, 1500, .2, 1.7, .025, { q: 2, att: .2 }); pad([38, 45, 50, 53], .3, 1.9, .03, 600); }],
+        [T.eyes, () => { pluck(74, 0, .08, 1.1); pluck(69, .2, .06, 1); }]
+    ];
+
+    // ---- the screen ----
+    function fit() { const z = Z, r = window.devicePixelRatio || 1, w = innerWidth * r, h = innerHeight * r, s = Math.max(1, Math.floor(Math.min(h / H, w / NARROW))) / r; z.s = s; z.cv.style.width = W * s + 'px'; z.cv.style.height = H * s + 'px'; z.cv.style.top = Math.round((innerHeight - H * s) / 2 * r) / r + 'px'; place(z.mid); }
+    function place(mid) { const z = Z, w = W * z.s, r = window.devicePixelRatio || 1; z.mid = mid; const X = w <= innerWidth + z.s * 2 ? (innerWidth - w) / 2 : Math.max(innerWidth - w, Math.min(0, innerWidth / 2 - mid * z.s)); z.cv.style.left = Math.round(X * r) / r + 'px'; }
+    const MODS = /^(Shift|Control|Alt|Meta|AltGraph|CapsLock|NumLock|OS|Fn|Audio.*|Volume.*|Media.*)$/;
+    function onKey(e) { if (!Z || Z.over) return; e.stopImmediatePropagation(); if (MODS.test(e.key || '') || e.ctrlKey || e.metaKey || /^F\d+$/.test(e.key)) return; e.preventDefault(); if (e.type === 'keydown' && !e.repeat) skip(); }
+    function skip() { if (Z && !Z.over && performance.now() - Z.born > 350) finish(true); }
+    function play(done) {
+        if (Z) return false; const el = document.createElement('div'); el.id = 'bm-intro-scene'; el.setAttribute('data-noi18n', ''); el.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#000;overflow:hidden;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;max-width:none;max-height:none;';
+        el.innerHTML = `<canvas width="${W}" height="${H}" aria-hidden="true" style="position:absolute;image-rendering:pixelated;max-width:none;max-height:none;"></canvas><div style="position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));font-size:9px;letter-spacing:.08em;color:#a0a0ac;text-shadow:1px 1px 0 #000;pointer-events:none;">${matchMedia('(pointer: coarse)').matches ? L('TAP TO SKIP', 'TIPPEN: UEBERSPRINGEN') : L('ANY KEY: SKIP', 'TASTE: UEBERSPRINGEN')}</div>`;
+        const cv = el.firstChild; Z = { el, cv, g: cv.getContext('2d'), done, t: 0, last: 0, cue: 0, mid: 107, born: performance.now(), calm: !ANIM_ON, over: false, raf: 0, still: -1 };
+        try { figures(); fit(); Z.mid = paint(Z.g, Z.calm ? STILLS[0] : 0, Z.calm); } catch (e) { console.warn('intro', e); Z = null; S = {}; MADE = {}; return false; }
+        document.body.appendChild(el); el.addEventListener('click', e => { e.stopPropagation(); skip(); }); ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach(n => el.addEventListener(n, e => e.stopPropagation()));
+        addEventListener('keydown', onKey, true); addEventListener('keyup', onKey, true); addEventListener('resize', fit); owKeysDown = []; owPadDir = null; soundOn(); Z.born = performance.now(); Z.raf = requestAnimationFrame(tick); return true;
+    }
+    function tick(now) {
+        if (!Z || Z.over) return; Z.raf = requestAnimationFrame(tick); const dt = Z.last ? (now - Z.last) / 1000 : 0; if (Z.last && dt < .024) return; Z.last = now; Z.t += Math.min(.12, dt);   // (a tab in the background pauses the scene)
+        try {
+            while (Z.cue < CUES.length && CUES[Z.cue][0] <= Z.t) { const c = CUES[Z.cue++]; c[1](); }
+            if (Z.t >= END) return finish(false);
+            if (Z.calm) { const i = Math.floor(Z.t / END * STILLS.length); if (i !== Z.still) { Z.still = i; place(paint(Z.g, STILLS[i], true)); } } else place(paint(Z.g, Z.t, false));
+        } catch (e) { console.warn('intro', e); finish(true); }
+    }
+    function finish(skipped) {
+        const z = Z; if (!z || z.over) return; z.over = true; cancelAnimationFrame(z.raf); soundOff(skipped ? .25 : .8); owKeysDown = []; owPadDir = null; z.el.style.pointerEvents = 'none'; z.el.lastChild.remove(); if (!z.calm) { z.el.style.transition = 'opacity .45s'; requestAnimationFrame(() => { z.el.style.opacity = 0; }); }
+        const end = () => { z.el.remove(); removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('resize', fit); Z = null; S = {}; MADE = {}; if (z.done) z.done(skipped); };
+        setTimeout(end, z.calm ? 0 : 480);
+    }
+
+    // ---- where it belongs: after the hero is made, before the talk at the well ----
+    const release = () => { held = false; if (wantMusic) { wantMusic = false; try { if (owActive) owMusic(); } catch (e) {} } if (wantTalk) { wantTalk = false; setTimeout(owWellIntro, 120); } };
+    { const f = startPlaceMusic; startPlaceMusic = function () { if (held) { wantMusic = true; return; } return f.apply(this, arguments); }; }
+    { const f = owWellIntro; owWellIntro = function () { if (held) { wantTalk = true; return; } return f.apply(this, arguments); }; }
+    { const f = owLoop; owLoop = function (now) { if (Z && !Z.over && owActive) { owLast = now; owRaf = requestAnimationFrame(owLoop); return; } return f.apply(this, arguments); }; }   // (the town stands still behind the scene)
+    { const f = finalizeCreator; finalizeCreator = function () {
+        if (!ANIM_BASE || COOP.creating || owIsVisible()) return f.apply(this, arguments);
+        held = true; let ok = false; try { const r = f.apply(this, arguments); ok = owIsVisible() && owMap && owInVillage('village') && !owStory('wellWake') && !owState().intro; return r; } finally { try { if (!ok || !play(release)) release(); } catch (e) { console.warn('intro', e); release(); } }
+    }; }
+    window.bmIntro = { play, skip, on: () => !!Z, time: () => Z ? Z.t : -1, paint, figures, CUES, END };
+})();
+</script>
 </body>
 </html>
