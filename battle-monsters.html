@@ -39257,7 +39257,12 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             Object.entries(m.ways || {}).forEach(([k, w]) => { if (w.kind !== 'stair' && !(m.qWays || []).includes(k)) return; const [x, y] = k.split(',').map(Number); L.push({ x, y, to: w.to }); });   // (the stairs of a Baukasten floor; its portals and trapdoors are shortcuts, often behind a gate, unless the floor names one as its way on, like the hatch with the sword in the rim of the Howling Crater)
             return (m._qx = L);
         }
-        function owQWays(m) { return owQExits(m).flatMap(e => e.lift ? OW_LIFT.filter(l => l.map !== m.id && l.open()).map(l => ({ x: e.x, y: e.y, to: l.map })) : [e]); }
+        function owQWays(m) { return owQExits(m).flatMap(e => e.lift ? OW_LIFT.filter(l => l.map !== m.id && l.open()).map(l => ({ x: e.x, y: e.y, to: l.map })) : [e]).concat(owQLoreWays(m)); }
+        // (THE LAST SHAFT, MARKED) the holes, steps and stairs of the lore lead into a dungeon too, but they are things you use, not doors: without them no way led to the lords who hold the pages of the diary, and the marker went out
+        function owQLoreWays(m) {
+            return (m.allNpcs || m.npcs || []).filter(n => n.loreObj && n.loreObj.go && (!n.cond || n.cond()) && (!n.loreObj.gate || n.loreObj.gate())).map(n => {
+                const sp = (owWelt().dungeons || []).find(d => d.id === n.loreObj.go), to = sp && owBmdIdsOf(sp)[sp.entry | 0]; return to ? { x: n.x, y: n.y, to } : null; }).filter(Boolean);
+        }
         function owQNextExit(fromId, toId) {   // the nearest way out of this map that leads towards the other one (the shortest way over the maps)
             if (fromId === toId) return null;
             const prev = { [fromId]: null }, q = [fromId]; let found = false;
@@ -56734,6 +56739,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             try {
                 if (id === 'r6_lights' && owSq(id) === 1 && !OW_SQ.r6_lights.ready(1)) { const q = R6_SUBS.find(k => owSq(k) < 2), f = q && owQFind('spot', q); if (f) return f; }
                 if (id === 'r6_lastline' && owSq(id) === 1 && r6Brew() < 0) { if (owSq('r5_coffee') === 1) { const f0 = owQFind('spot', 'r5_coffee'); if (f0) return f0; } const f = owQFind('npc', 'bk_n_nightshift_bean'); if (f) return f; }   // (while the machine is broken: first to the heating element in the Cold Works)
+                if (id === 'r5_bed' && owSq(id) < 3) { const m = owSq(id) === 1 && owMaps.envy, P = m && r5CryptSarc(m); if (P) return { map: 'envy', x: P.x0 + (P.w >> 1), y: P.y0 + P.h - 1 }; const f = owQFind('npc', 'bk_n_brinewake_inn'); if (f) return f; }   // (the open sarcophagus, then back to Marrow: the innkeeper gives this quest without carrying its name)
+                if (id === 'r4_diary' && owSq(id) === 1) return owQMainTarget('lastshaft');   // (the lords with the pages, then William)
                 if (id === 'r5_coffee' && owSq(id) === 2) { const f = owQFind('npc', 'bk_n_nightshift_bean'); if (f) return f; }   // (the coil found: back to Bean)
             } catch (e) {}
             return _qt6.apply(this, arguments); }; }
@@ -72695,7 +72702,7 @@ function unterkunft(M, id, r) {   // sets the house or tent on its ring: its fie
     H.triggers = Object.assign({}, H.triggers, { [z]: { to: id, x: r.raus, y: r.rows.length - 2, dir: 'up' } }); L.push({ id, b, look: kit.theme, F, n: b.wer && (H.allNpcs || H.npcs || []).find(n => n.id === b.wer) }); aufstellen(H);
 }
 function aufstellen(m, alle) {   // which of them stand now (alle: all, while the ways are looked for)
-    (m && m._bauten || []).forEach(q => { let da = true; if (!alle && q.n && q.n.cond) try { da = !!q.n.cond(); } catch (e) { da = false; } if (q.steht === da) return; q.steht = da; q.F.forEach(([x, y, vor, neu]) => { m.grid[y][x] = da ? neu : vor; }); });
+    (m && m._bauten || []).forEach(q => { let da = true; if (!alle && q.n && q.n.cond) try { da = !!q.n.cond(); } catch (e) { da = false; } if (q.steht === da) return; q.steht = da; m._qx = null; q.F.forEach(([x, y, vor, neu]) => { m.grid[y][x] = da ? neu : vor; }); });
 }
 const BAUBILD = {};
 function bauBild(q) {   // its picture, drawn once by the village kit: { c, x, y } (where it sits on the map)
