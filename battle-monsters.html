@@ -73783,6 +73783,30 @@ html body #command-box#command-box > #skills-btn { --c: #f9a8d4; } html body #co
 @media (max-width: 375px) { body.brainrot .foe-n { font-size: 7px; } body.brainrot .foe-p { padding: 3px 3px 5px; } }
 #enemy-group-container > .rpg-box.dn.duel > div:first-child { margin-bottom: 2.6rem !important; }   /* (another hero is taller than a monster: his name stands below his feet) */
 @media (orientation: landscape) and (max-height: 500px) { #enemy-group-container > .boss-card.dn > canvas.boss-beast { zoom: .8; } }   /* (Behemoth sideways on the phone: his bar and HP fit below him) */
+/* a big window: the picture of the battle takes all the height that message and commands leave, and whoever stands in it grows along */
+@media (min-width: 1024px) and (min-height: 700px) {
+  body:not(.brainrot) #game-screen:not(.hidden) { min-height: calc(100vh - 32px); }
+  body:not(.brainrot) #game-screen > #battle-arena#battle-arena { flex: 1 0 auto; max-height: max(62rem, 60vh); }
+}
+@media (min-width: 1280px) and (min-height: 880px) {
+  body:not(.brainrot) #game-screen:not(.hidden) { min-height: calc(100vh - 14px); }
+  body:not(.brainrot) #enemy-group-container > .rpg-box > div.w-16 { width: clamp(7rem, 15vh, 13rem); height: clamp(7rem, 15vh, 13rem); }
+  body:not(.brainrot) #enemy-group-container > .rpg-box > div.w-\[4\.75rem\] { width: clamp(8.5rem, 18vh, 15.5rem); height: clamp(8.5rem, 18vh, 15.5rem); }
+  body:not(.brainrot) #enemy-group-container > .rpg-box > div:first-child[style*="max-width"] { max-width: clamp(6.5rem, 13vh, 11.5rem) !important; }
+  body:not(.brainrot) #hero-stage { width: clamp(11rem, 20vh, 18rem); height: clamp(11rem, 20vh, 18rem); }
+}
+@media (min-width: 1280px) and (min-height: 1000px) {
+  body:not(.brainrot) #enemy-group-container > .boss-card.dn > canvas.boss-cv:not(.boss-beast) { zoom: 1.15; }
+  body:not(.brainrot) .boss-arena > #enemy-block#enemy-block { margin-top: clamp(50px, calc(100vh - 992px), 200px); }
+  body:not(.brainrot) .boss-arena > #enemy-block#enemy-block:has(.boss-beast) { margin-top: clamp(128px, calc(100vh - 920px), 230px); }
+}
+@media (min-width: 1280px) and (min-height: 1200px) { body:not(.brainrot) #enemy-group-container > .boss-card.dn > canvas.boss-cv:not(.boss-beast) { zoom: 1.35; } body:not(.brainrot) #enemy-group-container > .boss-card.dn > canvas.boss-beast { zoom: 1.2; } }
+/* NEXT BATTLE, BACK TO THE MAP, LEAVE BOSS BATTLE, REMATCH, LEAVE THE ARENA: the same dark fields with a coloured line as the commands */
+html body #command-area#command-area #btn-next-opponent, html body #command-area#command-area #btn-boss-rematch, html body #command-area#command-area #btn-leave-arena { --c: #fde68a; border: 3px solid transparent !important; border-radius: 0; background: rgba(10,10,16,.4) !important; box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--c) 55%, #000), inset 0 1px 0 rgba(255,255,255,.1) !important; color: var(--c) !important; font-weight: bold; text-shadow: var(--gt); }
+html body #command-area#command-area #btn-boss-rematch { --c: #fca5a5; } html body #command-area#command-area #btn-leave-arena { --c: #cbd5e1; }
+html body #command-area#command-area .rpg-box > button:hover:not(:disabled) { background: rgba(60,56,74,.5) !important; }
+@media (min-width: 1280px) and (min-height: 880px) { html body:not(.brainrot) #command-area#command-area #btn-next-opponent { font-size: 18px; } html body:not(.brainrot) #command-area#command-area :is(#btn-boss-rematch, #btn-leave-arena) { font-size: 14px; min-height: 48px; } }
+html body #battle-log.bl2 #bl-tab { color: #fde68a; background: rgba(10,10,16,.7); border: 1px solid color-mix(in srgb, var(--bu) 65%, transparent); }
 </style>
 <script id="bm-battle-ui">
 // ===== THE BATTLE SCREEN (26 DEC 2026): see-through boxes with corners; in a boss fight the corners take the colour of his frame and glow like it =====
