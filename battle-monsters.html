@@ -54799,7 +54799,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (!COOP.playing || !bmHeroLive) return;
             const rec = coopRead(COOP.k); if (!rec || !rec.pair) return;
             try { noteGearFound(); } catch (e) {}
-            rec.playerMonster = playerMonster; rec.inventoryItems = inventoryItems; coopWrite(COOP.k, rec);
+            rec.playerMonster = playerMonster; if (DU) { rec.playerMonster = Object.assign({}, playerMonster, DU.keep); delete rec.playerMonster.lv; }   // (in a duel he wears borrowed numbers: his own ones are saved)
+            rec.inventoryItems = inventoryItems; coopWrite(COOP.k, rec);
             const w = coopWorldGet(rec.pair.id) || { v: 1, pair: rec.pair.id, state: {}, rev: 0 }, ow = playerMonster.ow || {}, sh = {};
             COOP_SHARED.forEach(key => { if (ow[key] !== undefined) sh[key] = ow[key]; });
             w.state = Object.assign({}, w.state, { shared: sh, chest: COOP.chest || (w.state && w.state.chest) || { items: [], gold: 0 }, cfg: COOP.cfg || (w.state && w.state.cfg) || {} }); w.saved = new Date().toISOString(); coopWorldPut(w);   // (the number of the world goes up once per game together, when it starts)
@@ -55622,7 +55623,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const opp = { name: I.name, baseName: I.name, isDuel: true, isCompanion: false, isBoss: false, species: 'doppel', look: I.look, eq: I.eq || {}, level: DU.R.fair ? 25 : I.lv | 0, hp: I.hp, maxHp: I.mh, mp: 0, maxMp: 0, atk: I.atk | 0, def: I.def | 0, spd: I.spd | 0, status: {}, slot: 0,
                 primaryColor: '#334155', secondaryColor: coopPeerCol(), eyes: 'evil', mouth: 'smile', eyeColor: '#ffffff', copy: 0, guard: 0 };
             enemyGroup = [opp]; selectedTargetIndex = 0; try { fxEncounter(false); } catch (e) {}
-            DU.on = true; DU.round = 0; DU.k = 0; DU.doneK = -1;
+            DU.on = true; DU.round = 0; DU.ticked = 0; DU.q = null; DU.i = 0; DU.k = 0; DU.doneK = -1;   // (every fight counts its rounds from the start: guard and buffs of the second one ran on for ever)
             coopDuelUi(); updateBattleUI(); try { drawMonsterOnCanvas('playerBattleCanvas', playerMonster, false); } catch (e) {}
             if (DU.lead) setTimeout(coopDuelNext, 600);
         }
@@ -55692,7 +55693,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 <div style="margin-top:6px;color:#94a3b8">Both of you are fully healed again.</div>
                 <div style="display:flex;gap:8px;margin-top:10px;justify-content:center">${coopBtnH('again', 'REMATCH', '#f87171')}${coopBtnH('back', 'BACK TO THE MAP', '#94a3b8')}</div>`, won ? '#facc15' : '#f87171');
             COOP.lastDuel = R;
-            d.querySelector('[data-k6="again"]').onclick = coopBind(() => { coopModalGone('coop-duel'); if (!COOP.P[coopFocus()]) { try { owReturnFromBattle(); } catch (e) {} return; } coopSend({ t: 'drematch', rules: R, base: coopDuelBase() }); coopLog(`You ask ${coopPeerName()} for a rematch...`); COOP.duelAsk = R; COOP.duelTo = coopFocus(); });
+            d.querySelector('[data-k6="again"]').onclick = coopBind(() => { coopModalGone('coop-duel'); if (!COOP.P[coopFocus()]) { try { owReturnFromBattle(); } catch (e) {} return; } if ((R.stake | 0) > (playerMonster.gold | 0)) { coopLog('You do not have enough gold for this stake.'); return; } coopSend({ t: 'drematch', rules: R, base: coopDuelBase() }); coopLog(`You ask ${coopPeerName()} for a rematch...`); COOP.duelAsk = R; COOP.duelTo = coopFocus(); });
             d.querySelector('[data-k6="back"]').onclick = () => { coopModalGone('coop-duel'); try { owReturnFromBattle(); } catch (e) {} };
         }
         function coopDuelUi() {   // the duel's own commands: GIVE UP
