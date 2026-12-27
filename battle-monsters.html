@@ -39544,7 +39544,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             slSync(); slPaytable(); slLast = performance.now(); cancelAnimationFrame(slRaf); slRaf = requestAnimationFrame(slLoop); startPlaceMusic('slots');
         }
         function slotsClose() {
-            cancelAnimationFrame(slRaf); const S = slots; arcShut('slots-modal'); saveGameToSlot(currentSaveSlot);
+            cancelAnimationFrame(slRaf); const S = slots; if (S && S.state === 'spin') slResult();   // (gone while the reels turn: the pull is paid, it still counts)
+            arcShut('slots-modal'); saveGameToSlot(currentSaveSlot);
             if (S && (S.spent || S.won)) { const net = S.won - S.spent; setTimeout(() => owSay(net > 0 ? `You leave the slots ${net} gold richer.` : net < 0 ? `The slots kept ${-net} gold of yours.` : 'You leave the slots with as much gold as you brought.'), 60); }
             slots = null; try { owMusic(); } catch (e) {}
         }
