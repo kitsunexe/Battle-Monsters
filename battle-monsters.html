@@ -72451,12 +72451,6 @@ function raumTreppe(H) {   // the stairs in the hall of a ruler are there only o
     f.rows[q.y] = f.rows[q.y].slice(0, q.x) + c + f.rows[q.y].slice(q.x + 1); H._qx = null; H.mapImg = null; if (H.static) H.static = H === owMap ? owRenderStatic(H) : null;
 }
 const _bm = owBuildMaps; owBuildMaps = function () { const M = _bm.apply(this, arguments); try { raeume(M); } catch (e) { console.warn('rooms of the rulers', e); } return M; };
-function laeufer(m) {   // the stairs of a ruler: broad steps with a runner in the colour of his bed, two posts at the foot, so that one finds them in the dark hall
-    const q = m && m._raum; if (!q) return null; const C = (q.r.M.find(e => /^#/.test(e[6] || '')) || [])[6] || '#8a2a2a', C1 = bmdMixC(C, '#ffffff', 0.3), C2 = bmdMixC(C, '#000000', 0.35);
-    return { y: q.y * OW_T - 8, x: q.x * OW_T, draw: (g, ox, oy) => { if (!m.ways || !m.ways[q.x + ',' + q.y]) return; const X = q.x * OW_T - ox, Y = q.y * OW_T - oy, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x, Y + y, w, h); };
-        R(-1, -5, 18, 21, '#0a0608'); for (let i = 0; i < 5; i++) { const y = 12 - i * 4, h = 1 - i * 0.07; R(1, y, 14, 4, bmdShade('#6a625e', h)); R(1, y, 14, 1, bmdShade('#b0a698', h)); R(1, y + 3, 14, 1, '#2a2422'); R(4, y, 8, 4, i % 2 ? C : bmdMixC(C, C2, 0.35)); R(4, y, 8, 1, C1); R(4, y + 3, 8, 1, C2); R(4, y, 1, 3, '#d8a838'); R(11, y, 1, 3, '#d8a838'); }
-        [-1, 14].forEach(x => { R(x, -5, 3, 17, '#0a0608'); R(x + 1, -4, 1, 16, '#8a8078'); R(x, 8, 3, 8, '#0a0608'); R(x + 1, 9, 1, 6, '#c8beb0'); R(x, 6, 3, 3, '#d8a838'); R(x, 6, 2, 1, '#fff0a0'); }); } };
-}
 // Fynn's coffin (kami, 25 DEC 2026: he sleeps in a coffin): shut while he is out; at night it stands open, he lies in it and the lid leans on the wall
 function sargForm(g, X, Y, w, h, c) {   // the shape of a coffin from above: narrow head, broad shoulders, narrow foot (X: its middle)
     g.fillStyle = c; for (let y = 0; y < h; y++) { const k = y / (h - 1), b = Math.round(w / 2 * (k < 0.24 ? 0.68 + 0.32 * k / 0.24 : 1 - 0.36 * (k - 0.24) / 0.76)); g.fillRect(X - b, Y + y, b * 2, 1); }
@@ -73150,7 +73144,6 @@ const _bo = owBuildObjects; owBuildObjects = function (m) { const o = _bo.apply(
     try { if (!m || !RT) return o;
     Object.keys(LADEN).forEach(id => { const l = LADEN[id]; if (l.m !== m.id || !RT.P[id]) return; const [bx, by] = l.glocke; o.objs.push({ y: by * OW_T + 16.2, x: bx * OW_T, draw: (g, ox, oy) => { const X = bx * OW_T - ox, Y = by * OW_T + 4 - oy, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x, Y + y, w, h); };   // the bell on the counter
         R(4, 1, 8, 1, '#1a1008'); R(5, -4, 6, 5, '#1a1008'); R(5, 0, 6, 1, '#8a5a18'); R(6, -3, 4, 3, '#d8a030'); R(6, -3, 1, 3, '#ffe088'); R(7, -5, 2, 1, '#1a1008'); } }); });
-    { const T = laeufer(m); if (T) o.objs.push(T); }
     if (m._herr === 'hr_fynn') o.objs.push({ y: 50, x: 32, draw: (g, ox, oy) => sargMalen(g, 48 - ox, 64 - oy, (m.npcs || []).some(n => n._schlaf)) }); } catch (e) {} return o; };
 
 // ---- asleep: the head on the pillow, the blanket over the rest ----
