@@ -8603,7 +8603,11 @@ KB.real = (() => {
         let FX_PAUSED = 0, FX_STOP_AT = 0;
         function fxNow() { const n = performance.now(); return n - FX_PAUSED - (FX_STOP_AT ? n - FX_STOP_AT : 0); }
         function fxHitStop(ms) { if (!ANIM_ON || FX_STOP_AT) return; FX_STOP_AT = performance.now(); setTimeout(() => { FX_PAUSED += performance.now() - FX_STOP_AT; FX_STOP_AT = 0; }, ms); }
-        function heroActStart(mode, dur, style) { if (typeof ANIM_ON !== 'undefined' && !ANIM_ON) { HERO_ACT.dur = 0; return; } HERO_ACT.mode = mode; HERO_ACT.start = fxNow(); HERO_ACT.dur = dur; HERO_ACT.style = style || null; }
+        // (TURN-PAUSE) after the hero's own move the next one waits until his blow has landed and can be read. ACT: at least this long after the choice, HIT: after his last hit, END: after his movement
+        const TURN_PAUSE = { ACT: 1100, HIT: 750, END: 300, until: 0 };
+        function turnPauseMark(ms) { const a = typeof turnQueue !== 'undefined' && turnQueue[currentActorIndex]; if (battleInProgress && a && a.isPlayer) TURN_PAUSE.until = Math.max(TURN_PAUSE.until, performance.now() + ms); }
+        function turnPauseLeft(min) { return Math.max(min, Math.min(4000, TURN_PAUSE.until - performance.now())); }
+        function heroActStart(mode, dur, style) { turnPauseMark((dur || 0) + TURN_PAUSE.END); if (typeof ANIM_ON !== 'undefined' && !ANIM_ON) { HERO_ACT.dur = 0; return; } HERO_ACT.mode = mode; HERO_ACT.start = fxNow(); HERO_ACT.dur = dur; HERO_ACT.style = style || null; }
         function heroActActive(now) { return HERO_ACT.dur > 0 && (now || fxNow()) - HERO_ACT.start < HERO_ACT.dur; }
         const BACK_CACHE = new Map();
         let BACK_WORK = null, BACK_WEAP = null, BACK_BEHIND = null, BACK_COMP = null, BACK_GEAR = null, BACK_GEARS = null;
@@ -24832,7 +24836,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             else if (dmg > 0) fxArenaZoom(1.04, 220);
             if (!isP && target.hp <= 0) setTimeout(() => fxDefeatEnemy(target), 30);
         }
-        function fxHitLater(target, dmg, kind, crit, delay) { if (ANIM_ON) setTimeout(() => fxHit(target, dmg, kind, crit), delay || 0); }
+        function fxHitLater(target, dmg, kind, crit, delay) { if (target !== playerMonster) turnPauseMark((delay || 0) + TURN_PAUSE.HIT); if (ANIM_ON) setTimeout(() => fxHit(target, dmg, kind, crit), delay || 0); }
         function fxLunge(obj, kind, target, info) {
             if (!ANIM_ON) return { dur: 0, hitAt: 0, impacts: [], style: '' };
             const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -28124,12 +28128,12 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 isPlayerTurn = false;
                 setCommandButtonsEnabled(false);
                 updateBattleUI();
-                setTimeout(currentActor.data === ESSAU_ALLY ? essauAllyTurn : (currentActor.data === PET_ALLY ? tamerPetTurn : rubyAllyTurn), currentActor.data === PET_ALLY ? 450 : 700);
+                setTimeout(currentActor.data === ESSAU_ALLY ? essauAllyTurn : (currentActor.data === PET_ALLY ? tamerPetTurn : rubyAllyTurn), turnPauseLeft(currentActor.data === PET_ALLY ? 450 : 700));
             } else {
                 isPlayerTurn = false;
                 setCommandButtonsEnabled(false);
                 updateBattleUI();
-                setTimeout(() => executeEnemyAI(currentActor), 30);   // (TURN-FAST: a pause of 30 ms before a foe's move)
+                setTimeout(() => executeEnemyAI(currentActor), turnPauseLeft(30));   // (TURN-PAUSE: right after another foe 30 ms, after the hero's move until his blow has been seen)
             }
         }
 
@@ -28352,6 +28356,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
 
             if (!isPlayerTurn) return;
             if (actionType === 'analyze') { openAnalyzeModal(); return; }
+            turnPauseMark(TURN_PAUSE.ACT);
             if ((actionType === 'spell' || actionType === 'skill') && murdocSealedUntil > currentRound && enemyGroup.some(e => e.bossId === 'murdoc' && e.hp > 0)) { document.getElementById('battle-log-text').textContent = 'You are marked as PROCESSED. No spells and no skills this round: attack, guard or use an item!'; return; }   // (Murdoc's seal)
             if ((actionType === 'spell' || actionType === 'skill') && !EPIC_CHARGED && ANIM_ON) {   // every spell and skill: its own effect; a strong one gathers his power first
                 const I = castChargeInfo(actionType, spellKey);
@@ -54988,6 +54993,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const me = coopSide(), id = CB.q[CB.i], fl = CB.fl || {}, E = coopEi(id);
             turnQueue = CB.q.map(coopActor); currentActorIndex = CB.i; currentRound = CB.round;
             if (cv) { coopLog(`${coopNameOf(cv.by)} covers ${coopNameOf(cv.for)}!`); try { fxCallout(T('COVER!'), coopSideCol(cv.by)); } catch (e) {} }
+            if (E && CB.cur && CB.cur.slice(2) === 'player') TURN_PAUSE.until = Math.max(TURN_PAUSE.until, performance.now() + TURN_PAUSE.HIT);   // (TURN-PAUSE: a partner has just moved)
             CB.exec = ex === me; CB.exS = ex; CB.cur = id; CB.curIsMine = id === me + ':player'; CB.combo = false; clearTimeout(COOP.turnT);
             if (CB.exec) {
                 CB.pre = enemyGroup.map(e => e ? e.hp : 0); CB.preN = enemyGroup.length; CB.fx = null; CB.lastHits = [];
