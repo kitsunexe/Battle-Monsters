@@ -28111,7 +28111,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (!currentActor) return;
 
             if (FIRST_STRIKE.on && (!currentActor.isPlayer ? FIRST_STRIKE.turn > 0 : FIRST_STRIKE.turn++ > 0)) FIRST_STRIKE.on = false;   // (FIRST STRIKE: only the hero's first turn)
-            if (currentActor.isPlayer && allEnemiesDown()) { checkBattleEnd(); return; }   // (nobody left to hit when the turn begins, as after the herd in a co-op round)
+            if (currentActor.isPlayer) treeHerdDue(); if (currentActor.isPlayer && allEnemiesDown()) { checkBattleEnd(); return; }   // (nobody left to hit when the turn begins, as after the herd in a co-op round)
             if (currentActor.isPlayer && treeSkipTurn()) return;   // (SOUL ROOTS: Titan Splitter)
             if (currentActor.isPlayer) {
                 const r3pre = r3PreTurn();   // (THE THREE DEEP RINGS: what is on the hero before the round counts it down)
@@ -59490,7 +59490,9 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (T.half > 0) T.half--; if (T.alpha > 0) T.alpha--;
             if (treeHas('mag_mana_well')) playerMonster.mp = Math.min(getEffectiveMaxMp(), playerMonster.mp + 2);
             if (tbOn('regen') && playerMonster.hp > 0) { const mx = getEffectiveMaxHp(), b0 = playerMonster.hp; playerMonster.hp = Math.min(mx, playerMonster.hp + Math.round(mx * 0.08)); if (playerMonster.hp > b0) fxHeal(playerMonster, playerMonster.hp - b0); if (treeHas('pal_holy_wrath')) T.b.wrath = Math.max(T.b.wrath || 0, 1); treeTwoHearts(0.08); }
-            if (T.herd > 0) { T.herd--; const tg = enemyGroup.find(e => e && e.hp > 0); if (tg && typeof tamerPetUp === 'function' && tamerPetUp()) { try { tamerPetStrike(tg, 1.0, { delay: 300, skill: true }); } catch (e) {} } } }; }
+            if (T.herd > 0) { T.herd--; if (CB && CB.on && !CB.lead) { T.herdDue = true; return; } const tg = enemyGroup.find(e => e && e.hp > 0); if (tg && typeof tamerPetUp === 'function' && tamerPetUp()) { try { tamerPetStrike(tg, 1.0, { delay: 300, skill: true }); } catch (e) {} } } }; }
+        // co-op: only what happens in a hero's own turn reaches the others, so the herd of a fellow hero strikes when his next turn begins
+        function treeHerdDue() { const T = TBs(); if (!T.herdDue) return; T.herdDue = false; const tg = enemyGroup.find(e => e && e.hp > 0); if (tg && typeof tamerPetUp === 'function' && tamerPetUp()) { try { tamerPetStrike(tg, 1.0, { delay: 300, skill: true }); } catch (e) {} } }
         // a foe falls: Bloodlust heals
         { const _cbe = checkBattleEnd; checkBattleEnd = function () { if (Array.isArray(enemyGroup)) { const T = TBs(); let n = 0; enemyGroup.forEach(e => { if (e && e.hp <= 0 && !T.dead.has(e)) { T.dead.add(e); n++; } });
             if (n && treeHas('ber_bloodlust') && playerMonster.hp > 0) { const mx = getEffectiveMaxHp(), b0 = playerMonster.hp; playerMonster.hp = Math.min(mx, playerMonster.hp + Math.round(mx * 0.03 * n)); if (playerMonster.hp > b0) fxHeal(playerMonster, playerMonster.hp - b0); } }
@@ -70608,7 +70610,7 @@ function tfSignsKick() {
         if (wall && isCountering && en.hp > 0) sigAt(en, 560, (p, q) => { const h = tfHero(); if (T.b.fortress > 0) { epShards(p, 'steel', 9, 20, 360); tfRocks(q, 6, 80, 600, 0); } if (h && T.b.spearwall > 0) { const an = Math.atan2(q.y - h.y, q.x - h.x); [-6, 0, 6].forEach((o, k) => tfCut(q, an, 52, 2.5, ST, 320, k * 60, o, -o)); } epBurst(p, 'steel', 12, 60, 420); });
     } catch (e) {}
     return r; }; }
-{ const _tb = tickBuffs; tickBuffs = function () { let tg = null; try { const T = TBs(); if (battleInProgress && T.herd > 0 && tamerPetUp()) tg = enemyGroup.find(e => e && e.hp > 0); } catch (e) {} const r = _tb.apply(this, arguments);
+{ const _tb = tickBuffs; tickBuffs = function () { let tg = null; try { const T = TBs(); if (battleInProgress && T.herd > 0 && !(CB && CB.on && !CB.lead) && tamerPetUp()) tg = enemyGroup.find(e => e && e.hp > 0); } catch (e) {} const r = _tb.apply(this, arguments);
     if (tg && ANIM_ON) try { const P = tfPet() || { q: tfHero() }, e = fxPos(tg); if (P.q && e) { const q = epXY(e); tfGhostBeast(P.q.h ? tfHerdX(P.q) : P.q.x, P.q.y, q.x, q.y + 4, 280, 160); sigAt(tg, 290, p => { epClaw(p, 'wild', 28, 1, 420, 0); epBurst(p, 'wild', 12, 60, 460); }); } } catch (e) {}
     return r; }; }
 { const _thm = treeHitMod; treeHitMod = function (sk, en) { const r = _thm.apply(this, arguments);
