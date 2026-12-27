@@ -55235,6 +55235,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 gc.className = 'grid gap-1 sm:gap-1.5'; gc.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
                 [...gc.children].forEach(c => { c.classList.remove('p-2'); c.classList.add('p-1'); c.style.transform = ''; const w = c.firstElementChild; if (w) { w.classList.remove('w-16', 'h-16', 'w-[4.75rem]', 'h-[4.75rem]'); w.style.width = '100%'; w.style.maxWidth = '4.5rem'; w.style.aspectRatio = '1'; w.style.height = 'auto'; } });
             } else gc.style.gridTemplateColumns = '';
+            if (!boss) dzLayout();   // (the fallen take no column: without this the last one of a big group stood squeezed at the left edge)
             if (boss) {   // (the extra servant stands one place further out; each reflection and double shows whose it is)
                 enemyGroup.forEach((e, i) => { if (!e || e.hp <= 0) return; const cv = document.getElementById('enemy-canvas-' + i), card = cv && cv.closest('.boss-card'); if (!card || card === gc.lastElementChild && e.isBoss) return;
                     if (e.coopExtra) card.style.transform = card.style.right ? 'translateX(calc(100% + 6px))' : 'translateX(calc(-100% - 6px))';
@@ -59373,7 +59374,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const gc = document.getElementById('enemy-group-container'), vis = []; if (!gc) return;
             enemyGroup.forEach((en, idx) => { const cv = document.getElementById('enemy-canvas-' + idx), box = cv && cv.closest('.rpg-box'); if (!box || box.id === 'battle-arena' || box.contains(document.getElementById('enemy-group-container'))) return; if (en._gone) { box.style.display = 'none'; return; } vis.push(box); });   // (THE HIDDEN ARENA: never the arena itself)
             if (!vis.length) return;
-            const cls = vis.length <= 2 ? 'flex justify-center gap-3 sm:gap-4' : 'grid grid-cols-3 gap-1.5 sm:gap-2'; if (gc.className !== cls) gc.className = cls;
+            const n = vis.length, cls = n <= 2 ? 'flex justify-center gap-3 sm:gap-4' : n === 3 ? 'grid grid-cols-3 gap-1.5 sm:gap-2' : 'grid gap-1 sm:gap-1.5'; if (gc.className !== cls) gc.className = cls;
+            gc.style.gridTemplateColumns = n >= 4 ? `repeat(${n}, minmax(0, 1fr))` : '';   // (a group of four or more has a column for each: only for those still standing, or the row slides to the left)
             vis.forEach((b, i) => { b.style.width = vis.length <= 2 ? '32%' : ''; b.style.transform = vis.length === 3 && i === 1 ? 'translateY(5px)' : ''; });
         }
 
