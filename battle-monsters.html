@@ -28872,6 +28872,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         // the random potion of a boss: one in five is a mana potion (it was every second one; the bag filled up with them)
         function bossPotId() { const mp = Math.random() < 0.2, l = shopCatalogData.items.filter(it => it.category !== 'special' && (it.itemType === 'mana_potion') === mp); return l[Math.floor(Math.random() * l.length)].id; }
         function checkBattleEnd() {
+            if (!battleInProgress) return;   // (a fight is settled once: a class skill that fells the last foe asks twice)
             const allDead = allEnemiesDown();
             if (allDead) {
                 battleInProgress = false; resumeLock = false;
