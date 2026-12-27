@@ -28095,6 +28095,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (currentActorIndex >= turnQueue.length) {
                 currentRound++;
                 tickBuffs();
+                if (allEnemiesDown()) { checkBattleEnd(); return; }   // (the called herd felled the last foe at the end of the round: the fight is won, nobody is left to act)
                 if (defendRoundsLeft > 0) {
                     defendRoundsLeft--;
                     if (defendRoundsLeft === 0) isDefending = false;
@@ -28110,6 +28111,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (!currentActor) return;
 
             if (FIRST_STRIKE.on && (!currentActor.isPlayer ? FIRST_STRIKE.turn > 0 : FIRST_STRIKE.turn++ > 0)) FIRST_STRIKE.on = false;   // (FIRST STRIKE: only the hero's first turn)
+            if (currentActor.isPlayer && allEnemiesDown()) { checkBattleEnd(); return; }   // (nobody left to hit when the turn begins, as after the herd in a co-op round)
             if (currentActor.isPlayer && treeSkipTurn()) return;   // (SOUL ROOTS: Titan Splitter)
             if (currentActor.isPlayer) {
                 const r3pre = r3PreTurn();   // (THE THREE DEEP RINGS: what is on the hero before the round counts it down)
@@ -28331,6 +28333,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (currentActorIndex >= turnQueue.length) {
                 currentRound++;
                 tickBuffs();
+                if (allEnemiesDown()) { checkBattleEnd(); return; }   // (the called herd felled the last foe at the end of the round: the fight is won, nobody is left to act)
                 if (defendRoundsLeft > 0) {
                     defendRoundsLeft--;
                     if (defendRoundsLeft === 0) isDefending = false;
@@ -36525,7 +36528,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function owBmdMigrate(st) {
             const W = owWelt(); if (!W || !owMaps) return 0; const R = st.bmdRev || (st.bmdRev = {}), S = st.bmd || (st.bmd = {}); let n = 0;
             (W.dungeons || []).forEach(spec => { const ids = owBmdIdsOf(spec); let beaten = null;
-                ids.forEach((id, fi) => { if (!id || !spec.floors[fi]) return; const m = owMaps[id], rev = spec.floors[fi].rev || 1, nC = Object.keys(m.chestAt || {}).length, old = R[id];
+                ids.forEach((id, fi) => { if (!id || !spec.floors[fi]) return; const m = owMaps[id], rev = spec.floors[fi].rev || 1, nC = Object.keys(m.chestAt || {}).length; let old = R[id];
                     if (!old) { if (rev > 1 && Object.keys(S).some(k => k.indexOf(':' + id + ':') > 0)) old = R[id] = { r: 1, c: nC }; else { R[id] = { r: rev, c: nC }; return; } }   // (seen for the first time: only remembered; but a save from before the versions that has things on a rebuilt floor counts as version 1)
                     if (old.r === rev) { old.c = nC; return; }
                     n++; let gold = 0; const mid = ':' + id + ':';
