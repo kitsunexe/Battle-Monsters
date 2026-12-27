@@ -72155,58 +72155,73 @@ const HERR = {
 };
 OW_AFTERFALL.push({ id: 'af_william', art: 'william', name: 'William', map: 'bk_nc_humhall_5', at: [17, 5], cond: () => owFreed('sloth'), talk: () => r4WilliamTalk() });
 function herrscher(M) { owAfterFallPeople(M); Object.values(M).forEach(m => (m.allNpcs || []).forEach(n => { if (HERR[n.id] && n.rulerArt) { n.look = OW_NPC_LOOK(HERR[n.id]); delete n.rulerArt; n.B = null; } })); }
-// ===== THE BEDROOMS OF THE FREED RULERS (25 DEC 2026): a room of their own behind a door in their dungeon. The door is there from the day they are free. =====
-// built by the kit of the villages (BMWK_DORF), with its furniture. halle: the floor it lies on, tuer: the wall field the door stands in, schau: what one may look at
+// ===== THE BEDROOMS OF THE FREED RULERS (25 DEC 2026): a room of their own above the hall of their dungeon. The stairs are there from the day they are free. =====
+// (27 DEC 2026, kami: no more doors squeezed into the walls, floors of their own with stairs instead, here and in the inns)
+// built by the kit of the villages (BMWK_DORF), with its furniture. halle: the floor it lies above, treppe: the field of the stairs there, schau: what one may look at
 const RAUM_W = 14, RAUM_REIHE = '#............#', RAUM_TEPPICH = '#....rrrr....#';
 const RAEUME = {
-    hr_kamarkos: { ring: 'wrath', halle: 'wkeep2', tuer: [14, 5], name: ['THE QUIET CHAMBER', 'DIE STILLE KAMMER'], sub: ['Kamarkos sleeps here', 'Hier schlaeft Kamarkos'], uwi: 'basalt', pal: 'wrath', theme: 'uw_wrath', holz: ['#1c1214', '#4a2a1a', '#7a3a22', '#ff9a4a'],
-        wand: '#SS#W#FF#W#SS#', M: [['m_himmelbett', 2, 2, 2, 2, 0, '#7a1a10'], ['m_nachttisch', 4, 2], ['m_orgel', 10, 2, 2, 1, 1], ['m_pult', 9, 4], ['m_sessel', 4, 5, 1, 1, 0, '#7a1a10'], ['m_waffen', 1, 6], ['m_statue', 12, 6], ['m_feuerschale', 1, 8], ['m_feuerschale', 12, 8]],
+    hr_kamarkos: { ring: 'wrath', halle: 'wkeep2', treppe: [14, 6], name: ['THE QUIET CHAMBER', 'DIE STILLE KAMMER'], sub: ['Kamarkos sleeps here', 'Hier schlaeft Kamarkos'], uwi: 'basalt', pal: 'wrath', theme: 'uw_wrath',
+        wand: '#SS#W#FF#W#SS#', M: [['m_himmelbett', 2, 2, 2, 2, 0, '#7a1a10'], ['m_nachttisch', 4, 2], ['m_orgel', 10, 2, 2, 1, 1], ['m_pult', 9, 4], ['m_sessel', 4, 5, 1, 1, 0, '#7a1a10'], ['m_waffen', 1, 6], ['m_statue', 12, 6], ['m_feuerschale', 1, 8], ['m_feuerschale', 11, 8]],
         schau: [[[[10, 2], [11, 2]], "An organ of bone. The dust on the keys has been wiped off. Only on the low ones, so far.", "Eine Orgel aus Knochen. Der Staub auf den Tasten ist abgewischt. Bisher nur auf den tiefen."], [[[9, 4]], "A sheet of music. At the top it says: For four. Three of the parts are empty.", "Ein Notenblatt. Oben steht: Fuer vier. Drei der Stimmen sind leer."]] },
-    hr_lucy: { ring: 'lust', halle: 'lpal3', tuer: [16, 2], name: ["LUCY'S BOUDOIR", 'LUCYS BOUDOIR'], sub: ['The curtains stay shut until noon', 'Die Vorhaenge bleiben bis Mittag zu'], uwi: 'samt', pal: 'lust', theme: 'uw_lust', holz: ['#1a0a20', '#4a1a48', '#8a2a6a', '#f8d878'],
-        wand: '#W##W####W##W#', M: [['m_himmelbett', 6, 2, 2, 2, 1, '#a0186a'], ['m_nachttisch', 5, 2], ['m_nachttisch', 8, 2, 1, 1, 1], ['m_standspiegel', 2, 2], ['m_kleiderstange', 10, 2, 2, 1, 1], ['m_sofa', 1, 5, 2, 1, 1, '#a0186a'], ['m_aquarium', 11, 5, 2, 1], ['m_vase', 1, 8], ['m_vase', 12, 8, 1, 1, 2]],
+    hr_lucy: { ring: 'lust', halle: 'lpal3', treppe: [16, 3], name: ["LUCY'S BOUDOIR", 'LUCYS BOUDOIR'], sub: ['The curtains stay shut until noon', 'Die Vorhaenge bleiben bis Mittag zu'], uwi: 'samt', pal: 'lust', theme: 'uw_lust',
+        wand: '#W##W####W##W#', M: [['m_himmelbett', 6, 2, 2, 2, 1, '#a0186a'], ['m_nachttisch', 5, 2], ['m_nachttisch', 8, 2, 1, 1, 1], ['m_standspiegel', 2, 2], ['m_kleiderstange', 10, 2, 2, 1, 1], ['m_sofa', 1, 5, 2, 1, 1, '#a0186a'], ['m_aquarium', 11, 5, 2, 1], ['m_vase', 1, 8], ['m_vase', 11, 8, 1, 1, 2]],
         schau: [[[[2, 2]], "A mirror as tall as a door. She has turned it so that the bed cannot be seen in it.", "Ein Spiegel, so hoch wie eine Tuer. Sie hat ihn so gedreht, dass man das Bett darin nicht sieht."], [[[10, 2], [11, 2]], "Forty dresses. One of them is patched at the elbow. It hangs in front.", "Vierzig Kleider. Eins ist am Ellbogen geflickt. Es haengt ganz vorn."]] },
-    hr_brutus: { ring: 'gluttony', halle: 'gfort2', tuer: [23, 5], name: ['THE ROOM BY THE KITCHEN', 'DAS ZIMMER BEI DER KUECHE'], sub: ['One bed, one table, one bowl', 'Ein Bett, ein Tisch, eine Schuessel'], uwi: 'huette', pal: 'glut', theme: 'uw_glut', holz: ['#1a0e06', '#5a3a1e', '#8a5c32', '#ffc070'],
-        wand: '#SS##FF###SSS#', M: [['m_himmelbett', 2, 2, 2, 2, 0, '#2a5a2a'], ['m_nachttisch', 4, 2], ['m_anrichte', 10, 2, 2, 1], ['m_herd', 9, 2], ['m_kommode', 1, 6], ['m_pflanze', 1, 8], ['m_vase', 12, 8, 1, 1, 1]], reihen: { 5: '#.......hTh..#' },
+    hr_brutus: { ring: 'gluttony', halle: 'gfort2', treppe: [23, 6], name: ['THE ROOM BY THE KITCHEN', 'DAS ZIMMER BEI DER KUECHE'], sub: ['One bed, one table, one bowl', 'Ein Bett, ein Tisch, eine Schuessel'], uwi: 'huette', pal: 'glut', theme: 'uw_glut',
+        wand: '#SS##FF###SSS#', M: [['m_himmelbett', 2, 2, 2, 2, 0, '#2a5a2a'], ['m_nachttisch', 4, 2], ['m_anrichte', 10, 2, 2, 1], ['m_herd', 9, 2], ['m_kommode', 1, 6], ['m_pflanze', 1, 8], ['m_vase', 11, 8, 1, 1, 1]], reihen: { 5: '#.......hTh..#' },
         schau: [[[[8, 5], [9, 5], [10, 5]], "The table is laid for one. The bowl is so small that it nearly vanishes in the big dent beside it.", "Der Tisch ist fuer einen gedeckt. Die Schuessel ist so klein, dass sie neben der grossen Delle fast verschwindet."], [[[1, 8]], "A maw plant in a pot. The label says: feed ONCE a day. ONCE is underlined three times.", "Eine Schlundpflanze im Topf. Auf dem Schild steht: EINMAL am Tag fuettern. EINMAL ist dreimal unterstrichen."]] },
-    hr_murdoc: { ring: 'greed', halle: 'bk_nc_vault_5', tuer: [3, 2], name: ['THE PRIVATE OFFICE', 'DAS PRIVATKONTOR'], sub: ['No appointments', 'Keine Termine'], uwi: 'gold', pal: 'wood', theme: 'uw_greed', holz: ['#2a1a0c', '#5a3a1a', '#8a5c2a', '#f8d878'],
-        wand: '#SSS#FF##SSSS#', M: [['m_himmelbett', 2, 2, 2, 2, 1, '#1a5a44'], ['m_nachttisch', 4, 2, 1, 1, 1], ['m_standuhr', 9, 2, 1, 1, 1], ['m_tresor', 12, 2], ['m_schreibtisch', 9, 5, 2, 1], ['m_waage', 11, 5], ['m_sessel', 1, 6, 1, 1, 0, '#1a5a44'], ['m_kandelaber', 1, 8], ['m_kandelaber', 12, 8]],
+    hr_murdoc: { ring: 'greed', halle: 'bk_nc_vault_5', treppe: [3, 3], name: ['THE PRIVATE OFFICE', 'DAS PRIVATKONTOR'], sub: ['No appointments', 'Keine Termine'], uwi: 'gold', pal: 'wood', theme: 'uw_greed',
+        wand: '#SSS#FF##SSSS#', M: [['m_himmelbett', 2, 2, 2, 2, 1, '#1a5a44'], ['m_nachttisch', 4, 2, 1, 1, 1], ['m_standuhr', 9, 2, 1, 1, 1], ['m_tresor', 12, 2], ['m_schreibtisch', 9, 5, 2, 1], ['m_waage', 11, 5], ['m_sessel', 1, 6, 1, 1, 0, '#1a5a44'], ['m_kandelaber', 1, 8], ['m_kandelaber', 11, 8]],
         schau: [[[[12, 2]], "The safe is not locked. There is one coin in it, and a note: not mine.", "Der Tresor ist nicht abgeschlossen. Darin liegt eine Muenze und ein Zettel: nicht meine."], [[[9, 5], [10, 5]], "Letters to people who have been waiting for eleven years. Each begins with the same word: Sorry.", "Briefe an Leute, die seit elf Jahren warten. Jeder beginnt mit demselben Wort: Entschuldigung."]] },
-    hr_fynn: { ring: 'envy', halle: 'bk_nc_court_5', tuer: [20, 1], name: ['THE ROOM WITH THE COFFIN', 'DAS ZIMMER MIT DEM SARG'], sub: ['It is very quiet here', 'Hier ist es sehr still'], uwi: 'grotte', pal: 'moss', theme: 'uw_envy', holz: ['#101c16', '#3a3a24', '#5e6a3a', '#a8f0b0'],
+    hr_fynn: { ring: 'envy', halle: 'bk_nc_court_5', treppe: [20, 2], name: ['THE ROOM WITH THE COFFIN', 'DAS ZIMMER MIT DEM SARG'], sub: ['It is very quiet here', 'Hier ist es sehr still'], uwi: 'grotte', pal: 'moss', theme: 'uw_envy',
         wand: '#SS#W####W#SS#', bett: ["A coffin of black wood, lined with green velvet. The lid is shut. It has been polished today.", "Ein Sarg aus schwarzem Holz, mit gruenem Samt ausgeschlagen. Der Deckel ist zu. Er wurde heute erst poliert."],
-        M: [['sarg', 2, 2, 2, 2], ['m_nachttisch', 4, 2, 1, 1, 1], ['m_nachttisch', 10, 2], ['m_aquarium', 6, 2, 2, 1], ['m_sofa', 1, 6, 2, 1, 0, '#2a6a4a'], ['m_standspiegel', 12, 6, 1, 1, 1], ['m_pflanze', 1, 8, 1, 1, 3], ['m_pflanze', 12, 8, 1, 1, 3]], reihen: { 2: '#..........B.#', 3: '#..........B.#' },
+        M: [['sarg', 2, 2, 2, 2], ['m_nachttisch', 4, 2, 1, 1, 1], ['m_nachttisch', 10, 2], ['m_aquarium', 6, 2, 2, 1], ['m_sofa', 1, 6, 2, 1, 0, '#2a6a4a'], ['m_standspiegel', 12, 6, 1, 1, 1], ['m_pflanze', 1, 8, 1, 1, 3], ['m_pflanze', 11, 8, 1, 1, 3]], reihen: { 2: '#..........B.#', 3: '#..........B.#' },
         schau: [[[[11, 2], [11, 3]], "The bed is made, for his brother. Nobody has slept in it yet. The candle beside it burns every night.", "Das Bett ist gemacht, fuer seinen Bruder. Noch hat niemand darin geschlafen. Die Kerze daneben brennt jede Nacht."], [[[12, 6]], "A mirror. Somebody has taken the cloth off it and folded it neatly.", "Ein Spiegel. Jemand hat das Tuch abgenommen und ordentlich gefaltet."]] },
-    hr_william: { ring: 'sloth', halle: 'bk_nc_humhall_5', tuer: [10, 2], name: ["WILLIAM'S REST ROOM", 'WILLIAMS RUHERAUM'], sub: ['Please do not repair anything here', 'Bitte hier nichts reparieren'], uwi: 'blech', pal: 'frost', theme: 'uw_sloth', holz: ['#141820', '#3a424e', '#5e6a7a', '#a0e8ff'],
-        wand: '#SS##FF####SS#', M: [['m_himmelbett', 2, 2, 2, 2, 0, '#2a4a7a'], ['m_nachttisch', 4, 2, 1, 1, 1], ['m_generator', 8, 2, 2, 1], ['m_standuhr', 12, 2], ['m_schreibtisch', 9, 5, 2, 1], ['m_lampe', 11, 5, 1, 1, 2, '#ffd890'], ['m_kachelofen', 1, 6, 1, 1, 1], ['m_pflanze', 1, 8, 1, 1, 1], ['m_pflanze', 12, 8, 1, 1, 1]],
+    hr_william: { ring: 'sloth', halle: 'bk_nc_humhall_5', treppe: [10, 3], name: ["WILLIAM'S REST ROOM", 'WILLIAMS RUHERAUM'], sub: ['Please do not repair anything here', 'Bitte hier nichts reparieren'], uwi: 'blech', pal: 'frost', theme: 'uw_sloth',
+        wand: '#SS##FF####SS#', M: [['m_himmelbett', 2, 2, 2, 2, 0, '#2a4a7a'], ['m_nachttisch', 4, 2, 1, 1, 1], ['m_generator', 8, 2, 2, 1], ['m_standuhr', 12, 2], ['m_schreibtisch', 9, 5, 2, 1], ['m_lampe', 11, 5, 1, 1, 2, '#ffd890'], ['m_kachelofen', 1, 6, 1, 1, 1], ['m_pflanze', 1, 8, 1, 1, 1], ['m_pflanze', 11, 8, 1, 1, 1]],
         schau: [[[[12, 2]], "The clock is eleven years slow. He says it will catch up.", "Die Uhr geht elf Jahre nach. Er sagt, sie holt das wieder auf."], [[[9, 5], [10, 5]], "A toaster in forty-one pieces. Beside it lies a list, and forty-one things are ticked off.", "Ein Toaster in einundvierzig Teilen. Daneben liegt eine Liste, und einundvierzig Dinge sind abgehakt."]] }
 };
 const RAUM_BETT = ["The bed is made. It is a real one, with a mattress. You had better not try it.", "Das Bett ist gemacht. Es ist ein richtiges, mit Matratze. Probier es lieber nicht aus."];
 Object.values(RAEUME).forEach(r => { [r.name, r.sub, ...(r.bett ? [r.bett] : []), ...r.schau.map(s => [s[1], s[2]])].forEach(([e, d]) => { DE_EXACT[e] = d; }); }); DE_EXACT[RAUM_BETT[0]] = RAUM_BETT[1];
 const _ro = owRingOf; owRingOf = function (id) { return RAEUME[id] ? RAEUME[id].ring : _ro.apply(this, arguments); };   // (a bedroom belongs to its ring)
 const raumOffen = r => { try { return owFreed(r.ring); } catch (e) { return false; } };
-function raumBau(id, r, halle, tx, ty) {   // one room of the kit of the villages, with its way back
-    const rows = r.rows ? r.rows.slice() : ['#'.repeat(RAUM_W), r.wand]; if (!r.rows) { for (let y = 2; y < 9; y++) rows.push((r.reihen || {})[y] || (y > 4 && y < 8 ? RAUM_TEPPICH : RAUM_REIHE)); rows.push('######xx######'); }
-    const pack = { format: 'battle-monsters-village', v: 1, id: 'herrscher', name: 'Herrscher', look: r.theme, start: { m: id, x: Math.max(1, rows[rows.length - 1].indexOf('x')), y: rows.length - 2, dir: 'up' }, maps: [{ id, kind: 'room', name: r.name[0], sub: r.sub[0], theme: r.theme, pal: r.pal, W: rows[0].length, H: rows.length, rows, places: r.M.filter(q => q[0] !== 'sarg').map(([kind, x, y, w, h, v, col], i) => Object.assign({ id: 'f' + i, kind, v: v || 0, x, y, w: w || 1, h: h || 1, name: '', label: false, sign: '', say: '' }, col ? { col } : {})), npcs: [], signs: [], chests: [], minis: [], warps: [], labels: [], uwi: { style: r.uwi } }] };
+function raumBau(id, r) {   // one room of the kit of the villages (its way back: stockwerk)
+    const rows = r.rows ? r.rows.slice() : ['#'.repeat(RAUM_W), r.wand]; if (!r.rows) { for (let y = 2; y < 9; y++) rows.push((r.reihen || {})[y] || (y > 4 && y < 8 ? RAUM_TEPPICH : RAUM_REIHE)); rows.push('#'.repeat(RAUM_W)); }
+    const pack = { format: 'battle-monsters-village', v: 1, id: 'herrscher', name: 'Herrscher', look: r.theme, start: { m: id, x: 1, y: rows.length - 2, dir: 'up' }, maps: [{ id, kind: 'room', name: r.name[0], sub: r.sub[0], theme: r.theme, pal: r.pal, W: rows[0].length, H: rows.length, rows, places: r.M.filter(q => q[0] !== 'sarg').map(([kind, x, y, w, h, v, col], i) => Object.assign({ id: 'f' + i, kind, v: v || 0, x, y, w: w || 1, h: h || 1, name: '', label: false, sign: '', say: '' }, col ? { col } : {})), npcs: [], signs: [], chests: [], minis: [], warps: [], labels: [], uwi: { style: r.uwi } }] };
     const k = BMWK_DORF.prepare(pack, id);
-    return { id, name: r.name[0], sub: r.sub[0], style: 'interior', encounter: null, lv: 0, npcs: [], goods: null, triggers: { x: { to: halle, x: tx, y: ty + 1, dir: 'down' } }, grid: BMWK_DORF.gameGrid(k), W: k.W, H: k.H, kit: { mod: BMWK_DORF, k }, static: null };
+    return { id, name: r.name[0], sub: r.sub[0], style: 'interior', encounter: null, lv: 0, npcs: [], goods: null, triggers: {}, grid: BMWK_DORF.gameGrid(k), W: k.W, H: k.H, kit: { mod: BMWK_DORF, k }, static: null };
+}
+const nebenan = (frei, x, y) => [[0, 1], [1, 0], [-1, 0], [0, -1]].map(([a, b]) => [x + a, y + b, b > 0 ? 'down' : b < 0 ? 'up' : a > 0 ? 'right' : 'left']).find(([a, b]) => frei(a, b));   // (where one steps off the stairs)
+function stockwerk(M, id, r, H, [tx, ty]) {   // a floor above H, whose stairs up stand on the field tx, ty. The stairs down (O) stand in a corner of the bottom row, or where rows has an O. -> where one arrives up there, or null
+    if (owTile(H, tx, ty) === undefined || owBlocked(H, tx, ty) || (H.triggers || {})[owTile(H, tx, ty)] || (H.ways || {})[tx + ',' + ty]) return null;   // (in a world of one's own the house may look different: then there is no floor, and whoever sleeps in it stays at their usual place)
+    const an = nebenan((x, y) => !owBlocked(H, x, y) && !(H.triggers || {})[owTile(H, x, y)], tx, ty); if (!an) return null;
+    const rows = r.rows ? r.rows.map(q => q.replace(/x/g, '#')) : ['#'.repeat(RAUM_W), r.wand]; if (!r.rows) { for (let y = 2; y < 9; y++) rows.push((r.reihen || {})[y] || (y > 4 && y < 8 ? RAUM_TEPPICH : RAUM_REIHE)); rows.push('#'.repeat(RAUM_W)); }
+    let oy = rows.findIndex(q => q.includes('O')), ox; if (oy < 0) { oy = rows.length - 2; const w = rows[oy].length; ox = rows[oy][w - 2] === '.' || rows[oy][1] !== '.' ? w - 2 : 1; rows[oy] = rows[oy].slice(0, ox) + 'O' + rows[oy].slice(ox + 1); } else ox = rows[oy].indexOf('O');
+    const m = M[id] = raumBau(id, Object.assign({}, r, { rows })), ab = nebenan((x, y) => !owBlocked(m, x, y), ox, oy); m.grid[oy][ox] = '1'; m.triggers = { 1: { to: H.id, x: an[0], y: an[1], dir: an[2] } };
+    return { to: id, x: ab[0], y: ab[1], dir: ab[2] };
+}
+function treppeAuf(H, tx, ty, zeichen, ziel) {   // the stairs up in a house of the kit
+    H.kit.k.m.g[ty][tx] = 'Q'; H.grid[ty][tx] = zeichen; H.triggers = Object.assign({}, H.triggers, { [zeichen]: ziel });
 }
 function raeume(M) {   // the rooms are built like the houses of the villages, once for the maps of the game
     if (!M || typeof BMWK_DORF === 'undefined') return;
-    Object.entries(RAEUME).forEach(([id, r]) => { const H = M[r.halle]; if (M[id] || !H || owTile(H, r.tuer[0], r.tuer[1]) !== '#' || !H.bmdRules) return; const [tx, ty] = r.tuer;   // (in a world of one's own the hall may be gone or look different: then there is no room)
-        M[id] = raumBau(id, r, r.halle, tx, ty); M[id]._herr = id;
+    Object.entries(RAEUME).forEach(([id, r]) => { const H = M[r.halle]; if (M[id] || !H || !H.bmdRules || !H.bmd || owTile(H, ...r.treppe) !== '.') return;   // (in a world of one's own the hall may be gone or look different: then there is no room)
+        const ziel = stockwerk(M, id, r, H, r.treppe); if (!ziel) return; M[id]._herr = id;
         r.M.forEach(q => { if (q[0] === 'sarg') for (let y = 2; y < 4; y++) for (let x = 1; x < 4; x++) M[id].grid[y][x] = '#'; });   // (the coffin, and its lid that leans on the wall beside it at night)
-        H._raum = { id, r, x: tx, y: ty }; });
-    Object.keys(RAEUME).forEach(id => { const H = M[RAEUME[id].halle], q = H && H._raum, k = q && q.x + ',' + q.y; if (!q || !M[id]) return;   // (the way in belongs to the hall only once its ruler is free)
-        if (raumOffen(q.r)) { if (H.ways && H.ways[k]) return; H.ways = Object.assign({}, H.ways, { [k]: { to: id, x: 6, y: 8, dir: 'up', kind: 'tuer' } }); H.qWays = (H.qWays || []).concat(k); H._qx = null; }
-        else if (H.ways && H.ways[k]) { delete H.ways[k]; H.qWays = (H.qWays || []).filter(c => c !== k); H._qx = null; } });
+        H.bmd = Object.assign({}, H.bmd, { floor: Object.assign({}, H.bmd.floor, { rows: H.bmd.floor.rows.slice() }) }); H._raum = { id, r, x: r.treppe[0], y: r.treppe[1], ziel }; });
+    Object.keys(RAEUME).forEach(id => { const H = M[RAEUME[id].halle]; if (H && H._raum && M[id]) raumTreppe(H); });
+}
+function raumTreppe(H) {   // the stairs in the hall of a ruler are there only once their ruler is free; drawn like all stairs of the dungeons
+    const q = H._raum, k = q.x + ',' + q.y, da = !!(H.ways && H.ways[k]); if (raumOffen(q.r) === da) return;
+    if (!da) { H.ways = Object.assign({}, H.ways, { [k]: Object.assign({ kind: 'stair' }, q.ziel) }); } else { H.ways = Object.assign({}, H.ways); delete H.ways[k]; }
+    const c = da ? '.' : 'u', f = H.bmd.floor; if (Array.isArray(H.grid[q.y])) H.grid[q.y][q.x] = c; else H.grid[q.y] = H.grid[q.y].slice(0, q.x) + c + H.grid[q.y].slice(q.x + 1);
+    f.rows[q.y] = f.rows[q.y].slice(0, q.x) + c + f.rows[q.y].slice(q.x + 1); H._qx = null; H.mapImg = null; if (H.static) H.static = H === owMap ? owRenderStatic(H) : null;
 }
 const _bm = owBuildMaps; owBuildMaps = function () { const M = _bm.apply(this, arguments); try { raeume(M); } catch (e) { console.warn('rooms of the rulers', e); } return M; };
-const _bl = owBlocked; owBlocked = function (m, x, y) { const q = m && m._raum; return q && q.x === x && q.y === y ? !(m.ways && m.ways[x + ',' + y]) : _bl.apply(this, arguments); };
-function raumTuer(m) {   // the door in the wall of the hall
-    const q = m && (m._raum || m._gtuer), G_ = m && m._gtuer; if (!q) return null; const [D, W, L, G] = q.r.holz;
-    return { y: q.y * OW_T + 2, x: q.x * OW_T, draw: (g, ox, oy) => { if (!G_) { if (!raumOffen(q.r)) return; if (!m.ways[q.x + ',' + q.y]) raeume(owMaps); } const X = q.x * OW_T - ox, Y = q.y * OW_T - oy, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x, Y + y, w, h); };
-        R(0, -7, 16, 23, '#0a0608'); R(1, -6, 14, 22, D); R(2, -5, 12, 21, W); R(2, -5, 12, 1, L); R(2, -5, 1, 21, L);   // the frame
-        R(4, -3, 8, 19, '#0a0608'); R(4, -2, 8, 18, W); [6, 9].forEach(x => R(x, -2, 1, 18, D)); R(4, 1, 8, 1, L); R(4, 10, 8, 1, L); R(4, 2, 8, 1, D); R(4, 11, 8, 1, D); R(10, 6, 1, 2, G);   // the leaf, two bands and the knob
-        R(7, -5, 2, 1, G); R(4, 15, 8, 1, G); g.globalAlpha = 0.28 + Math.sin(owTime * 2) * 0.05; R(3, 16, 10, 2, G); g.globalAlpha = 1; } };   // (light falls out from under the door)
+function laeufer(m) {   // the stairs of a ruler: broad steps with a runner in the colour of his bed, two posts at the foot, so that one finds them in the dark hall
+    const q = m && m._raum; if (!q) return null; const C = (q.r.M.find(e => /^#/.test(e[6] || '')) || [])[6] || '#8a2a2a', C1 = bmdMixC(C, '#ffffff', 0.3), C2 = bmdMixC(C, '#000000', 0.35);
+    return { y: q.y * OW_T - 8, x: q.x * OW_T, draw: (g, ox, oy) => { if (!m.ways || !m.ways[q.x + ',' + q.y]) return; const X = q.x * OW_T - ox, Y = q.y * OW_T - oy, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x, Y + y, w, h); };
+        R(-1, -5, 18, 21, '#0a0608'); for (let i = 0; i < 5; i++) { const y = 12 - i * 4, h = 1 - i * 0.07; R(1, y, 14, 4, bmdShade('#6a625e', h)); R(1, y, 14, 1, bmdShade('#b0a698', h)); R(1, y + 3, 14, 1, '#2a2422'); R(4, y, 8, 4, i % 2 ? C : bmdMixC(C, C2, 0.35)); R(4, y, 8, 1, C1); R(4, y + 3, 8, 1, C2); R(4, y, 1, 3, '#d8a838'); R(11, y, 1, 3, '#d8a838'); }
+        [-1, 14].forEach(x => { R(x, -5, 3, 17, '#0a0608'); R(x + 1, -4, 1, 16, '#8a8078'); R(x, 8, 3, 8, '#0a0608'); R(x + 1, 9, 1, 6, '#c8beb0'); R(x, 6, 3, 3, '#d8a838'); R(x, 6, 2, 1, '#fff0a0'); }); } };
 }
 // Fynn's coffin (kami, 25 DEC 2026: he sleeps in a coffin): shut while he is out; at night it stands open, he lies in it and the lid leans on the wall
 function sargForm(g, X, Y, w, h, c) {   // the shape of a coffin from above: narrow head, broad shoulders, narrow foot (X: its middle)
@@ -72290,60 +72305,60 @@ const _rc = owRulerCheck; owRulerCheck = function () { if (owMap && owMap.ruler 
 
 // ===== THE INNKEEPERS (25 DEC 2026, kami: "somebody else could take the counter at night"): they were the only ones who never moved =====
 // Every inn has two people for one counter now: while one of them sleeps, eats or is out, the other one stands there, so a bed can be had at any hour.
-// Behind the counter a door leads to the room they share (built like the bedrooms of the rulers, but it is always open). In the Reed Hut Grandmother Ash,
+// Stairs lead up to the room they share (built like the bedrooms of the rulers, but the way is always open). In the Reed Hut Grandmother Ash,
 // who lives there anyway, sits up at night. At the Night Owl it is the other way round: Ticker keeps the night, and somebody else has the day.
-// GAST: the inn: { v: its town, ring colours of the door, kurz: how their places are called, tuer: the wall field, theke: the two places behind the counter, wirt, zweite: [id, name, look, sentences for those who are off duty] }
+// GAST: the inn: { v: its town, kurz: how their places are called, treppe: the field of the stairs, theke: the two places behind the counter, wirt, zweite: [id, name, look, sentences for those who are off duty] }
 const GAST = {
-    inn: { v: 'village', kurz: ['hilde', 'wim'], tuer: [7, 1], theke: [2, 7, 4, 7], wirt: 'hilde', holz: ['#1a1008', '#5a3a1e', '#8a5c32', '#f8d878'],
+    inn: { v: 'village', kurz: ['hilde', 'wim'], treppe: [7, 2], theke: [2, 7, 4, 7], wirt: 'hilde',
         zweite: ['gw_wim', 'Night Porter Wim', 'Nachtportier Wim', { hairH: 32, hairS: 60, hairL: 52, fringe: 2, sides: 1, brows: 2, outfit: 6, clothH: 215, clothS: 35, clothL: 34, trimH: 40, skinT: 30, mouth: 1 }],
-        name: ["THE INNKEEPER'S ROOM", 'DIE WIRTSSTUBE'], sub: ['Two beds, and one of them is always in use', 'Zwei Betten, und eins ist immer belegt'], M: [['m_kommode', 5, 2, 1, 1], ['m_standuhr', 8, 2], ['m_pflanze', 1, 8], ['m_vase', 12, 8, 1, 1, 1]],
+        name: ["THE INNKEEPER'S ROOM", 'DIE WIRTSSTUBE'], sub: ['Two beds, and one of them is always in use', 'Zwei Betten, und eins ist immer belegt'], M: [['m_kommode', 5, 2, 1, 1], ['m_standuhr', 8, 2], ['m_pflanze', 1, 8], ['m_vase', 11, 8, 1, 1, 1]],
         schau: ["The clock of the house. Under it hangs a list: who winds it up on which day. Somebody has written HILDE on every one.", "Die Uhr des Hauses. Darunter haengt eine Liste, wer sie an welchem Tag aufzieht. Jemand hat jedes Mal HILDE hingeschrieben."], schauAn: 1 },
-    wcamp_inn: { v: 'wcamp', kurz: ['kohle', 'varn'], tuer: [3, 1], theke: [1, 6, 3, 6], wirt: 'w_coal', holz: ['#1c1214', '#4a2a1a', '#7a3a22', '#ff9a4a'],
+    wcamp_inn: { v: 'wcamp', kurz: ['kohle', 'varn'], treppe: [3, 2], theke: [1, 6, 3, 6], wirt: 'w_coal',
         zweite: ['gw_varn', 'Night Stoker Varn', 'Nachtheizer Varn', { species: 4, build: 2, skinH: 8, skinS: 48, skinT: 58, hairH: 0, hairS: 5, hairL: 14, fringe: 4, sides: 1, brows: 1, beard: 1, outfit: 22, clothH: 215, clothS: 12, clothL: 24, mouth: 4 }],
-        name: ['THE COAL ROOM', 'DIE KOHLENKAMMER'], sub: ['Warm on every side', 'Warm von allen Seiten'], M: [['m_kachelofen', 5, 2], ['m_kommode', 8, 2], ['m_feuerschale', 1, 8], ['m_feuerschale', 12, 8]],
+        name: ['THE COAL ROOM', 'DIE KOHLENKAMMER'], sub: ['Warm on every side', 'Warm von allen Seiten'], M: [['m_kachelofen', 5, 2], ['m_kommode', 8, 2], ['m_feuerschale', 1, 8], ['m_feuerschale', 11, 8]],
         schau: ["An iron stove. On top of it stand two mugs. One says MOTHER, the other one says NOT MOTHER.", "Ein eiserner Ofen. Obendrauf stehen zwei Becher. Auf einem steht MUTTER, auf dem anderen NICHT MUTTER."] },
-    lvill_hotel: { v: 'lvill', kurz: ['mauve', 'indigo'], tuer: [7, 1], theke: [4, 6, 3, 6], wirt: 'l_mauve', holz: ['#1a0a20', '#4a1a48', '#8a2a6a', '#f8d878'],
+    lvill_hotel: { v: 'lvill', kurz: ['mauve', 'indigo'], treppe: [7, 2], theke: [4, 6, 3, 6], wirt: 'l_mauve',
         zweite: ['gw_indigo', 'Night Porter Indigo', 'Nachtportier Indigo', { species: 5, hairH: 245, hairS: 55, hairL: 24, fringe: 3, sides: 1, brows: 3, outfit: 20, clothH: 245, clothS: 50, clothL: 24, trimH: 46, mouth: 0 }],
-        name: ['THE STAFF ROOM', 'DAS PERSONALZIMMER'], sub: ['The only room without velvet', 'Das einzige Zimmer ohne Samt'], M: [['m_standspiegel', 5, 2], ['m_kleiderstange', 7, 2, 2, 1], ['m_vase', 1, 8], ['m_vase', 12, 8, 1, 1, 2]],
-        schau: ["A mirror with a note on it: SMILE FIRST. THEN OPEN THE DOOR.", "Ein Spiegel mit einem Zettel: ERST LAECHELN. DANN DIE TUER AUFMACHEN."] },
-    gvill_inn: { v: 'gvill', kurz: ['sorrel', 'rusk'], tuer: [9, 1], theke: [8, 6, 9, 6], wirt: 'g_innkeep', holz: ['#1a0e06', '#5a3a1e', '#8a5c32', '#ffc070'],
+        name: ['THE STAFF ROOM', 'DAS PERSONALZIMMER'], sub: ['The only room without velvet', 'Das einzige Zimmer ohne Samt'], M: [['m_standspiegel', 5, 2], ['m_kleiderstange', 7, 2, 2, 1], ['m_vase', 1, 8], ['m_vase', 11, 8, 1, 1, 2]],
+        schau: ["A mirror with a note on it: SMILE FIRST. THEN GO DOWNSTAIRS.", "Ein Spiegel mit einem Zettel: ERST LAECHELN. DANN DIE TREPPE RUNTER."] },
+    gvill_inn: { v: 'gvill', kurz: ['sorrel', 'rusk'], treppe: [9, 2], theke: [8, 6, 9, 6], wirt: 'g_innkeep',
         zweite: ['gw_rusk', 'Fire-Watcher Rusk', 'Feuerwaechter Rusk', { hairH: 18, hairS: 45, hairL: 22, fringe: 2, sides: 2, brows: 1, beard: 1, outfit: 28, clothH: 20, clothS: 40, clothL: 30, skinT: 48, mouth: 0 }],
-        name: ['THE HEARTH ROOM', 'DIE HERDKAMMER'], sub: ['It smells of bread', 'Es riecht nach Brot'], M: [['m_anrichte', 5, 2, 2, 1], ['m_herd', 8, 2], ['m_pflanze', 1, 8], ['m_vase', 12, 8, 1, 1, 1]],
+        name: ['THE HEARTH ROOM', 'DIE HERDKAMMER'], sub: ['It smells of bread', 'Es riecht nach Brot'], M: [['m_anrichte', 5, 2, 2, 1], ['m_herd', 8, 2], ['m_pflanze', 1, 8], ['m_vase', 11, 8, 1, 1, 1]],
         schau: ["Loaves, one beside the other, and a tally stroke for each. Whoever bakes them counts them. Whoever guards them counts them too.", "Brote, eins neben dem anderen, und fuer jedes ein Strich. Wer sie backt, zaehlt sie. Wer sie bewacht, zaehlt sie auch."] },
-    gvill2_hut: { v: 'gvill2', kurz: ['willa', 'oma'], tuer: [6, 1], theke: [6, 3, 6, 4], wirt: 'bk_n_g_willa', holz: ['#1a0e06', '#5a3a1e', '#8a5c32', '#ffc070'], zweite: ['g_marrow'],
-        name: ["THE REED LOFT", 'DIE SCHILFKAMMER'], sub: ['Three beds, and dry reeds up to the ceiling', 'Drei Betten, und trockenes Schilf bis zur Decke'], M: [['m_kommode', 5, 2], ['m_vase', 7, 2, 1, 1, 1], ['m_pflanze', 1, 8], ['m_pflanze', 12, 8]], reihe: '#.B.....B..B.#',
+    gvill2_hut: { v: 'gvill2', kurz: ['willa', 'oma'], treppe: [7, 6], theke: [6, 3, 6, 4], wirt: 'bk_n_g_willa', zweite: ['g_marrow'],
+        name: ["THE REED LOFT", 'DIE SCHILFKAMMER'], sub: ['Three beds, and dry reeds up to the ceiling', 'Drei Betten, und trockenes Schilf bis zur Decke'], M: [['m_kommode', 5, 2], ['m_vase', 7, 2, 1, 1, 1], ['m_pflanze', 1, 8], ['m_pflanze', 11, 8]], reihe: '#.B.....B..B.#',
         schau: ["Baskets, half finished. In the topmost lies a sock. Only one.", "Koerbe, halb fertig geflochten. Im obersten liegt eine Socke. Nur eine."] },
-    glimmer_3: { v: 'village', kurz: ['primel', 'tansy'], tuer: [5, 1], theke: [2, 3, 3, 3], wirt: 'bk_n_glimmer_inn', holz: ['#1a1008', '#5a3a1e', '#8a5c32', '#f8d878'],
+    glimmer_3: { v: 'village', kurz: ['primel', 'tansy'], treppe: [5, 2], theke: [2, 3, 3, 3], wirt: 'bk_n_glimmer_inn',
         zweite: ['gw_tansy', 'Bootblack Tansy', 'Stiefelputzerin Tansy', { gender: 1, hairH: 48, hairS: 70, hairL: 50, fringe: 6, sides: 1, back: 2, outfit: 6, clothH: 145, clothS: 30, clothL: 30, trimH: 48, skinT: 40, mouth: 1 }],
-        name: ['THE SHOE ROOM', 'DIE SCHUHKAMMER'], sub: ['Every guest\'s boots pass through here', 'Hier kommen die Stiefel aller Gaeste durch'], M: [['m_standspiegel', 5, 2], ['m_kommode', 7, 2], ['m_vase', 1, 8], ['m_pflanze', 12, 8]],
+        name: ['THE SHOE ROOM', 'DIE SCHUHKAMMER'], sub: ['Every guest\'s boots pass through here', 'Hier kommen die Stiefel aller Gaeste durch'], M: [['m_standspiegel', 5, 2], ['m_kommode', 7, 2], ['m_vase', 1, 8], ['m_pflanze', 11, 8]],
         schau: ["Eleven pairs of boots in a row, polished. The twelfth pair is still muddy. It is a very small pair.", "Elf Paar Stiefel in einer Reihe, alle geputzt. Das zwoelfte ist noch voller Schlamm. Es ist ein sehr kleines Paar."], schauAn: 1 },
-    slagholm_3: { v: 'wcamp', kurz: ['hettie', 'ott'], tuer: [4, 1], theke: [2, 3, 3, 3], wirt: 'bk_n_slagholm_inn', holz: ['#1c1214', '#4a2a1a', '#7a3a22', '#ff9a4a'],
+    slagholm_3: { v: 'wcamp', kurz: ['hettie', 'ott'], treppe: [4, 2], theke: [2, 3, 3, 3], wirt: 'bk_n_slagholm_inn',
         zweite: ['gw_ott', 'Little Ott', 'Kleiner Ott', { species: 4, build: 2, skinH: 100, skinS: 28, skinT: 40, hairH: 28, hairS: 50, hairL: 30, fringe: 2, sides: 1, brows: 2, outfit: 6, clothH: 18, clothS: 55, clothL: 34, trimH: 30, mouth: 1 }],
-        name: ['THE COOL CORNER', 'DIE KUEHLE ECKE'], sub: ['One big bed, one bigger bed', 'Ein grosses Bett, ein groesseres Bett'], M: [['m_waffen', 5, 2], ['m_kommode', 8, 2], ['m_feuerschale', 1, 8], ['m_vase', 12, 8]],
+        name: ['THE COOL CORNER', 'DIE KUEHLE ECKE'], sub: ['One big bed, one bigger bed', 'Ein grosses Bett, ein groesseres Bett'], M: [['m_waffen', 5, 2], ['m_kommode', 8, 2], ['m_feuerschale', 1, 8], ['m_vase', 11, 8]],
         schau: ["Weapons the guests had to hand in. Each has a label with a name, and one label says: MINE. HETTIE.", "Waffen, die die Gaeste abgeben mussten. An jeder haengt ein Name, und auf einem Schild steht: MEINE. HETTIE."] },
-    rosewick_3: { v: 'lvill', kurz: ['mann', 'hush'], tuer: [4, 1], theke: [2, 3, 3, 3], wirt: 'bk_n_rosewick_inn', holz: ['#1a0a20', '#4a1a48', '#8a2a6a', '#f8d878'],
+    rosewick_3: { v: 'lvill', kurz: ['mann', 'hush'], treppe: [4, 2], theke: [2, 3, 3, 3], wirt: 'bk_n_rosewick_inn',
         zweite: ['gw_hush', 'Whispering Hush', 'Fluesterin Hush', { species: 5, gender: 1, hairH: 200, hairS: 20, hairL: 72, fringe: 2, sides: 1, back: 5, brows: 3, outfit: 20, clothH: 210, clothS: 25, clothL: 46, mouth: 0 }],
-        name: ['THE SILENT ROOM', 'DAS STILLE ZIMMER'], sub: ['Shoes off', 'Schuhe aus'], M: [['m_nachttisch', 5, 2], ['m_kommode', 8, 2], ['m_vase', 1, 8, 1, 1, 1], ['m_vase', 12, 8, 1, 1, 2]],
-        schau: ["Pillows, stacked up to the ceiling. The hinges of the door are wrapped in wool.", "Kissen, bis unter die Decke gestapelt. Die Angeln der Tuer sind mit Wolle umwickelt."], schauAn: 1 },
-    honey_3: { v: 'gvill', kurz: ['mead', 'tallow'], tuer: [4, 1], theke: [2, 3, 3, 3], wirt: 'bk_n_honey_inn', holz: ['#1a0e06', '#5a3a1e', '#8a5c32', '#ffc070'],
+        name: ['THE SILENT ROOM', 'DAS STILLE ZIMMER'], sub: ['Shoes off', 'Schuhe aus'], M: [['m_nachttisch', 5, 2], ['m_kommode', 8, 2], ['m_vase', 1, 8, 1, 1, 1], ['m_vase', 11, 8, 1, 1, 2]],
+        schau: ["Pillows, stacked up to the ceiling. The steps of the stairs are wrapped in wool.", "Kissen, bis unter die Decke gestapelt. Die Stufen der Treppe sind mit Wolle umwickelt."], schauAn: 1 },
+    honey_3: { v: 'gvill', kurz: ['mead', 'tallow'], treppe: [4, 2], theke: [2, 3, 3, 3], wirt: 'bk_n_honey_inn',
         zweite: ['gw_tallow', 'Candle-Maker Tallow', 'Kerzenzieherin Tallow', { species: 2, gender: 1, hairH: 40, hairS: 65, hairL: 60, fringe: 5, sides: 1, back: 3, outfit: 28, clothH: 42, clothS: 55, clothL: 40, mouth: 1, blush: 1 }],
-        name: ['THE WAX ROOM', 'DIE WACHSKAMMER'], sub: ['Mind the floor', 'Vorsicht, der Boden'], M: [['m_anrichte', 5, 2, 2, 1], ['m_kandelaber', 8, 2], ['m_pflanze', 1, 8], ['m_kandelaber', 12, 8]],
+        name: ['THE WAX ROOM', 'DIE WACHSKAMMER'], sub: ['Mind the floor', 'Vorsicht, der Boden'], M: [['m_anrichte', 5, 2, 2, 1], ['m_kandelaber', 8, 2], ['m_pflanze', 1, 8], ['m_kandelaber', 11, 8]],
         schau: ["Honey on the left, wax on the right. In the middle sticks a spoon that nobody has been able to move for years.", "Links Honig, rechts Wachs. In der Mitte klebt ein Loeffel, den seit Jahren keiner mehr bewegt hat."] },
-    ledgerton_3: { v: 'v_ledgerton', kurz: ['tally', 'farthing'], tuer: [11, 1], theke: [13, 3, 12, 3], wirt: 'bk_n_ledgerton_inn', holz: ['#2a1a0c', '#5a3a1a', '#8a5c2a', '#f8d878'],
+    ledgerton_3: { v: 'v_ledgerton', kurz: ['tally', 'farthing'], treppe: [11, 2], theke: [13, 3, 12, 3], wirt: 'bk_n_ledgerton_inn',
         zweite: ['gw_farthing', 'Night Clerk Farthing', 'Nachtschreiber Farthing', { species: 5, build: 0, hairH: 0, hairS: 0, hairL: 20, fringe: 3, sides: 1, brows: 1, eyewear: 1, outfit: 6, clothH: 150, clothS: 30, clothL: 22, trimH: 46, mouth: 4 }],
-        name: ['THE COUNTING ROOM', 'DIE ZAEHLKAMMER'], sub: ['Rent for staff: half price', 'Miete fuer Angestellte: halber Preis'], M: [['m_tresor', 5, 2], ['m_standuhr', 8, 2, 1, 1, 1], ['m_kandelaber', 1, 8], ['m_kandelaber', 12, 8]],
+        name: ['THE COUNTING ROOM', 'DIE ZAEHLKAMMER'], sub: ['Rent for staff: half price', 'Miete fuer Angestellte: halber Preis'], M: [['m_tresor', 5, 2], ['m_standuhr', 8, 2, 1, 1, 1], ['m_kandelaber', 1, 8], ['m_kandelaber', 11, 8]],
         schau: ["A safe for the takings of the night. A note on it says: 12 coins, 2 for breathing. Correct. F.", "Ein Tresor fuer die Einnahmen der Nacht. Auf einem Zettel steht: 12 Muenzen, 2 fuers Atmen. Stimmt. F."] },
-    brinewake_3: { v: 'v_brinewake', kurz: ['marrow', 'narrow'], tuer: [4, 1], theke: [2, 3, 3, 3], wirt: 'bk_n_brinewake_inn', holz: ['#101c16', '#3a3a24', '#5e6a3a', '#a8f0b0'],
+    brinewake_3: { v: 'v_brinewake', kurz: ['marrow', 'narrow'], treppe: [4, 2], theke: [2, 3, 3, 3], wirt: 'bk_n_brinewake_inn',
         zweite: ['gw_narrow', 'Neighbour Narrow', 'Nachbar Narrow', { species: 2, build: 0, hairH: 150, hairS: 20, hairL: 26, fringe: 1, sides: 1, brows: 3, outfit: 6, clothH: 160, clothS: 35, clothL: 28, mouth: 4 }],
-        name: ["MARROW'S ROOM", 'MARROWS ZIMMER'], sub: ['And Narrow\'s. He insists on it.', 'Und Narrows. Er besteht darauf.'], M: [['m_kommode', 5, 2], ['m_kommode', 8, 2], ['m_vase', 1, 8, 1, 1, 1], ['m_vase', 12, 8, 1, 1, 1]],
+        name: ["MARROW'S ROOM", 'MARROWS ZIMMER'], sub: ['And Narrow\'s. He insists on it.', 'Und Narrows. Er besteht darauf.'], M: [['m_kommode', 5, 2], ['m_kommode', 8, 2], ['m_vase', 1, 8, 1, 1, 1], ['m_vase', 11, 8, 1, 1, 1]],
         schau: ["Two chests of drawers, exactly alike. Somebody has measured both of them. The left one is a finger wider, and it says so on a note.", "Zwei Kommoden, genau gleich. Jemand hat beide nachgemessen. Die linke ist einen Finger breiter, und das steht auch auf einem Zettel."] },
-    idlehaven_3: { v: 'v_idlehaven', kurz: ['snore', 'yawn'], tuer: [10, 1], theke: [13, 3, 12, 3], wirt: 'bk_n_idlehaven_inn', holz: ['#141820', '#3a424e', '#5e6a7a', '#a0e8ff'],
+    idlehaven_3: { v: 'v_idlehaven', kurz: ['snore', 'yawn'], treppe: [10, 2], theke: [13, 3, 12, 3], wirt: 'bk_n_idlehaven_inn',
         zweite: ['gw_yawn', 'Night Maid Yawn', 'Nachtmagd Yawn', { species: 2, gender: 1, hairH: 210, hairS: 15, hairL: 40, fringe: 4, sides: 2, back: 1, eyeShape: 2, outfit: 6, clothH: 205, clothS: 25, clothL: 40, mouth: 0 }],
-        name: ['THE WARM ROOM', 'DAS WARME ZIMMER'], sub: ['Do not sit down. You will not get up again.', 'Setz dich nicht. Du stehst nicht wieder auf.'], M: [['m_kachelofen', 5, 2, 1, 1, 1], ['m_kommode', 8, 2], ['m_pflanze', 1, 8, 1, 1, 1], ['m_vase', 12, 8]],
+        name: ['THE WARM ROOM', 'DAS WARME ZIMMER'], sub: ['Do not sit down. You will not get up again.', 'Setz dich nicht. Du stehst nicht wieder auf.'], M: [['m_kachelofen', 5, 2, 1, 1, 1], ['m_kommode', 8, 2], ['m_pflanze', 1, 8, 1, 1, 1], ['m_vase', 11, 8]],
         schau: ["A tiled stove. It is lukewarm. Somebody meant to put on more wood. Some time ago.", "Ein Kachelofen. Er ist lauwarm. Jemand wollte Holz nachlegen. Vor einiger Zeit."] },
-    nightshift_3: { v: 'v_nightshift', kurz: ['ticker', 'lark'], tuer: [4, 1], theke: [2, 3, 3, 3], wirt: 'bk_n_nightshift_ticker', holz: ['#141820', '#3a424e', '#5e6a7a', '#a0e8ff'],
+    nightshift_3: { v: 'v_nightshift', kurz: ['ticker', 'lark'], treppe: [4, 2], theke: [2, 3, 3, 3], wirt: 'bk_n_nightshift_ticker',
         zweite: ['gw_lark', 'Day Clerk Lark', 'Tagwirtin Lark', { gender: 1, hairH: 28, hairS: 65, hairL: 45, fringe: 2, sides: 1, back: 4, outfit: 6, clothH: 48, clothS: 60, clothL: 45, skinT: 26, mouth: 1, blush: 1 }],
-        name: ['THE SHIFT ROOM', 'DAS SCHICHTZIMMER'], sub: ['One goes, one comes', 'Einer geht, einer kommt'], M: [['m_generator', 5, 2, 2, 1], ['m_standuhr', 8, 2], ['m_pflanze', 1, 8], ['m_lampe', 12, 8, 1, 1, 2, '#ffd890']],
+        name: ['THE SHIFT ROOM', 'DAS SCHICHTZIMMER'], sub: ['One goes, one comes', 'Einer geht, einer kommt'], M: [['m_generator', 5, 2, 2, 1], ['m_standuhr', 8, 2], ['m_pflanze', 1, 8], ['m_lampe', 11, 8, 1, 1, 2, '#ffd890']],
         schau: ["A small generator. Somebody has painted a sun on one side of it and a moon on the other.", "Ein kleiner Generator. Auf die eine Seite hat jemand eine Sonne gemalt, auf die andere einen Mond."] }
 };
 const GASTRAUM = {}, WIRT = {};   // (the room of an inn; who serves in which inn)
@@ -72538,10 +72553,9 @@ Object.values(WIRT_REDE).flat().forEach(([e, d]) => { DE_EXACT[e] = d; });
 const _ro2 = owRingOf; owRingOf = function (id) { return GASTRAUM[id] ? _ro2.call(this, GASTRAUM[id].halle) : _ro2.apply(this, arguments); };
 function gastraeume(M) {   // the rooms behind the counters, and the people who take over
     if (!M || typeof BMWK_DORF === 'undefined') return;
-    Object.entries(GASTRAUM).forEach(([id, r]) => { const H = M[r.halle]; if (!H) return; const [tx, ty] = r.tuer, L = H.allNpcs || H.npcs || [], w = L.find(n => n.id === r.wirt), kit = H.kit && H.kit.k && H.kit.k.m; if (!w) return;
-        if (!M[id] && kit && H.grid[ty][tx] === '#' && !owBlocked(H, tx, ty + 1)) {
-            M[id] = raumBau(id, { name: r.name, sub: r.sub, theme: kit.theme, pal: kit.pal, uwi: (kit.uwi || {}).style, wand: '#W###S##S###W#', M: r.M, reihen: { 2: r.reihe || '#.B........B.#', 3: r.reihe || '#.B........B.#', 5: '#.hTh.rrr....#', 6: '#.....rrr....#', 7: '#.....rrr....#' } }, r.halle, tx, ty);
-            M[id]._gast = id; H.grid[ty][tx] = '\u00a7'; H.triggers = Object.assign({}, H.triggers, { '\u00a7': { to: id, x: 6, y: 8, dir: 'up' } }); H._gtuer = { x: tx, y: ty, r }; }
+    Object.entries(GASTRAUM).forEach(([id, r]) => { const H = M[r.halle]; if (!H) return; const L = H.allNpcs || H.npcs || [], w = L.find(n => n.id === r.wirt), kit = H.kit && H.kit.k && H.kit.k.m; if (!w) return;
+        if (!M[id] && kit) { const ziel = stockwerk(M, id, { name: r.name, sub: r.sub, theme: kit.theme, pal: kit.pal, uwi: (kit.uwi || {}).style, wand: '#W###S##S###W#', M: r.M, reihen: { 2: r.reihe || '#.B........B.#', 3: r.reihe || '#.B........B.#', 5: '#.hTh.rrr....#', 6: '#.....rrr....#', 7: '#.....rrr....#' } }, H, r.treppe);
+            if (ziel) { M[id]._gast = id; treppeAuf(H, ...r.treppe, '\u00a7', ziel); } }
         const [zid, name, , look] = r.zweite, rede = i => (WIRT_REDE[i] || []).map(q => q[0]); if (!w.lines) w.lines = rede(r.wirt);
         if (name && !L.some(n => n.id === zid)) { const n = { id: zid, name, x: r.theke[2], y: r.theke[3], dir: 'down', look: OW_NPC_LOOK(look), lines: rede(zid) }; H.allNpcs = L.concat([n]); H.npcs = (H.npcs || []).concat([n]); } });
 }
@@ -72670,7 +72684,7 @@ function unterkunft(M, id, r) {   // sets the house or tent on its ring: its fie
     const H = M[r.halle], b = r.bau, wie = M[b.wie], kit = wie && wie.kit && wie.kit.k && wie.kit.k.m, tx = b.x + b.dx, ty = b.y + b.h - 1; if (M[id] || !H || !H.kit || !kit) return;
     for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (owBlocked(H, x, y) || (H.triggers || {})[owTile(H, x, y)] || (H.allNpcs || H.npcs || []).some(n => n.x === x && n.y === y)) return;   // (in a world of one's own something else may stand here)
     if (owBlocked(H, tx, ty + 1)) return;
-    M[id] = raumBau(id, { name: r.name, sub: r.sub, theme: kit.theme, pal: kit.pal, uwi: b.art === 'u_zelt' ? 'zelt' : (kit.uwi || {}).style, M: r.M, rows: r.rows }, r.halle, tx, ty); M[id]._kammer = id;
+    M[id] = raumBau(id, { name: r.name, sub: r.sub, theme: kit.theme, pal: kit.pal, uwi: b.art === 'u_zelt' ? 'zelt' : (kit.uwi || {}).style, M: r.M, rows: r.rows }); M[id]._kammer = id; M[id].triggers = { x: { to: r.halle, x: tx, y: ty + 1, dir: 'down' } };
     const L = H._bauten = H._bauten || [], z = String.fromCharCode(0xe100 + L.length), F = []; for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) F.push([x, y, H.grid[y][x], x === tx && y === ty ? z : 'X']);
     H.triggers = Object.assign({}, H.triggers, { [z]: { to: id, x: r.raus, y: r.rows.length - 2, dir: 'up' } }); L.push({ id, b, look: kit.theme, F, n: b.wer && (H.allNpcs || H.npcs || []).find(n => n.id === b.wer) }); aufstellen(H);
 }
@@ -72698,16 +72712,11 @@ const _bo4 = owBuildObjects; owBuildObjects = function (m) { const o = _bo4.appl
 if (typeof owWeltMapImg === 'function') { const _mi = owWeltMapImg; owWeltMapImg = function (m) { const c = _mi.apply(this, arguments); try { const f = c.width / (m.W * OW_T), g = c.getContext('2d'); (m._bauten || []).filter(q => !q.n).forEach(q => { const B = bauBild(q); g.drawImage(B.c, B.x * f, B.y * f, B.c.width * f, B.c.height * f); }); } catch (e) { console.warn('shelters', e); } return c; }; }   // (the map window shows them too, but not Wick's tent, which moves)
 Object.entries(KAMMER).forEach(([id, r]) => { Object.entries(r.betten).forEach(([ort, x]) => { ORTE[ort] = [id, x, 3]; }); r.raus = r.rows[r.rows.length - 1].indexOf('x'); [r.name, r.sub, ...r.schau.map(s => [s[1], s[2]])].forEach(([e, d]) => { DE_EXACT[e] = d; }); });
 const _ro3 = owRingOf; owRingOf = function (id) { return KAMMER[id] ? _ro3.call(this, KAMMER[id].halle) : _ro3.apply(this, arguments); };
-const nebenan = (frei, x, y) => [[0, 1], [1, 0], [-1, 0], [0, -1]].map(([a, b]) => [x + a, y + b, b > 0 ? 'down' : b < 0 ? 'up' : a > 0 ? 'right' : 'left']).find(([a, b]) => frei(a, b));   // (where one steps off the stairs)
 function kammern(M) {   // built like the upper floors of the inns: stairs up (Q) in the room below, stairs down (O) up here
     if (!M || typeof BMWK_DORF === 'undefined') return;
     Object.entries(KAMMER).forEach(([id, r]) => { if (r.bau) { try { unterkunft(M, id, r); } catch (e) { console.warn('shelter', id, e); } return; }
-        const H = M[r.halle], kit = H && H.kit && H.kit.k && H.kit.k.m, [tx, ty] = r.treppe; if (M[id] || !kit || owTile(H, tx, ty) === undefined || owBlocked(H, tx, ty) || (H.triggers || {})[owTile(H, tx, ty)]) return;   // (in a world of one's own the house may look different: then there is no floor, and whoever sleeps in it stays at their usual place)
-        const an = nebenan((x, y) => !owBlocked(H, x, y) && !(H.triggers || {})[owTile(H, x, y)], tx, ty); if (!an) return;
-        const rows = r.rows.map(q => q.replace(/x/g, '#')), h = rows.length; let oy = rows.findIndex(q => q.includes('O')), ox; if (oy < 0) { oy = h - 2; const w = rows[oy].length; ox = rows[oy][w - 2] === '.' || rows[oy][1] !== '.' ? w - 2 : 1; rows[oy] = rows[oy].slice(0, ox) + 'O' + rows[oy].slice(ox + 1); } else ox = rows[oy].indexOf('O');
-        const m = M[id] = raumBau(id, { name: r.name, sub: r.sub, theme: kit.theme, pal: kit.pal, uwi: (kit.uwi || {}).style, M: r.M, rows }, r.halle, tx, ty); m._kammer = id;
-        const ab = nebenan((x, y) => !owBlocked(m, x, y), ox, oy); m.grid[oy][ox] = '1'; m.triggers = { 1: { to: r.halle, x: an[0], y: an[1], dir: an[2] } };
-        kit.g[ty][tx] = 'Q'; H.grid[ty][tx] = '\u00b6'; H.triggers = Object.assign({}, H.triggers, { '\u00b6': { to: id, x: ab[0], y: ab[1], dir: ab[2] } }); });
+        const H = M[r.halle], kit = H && H.kit && H.kit.k && H.kit.k.m; if (M[id] || !kit) return;
+        const ziel = stockwerk(M, id, { name: r.name, sub: r.sub, theme: kit.theme, pal: kit.pal, uwi: (kit.uwi || {}).style, M: r.M, rows: r.rows }, H, r.treppe); if (ziel) { M[id]._kammer = id; treppeAuf(H, ...r.treppe, '\u00b6', ziel); } });
 }
 const _bm3 = owBuildMaps; owBuildMaps = function () { const M = _bm3.apply(this, arguments); try { kammern(M); } catch (e) { console.warn('bedrooms', e); } return M; };
 const _ik = owInteract; owInteract = function (x, y, bump) {   // what stands in their rooms
@@ -72747,7 +72756,7 @@ function netz(id) {   // the fields of a map: what a step costs (0: shut), and t
     RT.steh.forEach(o => { if (o.m === id && c[o.y * w + o.x]) c[o.y * w + o.x] = 40; });
     (m.buildings || []).forEach(b => { if (b._town !== undefined && b.door && b.room && nah.has(b.room)) aus.push({ x: b.door[0], y: b.door[1], to: b.room, tx: b.arrive ? b.arrive[0] : 6, ty: b.arrive ? b.arrive[1] : 8 }); });
     if (m.triggers) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const t = m.triggers[m.grid[y][x]]; if (t && t.to && t.to !== id && nah.has(t.to) && !(ring && RT.maps[t.to].style === 'field')) aus.push({ x, y, to: t.to, tx: t.x, ty: t.y }); }
-    if (m._raum && nah.has(m._raum.id)) { c[m._raum.y * w + m._raum.x] = 0; aus.push({ x: m._raum.x, y: m._raum.y, to: m._raum.id, tx: 6, ty: 8 }); }   // (the door of a ruler's bedroom)
+    if (m._raum && nah.has(m._raum.id)) { c[m._raum.y * w + m._raum.x] = 0; aus.push({ x: m._raum.x, y: m._raum.y, to: m._raum.id, tx: m._raum.ziel.x, ty: m._raum.ziel.y }); }   // (the stairs to a ruler's bedroom)
     KURZ.forEach(([a, ax, ay, b, bx, by]) => { if (id === a && nah.has(b)) aus.push({ x: ax, y: ay, to: b, tx: bx, ty: by }); if (id === b && nah.has(a)) aus.push({ x: bx, y: by, to: a, tx: ax, ty: ay }); });
     return (N[id] = { w, h, c, aus });
 }
@@ -72890,11 +72899,12 @@ const _up = owNpcUpdate; owNpcUpdate = function (dt) {
     L.forEach(P => { const n = P.n; if (P.a.an && n.moving && P.a.eile) n.t = Math.min(1, n.t + dt * TEMPO * 0.4); });   // (late: he hurries)
     _up.apply(this, arguments);
     L.forEach((P, i) => { const n = P.n; if (laeuft(P) && !n.moving && W[i]) n.walk = W[i]; });   // (the legs go on from step to step)
+    if (owMap && owMap._raum && !owBusy) raumTreppe(owMap);   // (the ruler has just been freed)
     if (!owMap || !RT || owBusy) return;
     try { const c = owClock(), d = ((c - (RT.c0 === undefined ? c : RT.c0)) % 1440 + 1440) % 1440; RT.c0 = c; if (d > 20 && d < 1420) { stellen(); return; }
         const t = jetzt(); L.forEach(P => einer(P, t, dt)); } catch (e) { if (!RT.err) { RT.err = 1; console.warn('routines', e); } }
 };
-const _lm = owLoadMap; owLoadMap = function (id) { try { if (RT && RT.maps !== owMaps) RT = null; owBuildMaps(); bauen(); naehe(id); aufstellen(owMaps[id]); } catch (e) { console.warn('routines', e); }
+const _lm = owLoadMap; owLoadMap = function (id) { try { if (RT && RT.maps !== owMaps) RT = null; owBuildMaps(); if (owMaps[id] && owMaps[id]._raum) raumTreppe(owMaps[id]); bauen(); naehe(id); aufstellen(owMaps[id]); } catch (e) { console.warn('routines', e); }
     const r = _lm.apply(this, arguments); RT_ob(); return r; };
 const _sp = owSetPos; owSetPos = function () { const r = _sp.apply(this, arguments); try { if (owMap && RT && RT.stand !== owMap) { RT.stand = owMap; stellen(); } } catch (e) { console.warn('routines', e); } return r; };   // (once the hero stands on the new map)
 const _tr = owTodRefresh; owTodRefresh = function () { const L = RT ? Object.values(RT.P).filter(P => P.a.an && owMap && owMap.npcs && owMap.npcs.includes(P.n)).map(P => P.n) : [], S = L.map(n => [n.seat, n.wander]), r = _tr.apply(this, arguments);
@@ -72906,7 +72916,7 @@ const _bo = owBuildObjects; owBuildObjects = function (m) { const o = _bo.apply(
     try { if (!m || !RT) return o;
     Object.keys(LADEN).forEach(id => { const l = LADEN[id]; if (l.m !== m.id || !RT.P[id]) return; const [bx, by] = l.glocke; o.objs.push({ y: by * OW_T + 16.2, x: bx * OW_T, draw: (g, ox, oy) => { const X = bx * OW_T - ox, Y = by * OW_T + 4 - oy, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(X + x, Y + y, w, h); };   // the bell on the counter
         R(4, 1, 8, 1, '#1a1008'); R(5, -4, 6, 5, '#1a1008'); R(5, 0, 6, 1, '#8a5a18'); R(6, -3, 4, 3, '#d8a030'); R(6, -3, 1, 3, '#ffe088'); R(7, -5, 2, 1, '#1a1008'); } }); });
-    { const T = raumTuer(m); if (T) o.objs.push(T); }
+    { const T = laeufer(m); if (T) o.objs.push(T); }
     if (m._herr === 'hr_fynn') o.objs.push({ y: 50, x: 32, draw: (g, ox, oy) => sargMalen(g, 48 - ox, 64 - oy, (m.npcs || []).some(n => n._schlaf)) }); } catch (e) {} return o; };
 
 // ---- asleep: the head on the pillow, the blanket over the rest ----
