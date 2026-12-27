@@ -36717,7 +36717,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 if (ok) { S['n:' + T2.id] = (S['n:' + T2.id] || []).concat([k + '|' + b.kind + '|' + (b.pd || '')]); delete S['g:' + T2.id + ':' + k]; owBmdEnter(T2); const m2 = owBmdPlates(T2, true);
                     msg = PL('It tips over the edge and falls into the depths. Far below, something crashes.', 'Es kippt ueber den Rand und stuerzt in die Tiefe. Weit unten kracht es.') + (m2 ? ' ' + m2 : ''); }
                 else msg = PL('It tips over the edge, falls into the depths and shatters far below.', 'Es kippt ueber den Rand, stuerzt in die Tiefe und zerschellt weit unten.');
-            } else { S['f:' + m.id + ':' + k] = 1; m.static = owRenderStatic(m); m.bmdFillSig = Object.keys(S).filter(q => q.indexOf('f:' + m.id + ':') === 0).sort().join(); msg = PL('THUD! It fills the pit to the brim. Now you can walk across.', 'RUMMS! Es fuellt die Grube bis zum Rand. Jetzt kann man darueber gehen.'); }
+            } else { S['f:' + m.id + ':' + k] = b.kind || 1; m.static = owRenderStatic(m); m.bmdFillSig = Object.keys(S).filter(q => q.indexOf('f:' + m.id + ':') === 0).sort().join(); msg = PL('THUD! It fills the pit to the brim. Now you can walk across.', 'RUMMS! Es fuellt die Grube bis zum Rand. Jetzt kann man darueber gehen.'); }
             owBmdSync(m); owPzRefresh(); saveGameToSlot(currentSaveSlot); owSay(msg);
         }
         // all the plates of a lock on a floor must carry weight at the same time (a barrel, or the hero standing on one): then the lock opens for good
@@ -37075,7 +37075,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                     const wk = 0.82 + owHash(x, y, 216) * 0.4, jx = Math.round((owHash(x, y, 217) - 0.5) * 8), jy = Math.round((owHash(x, y, 218) - 0.5) * 4);   // some squat and broad, some slim and steep, not lined up on the grid
                     const pw = Math.round(30 * sc * wk), ph = Math.round(36 * sc), px0 = Math.round(X + 8 + jx - pw / 2), py0 = Y + 17 + jy - ph;
                     objs.push({ y: Y + 16 + jy + (big ? 0.5 : 0), x: X, bb: [px0 + pw * 0.2, py0 + ph * 0.15, px0 + pw * 0.8, py0 + ph - 2], draw: (g, ox, oy) => g.drawImage(th === 'pride' ? owPeakSprite(v, snow || big) : owPeakSpriteTheme(v, big || snow && owHash(x, y, 219) < 0.3, th), px0 - ox, py0 - oy, pw, ph) }); }
-                else if (ch === 'o') objs.push({ y: Y + 16, x: X, draw: (g, ox, oy) => g.drawImage(owRockSpriteTheme(th), X - ox + 1, Y - oy + 5) });
+                else if (ch === 'o' && !m.bmd) objs.push({ y: Y + 16, x: X, draw: (g, ox, oy) => g.drawImage(owRockSpriteTheme(th), X - ox + 1, Y - oy + 5) });
                 else if (ch === 'h') {   // a tower of Velvetine: its height follows the noise, so the city has quarters of high and of low towers
                     const v = Math.floor(owHash(x, y, 540) * 4), hT = Math.max(1, Math.min(6, Math.round(1 + owNoise(x, y, 541, 6) * 4 + owHash(x, y, 542) * 1.6))), sr = owHash(x, y, 543), sign = sr < 0.12 ? 1 : (sr < 0.2 && owTile(m, x, y - 1) !== 'h' ? 2 : 0);
                     const spr = owTowerSprite(v, hT, sign);
@@ -73901,6 +73901,72 @@ html body #battle-log.bl2 #bl-tab { color: #fde68a; background: rgba(10,10,16,.7
       g.globalAlpha = 1; } catch (e) {} return r; }; }
   Object.assign(BOSS_UI.godwyn, { label: GOD });
   tint();
+})();
+</script>
+<script id="bm-crate-fields">
+// THE CRATE FIELDS (27 DEC 2026): the pits that crates, boulders, barrels and beds are pushed into, and the plates that want weight. A pit is a hole in the paving with a chipped rim;
+// at its bottom stands what lies beside it (water, tar) or darkness, and what was pushed in lies in it for all to see. Painted over the finished ground of a floor.
+window.CrateFields = (() => {
+  const S = bmdShade, H = (x, y, s) => { let n = (x * 374761393 + y * 668265263 + s * 1442695041) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+  const W = ['#2a1a0c', '#3a2412', '#4a2e18', '#6e4626', '#9a6a3c', '#b4844e'], I = ['#17181d', '#26262c', '#42434c', '#666873', '#8f909c'];
+  let ROCK = ['#3a3038', '#5a4c56', '#7e6e78', '#9a8a94'];
+  const jag = (i, s) => [0, 1, 1, 2, 0, 1, 2, 1, 0, 0, 1, 2, 1, 1, 0, 1][(i + Math.floor(s * 16)) & 15];
+  function wall(P, x0, x1, y0, h, pal, k) {   // the far wall of the shaft: two courses of stone, darker the deeper
+    for (let j = 0; j < h; j++) for (let i = x0; i < x1; i++) { const course = Math.floor(j / 3), seam = j % 3 === 2 || (i + course * 4) % 7 === 0; const f = (0.95 - j / h * 0.6) * k;
+      P(i, y0 + j, 1, 1, S(pal.face[seam ? 0 : 1], f * (seam ? 0.6 : 0.85 + H(i, j, 7) * 0.25))); } }
+  function deep(P, x0, x1, y0, y1, c, s, X, Y) {   // what lies at the bottom: the water / tar beside it, or darkness
+    for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) P(i, j, 1, 1, c.liq ? S(c.liq[0], j === y0 ? 0.5 : 0.8) : (H(X + i, Y + j, 3) < 0.05 ? '#101014' : '#050507'));
+    if (c.liq) for (let q = 0; q < 3; q++) { const w = 3 + Math.floor(H(X, Y, 20 + q) * 3), a = x0 + Math.floor(H(X, Y, 30 + q) * Math.max(1, x1 - x0 - w)), b = y0 + 1 + Math.floor((q + H(X, Y, 40 + q) * 0.6) * (y1 - y0 - 1) / 3); if (b < y1) P(a, b, w, 1, S(c.liq[q === 1 ? 2 : 1], 0.9)); } }
+  function lid(P, kind, x, y, w, h, X, Y, wet) {   // the thing that was pushed in, seen from above
+    const k = wet ? 0.82 : 1, C = c => S(c, k);
+    if (kind === 'rock') { const R = [S(ROCK[0], 0.95), S(ROCK[1], 0.95), S(ROCK[2], 0.95), ROCK[3]];
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w * 2 - 1, v = (j + 0.5) / h * 2 - 1, d = Math.pow(Math.abs(u), 3) + Math.pow(Math.abs(v), 3); if (d > 1) continue;
+        const l = -(u + v) * 0.5 - d * 0.35 + H(X + i, Y + j, 5) * 0.35; P(x + i, y + j, 1, 1, C(R[l > 0.45 ? 3 : l > 0.05 ? 2 : l > -0.4 ? 1 : 0])); }
+      [[4, 3], [5, 4], [5, 5], [6, 6], [8, 6]].forEach(([a, b]) => { if (a < w - 1 && b < h - 1) P(x + a, y + b, 1, 1, C(S(ROCK[0], 0.65))); }); return; }
+    if (kind === 'barrel') { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = (i + 0.5) / w * 2 - 1, v = (j + 0.5) / h * 2 - 1, d = u * u + v * v; if (d > 1.08) continue;
+        P(x + i, y + j, 1, 1, C(d > 0.74 ? (u + v < 0 ? I[3] : I[2]) : i % 4 === 3 ? W[1] : H(X + i, Y + (j >> 1), 6) < 0.2 ? W[2] : u + v < -0.3 ? W[4] : W[3])); }
+      P(x + (w >> 1), y + (h >> 1), 2, 2, C(W[0])); return; }
+    if (kind === 'bed') { P(x, y, w, h, C(W[2])); P(x + 1, y + 1, w - 2, 4, C('#d8d0bc')); P(x + 1, y + 1, w - 2, 1, C('#f0ead8')); P(x + 1, y + 5, w - 2, h - 6, C('#8a2434')); P(x + 1, y + 5, w - 2, 1, C('#b04050')); for (let q = 0; q < 6; q++) P(x + 2 + Math.floor(H(X, q, 8) * (w - 4)), y + 6 + Math.floor(H(Y, q, 9) * (h - 8)), 2, 1, C('#6e1a28')); P(x, y, w, 1, C(W[4])); return; }
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const pl = j % 4 === 3, r = H((X + i) >> 1, Y + j, 4); P(x + i, y + j, 1, 1, C(pl ? W[1] : j % 4 === 0 ? (r < 0.2 ? W[3] : W[4]) : r < 0.16 ? W[2] : r > 0.93 ? W[5] : W[3])); }
+    P(x, y, 2, h, C(W[4])); P(x + 1, y, 1, h, C(W[3])); P(x + w - 2, y, 2, h, C(W[2])); P(x, y, w, 1, C(W[5])); P(x, y + h - 1, w, 1, C(W[0]));
+    for (let i = 0; i < Math.min(w, h) - 4; i++) { P(x + 2 + i, y + h - 3 - i, 2, 1, C(W[4])); P(x + 2 + i, y + h - 2 - i, 2, 1, C(W[1])); }
+    [[1, 1], [w - 2, 1], [1, h - 2], [w - 2, h - 2]].forEach(([a, b]) => P(x + a, y + b, 1, 1, I[4])); }
+  function pit(g, X, Y, c) {   // c: { U, D: is the field above / below a pit too; pal; liq: colours of the water or tar beside it; kind; full }
+    ROCK = c.pal.top; const P = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(X + x, Y + y, w, h); }, pal = c.pal, s = H(X, Y, 1), T = pal.top;
+    // a hole in the paving with a chipped rim; the thing lies in it, level with the floor
+    P(0, 0, 16, 16, S(pal.floor[1], 0.9)); for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) if (H(X + i, Y + j, 13) < 0.22) P(i, j, 1, 1, S(pal.floor[H(X + i, Y + j, 14) < 0.5 ? 0 : 2], 0.95));
+    const x0 = 2, x1 = 14, y0 = c.U ? 0 : 2, y1 = c.D ? 16 : 14; deep(P, x0, x1, y0, y1, c, s, X, Y); if (!c.U) { if (c.liq) { wall(P, x0, x1, y0, 5, pal, 1); P(x0, y0 + 5, 12, 1, S(c.liq[2], 0.85)); } else { wall(P, x0, x1, y0, 7, pal, 1.35); P(x0, y0 + 7, 12, y1 - y0 - 7, '#000000'); } }   // (a dry shaft shows more of its wall, so it reads as deep in torchlight too)
+    P(x0, y0, 1, y1 - y0, 'rgba(0,0,0,.45)');
+    if (!c.U) for (let i = 1; i < 15; i++) { const d = jag(i, s) > 1 ? 1 : 0; P(i, 1, 1, 1 + d, S(T[3], 0.85 + H(i, 1, 2) * 0.2)); P(i, 2 + d, 1, 1, S(pal.face[0], 0.45)); }
+    if (!c.D) for (let i = 1; i < 15; i++) { const d = jag(i * 3, s) > 1 ? 1 : 0; P(i, 14 - d, 1, 1, T[3]); P(i, 15 - d, 1, 1 + d, S(pal.floor[1], 0.8)); }
+    for (let j = y0; j < y1; j++) { if (jag(j, s) > 1) P(2, j, 1, 1, S(T[2], 0.8)); if (jag(j * 5, s) > 1) P(13, j, 1, 1, S(T[1], 0.8)); P(1, j, 1, 1, S(T[2], 0.95)); P(14, j, 1, 1, S(T[1], 0.9)); }
+    if (c.full) { const a = c.U ? 1 : 2, b = c.D ? 15 : 14; P(2, y0, 12, y1 - y0, '#08080a'); lid(P, c.kind, 3, a + 1, 10, b - a - 2, X, Y, !!c.liq); P(3, a + 1, 10, 1, 'rgba(0,0,0,.4)'); P(3, a + 1, 1, b - a - 2, 'rgba(0,0,0,.25)');
+      for (let q = 0; q < 6; q++) P([2, 13, 2, 13, 5, 10][q], [4, 6, 10, 11, a, b - 1][q], 1, 1, S(pal.floor[1], 0.9)); }
+  }
+  function plateDraw(g, on, col, heavy) {   // the plate that wants weight: wider than what is pushed onto it, so its rim stays in sight and lights up in the colour of its lock
+    const P = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, K = bmdKeyCol(col), ed = on ? K : S(K, 0.45), dy = on ? 1 : 0, st = on ? ['#2e2b34', '#45414c', '#55515d'] : ['#4a4652', '#77737f', '#a29eab'];
+    P(0, 1, 16, 15, '#0a0a0e'); P(1, 2 + dy, 14, 13 - dy, st[1]);
+    for (let j = 4; j < 13; j++) for (let i = 3; i < 13; i++) if (H(i, j, 15) < 0.14) P(i, j, 1, 1, st[H(i, j, 16) < 0.5 ? 0 : 2]);
+    P(2, 3 + dy, 12, 1, st[2]); P(2, 13, 12, 1, st[0]);
+    P(2, 2 + dy, 12, 1, ed); P(2, 14, 12, 1, ed); P(1, 3 + dy, 1, 11 - dy, ed); P(14, 3 + dy, 1, 11 - dy, ed);
+    if (heavy) [[1, 2 + dy], [12, 2 + dy], [1, 12], [12, 12]].forEach(([a, b]) => { P(a, b, 3, 3, I[1]); P(a, b, 3, 1, I[2]); P(a + 1, b + 1, 1, 1, '#c9c2b0'); });   // (a weighing plate: iron corners with rivets)
+  }
+  const plates = {}; function plate(g, X, Y, on, col, heavy) { const k = [on ? 1 : 0, col, heavy ? 1 : 0].join('|'); let c = plates[k]; if (!c) { const [cv, x] = owCv(16, 16); plateDraw(x, on, col, heavy); c = plates[k] = cv; } g.drawImage(c, X, Y); }
+  // what lies in a filled pit: the save names it since 27 Dec 2026 (S['f:...'] = the kind); an older save only knows that the pit is full, then it is one of the things that are gone from the floor
+  function kindsOf(m) {
+    const f = m.bmd.floor, B = owBmdS(), fk = 'f:' + m.id + ':', out = {}, left = Object.keys(f.push || {}).filter(k => B['g:' + m.id + ':' + k]).map(k => (f.props || {})[k]).filter(Boolean), old = [];
+    Object.keys(B).forEach(k => { if (k.indexOf(fk) !== 0) return; const v = B[k], p = k.slice(fk.length); if (typeof v === 'string') { out[p] = v; const i = left.indexOf(v); if (i >= 0) left.splice(i, 1); } else old.push(p); });
+    old.forEach(p => { out[p] = left.shift() || Object.keys(f.push || {}).map(k => (f.props || {})[k])[0] || 'crate'; }); return out;
+  }
+  function pits(m, cv) {
+    const f = m.bmd.floor, at = (x, y) => (f.rows[y] && f.rows[y][x]) || '#', g = cv.getContext('2d'); let kinds = null;
+    for (let y = 0; y < m.H; y++) for (let x = 0; x < m.W; x++) { if (at(x, y) !== 'o') continue; kinds = kinds || kindsOf(m); let liq = null; const k = x + ',' + y;
+      if ((f.links || {})[k] === undefined) for (const [a, b] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) for (let n = 1; n < 3 && !liq; n++) if (at(x + a * n, y + b * n) === '~') { const q = owBmdPal(m)(x + a * n, y + b * n); liq = q.liq && BMD_LIQUIDS[q.liq] ? BMD_LIQUIDS[q.liq][1] : q.water; }
+      pit(g, x * 16, y * 16, { U: at(x, y - 1) === 'o', D: at(x, y + 1) === 'o', pal: owBmdPal(m)(x, y), liq, kind: kinds[k], full: owBmdFilled(m, x, y) }); }
+  }
+  const st0 = owRenderStatic; owRenderStatic = function (m) { const cv = st0.apply(this, arguments); if (m && m.bmd && cv) try { pits(m, cv); } catch (e) { console.warn('crate fields', e); } return cv; };
+  const sw0 = bmdDrawSwitch; bmdDrawSwitch = function (g, X, Y, type, on, col, opt) { if (type === 'plate') return plate(g, X, Y, on, col, opt && opt.heavy); return sw0.apply(this, arguments); };
+  return { pit, plate, kindsOf };
 })();
 </script>
 </body>
