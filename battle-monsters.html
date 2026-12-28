@@ -9653,12 +9653,17 @@ KB.real = (() => {
         function transPotionCount() { return inventoryItems.filter(i => i.itemType === 'trans_potion').length; }
         // the Trans Potion has exactly one use: it is consumed the moment it is used
         function askTransPotion(on) { redesignTransConfirm = !!on; buildLookRows(); }
+        // saves while the Magic Mirror is open: the look on show is only a preview until APPLY, so the hero is saved with his real one
+        function redesignSave() {
+            const shown = playerMonster.look; if (redesignBackup) playerMonster.look = redesignBackup.look;
+            try { saveGameToSlot(currentSaveSlot); } finally { playerMonster.look = shown; }
+        }
         function useTransPotion() {
             const i = inventoryItems.findIndex(x => x.itemType === 'trans_potion');
             if (i === -1) return;
             inventoryItems.splice(i, 1);
             redesignTransActive = true; redesignTransConfirm = false;
-            saveGameToSlot(currentSaveSlot);   // the potion is gone for good
+            redesignSave();   // the potion is gone for good
             buildLookRows(); lookPreview();
         }
         let redesignClassActive = false, redesignClassConfirm = false;
@@ -9669,7 +9674,7 @@ KB.real = (() => {
             if (i === -1) return;
             inventoryItems.splice(i, 1);
             redesignClassActive = true; redesignClassConfirm = false;
-            saveGameToSlot(currentSaveSlot);   // the potion is gone for good
+            redesignSave();   // the potion is gone for good
             buildLookRows(); lookPreview();
         }
         function makeClassPanel() {
@@ -9765,6 +9770,7 @@ KB.real = (() => {
             if (playerMonster.equippedWeapon && !canUseWeapon(playerMonster.equippedWeapon)) { inventoryItems.push(playerMonster.equippedWeapon); playerMonster.equippedWeapon = null; }
             if (playerMonster.equippedArmor && !canUseArmor(playerMonster.equippedArmor)) { inventoryItems.push(playerMonster.equippedArmor); playerMonster.equippedArmor = null; }
             enforceGearRules();
+            redesignBackup = null;   // (from here on the new look is the real one)
             saveGameToSlot(currentSaveSlot);
             finishRedesign();
         }
