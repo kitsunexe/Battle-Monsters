@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Battle Monsters">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#050508">
+<title>Battle Monsters für iPhone und iPad</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="font.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; background: #050508; color: #e8e8f0;
+    font: 11px/1.9 'Press Start 2P', monospace; -webkit-text-size-adjust: 100%;
+    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); }
+  main { width: 100%; max-width: 440px; text-align: center; }
+  img { width: 133px; height: 133px; image-rendering: pixelated; }
+  h1 { font-size: 17px; color: #fbbf24; margin: 14px 0 22px; line-height: 1.5; }
+  ol { text-align: left; padding: 0; margin: 0 0 24px; list-style: none; counter-reset: n; }
+  li { counter-increment: n; position: relative; padding: 0 0 16px 38px; }
+  li::before { content: counter(n); position: absolute; left: 0; top: -3px; width: 25px; height: 25px; line-height: 27px; text-align: center; background: #c8a040; color: #120c02; }
+  b { color: #fde68a; font-weight: 400; }
+  p { margin: 0 0 18px; }
+  .small { font-size: 9px; color: #a8a8bc; }
+  a { color: #fde68a; }
+  button { font: inherit; color: #fde68a; background: #1a1a22; border: 2px solid #c8a040; border-radius: 0; padding: 12px 16px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon-180.png" alt="">
+  <h1>Battle Monsters</h1>
+  <section id="load" hidden>
+    <p id="status" role="status"></p>
+    <button id="go" hidden></button>
+  </section>
+  <section id="install" hidden></section>
+</main>
+<script>
+(function () {
+  'use strict';
+  // Nie aendern: Adresse und Ordner dieser Seite. An der App auf dem Home-Bildschirm haengen die Spielstaende.
+  const GAME_URL = '../battle-monsters.html', CACHE = 'bm-ios-spiel', PAGE = 'spiel.html';
+  const ANSWER_MS = 6000, STALL_MS = 15000;   // so lange auf GitHub warten, dann startet die vorhandene Version
+  const $ = id => document.getElementById(id);
+  let saved = null; try { saved = localStorage.getItem('bm_lang'); } catch (e) { /* kein Speicher */ }
+  const de = saved ? saved === 'de' : /^de/i.test(navigator.language), t = (d, e) => de ? d : e;
+  document.documentElement.lang = t('de', 'en');
+
+  const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('app');
+  if (app) start(); else install();
+
+  function install() {
+    $('install').hidden = false;
+    $('install').innerHTML = t(
+      `<p>So kommt das Spiel als App auf dein iPhone oder iPad:</p>
+       <ol><li>Diese Seite in <b>Safari</b> öffnen.</li>
+       <li>Auf <b>Teilen</b> tippen (Quadrat mit Pfeil nach oben). Siehst du es nicht, tippe zuerst auf <b>•••</b>.</li>
+       <li><b>Zum Home-Bildschirm</b> wählen. Es kann weiter unten oder unter „Mehr“ stehen.</li>
+       <li><b>Als Web-App öffnen</b> eingeschaltet lassen und auf <b>Hinzufügen</b> tippen.</li>
+       <li>Den Fuchs auf dem Home-Bildschirm antippen. Beim ersten Start lädt er das Spiel.</li></ol>
+       <p class="small">Die App hat eigene Spielstände. Einen alten Stand holst du im Spiel über „EXPORT / IMPORT SAVES“ herüber. Lösche die App nicht, ohne vorher zu sichern.</p>
+       <p class="small"><a href="../battle-monsters.html">Nur im Browser spielen</a></p>`,
+      `<p>Get the game as an app on your iPhone or iPad:</p>
+       <ol><li>Open this page in <b>Safari</b>.</li>
+       <li>Tap <b>Share</b> (square with an arrow up). If you do not see it, tap <b>•••</b> first.</li>
+       <li>Choose <b>Add to Home Screen</b>. It may be further down or under "More".</li>
+       <li>Leave <b>Open as Web App</b> on and tap <b>Add</b>.</li>
+       <li>Tap the fox on your Home Screen. The first start downloads the game.</li></ol>
+       <p class="small">The app keeps its own saves. Bring an old save over in the game with "EXPORT / IMPORT SAVES". Do not delete the app without a backup.</p>
+       <p class="small"><a href="../battle-monsters.html">Just play in the browser</a></p>`);
+  }
+
+  function say(text) { $('status').textContent = text; }
+  function button(text, onclick) { $('go').hidden = !text; $('go').textContent = text || ''; $('go').onclick = onclick || null; }
+  function play() { location.replace(PAGE); }
+
+  async function start() {
+    $('load').hidden = false;
+    button();
+    say(t('Lädt …', 'Loading …'));
+    let have = null;
+    try {
+      if (!('serviceWorker' in navigator) || !window.caches) throw new Error(t('Bitte iOS aktualisieren', 'Please update iOS'));
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      const cache = await caches.open(CACHE);
+      have = await cache.match(PAGE);
+      const registered = navigator.serviceWorker.register('sw.js');
+      if (have) registered.catch(() => {}); else await registered;   // ohne Internet reicht der schon eingerichtete
+      await navigator.serviceWorker.ready;
+      await update(cache, have);
+      play();
+    } catch (e) {
+      if (have) return play();
+      say(t('Das Spiel konnte nicht geladen werden. Beim ersten Start braucht es Internet.', 'The game could not be loaded. The first start needs the internet.') + ' (' + e.message + ')');
+      button(t('Noch einmal', 'Try again'), start);
+    }
+  }
+
+  // Holt die neueste Spieldatei. Bei einem Fehler bleibt die vorhandene.
+  async function update(cache, have) {
+    const stop = new AbortController(), etag = have && have.headers.get('x-etag');
+    let timer = setTimeout(() => stop.abort(), have ? ANSWER_MS : STALL_MS);
+    try {
+      const res = await fetch(GAME_URL, { cache: 'no-store', signal: stop.signal, headers: etag ? { 'If-None-Match': etag } : {} });
+      if (res.status === 304) return;
+      if (!res.ok) throw new Error('GitHub: ' + res.status);
+      const label = have ? t('Neue Version wird geladen', 'Loading new version') : t('Spiel wird geladen', 'Loading the game');
+      say(label + ' …');
+      if (have) button(t('Mit alter Version spielen', 'Play the old version'), () => { stop.abort(); play(); });
+      const reader = res.body.getReader(), decoder = new TextDecoder();
+      let html = '', bytes = 0;
+      for (;;) {
+        clearTimeout(timer); timer = setTimeout(() => stop.abort(), STALL_MS);
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytes += value.length; html += decoder.decode(value, { stream: true });
+        say(label + ' … ' + (bytes / 1e6).toFixed(1) + ' MB');
+      }
+      html += decoder.decode();
+      // Nur eine vollstaendige Spieldatei darf die alte ersetzen.
+      if (bytes < 1e6 || !html.slice(0, 5000).includes('<title>Battle Monsters') || !html.trimEnd().endsWith('</html>')) throw new Error(t('Datei unvollständig', 'incomplete file'));
+      await cache.put(PAGE, new Response(prepare(html), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'x-etag': res.headers.get('etag') || '' } }));
+    } finally { clearTimeout(timer); }
+  }
+
+  // Schrift aus der App statt aus dem Internet, Statusleiste ueber statt auf dem Spiel, ios.js bringt Speichern und Ton mit.
+  function prepare(html) {
+    return html
+      .replace(/@import url\((['"])https:\/\/fonts\.googleapis\.com\/css2\?family=Press\+Start\+2P[^'"]*\1\)/g, "@import url('font.css')")
+      .replace('content="black-translucent"', 'content="black"')
+      .replace('<head>', '<head><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><script src="ios.js"><\/script>');
+  }
+})();
+</script>
+</body>
+</html>

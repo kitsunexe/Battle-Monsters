@@ -1,0 +1,15 @@
+name: Pruefung
+options: { bundleIdPrefix: io.github.kitsunexe.pruefung }
+settings: { CODE_SIGNING_ALLOWED: "NO", SWIFT_VERSION: "5.0", GENERATE_INFOPLIST_FILE: "YES" }
+targets:
+  Host: { type: application, platform: iOS, deploymentTarget: "17.0", sources: [Host.swift] }
+  Pruefung:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Pruefung.swift]
+    dependencies: [{ target: Host }]
+schemes:
+  Pruefung:
+    build: { targets: { Host: all, Pruefung: [test] } }
+    test: { targets: [Pruefung] }

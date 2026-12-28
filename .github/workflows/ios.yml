@@ -1,0 +1,36 @@
+# Prueft die iOS-App: in WebKit (Motor von Safari) und im iPhone-Simulator, dort ueber "Zum Home-Bildschirm" und danach ohne Internet.
+name: iOS
+on:
+  push:
+    paths: ['ios/**', 'tests/ios.js', 'tests/ios-simulator/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright && npx playwright install webkit
+      - run: mkdir -p /tmp/bilder && node tests/ios.js webkit /tmp/bilder
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: webkit, path: /tmp/bilder }
+      - name: Bilder im Protokoll
+        if: always()
+        run: bash tests/ios-simulator/bilder.sh
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: which xcodegen || brew install xcodegen
+      - name: Pruefen
+        run: bash tests/ios-simulator/pruefen.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: simulator, path: /tmp/bilder }
+      - name: Bilder im Protokoll
+        if: always()
+        run: bash tests/ios-simulator/bilder.sh
