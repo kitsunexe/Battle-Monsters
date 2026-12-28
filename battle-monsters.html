@@ -24069,7 +24069,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "28 DEC 2026", "title": "THE HUNTER IN THE ARENA", "items": ["From LV.41 to LV.49 the Hunter hits arena bosses harder with a boomerang or a whip. Against William around LV.45 only the bow stood a chance before."]},
             {"date": "28 DEC 2026", "title": "MURDOC IN THE ARENA", "items": ["Below LV.50 the Mage and the Knight are stronger against Murdoc in the arena now. They lost to him almost every time before."]},
             {"date": "28 DEC 2026", "title": "BERSERKER AND MAGE IN THE ARENA", "items": ["Up to LV.43 the Berserker hits arena bosses harder with a sword. Axe and club were far better before.", "Up to LV.35 the Mage is stronger against Kamarkos in the arena."]},
-            {"date": "28 DEC 2026", "title": "THE KNIGHT IN THE HIGH ARENA", "items": ["From LV.60 on the Knight slowly grows stronger against arena bosses, with the full effect at LV.120. He was the weakest of all classes against the lords there."]}
+            {"date": "28 DEC 2026", "title": "THE KNIGHT IN THE HIGH ARENA", "items": ["From LV.60 on the Knight slowly grows stronger against arena bosses, with the full effect at LV.120. He was the weakest of all classes against the lords there."]},
+            {"date": "28 DEC 2026", "title": "THE TAMER ON THE ROAD", "items": ["On the roads of Greed and Envy the Tamer is a little stronger against normal monsters and mini-bosses. He got through there less often than the others."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -56280,6 +56281,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             "Up to LV.35 the Mage is stronger against Kamarkos in the arena.": "Bis LV.35 ist der Magier in der Arena staerker gegen Kamarkos.",
             "THE KNIGHT IN THE HIGH ARENA": "DER RITTER IN DER HOHEN ARENA",
             "From LV.60 on the Knight slowly grows stronger against arena bosses, with the full effect at LV.120. He was the weakest of all classes against the lords there.": "Ab LV.60 wird der Ritter gegen Arena-Bosse langsam staerker, voll wirkt es ab LV.120. Dort war er gegen die Fuersten die schwaechste Klasse.",
+            "THE TAMER ON THE ROAD": "DER BAENDIGER UNTERWEGS",
+            "On the roads of Greed and Envy the Tamer is a little stronger against normal monsters and mini-bosses. He got through there less often than the others.": "Auf den Wegen durch Greed und Envy ist der Baendiger etwas staerker gegen normale Monster und Minibosse. Er kam dort seltener durch als die anderen.",
             "THE BATTLE SCREEN, CLEARED UP": "DER KAMPFBILDSCHIRM, AUFGERAEUMT",
             "THE DESCENT: A NEW TRAVEL WINDOW": "DER ABSTIEG: EIN NEUES REISEFENSTER",
             "Co-op is for two, three or four heroes now. One of you hosts, up to three friends join with the same code, and friends can still come in while you play. Your pair becomes a group and keeps its world.": "Der Koop ist jetzt fuer zwei, drei oder vier Helden. Einer hostet, bis zu drei Freunde kommen mit demselben Code dazu, auch noch waehrend ihr spielt. Aus eurem Paar wird eine Gruppe, sie behaelt ihre Welt.", "All of you stand side by side in the fight, against monsters, mini-bosses and bosses. More heroes meet more and tougher monsters, and a boss moves once for every hero.": "Im Kampf steht ihr alle nebeneinander, gegen Monster, Mini-Bosse und Bosse. Mehr Helden treffen auf mehr und zaehere Monster, und ein Boss ist fuer jeden Helden einmal am Zug.", "Trades, duels, the arcade and the tavern tables ask first whom you mean. Everyone needs the newest version of the game.": "Beim Handeln, beim Duell, an den Automaten und an den Tischen der Tavernen waehlst du zuerst, wen du meinst. Alle brauchen die neueste Version des Spiels.", "CO-OP FOR UP TO FOUR": "KOOP FUER BIS ZU VIER", "ROOM HOST": "GASTGEBER",
@@ -60093,8 +60096,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 wrath: { foe: 0.988, lv: [[13, 1], [16, 1.17]], mage: 1.063, paladin: 0.98, gladiator: 1.268, hunter: 0.907, tamer: 0.862 },
                 lust: { foe: 1.091, mage: 1.187, paladin: 0.987, gladiator: 0.941, hunter: 1.027, tamer: 0.912 },
                 gluttony: { foe: 0.89, lv: [[24, 0.94], [27, 0.98], [29, 1.03], [30, 1.28]], mage: 0.921, paladin: 1.003, gladiator: 1.05, hunter: 1.288, tamer: 0.963 },
-                greed: { foe: 1.083, lv: [[32, 1], [35, 1.05]], mage: 0.963, paladin: 1.101, gladiator: 0.898, hunter: 1.129, tamer: 1.01 },
-                envy: { foe: 0.99, lv: [[37, 1], [40, 1.14]], mage: 0.86, paladin: 1.21, gladiator: 0.885, hunter: 1.045, tamer: 1.1 },
+                greed: { foe: 1.083, lv: [[32, 1], [35, 1.05]], mage: 0.963, paladin: 1.101, gladiator: 0.898, hunter: 1.129, tamer: 1.07 },
+                envy: { foe: 0.99, lv: [[37, 1], [40, 1.14]], mage: 0.86, paladin: 1.21, gladiator: 0.885, hunter: 1.045, tamer: 1.17 },
                 sloth: { foe: 1.068, lv: [[42, 1], [46, 1.05]], mage: 1.048, paladin: 1.102, gladiator: 0.833, hunter: 1.005, tamer: 0.919 },
                 abyss: { foe: 1.284, lv: [[54, 1], [58, 1.08], [62, 1.2]], mage: 1.0, paladin: 0.76, gladiator: 0.79, hunter: 0.89, tamer: 1.47 },
                 lords: { foe: 1.1, mage: 1.048, paladin: 1.0, gladiator: 0.833, hunter: 1.005, tamer: 1.1 }   // (the floors above the lords of hell, from LV.45)
