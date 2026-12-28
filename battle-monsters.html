@@ -22762,6 +22762,22 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             for (const m of Object.values(owMaps || {})) for (const d of (m.minis || [])) if (d.name === name) return d;
             return null;
         }
+        // the ring a monster of the bestiary lives in: its road has a strength of its own
+        function pediaRing(e) {
+            if (e.kind === 'mini') { for (const id in (owMaps || {})) if ((owMaps[id].minis || []).some(d => d.name === e.name)) return owLvRing(id); }
+            const w = /\b(PRIDE|WRATH|LUST|GLUTTONY|GREED|ENVY|SLOTH|ABYSS)\b/.exec(e.where); if (w) return w[1].toLowerCase();
+            const k = /^(gr|du|ev|sl|sr|sh|sc|sa|sv|ab)_/.exec(e.key); if (k) return { gr: 'greed', du: 'greed', ev: 'envy', ab: 'abyss' }[k[1]] || 'sloth';
+            return /MEPHISTO|LEVIATHAN/.test(e.where) ? 'abyss' : /TITHE|AURUM/.test(e.where) ? 'pride' : '';
+        }
+        // what a monster really has in a fight: the balance of the game on top of its curve (as balFoes does it), for one that fights alone
+        function pediaReal(e, s) {
+            const arena = e.kind === 'arena' || e.kind === 'luvil', F = BAL.foe[arena ? 'arena' : e.kind === 'mini' ? 'mini' : 'normal'], L = playerMonster.level | 0, up = Math.max(0, L - 40); let f = 1;
+            if (arena) f = balLv(BAL.arenaLv);
+            else { const R = BAL.road[pediaRing(e)] || {}, d = e.kind === 'mini' && pediaMiniDef(e.name); f = (R.foe || 1) * balLv(R.lv) * ((d && balMiniAdj(BAL.miniAdj[d.id])) || 1); }
+            return { hp: Math.round(s.hp * (F.hp + (F.hpLv || 0) * up) * f), atk: Math.round(s.atk * (F.atk + (F.atkLv || 0) * up) * f), def: s.def, spd: s.spd };
+        }
+        // how much stronger a champion or an elite of this monster is (in the arena they are toned down)
+        function pediaTier(e, M, tier) { const t = e.kind === 'arena' && BAL.arenaTier[tier]; return t ? Object.assign({}, M, { hp: Math.round(M.hp * t.hp * 100) / 100, atk: Math.round(M.atk * t.atk * 100) / 100 }) : M; }
         function pediaMove(t) {   // a special move in words
             if (!t || !t.spell) return null;
             const fx = [];
@@ -22815,8 +22831,9 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             // the wild Luvils (after Lucy has fallen)
             LUVIL_VARIANT_KEYS.forEach(k => { const v = LUVIL_VARIANTS[k]; E.push({ key: 'luvil_' + k, short: 'luvil:' + k, name: v.name, group: 'demon', kind: 'luvil', desc: v.desc, where: 'ARENA &middot; ' + v.tag, tiers: false, locked: () => !owFreed('lust'),
                 draw: (ctx, W, H) => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; drawLuvil(c.getContext('2d'), 2, 0, 0, { variant: k }); pediaFit(ctx, c, W, H, 8, 4, 48, 58); },
-                stats: () => { const e = makeLuvilVariant(k, lvOf()); return { hp: e.maxHp, atk: e.atk, def: e.def, spd: e.spd }; }, move: () => ({ name: v.tag, text: v.desc }),
+                stats: () => { const e = makeLuvilVariant(k, lvOf()); return { hp: e.maxHp, atk: e.atk, def: e.def, spd: e.spd }; }, move: () => ({ name: T(v.tag), text: T(v.desc) }),
                 hint: () => owFreed('lust') ? PL('Roams the arena. Not met yet.', 'Streift durch die Arena. Noch nicht getroffen.') : PL('Defeat Lucy first.', 'Besiege zuerst Lucy.') }); });
+            E.forEach(e => { const roll = e.stats; e.stats = () => { const d = e.kind === 'mini' && BPH_TYPES[e.key] && pediaMiniDef(e.name), m = d && d.mult; return pediaReal(e, d ? pediaStats(lvOf() + (d.lv || 0), d.sp, { hp: (m && m.hp) || 3, atk: (m && m.atk) || 1.3, def: (m && m.def) || 1.2, spd: (m && m.spd) || 1 }) : roll()); }; });   // (the Doorwatcher is a monster turned mini-boss)
             return (BESTIARY_CACHE = E);
         }
         const pediaInfo = e => pediaData[e.name] || null;
@@ -22905,8 +22922,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 const vb = (title, col, lines) => `<div style="flex:1;min-width:150px;background:#141a1b;border:1px solid #3f4a4c;padding:5px 6px;font-size:7.5px;line-height:1.6"><div style="color:${col};font-size:8px;margin-bottom:2px">${title}</div>${lines.map(l => `<div style="color:#94a3b8;display:flex;gap:5px"><span style="color:${col}">&#9632;</span><span>${l}</span></div>`).join('')}</div>`;
                 const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
                 const lst = (M, reward, share) => [`${PL('HP', 'LP')} x${M.hp}`, `${PL('ATK', 'ANG')} x${M.atk}`, `${PL('DEF', 'VER')} x${M.def}`, `${PL('SPD', 'TEM')} x${M.spd}`, PL(`${reward}x gold and EXP`, `${String(reward).replace('.', ',')}x Gold und EP`), share];
-                row.innerHTML = vb('CHAMPION', '#fb923c', lst(CHAMPION_MULT, 1.5, PL(`${cc}% of all monsters at LV.${lv}`, `${cc}% aller Viecher auf LV.${lv}`)))
-                    + vb(PL('ELITE', 'ELITE'), '#c084fc', lst(ELITE_MULT, ELITE_REWARD, lv < ELITE_MIN_LV ? PL(`from LV.${ELITE_MIN_LV}`, `ab LV.${ELITE_MIN_LV}`) : PL(`${ec}% of all monsters at LV.${lv}`, `${ec}% aller Viecher auf LV.${lv}`)));
+                row.innerHTML = vb('CHAMPION', '#fb923c', lst(pediaTier(e, CHAMPION_MULT, 'champion'), 1.5, PL(`${cc}% of all monsters at LV.${lv}`, `${cc}% aller Viecher auf LV.${lv}`)))
+                    + vb(PL('ELITE', 'ELITE'), '#c084fc', lst(pediaTier(e, ELITE_MULT, 'elite'), ELITE_REWARD, lv < ELITE_MIN_LV ? PL(`from LV.${ELITE_MIN_LV}`, `ab LV.${ELITE_MIN_LV}`) : PL(`${ec}% of all monsters at LV.${lv}`, `${ec}% aller Viecher auf LV.${lv}`)));
                 box.appendChild(row);
             }
             if (e.kind === 'mini') box.insertAdjacentHTML('beforeend', `<div style="font-size:7px;color:#64748b">${PL('ONE OF EACH &middot; ONCE BEATEN, IT STAYS BEATEN', 'JEDEN NUR EINMAL &middot; EINMAL BESIEGT, BLEIBT ER BESIEGT')}</div>`);
@@ -73896,8 +73913,8 @@ function full(x) {   // the page of an entry
     if (S.ch === 'monsters') { const e = x.e, i = pediaInfo(e) || {}, s = e.stats(), mv = e.move(), sh = PEDIA_SHORT[e.short || e.key], tamed = playerMonster.tamedKinds && playerMonster.tamedKinds[e.name];
         const vb = (n, tier, k, X, col) => `<div class="vb ${k ? '' : 'un'}">${pic(() => mon(e, tier))}<b style="color:${col}">${n}</b><div>${k ? k + 'x ' + P('BEATEN', 'BESIEGT') : P('NOT BEATEN YET', 'NOCH NICHT BESIEGT')}</div><span>${P('HP', 'LP')} x${X.hp} &middot; ${P('ATK', 'ANG')} x${X.atk}<br>${P('DEF', 'VER')} x${X.def} &middot; ${P('SPD', 'TEM')} x${X.spd}</span></div>`;
         return `<div class="de"><div class="hr" style="display:flex;${mode === 'quer' ? '' : 'flex-direction:column;gap:8px'}"><div class="pic">${pic(x.pic)}</div><div class="hd"><div class="nm">${x.name}</div><div class="su">${kind(e)}${tamed ? ' &middot; ' + P('TAMED', 'GEZAEHMT') : ''}</div><div class="su">${P('SEEN', 'GESEHEN')} ${i.seen | 0} &middot; ${P('BEATEN', 'BESIEGT')} ${i.defeated | 0}</div></div></div>
-            <div class="st">${[[P('HP', 'LP'), s.hp], [P('ATK', 'ANG'), s.atk], [P('DEF', 'VER'), s.def], [P('SPD', 'TEM'), s.spd]].map(q => `<div><small>${q[0]}</small>${q[1]}</div>`).join('')}</div><div class="su">${P('AT LV.', 'AUF LV.')}${Math.max(1, playerMonster.level | 0)} &middot; ${where(e)}</div><div>${sh ? PL(sh[0], sh[1]) : T(e.desc)}</div>
-            ${mv ? `<div><span class="rd">${mv.name}</span><br>${mv.text}</div>` : ''}${e.tiers ? `<div class="vs">${vb('CHAMPION', 'c', i.champ | 0, CHAMPION_MULT, '#9a4a10')}${vb('ELITE', 'e', i.elite | 0, ELITE_MULT, '#5b2a9a')}</div>` : ''}${e.kind === 'mini' ? `<div class="su">${P('One of each. Once beaten, it stays beaten.', 'Jeden nur einmal. Einmal besiegt, bleibt er besiegt.')}</div>` : ''}</div>`; }
+            <div class="st">${[[P('HP', 'LP'), s.hp], [P('ATK', 'ANG'), s.atk], [P('DEF', 'VER'), s.def], [P('SPD', 'TEM'), s.spd]].map(q => `<div><small>${q[0]}</small>${q[1]}</div>`).join('')}</div><div class="su">${P('AT LV.', 'AUF LV.')}${Math.max(1, playerMonster.level | 0)} &middot; ${where(e)}${e.kind === 'monster' ? '<br>' + P('Alone, on your journey.', 'Allein, auf deiner Reise.') : ''}</div><div>${sh ? PL(sh[0], sh[1]) : T(e.desc)}</div>
+            ${mv ? `<div><span class="rd">${mv.name}</span><br>${mv.text}</div>` : ''}${e.tiers ? `<div class="vs">${vb('CHAMPION', 'c', i.champ | 0, pediaTier(e, CHAMPION_MULT, 'champion'), '#9a4a10')}${vb('ELITE', 'e', i.elite | 0, pediaTier(e, ELITE_MULT, 'elite'), '#5b2a9a')}</div>` : ''}${e.kind === 'mini' ? `<div class="su">${P('One of each. Once beaten, it stays beaten.', 'Jeden nur einmal. Einmal besiegt, bleibt er besiegt.')}</div>` : ''}</div>`; }
     const it = gearOf(x.key);
     if (it && it.type) return `<div class="de"><div class="hr" style="display:flex;${mode === 'quer' ? '' : 'flex-direction:column;gap:8px'}"><div class="pic lex-art" data-lex="${x.key}">${pic(x.pic)}</div><div class="hd"><div class="nm">${x.name}</div><div class="su">${P('FROM LV.', 'AB LV.')}${it.minLevel || 1}</div></div></div>${stats(it)}<div>${x.about}</div></div>`;
     return `<div class="de"><div class="lxo"></div></div>`;
