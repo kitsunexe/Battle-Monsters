@@ -29995,18 +29995,26 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (navigator.share) navigator.share({ title: 'Battle Monsters save backup', text }).catch(() => {});
             else backupMsg('Sharing is not available here, use COPY.');
         }
-        function downloadBackup() {
+        // A file for the player. Inside Claude a page may not download by itself: Claude asks the player and saves it. Everywhere else it is an ordinary download.
+        // Answers 'saved', 'declined' (the player said no) or 'none' (not possible here).
+        async function bmSaveFile(name, blob) {
+            if (window.claude && typeof window.claude.use === 'function') {
+                const d = await Promise.race([window.claude.use('downloads'), new Promise(r => setTimeout(() => r(null), 8000))]).catch(() => null); if (!d) return 'none';
+                try { await d.save({ filename: name, data: blob }); return 'saved'; } catch (e) { return e && (e.code === 'declined' || e.code === 'rate_limited') ? 'declined' : 'none'; }
+            }
+            try {
+                const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000); return 'saved';
+            } catch (e) { return 'none'; }
+        }
+        async function downloadBackup() {
             const which = backupWhich(), text = buildBackup(which), n = Object.keys(JSON.parse(text).slots).length;
             if (!n) { backupMsg('There is no save to export yet.'); return; }
             fillBackupText();
             const d = new Date(), pad = x => String(x).padStart(2, '0');
             const name = `battle-monsters-${which === 'all' ? 'all-slots' : 'slot-' + which}-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
-            try {
-                const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-                const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 4000);
-                backupMsg(`Saved as file: ${name}`);
-            } catch (e) { backupMsg('The file could not be saved here, use COPY.'); }
+            const got = await bmSaveFile(name, new Blob([text], { type: 'application/json' }));
+            backupMsg(got === 'saved' ? `Saved as file: ${name}` : got === 'declined' ? 'The file was not saved.' : 'The file could not be saved here, use COPY.');
         }
         function loadBackupFile(input) {
             const f = input.files && input.files[0]; input.value = ''; if (!f) return;
@@ -46280,7 +46288,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             'Safari can delete browser data of websites you rarely open. Copy your saves as text and keep them somewhere safe, or paste them back here.': 'Safari loescht gern Daten von Seiten, die man selten oeffnet. Kopier deine Spielstaende als Text und heb sie gut auf, oder fueg sie hier wieder ein.',
             'SAVE FILE downloads your saves as a file. LOAD FILE reads such a file back in. COPY puts the same backup as a short code (BM2:...) into this box and onto your clipboard; to restore it, press CLEAR, paste the code and press IMPORT.': 'DATEI SPEICHERN laedt deine Spielstaende als Datei herunter. DATEI LADEN liest so eine Datei wieder ein. KOPIEREN packt dieselbe Sicherung als kurzen Code (BM2:...) in dieses Feld und in die Zwischenablage; zum Wiederherstellen LEEREN druecken, den Code einfuegen und IMPORTIEREN druecken.',
             'SAVE FILE': 'DATEI SPEICHERN', 'LOAD FILE': 'DATEI LADEN', 'EXPORT': 'EXPORT', 'IMPORT INTO': 'IMPORT IN', 'ALL SLOTS': 'ALLE SPIELSTAENDE', 'THE SAME SLOTS': 'DIESELBEN PLAETZE', 'EXPORT / IMPORT SAVES': 'SPIELSTAENDE EXPORTIEREN / IMPORTIEREN',
-            'There is no save to export yet.': 'Es gibt noch keinen Spielstand zum Exportieren.', 'The file could not be saved here, use COPY.': 'Die Datei konnte hier nicht gespeichert werden, nimm KOPIEREN.', 'The file could not be read.': 'Die Datei konnte nicht gelesen werden.', 'The browser storage is full or blocked.': 'Der Browserspeicher ist voll oder gesperrt.',
+            'There is no save to export yet.': 'Es gibt noch keinen Spielstand zum Exportieren.', 'The file was not saved.': 'Die Datei wurde nicht gespeichert.', 'The file could not be saved here, use COPY.': 'Die Datei konnte hier nicht gespeichert werden, nimm KOPIEREN.', 'The file could not be read.': 'Die Datei konnte nicht gelesen werden.', 'The browser storage is full or blocked.': 'Der Browserspeicher ist voll oder gesperrt.',
             'BACKUP TEXT': 'SICHERUNG ALS TEXT', 'CLEAR': 'LEEREN', 'Empty. Paste your backup here and press IMPORT.': 'Leer. Fuege deine Sicherung hier ein und tippe auf IMPORTIEREN.',
             'The code is cut off or broken. Copy it again, all of it.': 'Der Code ist abgeschnitten oder kaputt. Kopiere ihn noch einmal, ganz.',
             'The text is cut off (its end is missing). Use LOAD FILE, or copy the short code (BM2:...) from the new version.': 'Der Text ist abgeschnitten (das Ende fehlt). Nimm DATEI LADEN, oder kopiere den kurzen Code (BM2:...) aus der neuen Version.',
@@ -47084,7 +47092,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (b.act === 2) {
                 if (b.finePrint && currentRound > b.finePrint) { b.finePrint = 0; const dmg = hit(1.45); return { dmg, fx: 'print', log: `${note}${gtx}The small print takes effect! Every clause hits at once! (${dmg} damage)` }; }
                 if (!b.finePrint && r < 0.3) { b.finePrint = currentRound; return { dmg: 0, fx: 'read', resolved: true, log: `${note}Murdoc puts on his glasses and reads the small print aloud, quietly, without once taking a breath. [Next round it hits. Guard to halve it.]` }; }
-                if (!(murdocSealedUntil > currentRound) && currentRound - (b.sealAt || -9) >= 4 && r < 0.5) { b.sealAt = currentRound; murdocSealedUntil = currentRound + 1; const dmg = hit(0.6); return { dmg, fx: 'seal', log: `${note}${gtx}Murdoc leans over and stamps your forehead: PROCESSED. (${dmg} damage) [Spells and skills locked, 1 round.]` }; }
+                if (!(murdocSealedUntil > currentRound) && currentRound - (b.sealAt || -9) >= 4 && r < 0.5) { b.sealAt = currentRound; murdocSealedUntil = currentRound + (turnQueue.slice(currentActorIndex + 1).some(q => q.isPlayer) ? 1 : 2); const dmg = hit(0.6); return { dmg, fx: 'seal', log: `${note}${gtx}Murdoc leans over and stamps your forehead: PROCESSED. (${dmg} damage) [Spells and skills locked, 1 round.]` }; }
                 const dmg = hit(1.05); return { dmg, fx: 'print', inflict: Math.random() < 0.25 ? 'poison' : null, log: `${note}${gtx}Murdoc puts another file on the scale, and you feel its weight! (${dmg} damage)` };
             }
             if (!b.allIn && b.hp < b.maxHp * 0.25) {   // once, at the end: he throws all the hours he has at you, then he stands there open
@@ -47094,7 +47102,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const dmg = hit(1.1); return { dmg, fx: 'lash', inflict: Math.random() < 0.3 ? 'gilded' : null, log: `${note}${gtx}Murdoc cracks Osiris! (${dmg} damage)` };
         }
         const MURDOC_SIGN_HEAL = 0.5;   // the hour he buys gives this share of the max HP
-        let murdocSealedUntil = 0;
+        let murdocSealedUntil = 0;   // (the stamp locks the next turn of the hero: this round's if he is slower than Murdoc, else the one of the round after)
         // his offer and the drawers: buttons over the arena while it is your turn
         function murdocUi() {
             const b = battleInProgress && enemyGroup.find(e => e && e.bossId === 'murdoc' && e.hp > 0), ar = document.getElementById('battle-arena');
@@ -67492,7 +67500,7 @@ window.BRETT = { T: TISCHE, L: LEUTE, get G() { return G; }, start, tisch, luLeg
                     const show = () => { pv.innerHTML = ''; const c = heroCardCanvas(hero()), big = el('canvas', { width: c.width * 2, height: c.height * 2 }), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height); pv.append(big); };
                     box.append(el('h4', { textContent: T2('HERO CARD', 'HELDENKARTE') }), el('div', { className: 'cep-muted', textContent: T2('A picture that is also your hero: its code sits in the PNG, so the Avatar Editor and the game can read it back. Frames are rewards for achievements.', 'Ein Bild, das zugleich dein Held ist: Der Code steckt im PNG, der Avatar Editor und das Spiel koennen ihn wieder einlesen. Rahmen sind Belohnungen fuer Erfolge.') }),
                         cardFramePicker(show), pv, el('div', { className: 'cep-row' }, [btn(T2('SAVE HERO CARD', 'HELDENKARTE SPEICHERN'), async () => {
-                            try { const ch = hero(), code = await encode(ch), blob = await pngWithCode(heroCardCanvas(ch), 3, code), a = el('a', { href: URL.createObjectURL(blob), download: (plain(ch.name || 'Hero').replace(/[^A-Z0-9 _-]/gi, '').trim() || 'Hero') + '_card.png' }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast(T2('Hero Card saved', 'Heldenkarte gespeichert')); } catch (e) { toast(errText(e), true); }
+                            try { const ch = hero(), code = await encode(ch), blob = await pngWithCode(heroCardCanvas(ch), 3, code), got = await bmSaveFile((plain(ch.name || 'Hero').replace(/[^A-Z0-9 _-]/gi, '').trim() || 'Hero') + '_card.png', blob); if (got === 'saved') toast(T2('Hero Card saved', 'Heldenkarte gespeichert')); else toast(got === 'declined' ? T2('The Hero Card was not saved', 'Die Heldenkarte wurde nicht gespeichert') : T2('The picture cannot be saved here. Copy the hero code instead.', 'Das Bild kann hier nicht gespeichert werden. Kopiere stattdessen den Helden-Code.'), true); } catch (e) { toast(errText(e), true); }
                         }, 'on')]));
                     show();
                 }
