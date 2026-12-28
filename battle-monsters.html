@@ -22171,7 +22171,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (owTime - r3LightAt < 2.2 && r3LightAt > 0) { g.font = '8px monospace'; g.fillStyle = 'rgba(134,239,172,' + Math.max(0, 1 - (owTime - r3LightAt) / 2.2).toFixed(2) + ')'; g.fillText(TM_L('SHADOW', 'SCHATTEN'), Math.round(owHero.px - ox - 4), Math.round(owHero.py - oy - 22 - (owTime - r3LightAt) * 6)); }
         }
         // SLOTH: the humming: who stands still for five seconds yawns, after ten he lies down in the snow and sleeps until a monster wakes him
-        function r3Sleepy(idleT, any) { if (owFreed('sloth')) return 0; if (!owActive || !owMap || owRingOf(owMap.id) !== 'sloth' || (!any && (owBusy || owMsg || battleInProgress))) return 0; if (/^v_idlehaven/.test(owMap.id)) return 0; return idleT >= 10 ? 2 : idleT >= 5 ? 1 : 0; }
+        function r3Sleepy(idleT, any) { if (owFreed('sloth')) return 0; if (!owActive || !owMap || owRingOf(owMap.id) !== 'sloth' || (!any && (owBusy || owMsg || battleInProgress))) return 0; if (owInVillage('v_idlehaven')) return 0; return idleT >= 10 ? 2 : idleT >= 5 ? 1 : 0; }
         function r3Snooze() { const t = owTime - owIdleSince; if (r3Sleepy(t) !== 2) return false; if (t < 13) return true; owIdleSince = owTime; owLog('You wake up in the snow, stiff and cold. The humming goes on.'); return false; }
         function r3Zz(g, X, Y) { const t = owTime; for (let i = 0; i < 3; i++) { const u = (t * 0.45 + i / 3) % 1, a = Math.min(1, (1 - u) * 1.6), x = Math.round(X + 15 + u * 9), y = Math.round(Y - 2 - u * 16), k = u < 0.35 ? 3 : u < 0.7 ? 4 : 5;   /* a little pixel Z that rises and grows */ g.fillStyle = 'rgba(14,20,40,' + (a * 0.8).toFixed(2) + ')'; g.fillRect(x - 1, y - 1, k + 2, k + 2); g.fillStyle = 'rgba(191,219,254,' + a.toFixed(2) + ')'; g.fillRect(x, y, k, 1); g.fillRect(x, y + k - 1, k, 1); for (let j = 1; j < k - 1; j++) g.fillRect(x + k - 1 - j, y + j, 1, 1); } }
         function r3PreTurn() { const st = playerStatus || {}; return { stun: !!st.stun, gold: !!(st.gilded && st.gilded.n >= 3), drowsy: !!st.drowsy }; }
@@ -48985,11 +48985,11 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         let r7Last = 0;
         setInterval(() => { try {
             const now = performance.now() / 1000, dt = r7Last ? Math.min(2, now - r7Last) : 0; r7Last = now;
-            if (!owActive || owBusy || owMsg || battleInProgress || typeof owMap === 'undefined' || !owMap) return; const st = r7St();
+            if (!owActive || owBusy || owMsg || battleInProgress || typeof owMap === 'undefined' || !owMap) return; const st = r7St(); clampVitals();   // (no longer stuffed, or off the ring: the extra HP go)
             if (r7On('gluttony') && !/^(gvill|v_honey|honey_)/.test(owMap.id) && !owTownHere() && owHero.moving) st.belly = Math.max(0, st.belly - dt / 120);   // (a mark every two minutes of walking; the villages do not count)
-            if (r7On('sloth')) { const id = owMap.id;
-                if (/^v_nightshift|^nightshift/.test(id)) st.hum = Math.max(0, st.hum - dt / 8);   // (the warm fires of the camp)
-                else if (!/^v_idlehaven/.test(id)) st.hum = Math.min(4, st.hum + dt * (owHero.moving ? 1 / 150 : 1 / 40) * (/^bk_nc_/.test(id) ? 1.5 : 1)); }
+            if (r7On('sloth') || (/^nightshift/.test(owMap.id) && !owFreed('sloth'))) { const id = owMap.id;   // (the towns lie on the ring's own map: ask for the town, not for the map)
+                if (/^nightshift/.test(id) || owInVillage('v_nightshift')) st.hum = Math.max(0, st.hum - dt / 8);   // (the warm fires of the camp)
+                else if (!owInVillage('v_idlehaven')) st.hum = Math.min(4, st.hum + dt * (owHero.moving ? 1 / 150 : 1 / 40) * (/^bk_nc_/.test(id) ? 1.5 : 1)); }
         } catch (e) {} }, 500);
         // ---- the gauges under the gold (like the weight of Greed)
         function r7Gauge(id, on, label, n, max, col, k, say) {
@@ -49024,7 +49024,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             return r; }; }
         { const _pe = potionEffectText; potionEffectText = function (g) { const F = g && R7_FOOD.find(f => f.name === g.name); if (F) return '+' + Math.round(F.heal * 100) + '% HP, ' + TM_L('fills you', 'macht satt'); if (g && g.name === R7_BEANS.name) return TM_L('wakes you up', 'macht wach'); return _pe.apply(this, arguments); }; }
         // ---- the fight: what the stomach and the hum do; the monsters of Gluttony smell the starving; fights wake you up
-        { const _g7 = r3Group; r3Group = function () { const r = _g7.apply(this, arguments); try {
+        { const _g7 = r3Group; r3Group = function () { const r = _g7.apply(this, arguments); try { delete playerMonster._burpRound;   // (or the belch would skip a round in the next fight)
             if (r7On('gluttony')) { const s = r7BellyStage(); if (s === 0) { applyStatus(playerMonster, 'weakened'); enemyGroup.forEach(e => { if (e && !e.isBoss) e.atk = Math.round(e.atk * 1.1); }); setTimeout(() => { try { fxFloat(playerMonster, TM_L('STARVING', 'HUNGER'), '#ef4444'); } catch (x) {} }, 400); }
                 if (s === 4) setTimeout(() => { try { fxFloat(playerMonster, TM_L('STUFFED', 'VOLLGEFRESSEN'), '#a3e635'); } catch (x) {} }, 400); }
             if (r7On('sloth')) { const st = r7St(), h = r7HumStage(); if (h >= 1) applyStatus(playerMonster, 'drowsy'); st.hum = Math.max(0, st.hum - 1); }
@@ -49043,7 +49043,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         // the monsters of Gluttony eat their fallen: before it acts, a monster with a dead companion beside it may eat it (+30% HP, +15% attack, it grows)
         { const _ea = executeEnemyAI; executeEnemyAI = function (actor) { try {
             const en = actor && enemyGroup[actor.enemyIndex];
-            if (battleInProgress && en && en.hp > 0 && !en.isBoss && !en.isCompanion && !en.tamed && r7On('gluttony') && !actor._r7ate && Math.random() < .6) {
+            if (battleInProgress && en && en.hp > 0 && !(en.status && en.status.stun) && !en.isBoss && !en.isCompanion && !en.tamed && r7On('gluttony') && !actor._r7ate && Math.random() < .6) {
                 const dead = enemyGroup.find(e => e && e !== en && e.hp <= 0 && !e._eaten && !e.isBoss && !e.isCompanion && !e.fled);
                 if (dead) { actor._r7ate = true; dead._eaten = true; const g = Math.round(en.maxHp * .3); en.maxHp += g; en.hp = Math.min(en.maxHp, en.hp + g); en.atk = Math.round(en.atk * 1.15); en._grown = (en._grown || 0) + 1;
                     try { fxHeal(en, g, '+' + g + ' HP'); fxFloat(en, TM_L('DEVOURS', 'FRISST'), '#a3e635'); const c = canvasFor(en); if (c) { c.style.transition = 'transform .4s'; c.style.transform = 'scale(' + (1 + .1 * Math.min(3, en._grown)).toFixed(2) + ')'; } } catch (x) {}
@@ -56555,7 +56555,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         R5_AFTER.morrow = (F, s) => { const sp = F.opts.spot; owState().r5morrow = 1; owSqSet('r4_morrow', 2); owLog(sp.log); owPendingMsg = 'The two skeletons fall apart in the silt.'; r5Add(sp.say); };
         // ---- Bot 2417: once he has a name, he walks behind you through Idlehaven (behind Ruby, Essau and the Tamer's companion) ----
         const r5Bot = { x: 0, y: 0, fx: 0, fy: 0, px: 0, py: 0, dir: 'down', moving: false, map: null };
-        const r5BotOn = () => { try { return !!owMap && owMap.id === 'v_idlehaven' && !!owState().botName; } catch (e) { return false; } };
+        const r5BotOn = () => { try { return !!owState().botName && owInVillage('v_idlehaven'); } catch (e) { return false; } };
         function r5BotLead() { return owPet3On() ? owPet3 : owPet2On() ? owPet2 : owPetOn() ? owPet : owHero; }
         function r5BotPlace() {
             if (!owMap) return; const L = r5BotLead(), [dx, dy] = OW_DIRS[L.dir] || [0, 1], bx = L.x - dx, by = L.y - dy, c = owTile(owMap, bx, by), ok = !owBlocked(owMap, bx, by) && !owNpcAt(bx, by) && !(owMap.triggers && owMap.triggers[c]);
