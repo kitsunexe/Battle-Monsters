@@ -17583,6 +17583,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         function kamChance(m) {
             if (!m || m.prideKnights || !m.encounter) return 0;
             if (/^wtower/.test(m.id)) return 1;
+            if (/^bk_nc_(chains|forge|hive|larder)/.test(m.id)) return 0.06;   // (these dungeons keep to their own monsters)
             if (owRingOf(m.id) === 'wrath') return /^wkeep/.test(m.id) ? 0.5 : (/^wcrater/.test(m.id) ? 0.15 : 0.35);
             if (owRingOf(m.id) === 'gluttony') return /^gfort/.test(m.id) ? 0.3 : 0.7;   // (in the Ring of Gluttony, the hunting grounds: mostly its own great beasts)
             return 0.06;   // (a few preachers in the other rings)
@@ -30172,7 +30173,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         const OW_LV_RING = { chains: 'wrath', forge: 'wrath', violet: 'lust', baths: 'lust', hive: 'gluttony', larder: 'gluttony', foundry: 'lords', maw: 'lords', duat: 'lords', storm: 'lords', grooms: 'lords', waste: 'lords', under: 'lords', icegrave: 'lords' };
         function owLvRing(id) { const k = /^bk_nc_([a-z]+)_\d+$/.exec(id || ''); return (k && OW_LV_RING[k[1]]) || owRingOf(id); }
         function owLvCap(id) { const R = owLvRing(id); if (R !== 'lords') return OW_RING_LV[R]; return [42, Math.max(43, Math.min(56, ((playerMonster && playerMonster.level) || 1) + 2))]; }
-        function owRingOf(id) { if (/^(wrath|wcamp|wkeep|wcrater|wtower|v_slagholm|slagholm_|bk_nc_storm)/.test(id || '')) return 'wrath'; if (/^(lust|lvill|lpal|lsewer|v_rosewick|rosewick_|bk_nc_grooms)/.test(id || '')) return 'lust'; if (/^(glut|gvill|ggul|glard|gfort|v_honey|honey_|bk_nc_waste)/.test(id || '')) return 'gluttony'; if (/^(greed|gyard|v_ledgerton|bk_nc_mint|bk_nc_debt|bk_nc_ophir|bk_nc_tongues|bk_nc_vault(?!zero)|bk_nc_under)/.test(id || '')) return 'greed'; if (/^(envy|v_brinewake|bk_nc_covet|bk_nc_greenlight|bk_nc_crypt|bk_nc_cellar|bk_nc_court|bk_nc_coils)/.test(id || '')) return 'envy'; if (/^(abyss|bk_nc_darkshaft|bk_nc_keyfields|bk_nc_cradle)/.test(id || '')) return 'abyss'; if (/^(sloth|v_idlehaven|v_nightshift|bk_nc_coldworks|bk_nc_vaultzero|bk_nc_assembly|bk_nc_recycling|bk_nc_humhall|bk_nc_icegrave|bk_nc_darkshaft|bk_nc_keyfields|bk_nc_cradle)/.test(id || '')) return 'sloth'; return 'pride'; }
+        function owRingOf(id) { if (/^(wrath|wcamp|wkeep|wcrater|wtower|v_slagholm|slagholm_|bk_nc_storm|bk_nc_chains|bk_nc_forge)/.test(id || '')) return 'wrath'; if (/^(lust|lvill|lpal|lsewer|v_rosewick|rosewick_|bk_nc_grooms|bk_nc_violet|bk_nc_baths)/.test(id || '')) return 'lust'; if (/^(glut|gvill|ggul|glard|gfort|v_honey|honey_|bk_nc_waste|bk_nc_hive|bk_nc_larder)/.test(id || '')) return 'gluttony'; if (/^(greed|gyard|v_ledgerton|bk_nc_mint|bk_nc_debt|bk_nc_ophir|bk_nc_tongues|bk_nc_vault(?!zero)|bk_nc_under)/.test(id || '')) return 'greed'; if (/^(envy|v_brinewake|bk_nc_covet|bk_nc_greenlight|bk_nc_crypt|bk_nc_cellar|bk_nc_court|bk_nc_coils)/.test(id || '')) return 'envy'; if (/^(abyss|bk_nc_darkshaft|bk_nc_keyfields|bk_nc_cradle)/.test(id || '')) return 'abyss'; if (/^(sloth|v_idlehaven|v_nightshift|bk_nc_coldworks|bk_nc_vaultzero|bk_nc_assembly|bk_nc_recycling|bk_nc_humhall|bk_nc_icegrave|bk_nc_darkshaft|bk_nc_keyfields|bk_nc_cradle)/.test(id || '')) return 'sloth'; return 'pride'; }
         const owFreed = id => { try { return !!((owState().freed || {})[id]); } catch (e) { return false; } };
         const owPrideFreed = () => owFreed('pride');
         // until Godwyn falls, knights of Pride guard the arena of Cinderhollow and the Descent to the Ring of Wrath
@@ -57814,7 +57815,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             let last = 0; try { last = parseInt(localStorage.getItem('bm_last_slot'), 10) || 0; } catch (e) {}
             let s = last ? read(last) : null; for (let i = 1; !s && i <= SAVE_SLOT_COUNT; i++) s = read(i); return s;
         }
-        const mmRingOf = id => { try { return { pride: 'island', wrath: 'wrath', lust: 'lust', gluttony: 'glut' }[owRingOf(id)] || 'island'; } catch (e) { return 'island'; } };
+        const mmRingOf = id => { try { const seen = new Set(); let L = [id];   /* (a house, upstairs too: the ring outside its door) */ while (L.length && owMaps) { const q = L.shift(), m = owMaps[q]; if (!m || seen.has(q)) continue; seen.add(q); if (m.style !== 'interior') { id = q; break; } L = L.concat(Object.values(m.triggers || {}).map(t => t && t.to).filter(Boolean)); } return { pride: 'island', wrath: 'wrath', lust: 'lust', gluttony: 'glut', greed: 'greed', envy: 'envy', sloth: 'sloth', abyss: 'abyss' }[owRingOf(id)] || 'island'; } catch (e) { return 'island'; } };
         // a whole ring as the game draws it, as it stands in that save (the game's own hero is put back afterwards, nothing else is touched)
         // the whole ground of a map of the Ultra-Baukasten in one picture, from its blocks (the start menu shows the ring as the game draws it now)
         function mmWeltFull(m) { const st = m.static, c = document.createElement('canvas'); c.width = st.width; c.height = st.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
@@ -57863,7 +57864,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                     document.getElementById('mm-hero-cls').textContent = 'LV ' + (pm.level | 0) + (cls ? ' · ' + cls : '');
                     document.getElementById('mm-hero-slot').textContent = 'SLOT ' + sv.slot;
                     document.getElementById('mm-hero-place').textContent = place; } }
-            const ringId = pm && pm.ow ? mmRingOf(pm.ow.map) : 'island';
+            owBuildMaps(); const ringId = pm && pm.ow ? mmRingOf(pm.ow.map) : 'island';
             const rk = ringId + '|' + (sv ? sv.slot + ':' + (pm.level | 0) + ':' + JSON.stringify(pm.ow || {}).length : '-') + '|' + !!owWelt();
             if (MM.ringKey !== rk) { MM.ring = mmRenderRing(ringId, pm); MM.ringKey = rk; }   // (drawing a ring takes a second or two: the same ring of the same save is kept)
             const where = document.getElementById('mm-where'); if (where) { where.textContent = MM.ring ? MM.ring.name : ''; where.style.display = MM.ring ? '' : 'none'; }
