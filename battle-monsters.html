@@ -5043,8 +5043,10 @@ KB.real = (() => {
                 const m = meta(), seen = new Set(), live = typeof bmHeroLive !== 'undefined' && bmHeroLive;
                 for (const [id, x] of heads) { seen.add(x.k);
                     if ((m[x.k] || 0) >= (x.t || 0) && ls().getItem(x.k) !== null) continue;   // (here is as new or newer)
-                    if (live && /^bm_monsters_(slot_|prev_)/.test(x.k)) continue;   // (a hero already in play is not swapped under him)
+                    if (live && /^bm_monsters_prev_/.test(x.k)) continue;
                     let s = x.v || ''; for (let i = 1; i < (x.n || 1); i++) s += parts[id + '~' + i] || '';
+                    const sl = live && /^bm_monsters_slot_(\d+)$/.exec(x.k);   // (a hero already in play is not swapped under him: the newer save of the account goes to the place beside his, BRING BACK in the list of the slots)
+                    if (sl) { try { const v = await unpack(x.z, s); if (v !== ls().getItem(x.k)) { ls().setItem('bm_monsters_prev_' + sl[1], v); m['bm_monsters_prev_' + sl[1]] = Date.now(); } } catch (e) {} continue; }
                     try { const v = await unpack(x.z, s); rawSet.call(ls(), x.k, v); m[x.k] = x.t || Date.now(); C.got++; } catch (e) {} }
                 putMeta(m);
                 // what is only here (or newer here) goes up
@@ -5062,8 +5064,9 @@ KB.real = (() => {
                     const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); if (!d || !u) { C.status = 'off'; return; }
                     const id = await u.id(); if (!id) { C.status = 'off'; return; }
                     db = d; col = db.collection('data/users/' + id); C.on = true;
-                    await pull();
-                } catch (e) { C.status = 'error'; C.err = (e && (e.code || e.message)) || 'error'; C.pulled = true; }
+                    for (let i = 0; !C.pulled; i++) {   // (nothing goes up before the account has answered once: an old save here would win over a newer one there)
+                        try { await pull(); C.err = ''; } catch (e) { C.status = 'error'; C.err = (e && (e.code || e.message)) || 'error'; await new Promise(r => setTimeout(r, Math.min(60000, 4000 * (i + 1)))); } }
+                } catch (e) { C.status = 'error'; C.err = (e && (e.code || e.message)) || 'error'; }
             })();
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
             window.addEventListener('pagehide', () => flush());
@@ -26014,7 +26017,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     try {
                         const parsed = JSON.parse(rawData);
                         const pm = parsed.playerMonster;
-                        slotInfo = `${pm.name} (Lv. ${pm.level}, Wins: ${pm.wins})`;
+                        slotInfo = `${String(pm.name).replace(/&/g, '&amp;').replace(/</g, '&lt;')} (Lv. ${pm.level}, Wins: ${pm.wins})`;
                         const sc = getClassById(pm.classId);
                         slotClass = sc ? sc.name : '';
                         hasData = true;
@@ -29962,11 +29965,11 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         function fillBackupSelects() {
             const slots = backupSlots(), w = document.getElementById('backup-which'), t = document.getElementById('backup-into'); if (!w || !t) return;
             const prev = w.value;
-            w.innerHTML = '<option value="all">ALL SLOTS</option>' + Object.keys(slots).map(k => `<option value="${k}">${backupSlotName(k, slots[k])}</option>`).join('');
+            w.innerHTML = '<option value="all">ALL SLOTS</option>' + Object.keys(slots).map(k => `<option value="${k}">${backupSlotName(k, slots[k]).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</option>`).join('');
             if ([...w.options].some(o => o.value === prev)) w.value = prev;
             const pt = t.value;
             let h = '<option value="same">THE SAME SLOTS</option>';
-            for (let i = 1; i <= SAVE_SLOT_COUNT; i++) h += `<option value="${i}">${slots[i] ? backupSlotName(i, slots[i]) : `SLOT ${i}: EMPTY`}</option>`;
+            for (let i = 1; i <= SAVE_SLOT_COUNT; i++) h += `<option value="${i}">${slots[i] ? backupSlotName(i, slots[i]).replace(/&/g, '&amp;').replace(/</g, '&lt;') : `SLOT ${i}: EMPTY`}</option>`;
             t.innerHTML = h; if ([...t.options].some(o => o.value === pt)) t.value = pt;
             w.onchange = () => { fillBackupText(); };
         }
@@ -30032,6 +30035,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (data && data.playerMonster) data = { game: 'battle-monsters', slots: { 1: data } };   // a single raw slot works too
             if (!data || data.game !== 'battle-monsters' || !data.slots) { backupMsg('That is not a Battle Monsters backup.'); return; }
             const keys = Object.keys(data.slots).filter(k => /^\d+$/.test(k) && +k >= 1 && +k <= SAVE_SLOT_COUNT && data.slots[k] && data.slots[k].playerMonster);
+            if (typeof COOP !== 'undefined' && COOP.playing) { backupMsg('Leave the co-op game first, then import.'); return; }   // (his next save would write over what was imported)
             if (!keys.length && coopHas(data.coop)) { gameConfirm('Import the co-op heroes of this backup? Co-op heroes in the same slots are replaced.', () => { coopImport(data.coop); backupMsg('Imported the co-op heroes.'); }); return; }   // (CO-OP: a backup of co-op heroes only)
             if (!keys.length) { backupMsg('The backup contains no save slots.'); return; }
             const into = (document.getElementById('backup-into') || {}).value || 'same';
@@ -30040,6 +30044,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             else { const start = +into; plan = keys.slice(0, SAVE_SLOT_COUNT - start + 1).map((k, i) => [k, start + i]); }
             const taken = plan.filter(([, to]) => localStorage.getItem(`bm_monsters_slot_${to}`)).length;
             const where = plan.map(([, to]) => to).join(', ');
+            const live = bmHeroLive && plan.some(([, to]) => to === currentSaveSlot);   // (the hero in play stands in one of these slots: he leaves the game, or his next save would write over the import)
             gameConfirm(taken ? `Import ${plan.length} slot(s) into slot ${where}? Existing saves in those slots are replaced.` : `Import ${plan.length} slot(s) into slot ${where}?`, () => {
                 try {
                     plan.forEach(([from, to]) => localStorage.setItem(`bm_monsters_slot_${to}`, migrateSaveText(JSON.stringify(data.slots[from]))));
@@ -30047,6 +30052,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     if (coopHas(data.coop)) coopImport(data.coop);   // (CO-OP: the co-op heroes and the worlds of their pairs come along)
                 } catch (e) { backupMsg('The browser storage is full or blocked.'); return; }
                 fillBackupSelects();
+                if (live) { bmHeroLive = false; if (document.getElementById('main-menu-screen').classList.contains('hidden')) { document.getElementById('options-modal').classList.add('hidden'); executeReturnToMainMenu(); } }
+                try { mmRefresh(); } catch (e) {}
                 backupMsg(`Imported ${plan.length} slot(s). Use CONTINUE to play them.`);
             });
         }
@@ -46726,6 +46733,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             [/^([\d.,]+) characters\. The code is not complete yet: paste the next piece\.$/g, '$1 Zeichen. Der Code ist noch nicht vollstaendig: fuege das naechste Stueck ein.'],
             [/^([\d.,]+) characters\. The text is complete: press IMPORT\.$/g, '$1 Zeichen. Der Text ist vollstaendig: tippe auf IMPORTIEREN.'],
             [/^([\d.,]+) characters\. The end is still missing: paste the next piece\.$/g, '$1 Zeichen. Das Ende fehlt noch: fuege das naechste Stueck ein.'],
+            [/^Leave the co-op game first, then import\.$/g, 'Verlasse zuerst das Koop-Spiel, dann importiere.'],
             [/^Imported (\d+) slot\(s\)\. Use CONTINUE to play them\.$/g, '$1 Spielstand/Spielstaende importiert. Unter WEITERSPIELEN kannst du sie spielen.'],
             [/^Import (\d+) slot\(s\) into slot ([\d, ]+)\? Existing saves in those slots are replaced\.$/g, '$1 Spielstand/Spielstaende in Platz $2 importieren? Vorhandene Spielstaende dort werden ersetzt.'],
             [/^Import (\d+) slot\(s\) into slot ([\d, ]+)\?$/g, '$1 Spielstand/Spielstaende in Platz $2 importieren?'],
