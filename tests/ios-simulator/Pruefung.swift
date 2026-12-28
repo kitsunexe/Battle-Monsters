@@ -20,9 +20,14 @@ final class Pruefung: XCTestCase {
 
     func testInstall() {
         continueAfterFailure = false
-        XCUIDevice.shared.system.open(URL(string: "http://localhost:8123/Battle-Monsters/ios/")!)
-        XCTAssert(safari.wait(for: .runningForeground, timeout: 60))
-        _ = tap(safari, ["Continue", "Not Now", "Close"], wait: 6)
+        // Beim ersten Start verschluckt Safari die Adresse manchmal: so oft oeffnen, bis die Seite da ist.
+        let step = safari.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'Safari'")).firstMatch
+        for _ in 0..<5 where !step.exists {
+            XCUIDevice.shared.system.open(URL(string: "http://localhost:8123/Battle-Monsters/ios/")!)
+            _ = tap(home, ["Open"], wait: 2)
+            _ = step.waitForExistence(timeout: 20)
+        }
+        XCTAssert(step.exists, safari.debugDescription)
         sleep(4); shot("1-safari")
         if !tap(safari, ["Share", "ShareButton"], wait: 5) {
             XCTAssert(tap(safari, ["More", "MoreMenuButton", "Page Menu", "PageFormatMenuButton"]), safari.debugDescription)
