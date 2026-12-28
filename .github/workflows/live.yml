@@ -1,0 +1,28 @@
+name: Live
+on: { push: { branches: [ios-version] } }
+permissions: { contents: read }
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: npm install --no-save playwright && npx playwright install --with-deps webkit
+      - run: |
+          cat > live.js <<'J'
+          const { webkit, devices } = require('playwright');
+          (async () => {
+            const b = await webkit.launch(), { defaultBrowserType, ...phone } = devices['iPhone 15'];
+            const c = await b.newContext({ ...phone, locale: 'de-DE' }), p = await c.newPage(), seen = [];
+            p.on('pageerror', e => { console.log('FEHLER', e.message); process.exitCode = 1; });
+            p.on('response', r => { if (r.url().endsWith('battle-monsters.html')) seen.push(r.status()); });
+            for (let i = 0; i < 2; i++) {
+              const t = Date.now();
+              await p.goto('https://kitsunexe.github.io/Battle-Monsters/ios/?app');
+              await p.waitForURL('**/spiel.html', { timeout: 60000 });
+              await p.waitForSelector('#main-menu-screen', { state: 'attached', timeout: 60000 });
+              console.log('LIVE Start', i + 1, 'ok', Date.now() - t, 'ms', seen.join());
+            }
+            await b.close();
+          })().catch(e => { console.log('FEHLER', e.message); process.exit(1); });
+          J
+          node live.js
