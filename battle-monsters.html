@@ -5145,6 +5145,7 @@ KB.real = (() => {
 
         // strips stat suffixes like "(+2 DEF)" from item names (old saves) so stats are only shown once
         function cleanItemName(n) { return String(n).replace(/\s*\((?:\+\d+ (?:DEF|HP|ATK|MP)|Full (?:HP|MP))\)\s*$/i, ''); }
+        const fullAmt = v => v >= 999 ? 1e6 : v;   // (999 means all of it: a hero of a high level has more than 999 HP)
         function healText(amt) { return amt >= 999 ? 'Full HP' : '+' + amt + ' HP'; }
         function mpText(amt) { return amt >= 999 ? 'Full MP' : '+' + amt + ' MP'; }
         function potionEffectText(g) { return g.cure ? 'cures burn & poison' : (g.mpAmt ? mpText(g.mpAmt) : healText(g.healAmt)); }
@@ -5173,13 +5174,13 @@ KB.real = (() => {
             }
             audio.sfxHeal();
             if (isMp) {
-                playerMonster.mp = Math.min(getEffectiveMaxMp(), playerMonster.mp + g.mpAmt);
-                fxFloat(playerMonster, '+' + g.mpAmt + ' MP', '#67e8f9'); fxBurst(playerMonster, 'magic'); fxSparkle(playerMonster, '#7dd3fc');
+                playerMonster.mp = Math.min(getEffectiveMaxMp(), playerMonster.mp + fullAmt(g.mpAmt));
+                fxFloat(playerMonster, mpText(g.mpAmt), '#67e8f9'); fxBurst(playerMonster, 'magic'); fxSparkle(playerMonster, '#7dd3fc');
                 return { ok: true, msg: `${playerMonster.name} uses ${g.name} (${mpText(g.mpAmt)})!` };
             }
             const heal = g.healAmt || 15;
             const hpBefore2 = playerMonster.hp;
-            playerMonster.hp = Math.min(getEffectiveMaxHp(), playerMonster.hp + heal);
+            playerMonster.hp = Math.min(getEffectiveMaxHp(), playerMonster.hp + fullAmt(heal));
             fxHeal(playerMonster, playerMonster.hp - hpBefore2);
             return { ok: true, msg: `${playerMonster.name} uses ${g.name} (${healText(heal)})!` };
         }
@@ -27625,8 +27626,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (k === 'nameok') { const inp = box.querySelector('[data-tmin]'), v = inp ? inp.value.replace(/[<>&"]/g, '').trim().slice(0, 10) : ''; p.name = v || null; TAMER_RENAME = null; done(); return; }
             if (k === 'heal') {
                 const pots = inventoryItems.filter(i => i.itemType === 'potion').sort((a, c) => (a.healAmt || 0) - (c.healAmt || 0)), S = tamerPetStats(p), need = S.hp - p.hp;
-                const pick = pots.find(i => (i.healAmt || 0) >= need) || pots[pots.length - 1];
-                let amt = 0; if ((playerMonster.potions | 0) > 0 && (!pick || need <= 15)) { playerMonster.potions--; amt = 15; } else if (pick) { inventoryItems.splice(inventoryItems.indexOf(pick), 1); amt = pick.healAmt || 25; }
+                const pick = pots.find(i => fullAmt(i.healAmt || 0) >= need) || pots[pots.length - 1];
+                let amt = 0; if ((playerMonster.potions | 0) > 0 && (!pick || need <= 15)) { playerMonster.potions--; amt = 15; } else if (pick) { inventoryItems.splice(inventoryItems.indexOf(pick), 1); amt = fullAmt(pick.healAmt || 25); }
                 if (amt) { p.hp = Math.min(S.hp, p.hp + amt); try { audio.sfxHeal(); } catch (e2) {} } done(); return;
             }
             if (k === 'wake') { if (playerMonster.mp < 8) return; playerMonster.mp -= 8; tamerWake(p); try { audio.sfxHeal(); updateHUD(); } catch (e2) {} done(); return; }
@@ -28532,7 +28533,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     checkBattleEnd();
                 } else if (sp.type === 'heal') {
                     SFX.move('spell:' + sp.name, 'heal');
-                    const heal = sp.power >= 999 ? 999 : spellRaw(sp);
+                    const heal = sp.power >= 999 ? getEffectiveMaxHp() : spellRaw(sp);
                     const hpBefore = playerMonster.hp;
                     if (spellKey === 'multiheal' || spellKey === 'omniheal') playerStatus = {};
                     playerMonster.hp = Math.min(getEffectiveMaxHp(), playerMonster.hp + heal);
@@ -29756,7 +29757,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             try { if (!DE_EXACT['DRINK']) { Object.assign(DE_EXACT, {"Leviathan rises at the edge of the Key Fields. When he falls, Osric waits on his head.": "Leviathan steigt am Rand der Schluesselfelder auf. Wenn er faellt, wartet Osric auf seinem Kopf.", "The primal beast of the Second World. It swallowed Osric's sarcophagus and broke through the floor of the ring. It pulled its coils out of the green cracks of Envy and down into the abyss, where its head lay all along.": "Das Urtier der Zweiten Welt. Es verschlang Osrics Sarkophag und brach durch den Boden des Rings. Es zog seine Windungen aus den gruenen Rissen des Neids hinab in den Abgrund, wo sein Kopf schon immer lag.", "(The whole beast rises out of the green water at the edge of the Key Fields: the head, the long neck, coils without end. Its eyes find you.)": "(Am Rand der Schluesselfelder steigt das ganze Urtier aus dem gruenen Wasser: der Kopf, der lange Hals, Windungen ohne Ende. Seine Augen finden dich.)",  'DRINK': 'TRINKEN', 'No potions in your bag.': 'Keine Traenke im Beutel.', 'Outside a fight a potion works at once. The key I opens this bag.': 'Ausserhalb eines Kampfes wirkt ein Trank sofort. Die Taste I oeffnet diesen Beutel.' }); deMemo.clear(); } } catch (e) {}
             let m = document.getElementById('bag-modal');
             if (!m) { m = document.createElement('div'); m.id = 'bag-modal'; m.className = 'hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4'; m.style.zIndex = '60'; m.onclick = e => { if (e.target === m) closeBagModal(); }; document.body.appendChild(m); }
-            const V = g => { if (g.sp) return { k: 'sp', off: false }; const mp = !!g.mpAmt, now = (mp ? playerMonster.mp : playerMonster.hp) | 0, max = mp ? getEffectiveMaxMp() : getEffectiveMaxHp(), add = g.mpAmt || g.healAmt, after = Math.min(max, now + add); return { k: mp ? 'mp' : 'hp', now, max, after, waste: now + add - after, off: after <= now }; };   // what the potion would do now
+            const V = g => { if (g.sp) return { k: 'sp', off: false }; const mp = !!g.mpAmt, now = (mp ? playerMonster.mp : playerMonster.hp) | 0, max = mp ? getEffectiveMaxMp() : getEffectiveMaxHp(), add = g.mpAmt || g.healAmt, after = Math.min(max, now + fullAmt(add)); return { k: mp ? 'mp' : 'hp', now, max, after, waste: Math.max(0, now + add - after), off: after <= now }; };   // what the potion would do now
             const L = bagGroups(), SP = {};
             inventoryItems.filter(i => i && i.itemType === 'rebirth_potion').forEach(i => { (SP[i.id] = SP[i.id] || { name: i.name, sp: i, count: 0 }).count++; }); L.push(...Object.values(SP));   // (the Potion of Rebirth stands below the others, and DRINK asks first)
             const nm = g => g.sp ? TM_N(g.name) : g.name, eff = g => g.sp ? TM_N(g.sp.desc) : g.mpAmt ? mpText(g.mpAmt) : healText(g.healAmt);
@@ -74058,7 +74059,7 @@ body.brainrot.kf-on #hero-stage { visibility: hidden; } @media (orientation: lan
     const G = {}; if (playerMonster.potions > 0) G['Start Potion'] = { name: 'Start Potion', healAmt: 15, count: playerMonster.potions, type: 'stack_potion' };
     inventoryItems.filter(i => ['potion', 'mana_potion', 'remedy'].includes(i.itemType)).forEach(p => { (G[p.name] = G[p.name] || { name: p.name, healAmt: p.healAmt || 15, mpAmt: p.mpAmt || 0, count: 0, sampleItem: p, type: 'inventory_potion', cure: p.itemType === 'remedy' }).count++; });
     return Object.values(G).sort((a, b) => potionKind(a) - potionKind(b) || potionPower(a) - potionPower(b)).map(g => { const k = g.cure ? 'cu' : g.mpAmt ? 'mp' : 'hp', full = k === 'hp' ? hpNow() >= getEffectiveMaxHp() : k === 'mp' ? mpNow() >= getEffectiveMaxMp() : !hasAnyStatus(playerMonster);
-      return { id: g.name, nm: g.name, ef: g.cure ? T('cures', 'heilt') : potionEffectText(g), n: 'x' + g.count, k, heal: k === 'hp' ? g.healAmt : 0, mana: k === 'mp' ? g.mpAmt : 0, mp: 0, grp: 'i', why: full ? (k === 'hp' ? T('HP is already full', 'HP sind schon voll') : k === 'mp' ? T('MP is already full', 'MP sind schon voll') : T('Nothing to cure', 'Nichts zu heilen')) : '', desc: g.cure ? T('Cures burn and poison.', 'Heilt Brand und Gift.') : potionEffectText(g), go: () => handlePlayerAction('item', null, g) }; });
+      return { id: g.name, nm: g.name, ef: g.cure ? T('cures', 'heilt') : potionEffectText(g), n: 'x' + g.count, k, heal: k !== 'hp' ? 0 : g.healAmt >= 999 ? Math.max(999, getEffectiveMaxHp() - hpNow()) : g.healAmt, mana: k !== 'mp' ? 0 : g.mpAmt >= 999 ? Math.max(999, getEffectiveMaxMp() - mpNow()) : g.mpAmt, mp: 0, grp: 'i', why: full ? (k === 'hp' ? T('HP is already full', 'HP sind schon voll') : k === 'mp' ? T('MP is already full', 'MP sind schon voll') : T('Nothing to cure', 'Nichts zu heilen')) : '', desc: g.cure ? T('Cures burn and poison.', 'Heilt Brand und Gift.') : potionEffectText(g), go: () => handlePlayerAction('item', null, g) }; });
   }
   const subOf = o => { const t = target(); return o.raw && t ? (o.sub || '').replace(/~\d+ dmg( x\d+)?/, `~${est(o, t)} dmg`) : o.sub || ''; };
   const kurz = t => t.replace(/ \+ (companion|combo|Begleiter|Kombo).*/, t.includes(' all') || t.includes(' alle') ? '' : T(' +pet', ' +Tier')).replace('tame a weakened foe', 'tame').replace(/^geschwaechten Gegner /, '').replace(/^einen .* zaehmen/, 'zaehmen').replace('wake your companion', 'wake pet').replace('companion ATK', 'pet ATK').replace('you and it hit back', 'both counter').replace(/^companion \+50%.*/, 'pet +50%').replace(/^weckt.*/, 'weckt Tier').replace(/^Begleiter/, 'Tier');
