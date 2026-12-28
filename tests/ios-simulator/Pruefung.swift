@@ -9,13 +9,19 @@ final class Pruefung: XCTestCase {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/bilder/\(name).png"))
     }
     func tap(_ app: XCUIApplication, _ labels: [String], wait: TimeInterval = 15) -> Bool {
-        let q = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@ OR identifier IN %@", labels, labels))
+        // Nur Knoepfe und Listenzeilen: dieselben Woerter stehen auch als Text in der Anleitung auf der Seite.
+        let named = NSPredicate(format: "label IN %@ OR identifier IN %@", labels, labels)
+        let q = [app.buttons.matching(named), app.cells.matching(named), app.cells.containing(named)]
         let end = Date().addingTimeInterval(wait)
         while Date() < end {
-            if let e = q.allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) { e.tap(); return true }
+            if let e = q.flatMap({ $0.allElementsBoundByIndex }).first(where: { $0.exists && $0.isHittable }) { e.tap(); return true }
             sleep(1)
         }
         return false
+    }
+
+    func seen(_ label: String) -> Bool {
+        [safari.cells[label].firstMatch, safari.buttons[label].firstMatch].contains { $0.exists && $0.isHittable }
     }
 
     func testInstall() {
@@ -37,7 +43,7 @@ final class Pruefung: XCTestCase {
         sleep(3); shot("3-teilen")
         if !tap(safari, ["Add to Home Screen"], wait: 4) {
             _ = tap(safari, ["More", "View More"], wait: 3); sleep(2)
-            for _ in 0..<4 where !safari.staticTexts["Add to Home Screen"].isHittable { safari.swipeUp(); sleep(1) }
+            for _ in 0..<4 where !(seen("Add to Home Screen")) { safari.swipeUp(); sleep(1) }
             shot("4-mehr")
             XCTAssert(tap(safari, ["Add to Home Screen"]), safari.debugDescription)
         }
