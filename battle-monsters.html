@@ -17478,7 +17478,7 @@ const SLOTH_TYPES = {
     sa_inspector: { name: "Inspector Unit", spell: "Rejected!", ch: 0.35, pow: 0.85, weak: 0.4, col: "#c83030", fx: "verdict", atk: "swing", st: { hp: 0.95, atk: 0.9, def: 1.05, spd: 1 }, where: "ASSEMBLY LINE &middot; SLOTH", desc: "It inspects everything that comes off the line. You too. Its stamp always says REJECTED.", ring: "sloth" },
     sv_cryo: { name: "Cryo Sleeper", spell: "Freezer Burn", ch: 0.3, pow: 0.95, burn: 0.3, col: "#bfe8ff", fx: "snow", atk: "slam", st: { hp: 1.35, atk: 0.95, def: 1.25, spd: 0.6 }, where: "VAULT ZERO &middot; SLOTH", desc: "A sleeper who got up with his whole cryo pod and walks around in it. His frost burns.", ring: "sloth" },
     sv_nurse: { name: "Night Nurse", spell: "Sedative", ch: 0.35, pow: 0.8, drowsy: 0.4, col: "#9a6aff", fx: "poison", atk: "lunge", st: { hp: 0.95, atk: 0.85, def: 1, spd: 1.05 }, where: "VAULT ZERO &middot; SLOTH", desc: "A care robot with a syringe and a cap. It makes sure nobody wakes up.", ring: "sloth" },
-    sv_life: { name: "Life Support Unit", spell: "Drip Feed", ch: 0.35, pow: 0.6, heal: 0.6, col: "#6aff8a", fx: "sparkle", atk: "lunge", st: { hp: 1.1, atk: 0.7, def: 1.15, spd: 0.8 }, where: "VAULT ZERO &middot; SLOTH", desc: "A box on wheels full of tubes. It plugs itself into other foes and keeps them alive.", ring: "sloth" },
+    sv_life: { name: "Life Support Unit", spell: "Drip Feed", ch: 0.35, pow: 0.6, healAlly: 0.2, col: "#6aff8a", fx: "sparkle", atk: "lunge", st: { hp: 1.1, atk: 0.7, def: 1.15, spd: 0.8 }, where: "VAULT ZERO &middot; SLOTH", desc: "A box on wheels full of tubes. It plugs itself into other foes and keeps them alive.", ring: "sloth" },
     sr_scrap: { name: "Scrap Zombie", spell: "Spare Parts", ch: 0.3, pow: 1, heal: 0.5, col: "#ff3a3a", fx: "dark", atk: "swing", st: { hp: 1.25, atk: 1.05, def: 1.05, spd: 0.85 }, where: "RECYCLING &middot; SLOTH", desc: "Bolted together from the remains of several dead and several robots. It takes whatever it is missing.", ring: "sloth" },
     sr_claw: { name: "Crusher Claw", spell: "Grab and Drop", ch: 0.3, pow: 1.1, weak: 0.3, col: "#d8b030", fx: "impact", atk: "dive", float: true, st: { hp: 1, atk: 1.15, def: 1.15, spd: 0.9 }, where: "RECYCLING &middot; SLOTH", desc: "The crane claw of the scrap pit. It grabs you, lifts you up and lets go.", ring: "sloth" },
     sr_unfinished: { name: "The Unfinished", spell: "Rotten Wiring", ch: 0.3, pow: 0.95, poison: 0.4, col: "#7fff6a", fx: "poison", atk: "lunge", st: { hp: 1.05, atk: 1, def: 0.95, spd: 0.95 }, where: "RECYCLING &middot; SLOTH", desc: "Half man, half machine. The recycling stopped halfway through him.", ring: "sloth" },
@@ -22758,7 +22758,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (!t || !t.spell) return null;
             const fx = [];
             if (t.burn) fx.push(PL('can burn', 'kann verbrennen')); if (t.poison) fx.push(PL('can poison', 'kann vergiften')); if (t.weak) fx.push(PL('can weaken', 'kann schwaechen'));
-            if (t.heal) fx.push(PL('heals on the hit', 'heilt sich am Treffer'));
+            if (t.heal) fx.push(PL('heals on the hit', 'heilt sich am Treffer')); if (t.healAlly) fx.push(PL('heals another foe', 'heilt einen anderen Gegner'));
             return { name: T(t.spell), text: PL(`about ${Math.round(t.ch * 100)}% of its turns, ${Math.round(t.pow * 100)}% power`, `in etwa ${Math.round(t.ch * 100)}% seiner Zuege, ${Math.round(t.pow * 100)}% Wucht`) + (fx.length ? ' · ' + fx.join(', ') : '') };
         }
         // a canvas drawn in whole pixels, as large as it fits
@@ -54887,10 +54887,12 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             return r < 0.3 ? 2 : r < 0.75 ? 3 : 4;
         }
         // monsters across the line: plain data; the times of their little animations are moved to this browser's clock
+        const COOP_KEEP = new Set('_stolen _turns _split _shed _melted _reload _zero _zeros _jugHits _jugBroken _revived _eaten _grown _gkStaff _gkAudit _r4 _t4 _volley _up _sips _stitch _stitched _partAt'.split(' '));   // (how far a monster is with its tricks: every browser plays some of its turns, so all of them have to know)
+        function coopBare(n) { Object.keys(n).forEach(k => { if (COOP_KEEP.has(k) && k !== '_gkStaff') delete n[k]; }); return n; }   // (a newcomer made after another one starts afresh)
         function coopClean(e) {
             const seen = new WeakSet();
             return JSON.parse(JSON.stringify(e, function (k, v) {
-                if (k && k[0] === '_' && k !== '_stolen' && k !== '_turns') return undefined;
+                if (k && k[0] === '_' && !COOP_KEEP.has(k)) return undefined;
                 if (typeof v === 'function') return undefined;
                 if (v && typeof v === 'object') { if ((typeof Element !== 'undefined' && v instanceof Element) || (typeof CanvasRenderingContext2D !== 'undefined' && v instanceof CanvasRenderingContext2D)) return undefined; if (seen.has(v)) return undefined; seen.add(v); }
                 return v;
@@ -54926,6 +54928,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (!e || typeof e !== 'object' || (e.__cg && !again)) return; if (!e.__cg) try { Object.defineProperty(e, '__cg', { value: true, enumerable: false }); } catch (x) {}
             const d = Object.getOwnPropertyDescriptor(e, 'hp'); if (d && d.get) return;
             try {
+                r5Reflect(e);   // (the Senior Auditor books back to every hero, not only to the leader)
                 if (e.isBoss && e.bossId === 'mephisto') mephGuard(e); else if (e.isBoss && e.bossId === 'osric') osricGuard(e);   // (these two were missing: a fellow hero could fell them before their last stage)
                 else if (e.isBoss) { const g = { brutus: 'brutusGuard', marishasu: 'lucipherGuard', murdoc: 'murdocGuard', fynn: 'fynnGuard', william: 'willGuard' }[e.bossId]; if (g && typeof window[g] === 'function') window[g](e); else if (g === 'brutusGuard') brutusGuard(e); else if (g === 'lucipherGuard') lucipherGuard(e); else if (g === 'murdocGuard') murdocGuard(e); else if (g === 'fynnGuard') fynnGuard(e); else if (g === 'willGuard') willGuard(e); }
                 else if (e.species === 'doppel') { let dh = e.hp; Object.defineProperty(e, 'hp', { configurable: true, enumerable: true, get: () => dh, set: v => { dh = v; if (dh <= 0) { const f = enemyGroup.find(x => x && x.bossId === 'fynn'); if (f && f.stage === 2) f.stagePending = true; } } }); }
@@ -55087,7 +55090,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (!CB || !enemyGroup.some(e => e && e.isBoss)) return;
             const fresh = enemyGroup.slice(CB.preN || enemyGroup.length).filter(e => e && e.isCompanion && e.hp > 0 && !e.coopExtra);
             if (!fresh.length || enemyGroup.length >= 5) return;
-            const n = coopClean(fresh[0]); n.coopExtra = true; n.hp = n.maxHp; n.status = {}; delete n.coopFor;
+            const n = coopBare(coopClean(fresh[0])); n.coopExtra = true; n.hp = n.maxHp; n.status = {}; delete n.coopFor;
             const P = CB.inf[coopRest()[0]]; if (n.species === 'doppel' && P && P.look) { n.look = P.look; n.name = String(fresh[0].name || '').replace(/ \d+$/, ''); }
             enemyGroup.push(n); coopMirrors();
         }
@@ -55163,7 +55166,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (enemyGroup.length >= (max || 4)) return;   // (19 DEC 2026: at most four; with three or four heroes five)
             const t = enemyGroup.find(e => e.hp > 0) || enemyGroup[0]; if (!t) return;
             let es = null; try { es = rollEnemyStats(t.level, t.species); } catch (e) {}
-            const n = coopClean(t); delete n.fled; n.status = {}; n.isElite = false; n.isChampion = false; n.name = t.baseName || t.name.replace(/ \d+$/, '');
+            const n = coopBare(coopClean(t)); delete n.fled; n.status = {}; n.isElite = false; n.isChampion = false; n.name = t.baseName || t.name.replace(/ \d+$/, '');
             if (es) { n.maxHp = Math.floor(es.hp); n.atk = Math.floor(es.atk); n.def = Math.floor(es.def); n.spd = Math.floor(es.spd); } n.hp = n.maxHp;
             enemyGroup.push(n);
             const cnt = {}; enemyGroup.forEach(e => { const b = (e.name || '').replace(/ \d+$/, ''); cnt[b] = (cnt[b] || 0) + 1; });
@@ -56731,12 +56734,15 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             }
         }; }
         // the Senior Auditor's balanced books: a blow harder than his own comes back in part (only blows of weapons; spells pass)
+        function r5Reflect(e) {
+            const q = r3T(e); if (!q || !q.reflect || e._r5refl) return; e._r5refl = true; let hp = e.hp;
+            Object.defineProperty(e, 'hp', { configurable: true, enumerable: true, get: () => hp, set: v => { const d = hp - v; hp = v;
+                try { if (d > 0 && battleInProgress && r5Act && r5Act.a === 'attack' && !r5Elem() && d > e.atk && playerMonster.hp > 1) { const back = Math.max(1, Math.min(playerMonster.hp - 1, Math.round(d * q.reflect))); playerMonster.hp -= back; fxFloat(playerMonster, '-' + back + ' BOOKED BACK', '#c8302c'); } } catch (x) {} } });
+        }
         { const _g6 = r3Group; r3Group = function () {
             r5Babble = false; r5Kneel = null; try { r5BabbleUi(false); } catch (e) {}
             const r = _g6.apply(this, arguments);
-            try { enemyGroup.forEach(e => { const q = r3T(e); if (!q || !q.reflect || e._r5refl) return; e._r5refl = true; let hp = e.hp;
-                Object.defineProperty(e, 'hp', { configurable: true, enumerable: true, get: () => hp, set: v => { const d = hp - v; hp = v;
-                    try { if (d > 0 && battleInProgress && r5Act && r5Act.a === 'attack' && !r5Elem() && d > e.atk && playerMonster.hp > 1) { const back = Math.max(1, Math.min(playerMonster.hp - 1, Math.round(d * q.reflect))); playerMonster.hp -= back; fxFloat(playerMonster, '-' + back + ' BOOKED BACK', '#c8302c'); } } catch (x) {} } }); }); } catch (e) {}
+            try { enemyGroup.forEach(r5Reflect); } catch (e) {}
             return r; }; }
         { const _rb6 = owReturnFromBattle; owReturnFromBattle = function () { r5Babble = false; r5Kneel = null; try { r5BabbleUi(false); } catch (e) {} return _rb6.apply(this, arguments); }; }
         // (German for the tricks of the monsters of the deep rings)
