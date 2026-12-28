@@ -25612,7 +25612,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         // ---- the charge ----
         function castChargeInfo(type, key) {
             const tierOf = mp => mp <= 4 ? 1 : mp <= 8 ? 2 : mp <= 12 ? 3 : 4;
-            if (type === 'spell') { const sp = spellDetails[key]; if (!sp || !spellAllowed(key) || spellLocked(key) || playerMonster.mp < sp.mpCost) return null;
+            if (type === 'spell') { const sp = spellDetails[key]; if (!sp || !spellAllowed(key) || spellLocked(key) || playerMonster.mp < spellMpNow(sp)) return null;
                 const self = sp.type !== 'damage';
                 return { tier: tierOf(sp.mpCost), kind: sp.type === 'heal' ? 'heal' : sp.type === 'utility' ? (SELF_KIND[key] || 'sparkle') : (SPELL_FX[key] || 'explosion'), magic: true, name: sp.name, heal: sp.type === 'heal', self }; }
             if (type === 'skill') { const sk = findSkill(getPlayerClass(), key); if (!sk || sk.type !== 'attack' || playerMonster.level < sk.level || sk.bonus || playerMonster.mp < tamerSkillCost(sk) || (sk.needsShield && !activeShield())) return null;
@@ -28499,19 +28499,21 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 const sp = spellDetails[spellKey];
                 if (!sp) return;
                 if (!spellAllowed(spellKey)) { document.getElementById('battle-log-text').textContent = classCastsNoSpells() ? 'A Berserker does not cast spells.' : TM_L(`Your class cannot cast ${sp.name}.`, `Deine Klasse kann ${TM_N(sp.name)} nicht wirken.`); return; }
-                if (playerMonster.mp < sp.mpCost) {
+                const mpNow = spellMpNow(sp);
+                if (playerMonster.mp < mpNow) {
                     document.getElementById('battle-log-text').textContent = 'Not enough MP!';
                     return;
                 }
-                playerMonster.mp -= sp.mpCost;
+                playerMonster.mp -= mpNow;
                 if (sp.type === 'damage') {
                     SFX.move('spell:' + sp.name);
                     const plan = fxLunge(playerMonster, 'cast', targetEnemy, { spell: spellKey });
                     fxCallout(sp.name, '#7dd3fc');
                     const targets = sp.aoe ? enemyGroup.filter(e => e.hp > 0) : [targetEnemy];
                     let total = 0, bdNote = '', statusNote = '';
+                    const surge = spellSurge(); if (surge !== 1) TBs().nextSpell = 0;   // (SOUL ROOTS: Arcane Surge)
                     targets.forEach((en, i) => {
-                        let dmg = spellDamageVs(sp, en);
+                        let dmg = Math.floor(spellDamageVs(sp, en) * surge);
                         const bd = bossDefense(en);
                         dmg = bd.mult === 0 ? 0 : Math.max(1, Math.floor(dmg * bd.mult));
                         en.hp = Math.max(0, en.hp - dmg); total += dmg; if (bd.msg) bdNote += bd.msg;
@@ -28535,7 +28537,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     if (spellKey === 'multiheal' || spellKey === 'omniheal') playerStatus = {};
                     playerMonster.hp = Math.min(getEffectiveMaxHp(), playerMonster.hp + heal);
                     fxLunge(playerMonster, 'cast', null, { spell: spellKey });
-                    fxHeal(playerMonster, playerMonster.hp - hpBefore);
+                    fxHeal(playerMonster, playerMonster.hp - hpBefore); treeSpellHeal(playerMonster.hp - hpBefore);
                     document.getElementById('battle-log-text').textContent = `${playerMonster.name} casts ${sp.name} (+${heal} HP)!`;
                     advanceTurn();
                 } else if (sp.type === 'utility') {
@@ -28849,7 +28851,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     if (!sp) return;
                     const btn = document.createElement('button');
                     btn.className = 'rpg-btn bg-slate-900 border-2 border-slate-600 p-2 min-h-[44px] text-[10px] flex justify-between items-center gap-2 text-cyan-300';
-                    btn.innerHTML = `<span>&gt; ${sp.name} <span class="text-slate-400 text-[8px]">${spellInfo(sKey, sp)}</span></span><span class="whitespace-nowrap">${sp.mpCost} MP</span>`;
+                    btn.innerHTML = `<span>&gt; ${sp.name} <span class="text-slate-400 text-[8px]">${spellInfo(sKey, sp)}</span></span><span class="whitespace-nowrap">${spellMpNow(sp)} MP</span>`;
                     if (spellAllowed(sKey) && spellLocked(sKey)) { btn.classList.add('opacity-40'); btn.innerHTML = `<span>&gt; ${sp.name} <span class="text-slate-400 text-[8px]">${TM_L('from', 'ab')} LV.${spellMinLv(sKey)}</span></span><span class="whitespace-nowrap">-</span>`; btn.onclick = () => handlePlayerAction('spell', sKey); }   // (SPELLS BY LEVEL: too early, the tap says so and costs no turn)
                     else if (spellAllowed(sKey)) btn.onclick = () => handlePlayerAction('spell', sKey);
                     else { btn.disabled = true; btn.classList.add('opacity-40'); btn.innerHTML = `<span>&gt; ${sp.name} <span class="text-slate-400 text-[8px]">not for your class</span></span><span class="whitespace-nowrap">-</span>`; }   // (learned in another class)
@@ -59907,7 +59909,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (U.crit) T.nextCrit = false; if (U.spell) T.nextSpell = 0;
             if (U.free && playerMonster.mp < mp0) { playerMonster.mp = mp0; U.parts.push(TM_L('It costs no MP.', 'Es kostet keine MP.')); }
             if (U.triad) U.parts.push(TM_L('Triad: fire, ice and lightning! +40%.', 'Triade: Feuer, Eis und Blitz! +40%.'));
-            if ((sk.healPct || sk.healFlat) && treeHas('pal_holy_wrath')) T.b.wrath = Math.max(T.b.wrath || 0, 1);
+            if ((sk.healPct || sk.healFlat) && treeHas('pal_holy_wrath')) T.b.wrath = Math.max(T.b.wrath || 0, 2);   // (his move is made: this round and the next)
             if (sk.healPct || sk.healFlat) treeTwoHearts(sk.healPct || 0.05);
             if (sk.id === 'wild_storm' && treeHas('tam_wild_tempest') && typeof tamerAfterAttack === 'function' && enemyGroup.some(e => e && e.hp > 0)) { const tx = tamerAfterAttack(sk, target); if (tx) U.parts.push(tx); }
             const extra = [];
@@ -59916,7 +59918,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (sk.tMpDrain && dealt > 0) { const g = Math.min(getEffectiveMaxMp() - playerMonster.mp, Math.round(dealt * sk.tMpDrain)); if (g > 0) { playerMonster.mp += g; extra.push(`+${g} MP.`); } }
             if (sk.tMpBack) { const g = Math.min(getEffectiveMaxMp() - playerMonster.mp, sk.tMpBack); if (g > 0) { playerMonster.mp += g; extra.push(`+${g} MP.`); } }
             if (sk.tHealPerHit && U.hits) { const b0 = playerMonster.hp; playerMonster.hp = Math.min(mx, playerMonster.hp + Math.round(mx * sk.tHealPerHit * U.hits)); if (playerMonster.hp > b0) { fxHeal(playerMonster, playerMonster.hp - b0); extra.push(`+${playerMonster.hp - b0} HP.`); } }
-            if (sk.tKillBuff && U.kills) { T.b.king = (T.b.king || 0) + U.kills; extra.push(TM_L(`Arena King: +20% damage for ${T.b.king} rounds.`, `Arenakoenig: +20% Schaden fuer ${T.b.king} Runden.`)); }
+            if (sk.tKillBuff && U.kills) { T.b.king = Math.max(1, T.b.king || 0) + U.kills; const n = T.b.king - 1; extra.push(TM_L(`Arena King: +20% damage for ${n} round${n > 1 ? 's' : ''}.`, `Arenakoenig: +20% Schaden fuer ${n} Runde${n > 1 ? 'n' : ''}.`)); }
             if (sk.tHalveNext) { T.halveNext = true; extra.push(TM_L('The next hit against you is halved.', 'Der naechste Treffer gegen dich wird halbiert.')); }
             if (sk.tSelfDef) T.b.hack = 1;
             if (sk.tEvade) T.b.evade = 1;
@@ -59928,6 +59930,10 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             try { updateBattleUI(); } catch (e) {}
             if (allEnemiesDown()) { try { checkBattleEnd(); } catch (e) {} }
         }; }
+        // the spells of the book: Arcane Surge strengthens the next one, Archmage's Rod halves their MP, a healing spell counts as a heal
+        const spellMpNow = sp => battleInProgress && TBs().half > 0 ? Math.ceil(sp.mpCost / 2) : sp.mpCost;
+        const spellSurge = () => battleInProgress && TBs().nextSpell || 1;
+        function treeSpellHeal(gain) { const T = TBs(); if (treeHas('pal_holy_wrath')) T.b.wrath = Math.max(T.b.wrath || 0, 2); treeTwoHearts(gain / Math.max(1, getEffectiveMaxHp())); }
         // MP: the Focus fields are in sk.mp already; Archmage's Rod halves the magic skills for 3 rounds
         { const _tsc = tamerSkillCost; tamerSkillCost = function (sk) { const c = _tsc.apply(this, arguments); return sk && sk.stat === 'magic' && TBs().half > 0 ? Math.ceil(c / 2) : c; }; }
         // crits: Eagle Eye, Star Disc, Hunter's Focus
@@ -74043,9 +74049,9 @@ body.brainrot.kf-on #hero-stage { visibility: hidden; } @media (orientation: lan
     return L.sort((a, b) => 'agb'.indexOf(a.grp) - 'agb'.indexOf(b.grp));
   }
   function spells() {
-    return playerMonster.spellsKnown.filter(k => spellDetails[k]).map(k => { const sp = spellDetails[k], ok = spellAllowed(k), lock = spellLocked(k), wait = BAL.spellCd[k] ? Math.max(0, (skillReadyRound.sp_heal || 0) - currentRound) : 0, poor = sp.mpCost > mpNow(), kd = spellKind(sp);
+    return playerMonster.spellsKnown.filter(k => spellDetails[k]).map(k => { const sp = spellDetails[k], ok = spellAllowed(k), lock = spellLocked(k), wait = BAL.spellCd[k] ? Math.max(0, (skillReadyRound.sp_heal || 0) - currentRound) : 0, cost = spellMpNow(sp), poor = cost > mpNow(), kd = spellKind(sp);
       const heal = sp.type === 'heal' ? (sp.power >= 999 ? 9999 : spellRaw(sp)) : 0;
-      return { id: k, nm: sp.name, sub: spellInfo(k, sp), mp: sp.mpCost, heal, kd, no: ok && !lock && !wait && !sealed() && poor, why: sealed() ? T('Sealed by Murdoc', 'Von Murdoc versiegelt') : !ok ? T('Not for your class', 'Nicht für deine Klasse') : lock ? T('from', 'ab') + ' LV.' + spellMinLv(k) : wait ? T(`ready in ${wait} rounds`, `bereit in ${wait} Runden`) : poor ? T('Not enough MP', 'Nicht genug MP') : '', n: sp.mpCost + ' MP', foe: sp.type === 'damage', raw: sp.type === 'damage' ? spellRaw(sp) : 0, magic: true, all: !!sp.aoe, grp: 's', desc: describeSpell(k, sp).join(' '), go: () => handlePlayerAction('spell', k) }; })
+      return { id: k, nm: sp.name, sub: spellInfo(k, sp), mp: cost, heal, kd, no: ok && !lock && !wait && !sealed() && poor, why: sealed() ? T('Sealed by Murdoc', 'Von Murdoc versiegelt') : !ok ? T('Not for your class', 'Nicht für deine Klasse') : lock ? T('from', 'ab') + ' LV.' + spellMinLv(k) : wait ? T(`ready in ${wait} rounds`, `bereit in ${wait} Runden`) : poor ? T('Not enough MP', 'Nicht genug MP') : '', n: cost + ' MP', foe: sp.type === 'damage', raw: sp.type === 'damage' ? spellRaw(sp) * spellSurge() : 0, magic: true, all: !!sp.aoe, grp: 's', desc: describeSpell(k, sp).join(' '), go: () => handlePlayerAction('spell', k) }; })
       .filter(o => filt === 'all' || o.kd === filt).sort((a, b) => (!!a.why && !a.no) - (!!b.why && !b.no) || a.kd - b.kd || a.mp - b.mp);
   }
   function items() {
