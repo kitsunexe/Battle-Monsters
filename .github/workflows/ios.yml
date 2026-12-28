@@ -1,4 +1,4 @@
-# Prueft die iOS-App: in WebKit (Motor von Safari) und im iPhone-Simulator, dort ueber "Zum Home-Bildschirm" und danach ohne Internet.
+# Prueft die iOS-App: in WebKit (Motor von Safari) und auf Wunsch (Run workflow) im iPhone-Simulator, dort ueber "Zum Home-Bildschirm" und danach ohne Internet.
 name: iOS
 on:
   push:
@@ -8,19 +8,18 @@ permissions:
   contents: read
 jobs:
   webkit:
-    runs-on: macos-26
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: npm install --no-save playwright && npx playwright install webkit
+      - run: npm install --no-save playwright && npx playwright install --with-deps webkit
       - run: mkdir -p /tmp/bilder && node tests/ios.js webkit /tmp/bilder
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: webkit, path: /tmp/bilder }
-      - name: Bilder im Protokoll
-        if: always()
-        run: bash tests/ios-simulator/bilder.sh
   simulator:
+    # Nur auf Wunsch: Mac-Rechner sind bei GitHub oft lange belegt.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'ios-')
     runs-on: macos-26
     timeout-minutes: 40
     steps:

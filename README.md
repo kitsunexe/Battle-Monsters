@@ -10,15 +10,17 @@ Pixel-Rollenspiel
 |---|---|
 | **Windows** | [Battle-Monsters-Windows.zip](https://github.com/kitsunexe/Battle-Monsters/releases/latest/download/Battle-Monsters-Windows.zip) |
 | **Android** (ab 10) | [Battle-Monsters.apk](https://github.com/kitsunexe/Battle-Monsters/releases/latest/download/Battle-Monsters.apk) |
+| **iPhone und iPad** | [Battle Monsters für iOS](https://kitsunexe.github.io/Battle-Monsters/ios/) |
 | **Im Browser** | [Battle Monsters spielen](https://kitsunexe.github.io/Battle-Monsters/battle-monsters.html) |
 
 - **Windows:** ganz entpacken, dann „Battle Monsters.exe“ starten. Bei der Warnung vor einer unbekannten App: „Weitere Informationen“, dann „Trotzdem ausführen“.
 - **Android** fragt beim ersten Mal, ob dein Browser Apps installieren darf.
+- **iPhone und iPad:** die Seite in Safari öffnen und über „Teilen“ > „Zum Home-Bildschirm“ als App ablegen. Die App nicht löschen, ohne die Spielstände vorher zu sichern.
 - Am PC gibt es in den Optionen Fenster, randloses Fenster und Vollbild. F11 schaltet das Vollbild um.
 
 ## Updates
 
-Beide Apps suchen bei jedem Start selbst nach der neuesten Spielversion. Ohne Internet startet die zuletzt geladene. Spielstände bleiben erhalten.
+Alle Apps suchen bei jedem Start selbst nach der neuesten Spielversion. Ohne Internet startet die zuletzt geladene. Spielstände bleiben erhalten.
 
 ---
 
@@ -26,7 +28,7 @@ Beide Apps suchen bei jedem Start selbst nach der neuesten Spielversion. Ohne In
 
 Pixel-art role-playing game
 
-Download it for [Windows](https://github.com/kitsunexe/Battle-Monsters/releases/latest/download/Battle-Monsters-Windows.zip) or [Android 10 and later](https://github.com/kitsunexe/Battle-Monsters/releases/latest/download/Battle-Monsters.apk), or [play in the browser](https://kitsunexe.github.io/Battle-Monsters/battle-monsters.html). Both apps look for the newest version at every start and keep your saves.
+Download it for [Windows](https://github.com/kitsunexe/Battle-Monsters/releases/latest/download/Battle-Monsters-Windows.zip) or [Android 10 and later](https://github.com/kitsunexe/Battle-Monsters/releases/latest/download/Battle-Monsters.apk), add it to the Home Screen of your [iPhone or iPad](https://kitsunexe.github.io/Battle-Monsters/ios/), or [play in the browser](https://kitsunexe.github.io/Battle-Monsters/battle-monsters.html). All apps look for the newest version at every start and keep your saves.
 
 ---
 
