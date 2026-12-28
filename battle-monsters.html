@@ -24071,7 +24071,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             {"date": "28 DEC 2026", "title": "MURDOC IN THE ARENA", "items": ["Below LV.50 the Mage and the Knight are stronger against Murdoc in the arena now. They lost to him almost every time before."]},
             {"date": "28 DEC 2026", "title": "BERSERKER AND MAGE IN THE ARENA", "items": ["Up to LV.43 the Berserker hits arena bosses harder with a sword. Axe and club were far better before.", "Up to LV.35 the Mage is stronger against Kamarkos in the arena."]},
             {"date": "28 DEC 2026", "title": "THE KNIGHT IN THE HIGH ARENA", "items": ["From LV.60 on the Knight slowly grows stronger against arena bosses, with the full effect at LV.120. He was the weakest of all classes against the lords there."]},
-            {"date": "28 DEC 2026", "title": "THE TAMER ON THE ROAD", "items": ["On the roads of Greed and Envy the Tamer is a little stronger against normal monsters and mini-bosses. He got through there less often than the others."]}
+            {"date": "28 DEC 2026", "title": "THE TAMER ON THE ROAD", "items": ["On the roads of Greed and Envy the Tamer is a little stronger against normal monsters and mini-bosses. He got through there less often than the others."]},
+            {"date": "28 DEC 2026", "title": "THE BOSSES COME ALIVE", "items": ["Murdoc, Fynn, William, Osric, Mephisto and the second life of Alucipher move at the full speed of your screen now. Many of their moves ran at ten pictures a second before.", "A boss who falls breaks apart in full colour. Until now most of them faded to a grey shadow first, and their last scene was hardly seen, not even the fall of Mephisto.", "Whoever is hit flinches again and is thrown back a little, you and every monster. A slip had switched that off.", "When you dodge a lord of hell or Mephisto, his blow is seen flying past and you jump aside.", "About thirty special moves have their own picture now: Asmodi holds out his ring and raises his glass, Baal's clouds gather beside him, Beelzebub is served his feast, Samael weighs your heart, Fynn's ring of blood counts down round your feet, Osric's water climbs, Mephisto opens every eye, and more. What a boss announces stays in sight until it happens.", "Nothing about their strength has changed."]}
         ];
         // the patches grouped by their day: every day is a header you can open and close (the newest day starts open). Inside a day the newest patch comes first.
         const patchOpenDays = new Set(); let patchSeen = false;
@@ -24700,9 +24701,10 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         // the enemies that move right now (a strike, a spell, a flinch, a summoning, a move of a boss) are drawn on every frame of the screen
         // instead of ten times a second, so a jump, a dive or a lunge runs smoothly; the ones standing still breathe at their own pace as before
         const enemyLive = { raf: 0 };
+        const bossMoveOn = (en, now) => en.deathT || [en.rgmv, en.mact, en.morph, en.p2anim, en.p2bonus].some(m => m && now > m.start - 60 && now < m.start + (m.dur || 0) + 60) || (en.lfTransAt && now - en.lfTransAt < 2600) || (en.bossId === 'fynn' && (en.mist || en.cloakUntil >= currentRound));   // (the poses of Murdoc, Fynn, William and Osric, Mephisto's beasts and changes, Alucipher's second life, the lords' change of phase)
         function enemyMoving(en, now) {
             if ((en.swing && now - en.swing.start < en.swing.dur + 60) || (en.cast && now - en.cast.start < en.cast.dur + 60) || (en._hurtAt && now - en._hurtAt < 460) || (en.summonT && now - en.summonT < 2600)) return true;
-            if (en.isBoss) { if ((en.transform && now < en.transform.start + en.transform.dur + 60) || (en.roarUntil && now < en.roarUntil)) return true; try { const F = bossFxState(en, now); if (F.P || (F.O && F.O.length)) return true; } catch (e) {} }
+            if (en.isBoss) { if (bossMoveOn(en, now)) return true; if ((en.transform && now < en.transform.start + en.transform.dur + 60) || (en.roarUntil && now < en.roarUntil)) return true; try { const F = bossFxState(en, now); if (F.P || (F.O && F.O.length)) return true; } catch (e) {} }
             return false;
         }
         function enemyLiveFrame() {
@@ -24851,7 +24853,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (isP && blocked) SHIELD_BLOCK_T = -1e9;
             fxFloat(target, (blocked ? 'BLOCK ' : '') + '-' + dmg, isP ? '#fca5a5' : (crit ? '#fde047' : '#ffffff'), crit);
             fxBurst(target, kind || 'slash');
-            if (isP && blocked && activeShield()) { fxHeroPose('block'); fxSparkle(target, '#fde68a'); if (activeShield().id === 'ra') { fxMagic('holy', target, 0); fxArenaFlash('#fde68a', 160, 0.22); } }   // Ra: a flash of sunlight else if (isP) fxHeroPose('hurt'); else fxMonsterReact(target, dmg / Math.max(1, target.maxHp || 1), crit);
+            if (isP && blocked && activeShield()) { fxHeroPose('block'); fxSparkle(target, '#fde68a'); if (activeShield().id === 'ra') { fxMagic('holy', target, 0); fxArenaFlash('#fde68a', 160, 0.22); } }   // Ra: a flash of sunlight
+            else if (isP) fxHeroPose('hurt'); else fxMonsterReact(target, dmg / Math.max(1, target.maxHp || 1), crit);
             if (isP) { const frac = dmg / Math.max(1, getEffectiveMaxHp()); fxArenaShake(Math.min(7, 2 + frac * 24), 300); fxArenaFlash('#ef4444', 150, Math.min(.45, .16 + frac)); }
             else if (crit) { fxArenaFlash('#ffffff', 110, .5); fxBanner('SMAAAASH!!', '#fde047', 15, 850); fxArenaShake(4, 260); fxArenaZoom(1.06, 320); }
             else if (dmg > 0) fxArenaZoom(1.04, 220);
@@ -24980,11 +24983,12 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         // one call per enemy action: lunge toward the hero, then the matching reaction (hit, dodge, block)
         function fxEnemyAttack(enemy, dmg, log) {
             if (!ANIM_ON) return;
-            const dodged = /dodges/.test(log), blocked = /blocks/.test(log);
+            const how = enemy._how && performance.now() - enemy._how.t < 400 ? enemy._how.k : ''; enemy._how = null;   // (Mephisto and the lords settle dodges and blocks themselves, in both languages)
+            const dodged = dmg <= 0 && (how === 'dodge' || /dodges|sidestep/.test(log)), blocked = how === 'block' || /blocks/.test(log);
             if (dmg <= 0 && !dodged) return;
             if ((enemy.prideType || enemy.special) && !(enemy.cast && performance.now() - enemy.cast.start < 300)) enemy.swing = { start: performance.now(), dur: KAM_FIRE_AT[enemy.special] ? 950 : 750 };   // (a Kaminist that casts plays its spell instead)   // the knights of Pride swing, thrust or ram
             const plan = fxLunge(enemy);
-            setTimeout(() => { if (dodged) { fxFloat(playerMonster, 'DODGE', '#93c5fd'); fxAdd(playerMonster, { type: 'lunge', dur: 300, dx: -14, dy: 0 }); fxAdd(playerMonster, { type: 'lean', dur: 300, rot: -16 }); } else fxHit(playerMonster, dmg, 'slash', /Critical|CRITICAL/.test(log), blocked); }, plan.hitAt || 470);
+            setTimeout(() => { if (dodged) { fxFloat(playerMonster, 'DODGE', '#93c5fd'); fxHeroDodge(); } else fxHit(playerMonster, dmg, 'slash', /Critical|CRITICAL/.test(log), blocked); }, plan.hitAt || 470);
         }
 
 
@@ -26814,7 +26818,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 card.className = 'boss-card px-3 py-2 flex flex-col items-center gap-1' + UI.card;
                 card.style.width = 'min(20rem, calc(100% - 200px))'; card.style.minWidth = '11rem';   // always centred: Ruby's slot (92px + gap) is reserved on both sides
                 card.innerHTML = `
-                    <canvas id="enemy-canvas-0" ${bossEn.bossId === 'brutus' ? 'width="240" height="352" data-fy="0.64545" data-fh="0.47727" style="width:210px;height:308px;max-width:none;margin:-161px -63px -35px;position:relative;z-index:3;transform-origin:50% 93.18%;pointer-events:none"' : (bossEn.hf && bossEn.bossId !== 'osric' ? (hfBeast(bossEn) ? 'width="900" height="624" data-fy="0.52564" data-fh="0.61538" style="width:798px;height:553px;max-width:none;margin:-261px -357px -92px;transform-origin:50% 83.33%;pointer-events:none"' : 'width="300" height="312" data-fy="0.46154" data-fh="0.41026" style="width:266px;height:277px;max-width:none;margin:-73px -91px -92px;transform-origin:50% 66.67%;pointer-events:none"') : 'width="304" height="248" data-fy="0.43226" data-fh="0.67742" style="width:266px;height:217px;max-width:none;margin:-56px -91px -49px;transform-origin:50% 77.42%;pointer-events:none"')} class="pixel-art boss-bob ${bossEn.bossId === 'brutus' ? 'boss-cv-b' : 'boss-cv'}${bossEn.bossId === 'william' && (bossEn.stage || 1) >= 3 ? ' will-atlas' : ''}${bossEn.hf && bossEn.bossId !== 'osric' ? (hfBeast(bossEn) ? ' boss-hf boss-beast' : ' boss-hf') : ''}${bossEn.guardRounds > 0 && bossEn.hp > 0 ? ' boss-guard' : ''} ${bossEn.hp <= 0 && !(ANIM_ON && bossEn.deathT) ? 'opacity-20 grayscale' : ''}"></canvas>
+                    <canvas id="enemy-canvas-0" ${bossEn.bossId === 'brutus' ? 'width="240" height="352" data-fy="0.64545" data-fh="0.47727" style="width:210px;height:308px;max-width:none;margin:-161px -63px -35px;position:relative;z-index:3;transform-origin:50% 93.18%;pointer-events:none"' : (bossEn.hf && bossEn.bossId !== 'osric' ? (hfBeast(bossEn) ? 'width="900" height="624" data-fy="0.52564" data-fh="0.61538" style="width:798px;height:553px;max-width:none;margin:-261px -357px -92px;transform-origin:50% 83.33%;pointer-events:none"' : 'width="300" height="312" data-fy="0.46154" data-fh="0.41026" style="width:266px;height:277px;max-width:none;margin:-73px -91px -92px;transform-origin:50% 66.67%;pointer-events:none"') : 'width="304" height="248" data-fy="0.43226" data-fh="0.67742" style="width:266px;height:217px;max-width:none;margin:-56px -91px -49px;transform-origin:50% 77.42%;pointer-events:none"')} class="pixel-art boss-bob ${bossEn.bossId === 'brutus' ? 'boss-cv-b' : 'boss-cv'}${bossEn.bossId === 'william' && (bossEn.stage || 1) >= 3 ? ' will-atlas' : ''}${bossEn.hf && bossEn.bossId !== 'osric' ? (hfBeast(bossEn) ? ' boss-hf boss-beast' : ' boss-hf') : ''}${bossEn.guardRounds > 0 && bossEn.hp > 0 ? ' boss-guard' : ''} ${bossEn.hp <= 0 && !(ANIM_ON && (bossEn.deathT || enemyGroup.every(e => e.hp <= 0))) ? 'opacity-20 grayscale' : ''}"></canvas>
                     <div class="flex justify-between items-center w-full gap-2 text-[10px]">
                         <span class="${UI.text} truncate${bossEn.bossId === 'brutus' && bossEn.stage === 3 && !(bossEn.transform && performance.now() < bossEn.transform.start + bossEn.transform.dur * 0.9) ? ' brutus-glow' : ''}">${bossEn.name.toUpperCase()}</span>
                         <span class="text-[8px] text-amber-300">BOSS LV.${bossEn.level}</span>
@@ -26863,7 +26867,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 
                 box.innerHTML = `
                     <div class="${en.isChampion || en.isElite || en.isMiniboss || en.isMini ? 'w-[4.75rem] h-[4.75rem]' : 'w-16 h-16'} relative flex items-center justify-center">
-                        <canvas id="enemy-canvas-${idx}" width="64" height="64" ${!en.isBoss && en.species !== 'mirror' && en.species !== 'luvil' && !en.isCompanion ? 'data-big="1"' : ''} class="w-full h-full pixel-art ${en.hp <= 0 ? 'opacity-20 grayscale' : ''}" style="${en.isElite && en.hp > 0 ? `filter: ${ELITE_GLOW};` : en.isChampion && en.hp > 0 ? 'filter: drop-shadow(0 0 4px rgba(239,68,68,.85));' : (en.isMiniboss && en.hp > 0 ? `filter: drop-shadow(0 0 5px ${LUVIL_VARIANTS[en.luvilType].color});` : '')}" ${en.isElite && en.hp > 0 ? `data-bf="${ELITE_GLOW}"` : en.isChampion && en.hp > 0 ? 'data-bf="drop-shadow(0 0 4px rgba(239,68,68,.85))"' : (en.isMiniboss && en.hp > 0 ? `data-bf="drop-shadow(0 0 5px ${LUVIL_VARIANTS[en.luvilType].color})"` : '')}></canvas>
+                        <canvas id="enemy-canvas-${idx}" width="64" height="64" ${!en.isBoss && en.species !== 'mirror' && en.species !== 'luvil' && !en.isCompanion ? 'data-big="1"' : ''} class="w-full h-full pixel-art ${en.hp <= 0 && !(ANIM_ON && en.isBoss && (en.deathT || enemyGroup.every(e => e.hp <= 0))) ? 'opacity-20 grayscale' : ''}" style="${en.isElite && en.hp > 0 ? `filter: ${ELITE_GLOW};` : en.isChampion && en.hp > 0 ? 'filter: drop-shadow(0 0 4px rgba(239,68,68,.85));' : (en.isMiniboss && en.hp > 0 ? `filter: drop-shadow(0 0 5px ${LUVIL_VARIANTS[en.luvilType].color});` : '')}" ${en.isElite && en.hp > 0 ? `data-bf="${ELITE_GLOW}"` : en.isChampion && en.hp > 0 ? 'data-bf="drop-shadow(0 0 4px rgba(239,68,68,.85))"' : (en.isMiniboss && en.hp > 0 ? `data-bf="drop-shadow(0 0 5px ${LUVIL_VARIANTS[en.luvilType].color})"` : '')}></canvas>
                     </div>
                     <div class="flex justify-between w-full text-[9px]">
                         <span class="${en.hp <= 0 ? 'text-red-500 line-through' : (en.isElite ? 'text-fuchsia-300' : en.isChampion ? 'text-orange-400' : 'text-yellow-300')} truncate">${en.name}</span>
@@ -48144,7 +48148,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function rgDraw(F, P, blink) {
             const o = heroBodyBox(F.look).bw / 2 + 1, A = a => [[o + a[0], a[1]], [o + a[2], a[3]]], th = Math.round((P.th === undefined ? F.rth : P.th) / 5) * 5;
             const PZ = { arms: { '-1': A(P.r || F.rest), '1': A(P.l || F.restL || F.rest) }, wpn: F.equip.weapon ? { side: -1, th: th * Math.PI / 180 } : null, expr: P.expr || '', front: P.front || -1, glow: P.glow ? { side: 1, c: P.glow } : null };
-            const key = F.key + '|' + JSON.stringify(PZ.arms).replace(/(\.\d)\d+/g, '$1') + '|' + th + '|' + PZ.expr + '|' + (blink ? 1 : 0) + '|' + (P.glow || '');
+            const key = F.key + '|' + ['-1', '1'].map(s => PZ.arms[s].map(q => q.map(Math.round).join()).join()).join('/') + '|' + th + '|' + PZ.expr + '|' + (blink ? 1 : 0) + '|' + (P.glow || '');
             let cv = RG_CACHE.get(key);
             if (!cv) { if (RG_CACHE.size > 400) RG_CACHE.clear(); cv = document.createElement('canvas'); cv.width = WCW; cv.height = WCH;
                 PZ.arms = { '-1': PZ.arms['-1'].map(q => q.map(Math.round)), '1': PZ.arms['1'].map(q => q.map(Math.round)) };
@@ -48209,7 +48213,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             william: { bolt: 'w_spell', flame: 'w_spell', frost: 'w_spell', tail: 'w_tail', nap: 'w_heal', zap: 's_zap', snooze: 's_snooze', atlas: 'a_one', atlas2: 'a_two', overdrive: 'a_over' } };
         const RG_DUR = { s_zap: 900, s_snooze: 1100, a_one: 1000, a_two: 1500, a_over: 1300, s_heal: 2200, a_heal: 2200 };
         const RG_QUIRK = { murdoc: { 1: ['m_hat', 'm_tada'], 2: ['m_flip', 'm_tap'], 3: ['m_raise'] }, fynn: { 1: ['f_glasses'], 2: ['f_twitch', 'f_lick'], 3: ['f_flap', 'f_cloak', 'f_cloak'] }, william: { 2: ['w_yawn', 'w_scratch'] } };
-        function rgPlay(b, mv, dur) { b.rgmv = { mv, start: performance.now(), dur: dur || (RGM[mv] ? RGM[mv].dur : RG_DUR[mv] || 1000) }; }
+        function rgPlay(b, mv, dur) { setTimeout(enemyLiveKick, 0); b.rgmv = { mv, start: performance.now(), dur: dur || (RGM[mv] ? RGM[mv].dur : RG_DUR[mv] || 1000) }; }
         // the move of the battle code: the pose on the card, and what flies over to the hero (timed to the moment the blow lands)
         function rgMove(b, kind) {
             let mv = (RG_MOVE[b.bossId] || {})[kind]; if (!mv) return false;
@@ -50557,7 +50561,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         }
         function mephApply(b, r, fxk, delay) {   // the blow lands (for the blows he deals in his bonus move, which the battle does not resolve for him)
             playerMonster.hp = Math.max(0, playerMonster.hp - r.d);
-            setTimeout(() => { try { if (r.how === 'dodge') fxFloat(playerMonster, 'DODGE', '#93c5fd'); else { fxHit(playerMonster, r.d, 'slash', false); if (fxk) fxMagic(fxk, playerMonster, 0); } updateBattleUI(); } catch (e) {} }, delay || 0);
+            setTimeout(() => { try { if (r.how === 'dodge') { fxFloat(playerMonster, 'DODGE', '#93c5fd'); fxHeroDodge(); } else { fxHit(playerMonster, r.d, 'slash', false); if (fxk) fxMagic(fxk, playerMonster, 0); } updateBattleUI(); } catch (e) {} }, delay || 0);
             return r.how === 'dodge' ? MB(' You dodge!', ' Du weichst aus!') : (r.how === 'block' ? MB(` You block with the shield! (${r.d} damage)`, ` Du blockst mit dem Schild! (${r.d} Schaden)`) : ` (${r.d} ${MB('damage', 'Schaden')})`);
         }
         function mephMorph(b, to, dur) {   // a change of form: a whirl of ink and pages, the name of the form as lettering, a short quake
@@ -50677,7 +50681,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             return mephRes(b, r, note, MB('Satanas drives Hades into you', 'Satanas treibt Hades in dich hinein'), 'fire');
         }
         function mephRes(b, r, note, what, fxk, extra) {   // the move as the battle wants it: the damage, the text (dodges and blocks are already settled)
-            playerMonster.hp = Math.max(0, playerMonster.hp - r.d);
+            playerMonster.hp = Math.max(0, playerMonster.hp - r.d); b._how = { k: r.how, t: performance.now() };
             if (fxk && r.d > 0) setTimeout(() => { try { fxMagic(fxk, playerMonster, 0); } catch (e) {} }, 560);
             const tail = r.how === 'dodge' ? MB(', but you dodge!', ', aber du weichst aus!') : (r.how === 'block' ? MB(`, but you block with the shield! (${r.d} damage)`, `, aber du blockst mit dem Schild! (${r.d} Schaden)`) : `! (${r.d} ${MB('damage', 'Schaden')})`);
             return { dmg: r.d, log: note + r.g + what + tail + (extra || ''), resolved: true, fx: null, inflict: null };
@@ -52291,8 +52295,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 sack: b => { lfStream(b, ['#4a4a52', '#6a6a72', '#a1a1aa'], 4, { spread: 2, s0: 12, s1: 16, t: 380, gap: 20, arc: 50, sc: 1 }); setTimeout(() => { const t = fxPos(playerMonster); if (t) { fxShock(t, '#6a6a72', 8, 0, 600); for (let i = 0; i < 18; i++) fxSpark(t, { x: 0, y: 10, dx: lfRnd(-70, 70), dy: lfRnd(-70, -10), c: lfPick(['#6a6a72', '#a1a1aa', '#d4c060']), s: 4, t: 700, d: 0, sc: 1 }); fxArenaFlash('#a1a1aa', 160, 0.3); } }, 400); } }
         };
         function lfAtkFx(b, k) { if (!ANIM_ON || !b || !LF_ATK[b.bossId]) return; const f = LF_ATK[b.bossId][k] || LF_ATK[b.bossId].slash; if (f) try { f(b); } catch (e) {} }
-        { const _mr = mephRes; mephRes = function (b, r, note, what, fxk) { try { if (b && LF[b.bossId] && r && r.how !== 'dodge') lfAtkFx(b, fxk); } catch (e) {} return _mr.apply(this, arguments); }; }
-        { const _ma = mephApply; mephApply = function (b, r, fxk, delay) { try { if (b && LF[b.bossId] && r && r.how !== 'dodge') setTimeout(() => lfAtkFx(b, fxk), Math.max(0, (delay || 0) - 400)); } catch (e) {} return _ma.apply(this, arguments); }; }
+        { const _mr = mephRes; mephRes = function (b, r, note, what, fxk) { try { if (b && LF[b.bossId] && r) lfAtkFx(b, fxk); } catch (e) {} return _mr.apply(this, arguments); }; }
+        { const _ma = mephApply; mephApply = function (b, r, fxk, delay) { try { if (b && LF[b.bossId] && r) setTimeout(() => lfAtkFx(b, fxk), Math.max(0, (delay || 0) - 400)); } catch (e) {} return _ma.apply(this, arguments); }; }
         Object.keys(LF_PH).forEach(id => { const L = LF[id], a0 = L.act; L.act = function (b, pre) { const w0 = b.winded, o = a0.call(L, b, pre);
             try { if (id === 'asmodi' && b.winded && !w0) lfAtkFx(b, 'dance'); if (id === 'belial' && b.rage && o && o.dmg > 0 && /Bleimuenz|lead coins/.test(o.log || '')) lfAtkFx(b, 'sack'); } catch (e) {} return o; }; });
         // ----- THE TWO BEASTS IN THREE PHASES TOO, with their glow, their flash when hit, and their blows seen -----
@@ -58317,7 +58321,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         const BOSS_DEATH_COL = { kamarkos: [251, 146, 60], lucy: [244, 114, 182], marishasu: [252, 211, 77], godwyn: [226, 177, 60], brutus: [163, 230, 53] };
         let bossDeathRaf = 0;
         function bossDeathStart(bosses) {
-            const now = performance.now(); bosses.forEach(b => { b.deathT = now; });
+            const now = performance.now(); bosses.forEach(b => { b.deathT = now; const c = canvasFor(b); if (c) c.classList.remove('opacity-20', 'grayscale'); });
             bossDeathSfx();
             cancelAnimationFrame(bossDeathRaf);
             const loop = t => { const c = document.getElementById('enemy-canvas-' + enemyGroup.indexOf(bosses[0])); if (c) try { drawBossAnimated(c, bosses[0], t); } catch (e) {}
@@ -74902,6 +74906,178 @@ html body #bl-full .blf-r { padding: 5px 0; border-top: 1px solid color-mix(in s
       startNewBattle = away(startNewBattle); startBossBattle = away(startBossBattle); owReturnFromBattle = away(owReturnFromBattle); returnToMainMenu = away(returnToMainMenu); }
     window.monChest = { CHANCE, ODDS, fill, state: () => P, openNow };   // (for tests)
 })();
+</script>
+<script id="bm-boss-fx">
+// ===== BOSS EFFECTS (28 DEC 2026): what the bosses announce, summon, eat, weigh and shed is seen on the figure, not only read =====
+// Two kinds of small pixel scenes on the arena: ONE-SHOT scenes for a special move, and STANDING scenes that stay as long as the boss's state lasts
+// (the ring he holds out, the clouds over his head, the mist at his feet ...). The standing ones read only the state, so everybody in co-op sees them.
+// All of it is picture only: no rule, no number and no turn is touched here.
+{
+    const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], hsh = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+    const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a))), ease = u => u * u * (3 - 2 * u), bump = u => Math.sin(Math.PI * u), K = '#14060e';
+    // ----- the pictures (letters = colours) -----
+    const ART = {
+        ring: { g: ['...www...', '..wbbbw..', '...bbb...', '..ggggg..', '.gy...og.', 'gy.....og', 'g.......o', 'gy.....oo', '.gy...oo.', '..ooooo..'], c: { w: '#ffffff', b: '#7dd3fc', g: '#fde68a', y: '#fff7cc', o: '#c98a1a' } },
+        goblet: { g: ['gggggggg', 'grrrrrrg', 'gRrrrrro', '.gRrrro.', '..gggo..', '...go...', '...go...', '..gggo..', '.gggggo.'], c: { g: '#e8c860', o: '#a07820', r: '#c8102e', R: '#ff5a6a' } },
+        platter: { g: ['.....gg.......', '...ggbbg..w...', '..gbbgbbgwww..', '.gbbggbbbbgw..', 'gbwwbbgbbggbb.', 'ssssssssssssss', '.sSSSSSSSSSSs.', '...ssssssss...'], c: { g: '#7a8a2a', b: '#5a3a1e', w: '#e8e0c8', s: '#c8c8d0', S: '#8a8a96' } },
+        tag: { g: ['...ss....', '..s..s...', '...ss....', '.ttttttt.', 'tt.....tt', 't..rrr..t', 't.r...r.t', 't.r...r.t', 't.r...r.t', 't..rrr..t', 'ttttttttt'], c: { s: '#8a8a96', t: '#d8c8a0', '.': null, r: '#a01818' }, bg: '#efe2c0' },
+        sheet: { g: ['pppppp.', 'pllllpp', 'pppppPp', 'plllppp', 'ppppppp', 'pllllpp', 'ppppppp', 'plllrpp', 'PPPPPPP'], c: { p: '#f4f5f6', P: '#b9bec6', l: '#6b7180', r: '#a01818' } },
+        shade: { g: ['....kkkk....', '...kkkkkk...', '..kkkkkkkk..', '..kkwkkwkk..', '..kkkkkkkk..', '.kkkkkkkkkk.', 'kkkkkkkkkkkk', 'kkmkkkkkkmkk', 'kkmkkkkkkmkk', '.kkkkkkkkkk.', '.kkkkkkkkkk.', '..kkkkkkkk..', '..kk.kkk.kk.', '...k..kk..k.', '......k.....'], c: { k: '#17151f', m: '#34303f', w: '#f4f4ff' } },
+        eye: { g: ['..rrrrr..', '.rrwwwrr.', 'rrwwkwwrr', '.rrwwwrr.', '..rrrrr..'], c: { r: '#e01818', w: '#ffd0a0', k: '#2a0000' } },
+        cloud: { g: ['.....llll......', '...llmmmmll.l..', '..lmmmmmmmmlml.', '.lmmmdmmmmmmmml', 'lmmdddmmmddmmmm', 'mmddddddddddddm', '.dddddddddddd..'], c: { l: '#d0dcf0', m: '#8a9ab8', d: '#4e5c7c' } },
+        feather: { g: ['....k', '..kkk', '.kmk.', '.mk..', 'k....'], c: { k: '#1a1622', m: '#4a4060' } },
+        gear: { g: ['..ss.ss..', '.sssssss.', 'sssSSSsss', '.sS...Ss.', 'ssS...Sss', '.sS...Ss.', 'sssSSSsss', '.sssssss.', '..ss.ss..'], c: { s: '#b0b8c8', S: '#6a7288' } },
+        link: { g: ['.sss.', 's...s', 's...S', '.SSS.'], c: { s: '#d8d8e0', S: '#7a7a88' } },
+        clock: { g: ['..ggggg..', '.gwwkwwg.', 'gwwwkwwwg', 'gwwwkwwwg', 'gwwwkkkwg', 'gwwwwwwwg', '.gwwwwwg.', '..ooooo..'], c: { g: '#fde68a', o: '#c98a1a', w: '#fff9e0', k: '#4a3010' } }
+    };
+    const SPR = {};
+    function spr(k) {   // the picture with a dark outline round it, drawn once
+        if (SPR[k]) return SPR[k]; const A = ART[k], h = A.g.length, w = Math.max(...A.g.map(r => r.length)), c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2; const g = c.getContext('2d');
+        const at = (x, y) => { const q = (A.g[y] || '')[x]; return q && A.c[q] ? A.c[q] : (A.bg && y > 3 && y < h && x > 0 && x < w - 1 && q === '.' ? A.bg : null); };
+        for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) { const q = at(x, y); if (q) { g.fillStyle = q; g.fillRect(x + 1, y + 1, 1, 1); } else if (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1)) { g.fillStyle = K; g.fillRect(x + 1, y + 1, 1, 1); } }
+        return SPR[k] = c;
+    }
+    // ----- a scene: a small canvas of W x H big pixels, its middle on the figure (moved by ox, oy in pixels of the scene) -----
+    const LIVE = new Set(); let raf = 0;
+    function scene(obj, o, draw) {
+        if (!ANIM_ON || !obj || LIVE.size > 14) return null; const p = fxPos(obj); if (!p) return null;
+        const hero = fxPos(playerMonster), s = o.s || Math.max(2, Math.min(5, Math.round(((obj === playerMonster ? p.h * 1.35 : p.h) || 120) / 62 * (o.big || 1))));
+        const c = document.createElement('canvas'); c.width = o.w; c.height = o.h; c.className = 'bf-scene'; c.style.cssText = `position:absolute;pointer-events:none;image-rendering:pixelated;z-index:${o.z || 29};width:${o.w * s}px;height:${o.h * s}px;left:0;top:0`;
+        p.arena.appendChild(c); const S = { c, g: c.getContext('2d'), obj, o, s, draw, t0: performance.now(), at: -1e9, key: o.key || '', b: o.b || obj }; S.g.imageSmoothingEnabled = false; LIVE.add(S); if (!raf) raf = requestAnimationFrame(tick); return S;
+    }
+    function place(S, now) {   // where the figure stands now (asked five times a second: the cards may move when somebody falls)
+        if (now - S.at < 200) return; S.at = now; const p = fxPos(S.obj); if (!p) { S.gone = true; return; }
+        const W = S.o.w * S.s, H = S.o.h * S.s, x = p.x - W / 2 + (S.o.ox || 0) * S.s, y = p.y + (S.o.fy ? p.h * S.o.fy : 0) - H / 2 + (S.o.oy || 0) * S.s;
+        S.c.style.transform = `translate(${Math.round(Math.max(2, Math.min(p.arena.clientWidth - W - 2, x)))}px,${Math.round(Math.max(2, Math.min(p.arena.clientHeight - H - 2, y)))}px)`;
+    }
+    function tick() {
+        raf = 0; const now = performance.now();
+        LIVE.forEach(S => { let end = !ANIM_ON || !battleInProgress && !S.o.dur || !S.c.isConnected; const q = S.o.dur ? (now - S.t0) / S.o.dur : 0;
+            if (S.o.dur) { if (q >= 1) end = true; } else if (!end && !S.out && !(enemyGroup.includes(S.b) && S.b.hp > 0 && S.o.while(S.b))) S.out = now;   // (its reason is gone: it fades)
+            if (S.out && now - S.out > 350) end = true;
+            if (!end) { place(S, now); if (S.gone) end = true; }
+            if (end) { S.c.remove(); LIVE.delete(S); return; }
+            S.g.clearRect(0, 0, S.o.w, S.o.h); S.g.globalAlpha = 1; const a = S.o.dur ? 1 : Math.min(1, (now - S.t0) / 300) * (S.out ? 1 - (now - S.out) / 350 : 1);
+            try { S.draw(S.g, S.o.dur ? q : now / 1000, S, Math.max(0, a)); } catch (e) { S.c.remove(); LIVE.delete(S); } });
+        if (LIVE.size) raf = requestAnimationFrame(tick);
+    }
+    const px = (g, x, y, w, h, c, a) => { g.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); g.globalAlpha = 1; };
+    const PX = px;
+    const put = (g, k, x, y, a) => { const s = spr(k); g.globalAlpha = a === undefined ? 1 : Math.max(0, Math.min(1, a)); g.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2)); g.globalAlpha = 1; };
+    const oval = (g, x, y, rx, ry, n, f) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; f(x + Math.cos(a) * rx, y + Math.sin(a) * ry, i / n, a); } };
+
+    // ----- the STANDING scenes: [boss, when, on whom, size and place, the picture] -----
+    const STAND = [
+        // Asmodi's ring stays in front of him, turning and glinting, until it is taken or refused
+        ['asmodi', b => b.offer, 'b', { w: 25, h: 25, ox: 6, oy: 5, big: 1.6 }, (g, t, S, a) => { oval(g, 12, 12, 10, 10, 8, (x, y, u) => px(g, x, y, 1, 1, '#fff7cc', a * (0.25 + 0.6 * Math.abs(Math.sin(t * 2 + u * 9))))); put(g, 'ring', 12, 12 + Math.sin(t * 2.2) * 1.2, a);
+            const q = (t * 0.7) % 1; if (q < 0.3) { const k = bump(q / 0.3) * a; px(g, 12, 5, 1, 5, '#ffffff', k); px(g, 10, 7, 5, 1, '#ffffff', k); } }],
+        // Baal's clouds gather over his head, one after the other; rain falls out of them, and the last one flickers
+        ['baal', b => b.clouds > 0, 'b', { w: 80, h: 36, fy: -0.12, big: 1.6 }, (g, t, S, a) => { const n = Math.min(3, S.b.clouds | 0) || S.n || 1; S.n = n; [[11, 14], [69, 14], [22, 5]].slice(0, n).forEach(([x, y], i) => { const X = x + Math.sin(t * 0.8 + i * 2) * 1.5; for (let k = 0; k < 6; k++) { const u = (t * 1.6 + hsh(k, i)) % 1; px(g, X - 6 + k * 2.4, y + 4 + u * 14, 1, 2, '#93c5fd', a * (1 - u) * 0.8); } put(g, 'cloud', X, y, a); });
+            if (n >= 2 && (t * 1.3) % 1 < 0.09) { let x = 69, y = 19; for (let k = 0; k < 9; k++) { px(g, x, y, 2, 2, '#e8f6ff', a); x += k % 2 ? -2 : 2; y += 2; } } }],
+        // Beelzebub's next feast: the platter stands steaming before him, with flies over it
+        ['beelzebub', b => (b.rt | 0) % 3 === 2, 'b', { w: 34, h: 28, fy: 0.5, z: 30, big: 1.6 }, (g, t, S, a) => { put(g, 'platter', 17, 21, a); for (let i = 0; i < 4; i++) { const u = (t * 0.6 + i / 4) % 1; px(g, 10 + i * 4 + Math.sin(u * 7 + i) * 1.5, 15 - u * 13, 2, 2, '#a3b83a', a * (1 - u) * 0.7); } for (let i = 0; i < 6; i++) { const v = t * 4 + i * 1.7; px(g, 17 + Math.cos(v) * (8 + i), 12 + Math.sin(v * 1.7) * 5, 1, 1, '#14140a', a); } }],
+        // Fynn: the green mist curls round his feet a round before he turns into it
+        ['fynn', b => b.mistAt, 'b', { w: 50, h: 18, fy: 0.42, z: 30, big: 1.5 }, (g, t, S, a) => { for (let i = 0; i < 16; i++) { const v = t * 1.3 + i * 0.7, d = Math.sin(v * 0.9 + i); px(g, 24 + Math.cos(v) * (12 + (i % 4) * 3), 11 + d * 4, 4 + i % 3, 2, i % 3 ? '#4ade80' : '#bbf7d0', a * (0.3 + 0.25 * Math.sin(t * 3 + i))); } }],
+        // ... the mark over the hero's heart ...
+        ['fynn', b => b.markAt, 'h', { w: 15, h: 15, fy: 0.24 }, (g, t, S, a) => { const r = 5 + Math.sin(t * 4); oval(g, 7, 7, r, r, 16, (x, y) => px(g, x, y, 1, 1, '#4ade80', a * 0.9)); px(g, 7, 5, 1, 5, '#bbf7d0', a); px(g, 5, 7, 5, 1, '#bbf7d0', a); }],
+        // ... and the ring of blood round the hero, a third shorter with every count
+        ['fynn', b => b.ring > 0, 'h', { w: 45, h: 19, fy: 0.42 }, (g, t, S, a) => { const n = S.b.ring > 0 ? (S.n = S.b.ring) : S.n || 1; oval(g, 22, 9, 19, 7, 60, (x, y, u) => { const on = u < n / 3; px(g, x, y, 2, on ? 2 : 1, on ? ((u * 60 + t * 14) % 9 < 2 ? '#fca5a5' : '#dc2626') : '#5a0f0f', a * (on ? 1 : 0.5)); }); for (let i = 0; i < 6; i++) { const u = (t * 0.9 + hsh(i, 3)) % 1, v = i * 1.05; px(g, 22 + Math.cos(v) * 19, 9 + Math.sin(v) * 7 - u * 8, 1, 2, '#dc2626', a * (1 - u)); } }],
+        // Osric: his chain lies round the hero; in the last act the green water climbs with every count
+        ['osric', b => b.chainAt && (b.stage || 1) === 1, 'h', { w: 51, h: 21, fy: 0.25 }, (g, t, S, a) => { for (let i = 0; i < 26; i++) { const v = i / 26 * Math.PI * 2 + t * 0.3, x = 25 + Math.cos(v) * 21, y = 10 + Math.sin(v) * 7, w = i % 2 ? 3 : 4, h = i % 2 ? 1 : 3; px(g, x - w / 2 - 1, y - h / 2 - 1, w + 2, h + 2, K, a); } for (let i = 0; i < 26; i++) { const v = i / 26 * Math.PI * 2 + t * 0.3, x = 25 + Math.cos(v) * 21, y = 10 + Math.sin(v) * 7; if (i % 2) px(g, x - 1.5, y - 0.5, 3, 1, '#7a8a86', a); else { px(g, x - 2, y - 1.5, 4, 3, '#c8d4d0', a); px(g, x - 1, y - 0.5, 2, 1, K, a); } } }],
+        ['osric', b => b.deep > 0, 'h', { w: 53, h: 32, fy: 0.3 }, (g, t, S, a) => { const n = S.b.deep > 0 ? (S.n = S.b.deep) : S.n || 1, want = 25 - (3 - n) * 7; S.y = S.y === undefined ? 30 : S.y + (want - S.y) * 0.05; for (let x = 2; x < 51; x++) { const e = Math.sqrt(Math.max(0, 1 - ((x - 26) / 25) ** 2)), y = S.y + Math.sin(x * 0.45 + t * 3) * 1.2 + (1 - e) * 12, bot = 24 + e * 7; if (y >= bot) continue; px(g, x, y, 1, Math.max(1, Math.round(bot - y)), '#1f7a5a', a * 0.5); px(g, x, y, 1, 1, '#a7f3d0', a * 0.9); } for (let i = 0; i < 5; i++) { const u = (t * 0.7 + hsh(i, 5)) % 1; px(g, 8 + hsh(i, 6) * 36, 30 - u * (28 - S.y), 1, 1, '#d1fae5', a * (1 - u)); } }],
+        // Murdoc's small print: the clauses hang round him until they take effect
+        ['murdoc', b => b.finePrint, 'b', { w: 60, h: 30, oy: -4 }, (g, t, S, a) => { for (let i = 0; i < 4; i++) { const v = t * 0.9 + i * Math.PI / 2; put(g, 'sheet', 30 + Math.cos(v) * 24, 15 + Math.sin(v) * 8, a * (Math.sin(v) > -0.6 ? 1 : 0.6)); } }],
+        // William's core takes up current before the great blast
+        ['william', b => b.overdrive && b.stage === 3, 'b', { w: 48, h: 48 }, (g, t, S, a) => { for (let i = 0; i < 18; i++) { const u = (t * 1.1 + hsh(i, 9)) % 1, v = hsh(i, 10) * 6.28; px(g, 24 + Math.cos(v) * 23 * (1 - u), 24 + Math.sin(v) * 23 * (1 - u), u > 0.6 ? 1 : 2, u > 0.6 ? 1 : 2, i % 3 ? '#7dd3fc' : '#ffffff', a * (0.2 + u * 0.8)); } const r = 3 + Math.sin(t * 9); oval(g, 24, 24, r + 2, r + 2, 18, (x, y) => px(g, x, y, 2, 2, '#38bdf8', a * 0.6)); px(g, 23, 23, 3, 3, '#ffffff', a); }],
+        // Mephisto: before the swarm every eye on his wings is open; after it black feathers fall from the bare quills
+        ['mephisto', b => b.swarmNext, 'b', { w: 76, h: 44, oy: -6 }, (g, t, S, a) => { [[12, 8], [64, 8], [5, 22], [71, 22], [14, 36], [62, 36]].forEach(([x, y], i) => { const o = seg((performance.now() - S.t0) / 1000, 0.1 + i * 0.09, 0.4 + i * 0.09); if (o <= 0) return; if (o < 1 || (t * 0.6 + hsh(i, 2)) % 1 < 0.05) { px(g, x - 4, y, 9, 1, '#e01818', a); return; } put(g, 'eye', x, y, a); px(g, x, y, 1, 1, '#fff0a0', a * (0.5 + 0.5 * Math.sin(t * 5 + i))); }); }],
+        ['mephisto', b => b.stumps, 'b', { w: 70, h: 50 }, (g, t, S, a) => { for (let i = 0; i < 7; i++) { const u = (t * 0.35 + hsh(i, 4)) % 1; put(g, 'feather', 8 + hsh(i, 5) * 54 + Math.sin(u * 8 + i) * 4, 3 + u * 43, a * (u > 0.8 ? (1 - u) / 0.2 : 1)); } }]
+    ];
+    setInterval(() => { try {
+        if (!ANIM_ON || !battleInProgress || typeof enemyGroup === 'undefined') return; const gs = document.getElementById('game-screen'); if (!gs || gs.classList.contains('hidden')) return;
+        enemyGroup.forEach(b => { if (!b || !b.isBoss || !(b.hp > 0) || b.transform) return; STAND.forEach((D, i) => { if (D[0] !== b.bossId || !D[1](b)) return; for (const S of LIVE) if (S.key === i && S.b === b && !S.out) return; const s = scene(D[2] === 'h' ? playerMonster : b, Object.assign({ key: i, b, while: D[1] }, D[3]), D[4]); if (s) s.key = i; }); });
+    } catch (e) {} }, 250);
+
+    // ----- the ONE-SHOT moves -----
+    const later = (ms, f) => setTimeout(() => { try { if (battleInProgress && ANIM_ON) f(); } catch (e) {} }, ms);
+    const say = (b, k) => { try { if (k) SFX.move('bossfx:' + k, k); } catch (e) {} };
+    const lift = (b, dur, sy, dy) => { fxAdd(b, { type: 'squash', dur, sy, sx: -sy * 0.5 }); if (dy) fxAdd(b, { type: 'lunge', dur, dx: 0, dy }); };
+    const up = (o, cols, n) => { const p = fxPos(o); if (p) for (let i = 0; i < n; i++) fxSpark(p, { x: rnd(-p.h * 0.35, p.h * 0.35), y: rnd(0, p.h * 0.4), dx: rnd(-8, 8), dy: -rnd(30, 90), c: pick(cols), s: rnd(3, 7), t: rnd(500, 900), d: rnd(0, 350) }); };
+    const burst = (o, cols, n, r) => { const p = fxPos(o); if (p) for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), q = rnd(r * 0.4, r); fxSpark(p, { dx: Math.cos(a) * q, dy: Math.sin(a) * q * 0.8, c: pick(cols), s: rnd(3, 6), t: rnd(420, 720), sc: 0.6 }); } };
+    const drop = (o, cols, n) => { const p = fxPos(o); if (p) for (let i = 0; i < n; i++) fxSpark(p, { x: rnd(-18, 18), y: -p.h * 0.5 + rnd(-14, 0), dx: rnd(-4, 4), dy: rnd(p.h * 0.5, p.h * 0.9), c: pick(cols), s: rnd(3, 6), t: rnd(450, 700), d: i * 28, sc: 1 }); };
+    const fly = (k, from, to, dur, d) => { const a = fxPos(from), b = fxPos(to); if (!a || !b) return; const s = spr(k), c = document.createElement('canvas'), z = 3; c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); c.className = 'bf-scene'; c.style.cssText = `position:absolute;left:${a.x - s.width * z / 2}px;top:${a.y - s.height * z / 2}px;width:${s.width * z}px;height:${s.height * z}px;image-rendering:pixelated;pointer-events:none;z-index:31`;
+        a.arena.appendChild(c); const X = b.x - a.x, Y = b.y - a.y; c.animate([{ transform: 'translate(0,0) scale(.4)', opacity: 0 }, { transform: `translate(${X * 0.15}px,${Y * 0.15 - 26}px) scale(1)`, opacity: 1, offset: 0.25 }, { transform: `translate(${X * 0.75}px,${Y * 0.75 - 18}px) scale(1)`, opacity: 1, offset: 0.75 }, { transform: `translate(${X}px,${Y}px) scale(.8)`, opacity: 0 }], { duration: dur, delay: d || 0, easing: 'ease-in-out', fill: 'both' }); setTimeout(() => c.remove(), dur + (d || 0) + 60); };
+    const arrive = (cols) => { const N = enemyGroup.filter(e => e && !e.isBoss && e.hp > 0); later(120, () => N.forEach(e => { const p = fxPos(e); if (!p) return; fxShock(p, cols[0], 5, 0, 520); up(e, cols, 12); lift(e, 420, 0.18, -10); })); };   // (whoever has just come: a splash of light under him)
+    const rage = (b, col) => { lift(b, 700, 0.16, -6); fxAdd(b, { type: 'shake', dur: 700, amp: 4 }); fxAdd(b, { type: 'flash', dur: 160, filter: 'brightness(2.2)', delay: 260 }); const p = fxPos(b); if (p) [0, 140, 280].forEach((d, i) => fxShock(p, i % 2 ? '#ffffff' : col, 7 + i * 2, 200 + d, 620)); later(220, () => { up(b, [col, '#ffffff'], 24); burst(b, [col, '#ffffff'], 14, 90); }); };
+    const eat = (b, cols) => { [0, 230, 460].forEach(d => { fxAdd(b, { type: 'squash', dur: 200, sy: -0.09, sx: 0.05, delay: d }); later(d + 60, () => burst(b, cols, 6, 46)); }); later(620, () => { fxAura(b, '#86efac'); fxSparkle(b, '#86efac'); fxAdd(b, { type: 'flash', dur: 220, filter: 'brightness(1.35) hue-rotate(70deg) saturate(1.5)' }); }); };
+    const has = (s, re) => re.test(s);
+    const BONUS = {
+        asmodi(b, n) {
+            if (has(n, /leave the ring where|laesst den Ring, wo/)) { fxAdd(b, { type: 'shake', dur: 420, amp: 3 }); fxAdd(b, { type: 'flash', dur: 260, filter: 'sepia(1) saturate(5) hue-rotate(-35deg)', delay: 120 }); scene(b, { w: 25, h: 40, ox: 6, oy: 11, dur: 700, big: 1.6 }, (g, q) => put(g, 'ring', 12 + q * 8, 8 + q * q * 26, 1 - seg(q, 0.7, 1))); }
+            if (has(n, /raises a glass|ein Glas entgegen/)) { say(b, 'gurgle'); fxAdd(b, { type: 'lean', dur: 800, rot: -4 }); scene(b, { w: 29, h: 34, ox: 8, dur: 1050, big: 1.5 }, (g, q) => { const y = 24 - ease(seg(q, 0, 0.3)) * 10; put(g, 'goblet', 14, y, 1 - seg(q, 0.85, 1)); if (q > 0.35) for (let i = 0; i < 8; i++) { const u = (q * 2.4 + hsh(i, 1)) % 1; px(g, 9 + i * 1.4, y - 4 + u * 16, 1, 2, '#8a0a1e', (1 - u) * seg(q, 0.35, 0.5)); } }); later(420, () => drop(playerMonster, ['#c8102e', '#8a0a1e', '#ff5a6a'], 18)); }
+            else if (has(n, /wine has turned|Hochzeitswein ist/)) drop(playerMonster, ['#c8102e', '#8a0a1e'], 9);
+        },
+        beelzebub(b, n) {
+            if (has(n, /The feast:|Das Festmahl:/)) { say(b, 'bite'); fxAdd(b, { type: 'lean', dur: 700, rot: 5 }); eat(b, ['#7a8a2a', '#5a3a1e', '#e8e0c8']); }
+            if (has(n, /chokes on|verschluckt sich/)) { say(b, 'gurgle'); [0, 220, 440].forEach(d => fxAdd(b, { type: 'lean', dur: 200, rot: d % 440 ? -8 : 8, delay: d })); later(360, () => burst(b, ['#e8e0c8', '#c8b070', '#7a8a2a'], 18, 80)); }
+        },
+        samael(b, n) {
+            const heavy = !has(n, /The scale lifts|Die Waage hebt sich/), col = heavy ? '#ff8a7a' : '#93c5fd';
+            scene(playerMonster, { w: 43, h: 30, fy: -0.72, z: 31, dur: 1250 }, (g, q) => [0, 1].forEach(lay => { const px = (g, x, y, w, h, c, a) => lay ? PX(g, x, y, w, h, c, a) : PX(g, Math.round(x) - 1, Math.round(y) - 1, w + 2, h + 2, K, a), al = Math.min(1, q * 6) * (1 - seg(q, 0.85, 1)), sw = q < 0.45 ? Math.sin(q * 22) * (1 - q / 0.45) * 0.3 : 0, a = ease(seg(q, 0.2, 0.55)) * (heavy ? 0.42 : -0.42) + sw, X = 21, Y = 7, L = 15; px(g, X, Y - 3, 1, 22, '#f0c860', al); px(g, X - 5, Y + 19, 11, 1, '#b08030', al);
+                for (let i = -L; i <= L; i++) px(g, X + i * Math.cos(a), Y + i * Math.sin(a), 1, 1, '#f0c860', al);
+                [-1, 1].forEach(k => { const x = X + k * L * Math.cos(a), y = Y + k * L * Math.sin(a); px(g, x - 2, y + 2, 1, 4, '#b08030', al); px(g, x + 2, y + 2, 1, 4, '#b08030', al); px(g, x - 4, y + 6, 9, 1, '#f0c860', al); px(g, x - 3, y + 7, 7, 1, '#b08030', al); if (k > 0) { px(g, x - 2, y + 2, 2, 2, col, al); px(g, x + 1, y + 2, 2, 2, col, al); px(g, x - 2, y + 4, 5, 1, col, al); px(g, x - 1, y + 5, 3, 1, col, al); } else px(g, x, y + 2, 1, 4, '#ffffff', al); }); }));   // (your heart against a feather)
+            if (has(n, /death of the firstborn sweeps|Tod der Erstgeborenen faehrt|last plague walks|letzte Plage geht/)) { const past = has(n, /last plague walks|letzte Plage geht/), v = fxPos(playerMonster), a = fxPos(b);
+                if (a && v) { const X = v.x - a.x, Y = v.y - a.y; [0, 90, 180].forEach((d, i) => { const s = spr('shade'), c = document.createElement('canvas'), z = 5; c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); c.className = 'bf-scene'; c.style.cssText = `position:absolute;left:${a.x - s.width * z / 2}px;top:${a.y - s.height * z / 2}px;width:${s.width * z}px;height:${s.height * z}px;image-rendering:pixelated;pointer-events:none;z-index:${31 - i}`; a.arena.appendChild(c);
+                    const o = [0.95, 0.4, 0.2][i]; c.animate(past ? [{ transform: 'translate(0,0) scale(.5)', opacity: 0 }, { transform: `translate(${X * 0.75}px,${Y * 0.75}px) scale(1)`, opacity: o, offset: 0.45 }, { transform: `translate(${X * 0.75}px,${Y * 0.75}px) scale(1)`, opacity: o, offset: 0.65 }, { transform: `translate(${X * 1.2}px,${Y * 0.4}px) scale(.8)`, opacity: 0 }] : [{ transform: 'translate(0,0) scale(.5)', opacity: 0 }, { transform: `translate(${X * 0.5}px,${Y * 0.5 - 20}px) scale(1.1)`, opacity: o, offset: 0.4 }, { transform: `translate(${X}px,${Y}px) scale(1.4)`, opacity: o, offset: 0.62 }, { transform: `translate(${X * 1.1}px,${Y * 1.1}px) scale(1.9)`, opacity: 0 }], { duration: 950, delay: d, easing: 'ease-in-out', fill: 'both' }); setTimeout(() => c.remove(), 1000 + d); }); }
+                if (past) later(420, () => { fxAura(playerMonster, '#fde68a'); fxSparkle(playerMonster, '#ff8a7a'); }); else later(560, () => burst(playerMonster, ['#17151f', '#5a5a66', '#f4f4ff'], 20, 80)); }
+        },
+        baal(b, n) { if (has(n, /give what they have|geben, was sie haben/)) later(250, () => { fxMagic('lfHail', playerMonster, 0); drop(playerMonster, ['#e8f6ff', '#c8e0ff', '#93c5fd'], 14); }); fxAdd(b, { type: 'lunge', dur: 500, dx: 0, dy: -6 }); },
+        belial(b, n) {
+            fxAdd(b, { type: 'lean', dur: 500, rot: 4 }); fly('tag', b, playerMonster, 850, 0); later(760, () => burst(playerMonster, ['#a1a1aa', '#6a6a72', '#d8c8a0'], 10, 46));   // (the pawn ticket is hung on you)
+            if (has(n, /lice crawl|Laeuse kriechen/)) scene(playerMonster, { w: 32, h: 36, dur: 1200, z: 31 }, (g, q) => { for (let i = 0; i < 22; i++) { const u = seg(q, hsh(i, 1) * 0.4, 0.55 + hsh(i, 1) * 0.45); if (u <= 0 || u >= 1) continue; const x = 16 + (hsh(i, 2) - 0.5) * 22 * (1 - u * 0.5) + (Math.floor(q * 40 + i) % 2); px(g, x, 34 - u * 26, 2, 1, i % 3 ? '#d6d3d1' : '#8a8478'); px(g, x, 35 - u * 26, 1, 1, '#4a4640'); } });
+        },
+        behemoth(b, n) { if (has(n, /stops holding back|nicht mehr zurueck/)) rage(b, '#7ac8ff'); }, leviathan(b, n) { if (has(n, /stops holding back|nicht mehr zurueck/)) rage(b, '#3ad08a'); },
+        brutus(b, n) { if (has(n, /\(\+\d+ HP\)/)) eat(b, ['#c8902a', '#8a3a1a', '#efe6d0']); if (has(n, /blows grow heavier/)) rage(b, '#fb923c'); },
+        godwyn(b, n) { if (has(n, /last shackle/)) { rage(b, '#fde68a'); for (let i = 0; i < 6; i++) later(200 + i * 40, () => { const p = fxPos(b), s = spr('link'); if (!p) return; const c = document.createElement('canvas'), a = rnd(0, 6.28); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); c.className = 'bf-scene'; c.style.cssText = `position:absolute;left:${p.x}px;top:${p.y}px;width:${s.width * 4}px;height:${s.height * 4}px;image-rendering:pixelated;pointer-events:none;z-index:31`; p.arena.appendChild(c); c.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * 110}px,${-60 - Math.abs(Math.sin(a)) * 40}px) rotate(260deg)`, opacity: 1, offset: 0.6 }, { transform: `translate(${Math.cos(a) * 150}px,60px) rotate(420deg)`, opacity: 0 }], { duration: 850, easing: 'ease-out', fill: 'both' }); setTimeout(() => c.remove(), 900); }); } },
+        fynn(b, n) {
+            if (has(n, /Two Bilge Skeletons climb/)) { rgPlay(b, 'f_mark', 900); arrive(['#5eead4', '#0f766e', '#d1fae5']); }
+            if (has(n, /Green mist begins/)) rgPlay(b, 'f_wings', 1000);
+            if (has(n, /comes apart into green mist/)) { rgPlay(b, 'f_wings', 1000); burst(b, ['#4ade80', '#bbf7d0', '#166534'], 20, 90); }
+            if (has(n, /pulls a cloak of bats/)) { rgPlay(b, 'f_wings', 900); up(b, ['#1a1020', '#3a2040'], 12); }
+            if (has(n, /draws a ring of blood/)) { rgPlay(b, 'f_nihil', 1000); later(120, () => { const p = fxPos(playerMonster); if (p) fxShock(p, '#dc2626', 7, 0, 600); }); fxDrain(b, playerMonster, 100); }
+            if (has(n, /blood ring is washed away/)) { const p = fxPos(playerMonster); if (p) { fxShock(p, '#93c5fd', 7, 0, 560); drop(playerMonster, ['#dc2626', '#7f1d1d', '#93c5fd'], 16); } rgPlay(b, 'f_twitch', 700); }
+            if (has(n, /A Blood Bat drops/)) arrive(['#dc2626', '#7f1d1d', '#fecaca']);
+            if (has(n, /blown the green mist apart/)) burst(b, ['#4ade80', '#bbf7d0'], 22, 100);
+        },
+        murdoc(b, n) {
+            if (has(n, /writes down:/)) { rgPlay(b, 'm_read', 1000); scene(b, { w: 30, h: 26, ox: 12, oy: -14, dur: 1000 }, (g, q) => { const a = Math.min(1, q * 6) * (1 - seg(q, 0.85, 1)); put(g, 'sheet', 15, 13, a); const u = seg(q, 0.15, 0.75), x = 11 + (u * 3 % 1) * 6, y = 9 + Math.floor(u * 3) * 2; px(g, x, y - 5, 1, 5, '#e8c860', a); px(g, x + 1, y - 7, 1, 3, '#f4f5f6', a); px(g, x, y, 1, 1, '#1a1a24', a); }); }   // (the pen runs down the page)
+            if (has(n, /An auditor walks in/)) { rgPlay(b, 'm_seal', 900); arrive(['#fde68a', '#f4f5f6', '#b9bec6']); }
+            if (has(n, /now he has it in writing/)) { rgPlay(b, 'm_seal', 1000); later(300, () => { fxAura(b, '#f87171'); burst(b, ['#f87171', '#f4f5f6'], 14, 80); fxArenaShake(3, 220); }); }
+            if (has(n, /drawers are shut/)) { rgPlay(b, 'm_heal', 1000); fly('clock', playerMonster, b, 850, 60); fxDrain(playerMonster, b, 120); }
+        },
+        osric(b, n) { if (has(n, /green water begins|gruene Wasser beginnt/)) rgPlay(b, 'o_raise', 1000); else if (has(n, /THE DEEP CALLS|DIE TIEFE RUFT/)) { rgPlay(b, 'o_cold', 950); up(playerMonster, ['#a7f3d0', '#34d399', '#1f7a5a'], 14); } if (has(n, /breathes in, deeply|atmet ein, tief/)) { rage(b, '#4ade80'); } if (has(n, /climb out of the lake|klettern aus dem See/)) arrive(['#5eead4', '#0f766e', '#d1fae5']); },
+        william(b, n) {
+            if (has(n, /put themselves back together/)) { rgPlay(b, 's_zap'); arrive(['#93c5fd', '#fde047', '#ffffff']); later(100, () => enemyGroup.filter(e => !e.isBoss && e.hp > 0).forEach(e => gears(e))); }
+            if (has(n, /Half-Built Bot together/)) { rgPlay(b, 'w_scratch', 950); arrive(['#fde047', '#fb923c', '#ffffff']); later(100, () => enemyGroup.filter(e => !e.isBoss && e.hp > 0).slice(-1).forEach(e => gears(e))); }
+            if (has(n, /hatch in ATLAS opens/)) { fxAdd(b, { type: 'shake', dur: 500, amp: 3 }); arrive(['#a3e635', '#b0b8c8', '#6a7288']); up(b, ['#e2e8f0', '#94a3b8'], 14); }
+            if (has(n, /plugs Ptah into the core/)) { lift(b, 700, 0.06, -4); const p = fxPos(b); if (p) { fxShock(p, '#7dd3fc', 6, 0, 600); fxShock(p, '#ffffff', 4, 160, 600); } fxMagic('lightning', b, 0); }
+            if (has(n, /takes his hands off the levers/)) { rage(b, '#fca5a5'); up(b, ['#e2e8f0', '#fca5a5'], 12); }
+        },
+        mephisto(b, n) { if (has(n, /bare quills|nackte Kiele/)) { fxAdd(b, { type: 'shake', dur: 380, amp: 2 }); } }
+    };
+    function gears(e) { scene(e, { w: 40, h: 32, dur: 800, z: 31 }, (g, q) => { const a = 1 - seg(q, 0.75, 1); [[-1, 0], [1, 1]].forEach(([k, i]) => put(g, 'gear', 20 + k * 16 * (1 - ease(seg(q, 0, 0.5))), 16 - i * 5 + bump(seg(q, 0, 0.5)) * -4, a)); if (q > 0.45) for (let i = 0; i < 10; i++) { const v = i / 10 * 6.28, r = seg(q, 0.45, 0.9) * 15; px(g, 20 + Math.cos(v) * r, 16 + Math.sin(v) * r, 1, 1, i % 2 ? '#fde047' : '#ffffff', a); } }); }
+    const ACT = {
+        asmodi(b, l) { if (b.offer) { say(b, 'holy'); fxAdd(b, { type: 'squash', dur: 1500, sy: -0.12, sx: 0.05 }); fxAdd(b, { type: 'lunge', dur: 1500, dx: 0, dy: 10 }); later(200, () => fxSparkle(b, '#fde68a')); } },
+        beelzebub(b, l) { if (has(l, /coughs up bones|hustet Knochen/)) { [0, 220, 440].forEach(d => fxAdd(b, { type: 'lean', dur: 200, rot: d % 440 ? -9 : 9, delay: d })); later(300, () => burst(b, ['#e8e0c8', '#f4f0e0'], 16, 80)); } },
+        william(b, l) { if (has(l, /snores\.$/)) { rgPlay(b, (b.stage || 1) < 2 ? 's_snooze' : 'w_heal', 1300); const p = fxPos(b); if (p) for (let i = 0; i < 4; i++) fxSpark(p, { x: 8, y: -p.h * 0.25, dx: 18 + i * 8, dy: -34 - i * 7, c: '#bfdbfe', g: 'z', s: 12 + i * 3, t: 900, d: i * 220, sc: 1.2 }); } },
+        mephisto(b, l) { if (b.swarmNext) { rgFlash(b); } }
+    };
+    function rgFlash(b) { lift(b, 900, 0.1, -8); const p = fxPos(b); if (p) [0, 180].forEach(d => fxShock(p, '#e01818', 9, 250 + d, 700)); later(260, () => fxArenaShake(5, 420)); }
+    // the text the move itself says is only read here, never changed
+    { const _bb = bossBonusMove; bossBonusMove = function (b) { const r = _bb.apply(this, arguments); try { if (ANIM_ON && b && BONUS[b.bossId] && r && r.note) BONUS[b.bossId](b, r.note); } catch (e) {} return r; }; }
+    { const _ba = bossAct; bossAct = function (b, pre) { const r = _ba.apply(this, arguments); try { if (ANIM_ON && b && ACT[b.bossId] && r && r.log) ACT[b.bossId](b, r.log); } catch (e) {} return r; }; }
+    { const _ld = startBossBattle; startBossBattle = function () { LIVE.forEach(S => S.c.remove()); LIVE.clear(); document.querySelectorAll('.bf-scene').forEach(c => c.remove()); return _ld.apply(this, arguments); }; }
+}
 </script>
 </body>
 </html>
