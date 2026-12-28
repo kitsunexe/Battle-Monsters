@@ -53967,7 +53967,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             e.def = Math.max(2, Math.round(d0 * 0.8)); e.spd = Math.max(3, Math.round((playerMonster.spd || 10) * 0.8)); e.isMini = true; e.eyeColor = '#78ff82'; e.primaryColor = '#120c1c'; e.secondaryColor = '#78ff82'; return e; }
         function ev2ShadeSpell() { const L = ev2Moves.length ? ev2Moves : ['Shadow Strike']; return L[Math.floor(Math.random() * L.length)]; }
         { const _hp = handlePlayerAction; handlePlayerAction = function (actionType, spellKey) {
-            try { if (battleInProgress && isPlayerTurn) { let nm = null;
+            try { if (battleInProgress && isPlayerTurn && !EPIC_CHARGED) { let nm = null;
                 if (actionType === 'attack') nm = 'Attack';
                 else if (actionType === 'spell' && spellDetails[spellKey]) nm = spellDetails[spellKey].name;
                 else if (actionType === 'skill') { try { const sk = findSkill(getPlayerClass(), spellKey); nm = sk && sk.name; } catch (e) {} }
@@ -60064,10 +60064,11 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const el = document.getElementById('battle-log-text'); if (el && battleInProgress) el.textContent += ' ' + TM_L('Bonus action - you can still act!', 'Bonuszug - du kannst noch handeln!');
         }; }
         // the Gladiator: Bloodlust drinks from every blow he deals, and Rage fills his MP with every blow he deals or takes
-        { const _hpa = handlePlayerAction; handlePlayerAction = function () {
-            const glad = playerMonster && playerMonster.classId === 'gladiator' && battleInProgress;
-            const foeHp = () => enemyGroup.reduce((a, e) => a + (e && !e.isAlly && !e.isCompanion ? Math.max(0, e.hp) : 0), 0), h0 = glad ? foeHp() : 0;
-            const r = _hpa.apply(this, arguments);
+        // (a skill or spell with its effect comes through here twice: a cheap one inside the first call, a strong one later on its own. Only one of the two may count.)
+        { let within = false; const _hpa = handlePlayerAction; handlePlayerAction = function () {
+            const glad = !within && playerMonster && playerMonster.classId === 'gladiator' && battleInProgress;
+            const foeHp = () => enemyGroup.reduce((a, e) => a + (e && !e.isAlly && !e.isCompanion ? Math.max(0, e.hp) : 0), 0), h0 = glad ? foeHp() : 0, w0 = within;
+            within = true; let r; try { r = _hpa.apply(this, arguments); } finally { within = w0; }
             if (glad) { const dealt = h0 - foeHp(); if (dealt > 0) { const mx = getEffectiveMaxHp();
                 if (treeHas('ber_bloodlust') && playerMonster.hp > 0) { const b0 = playerMonster.hp; playerMonster.hp = Math.min(mx, playerMonster.hp + Math.min(Math.round(mx * BAL.gladLifeCap), Math.round(dealt * BAL.gladLife))); if (playerMonster.hp > b0) try { fxHeal(playerMonster, playerMonster.hp - b0); } catch (e) {} }
                 playerMonster.mp = Math.min(getEffectiveMaxMp(), playerMonster.mp + BAL.gladRage); try { updateBattleUI(); } catch (e) {} } }
@@ -60196,7 +60197,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         { const _hpa3 = handlePlayerAction; handlePlayerAction = function (kind, key) { const cd = kind === 'spell' && battleInProgress && BAL.spellCd[key]; if (!cd) return _hpa3.apply(this, arguments);
             const id = 'sp_heal', wait = (skillReadyRound[id] || 0) - currentRound, nm = (spellDetails[key] || {}).name || key;
             if (wait > 0) { document.getElementById('battle-log-text').textContent = (TM_L(`${nm} is ready again in ${wait} round${wait > 1 ? 's' : ''}.`, `${nm} ist in ${wait} Runde${wait > 1 ? 'n' : ''} wieder bereit.`)); return; }
-            const mp0 = playerMonster.mp, r = _hpa3.apply(this, arguments); if (playerMonster.mp < mp0) { skillReadyRound[id] = currentRound + cd; skillReadyRound.sp_healN = (skillReadyRound.sp_healN | 0) + 1; } return r; }; }
+            const mp0 = playerMonster.mp, n0 = skillReadyRound.sp_healN | 0, r = _hpa3.apply(this, arguments); if (playerMonster.mp < mp0 && (skillReadyRound.sp_healN | 0) === n0) {   // (counted once: a cheap spell with its effect comes through here twice)
+                skillReadyRound[id] = currentRound + cd; skillReadyRound.sp_healN = (skillReadyRound.sp_healN | 0) + 1; } return r; }; }
         // SPELLS BY LEVEL (22 DEC 2026): a minimum level for every spell, its power grows with the hero's level, Rebirth is the Paladin's alone.
         function spellMinLv(key) { let m = BAL.spellMinLv[key] | 0; try { ((CLASS_SPELL_GIFTS[playerMonster.classId]) || []).forEach(g => { if (g[1] === key) m = Math.min(m, g[0]); }); } catch (e) {} return m; }   // (a gift of the class can be cast at once)
         function mageHealK() { return battleInProgress && playerMonster.classId === 'mage' ? Math.max(BAL.mageHealTire[1], 1 - BAL.mageHealTire[0] * Math.max(0, (skillReadyRound.sp_healN | 0) - 1)) : 1; }   // what the next healing spell of the Mage is still worth in this fight
