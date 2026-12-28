@@ -69561,7 +69561,7 @@ const BMT_MAP=cls=>{const P2F={},F2P={};((TREE_CAT[cls]||{}).fields||[]).forEach
 const BMT_ASC=(cls,p,tier,j)=>{if(p==null||j==null)return null;const A=(TREE_CAT[cls]||{}).asc||[],x=A[p==='a'?0:1];return x&&x.tiers[tier-1]&&x.tiers[tier-1][j]?x.tiers[tier-1][j].id:null};
 const BMT_ASCJ=(cls,p,tier,id)=>{if(!id||p==null)return null;const A=(TREE_CAT[cls]||{}).asc||[],x=A[p==='a'?0:1];const i=x?x.tiers[tier-1].findIndex(q=>q.id===id):-1;return i<0?null:i};
 function bmtState(m,cls){m.skillTree=m.skillTree||{};const st=m.skillTree[cls]||(m.skillTree[cls]={slot:0,builds:[{tree:[],t1:null,t2:null},{tree:[],t1:null,t2:null}],asc:null});st.builds=st.builds||[];[0,1].forEach(i=>{st.builds[i]=st.builds[i]||{tree:[],t1:null,t2:null};st.builds[i].tree=st.builds[i].tree||[]});return st}
-function bmtLoad(){const m=playerMonster,cls=m&&m.classId;if(!m||!CL[cls])return false;S=fresh();S.lv=m.level|0;S.cls=cls;S.gold=m.gold|0;
+function bmtLoad(){const m=playerMonster,cls=m&&m.classId;if(!m||!CL[cls])return false;S=fresh();S.lv=m.level|0;S.cls=cls;S.gold=S.gold0=m.gold|0;
  let wi=-1;try{wi=(getClassById(cls).weapons||[]).indexOf(treeWeaponCat())}catch(e){}S.wpn[cls]=CL[cls].w[wi>=0?wi:0];
  const st=bmtState(m,cls),{F2P}=BMT_MAP(cls),toP=b=>({tree:(b.tree||[]).map(id=>F2P[id]).filter(Boolean),t1:BMT_ASCJ(cls,st.asc,1,b.t1),t2:BMT_ASCJ(cls,st.asc,2,b.t2)});
  S.slot[cls]=st.slot|0;const cur=toP(st.builds[S.slot[cls]]);S.tree[cls]=cur.tree;S.asc[cls]={p:st.asc||null,t1:cur.t1,t2:cur.t2,tr:0};
@@ -69571,7 +69571,7 @@ const save=()=>{try{const m=playerMonster,cls=S.cls;if(!m||m.classId!==cls)retur
  const fromP=(tree,t1,t2)=>({tree:(tree||[]).map(p=>P2F[p]).filter(Boolean),t1:BMT_ASC(cls,a.p,1,t1),t2:BMT_ASC(cls,a.p,2,t2)});
  st.asc=a.p||null;st.slot=(S.slot||{})[cls]|0;st.builds[st.slot]=fromP(S.tree[cls],a.t1,a.t2);
  const bs=(S.bstore||{})[cls]||[];[0,1].forEach(i=>{if(i!==st.slot&&bs[i])st.builds[i]=fromP(bs[i].tree,bs[i].ap===a.p?bs[i].t1:null,bs[i].ap===a.p?bs[i].t2:null)});
- if((m.gold|0)!==S.gold){m.gold=S.gold;try{updateHUD();const ge=document.getElementById('char-gold-val');if(ge)ge.textContent=m.gold}catch(e){}}
+ const dg=S.gold-S.gold0;S.gold=S.gold0=(m.gold|0)+dg;/* only what the tree itself took: gold can come in (achievements, co-op) while it is open */if(dg){m.gold=S.gold;try{updateHUD();const ge=document.getElementById('char-gold-val');if(ge)ge.textContent=m.gold}catch(e){}}
  m.skillTreeUI={tour:S.tour,seen:S.seen};try{clampVitals();bmTreeVitals()}catch(e){}}catch(e){console.warn('skill tree save',e)}};
 const W=()=>{const c=CL[S.cls];if(!c.w.includes(S.wpn[S.cls]))S.wpn[S.cls]=c.w[0];return S.wpn[S.cls]};
 const IMP=()=>({B:S.lv>=30});
@@ -70141,7 +70141,7 @@ const BMT_MAP=cls=>{const P2F={},F2P={};((TREE_CAT[cls]||{}).fields||[]).forEach
 const BMT_ASC=(cls,p,tier,j)=>{if(p==null||j==null)return null;const A=(TREE_CAT[cls]||{}).asc||[],x=A[p==='a'?0:1];return x&&x.tiers[tier-1]&&x.tiers[tier-1][j]?x.tiers[tier-1][j].id:null};
 const BMT_ASCJ=(cls,p,tier,id)=>{if(!id||p==null)return null;const A=(TREE_CAT[cls]||{}).asc||[],x=A[p==='a'?0:1];const i=x?x.tiers[tier-1].findIndex(q=>q.id===id):-1;return i<0?null:i};
 function bmtState(m,cls){m.skillTree=m.skillTree||{};const st=m.skillTree[cls]||(m.skillTree[cls]={slot:0,builds:[{tree:[],t1:null,t2:null},{tree:[],t1:null,t2:null}],asc:null});st.builds=st.builds||[];[0,1].forEach(i=>{st.builds[i]=st.builds[i]||{tree:[],t1:null,t2:null};st.builds[i].tree=st.builds[i].tree||[]});return st}
-function bmtLoad(){const m=playerMonster,cls=m&&m.classId;if(!m||!CL[cls])return false;S=fresh();S.lv=m.level|0;S.cls=cls;S.gold=m.gold|0;
+function bmtLoad(){const m=playerMonster,cls=m&&m.classId;if(!m||!CL[cls])return false;S=fresh();S.lv=m.level|0;S.cls=cls;S.gold=S.gold0=m.gold|0;
  let wi=-1;try{wi=(getClassById(cls).weapons||[]).indexOf(treeWeaponCat())}catch(e){}S.wpn[cls]=CL[cls].w[wi>=0?wi:0];
  const st=bmtState(m,cls),{F2P}=BMT_MAP(cls),toP=b=>({tree:(b.tree||[]).map(id=>F2P[id]).filter(Boolean),t1:BMT_ASCJ(cls,st.asc,1,b.t1),t2:BMT_ASCJ(cls,st.asc,2,b.t2)});
  S.slot[cls]=st.slot|0;const cur=toP(st.builds[S.slot[cls]]);S.tree[cls]=cur.tree;S.asc[cls]={p:st.asc||null,t1:cur.t1,t2:cur.t2,tr:0};
@@ -70151,7 +70151,7 @@ const save=()=>{try{const m=playerMonster,cls=S.cls;if(!m||m.classId!==cls)retur
  const fromP=(tree,t1,t2)=>({tree:(tree||[]).map(p=>P2F[p]).filter(Boolean),t1:BMT_ASC(cls,a.p,1,t1),t2:BMT_ASC(cls,a.p,2,t2)});
  st.asc=a.p||null;st.slot=(S.slot||{})[cls]|0;st.builds[st.slot]=fromP(S.tree[cls],a.t1,a.t2);
  const bs=(S.bstore||{})[cls]||[];[0,1].forEach(i=>{if(i!==st.slot&&bs[i])st.builds[i]=fromP(bs[i].tree,bs[i].ap===a.p?bs[i].t1:null,bs[i].ap===a.p?bs[i].t2:null)});
- if((m.gold|0)!==S.gold){m.gold=S.gold;try{updateHUD();const ge=document.getElementById('char-gold-val');if(ge)ge.textContent=m.gold}catch(e){}}
+ const dg=S.gold-S.gold0;S.gold=S.gold0=(m.gold|0)+dg;/* only what the tree itself took: gold can come in (achievements, co-op) while it is open */if(dg){m.gold=S.gold;try{updateHUD();const ge=document.getElementById('char-gold-val');if(ge)ge.textContent=m.gold}catch(e){}}
  m.skillTreeUI={tour:S.tour,seen:S.seen};try{clampVitals();bmTreeVitals()}catch(e){}}catch(e){console.warn('skill tree save',e)}};
 const W=()=>{const c=CL[S.cls];if(!c.w.includes(S.wpn[S.cls]))S.wpn[S.cls]=c.w[0];return S.wpn[S.cls]};
 const IMP=()=>({B:S.lv>=30});
