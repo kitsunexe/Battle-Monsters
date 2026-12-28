@@ -54826,7 +54826,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         }
         function coopLeave() {   // out of the world of the group (to the start menu)
             if (!COOP.playing) return; coopSaveNow(); clearInterval(COOP.posT); coopHudGone(); try { coopAchOn(false); } catch (e) {} try { coopWatchOpen(false); if (CB) coopFightEnd(); } catch (e) {}
-            COOP.playing = false; COOP.P = {}; COOP.with = ''; COOP.ctx = ''; COOP.soloWait = null; COOP.sleepW = null; bmHeroLive = false; currentSaveSlot = COOP.prevSlot || 0;
+            COOP.playing = false; COOP.P = {}; COOP.with = ''; COOP.ctx = ''; COOP.soloWait = null; COOP.sleepW = null; COOP.night = null; bmHeroLive = false; currentSaveSlot = COOP.prevSlot || 0;
             coopNetStop(true);
         }
         document.addEventListener('keydown', e => {   // R: call the partner, Q: quick chat, 1 to 5 in the quick chat
@@ -55850,8 +55850,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         }
         function coopSleepAns(ok, who) {
             const n = COOP.sleepN; if (!n) return; COOP.sleepN = null; COOP.sleepW = null; clearTimeout(COOP.sleepT); try { owCloseMsg(); } catch (e) {}
-            if (!ok) { COOP.noTod = true; setTimeout(() => { COOP.noTod = false; }, 8000); coopToast(`${who || coopPeerName()} does not sleep now: you may rest, but the night goes on.`); }
-            else coopSend({ t: 'sleepn' }, coopOthers());
+            COOP.night = ok ? 'all' : 'mine';   // (what his night does to the clock of the group: it counts when he really rests, however long he stands at the counter)
+            if (!ok) coopToast(`${who || coopPeerName()} does not sleep now: you may rest, but the night goes on.`);
             setTimeout(() => { COOP.innPass = true; owInn(n); }, 60);
         }
         function coopSleepAsked() {
@@ -55874,7 +55874,9 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         }
         function coopAfterInstall() {
             const _say = owSay; owSay = function (text, ch, npc) { try { if (COOP.playing && COOPNET.dc && npc && npc.name && typeof text === 'string' && text !== COOP.lastHeard) { COOP.lastHeard = text; coopSend({ t: 'hear', who: npc.name, txt: text, m: owMap && owMap.id, x: owHero.x, y: owHero.y }); } } catch (e) {} return _say.apply(this, arguments); };
-            const _tod = owTodSet; owTodSet = function () { if (COOP.noTod) return; return _tod.apply(this, arguments); };
+            const _tod = owTodSet; owTodSet = function (k, quiet) {
+                if (COOP.playing && COOP.night && k === 0 && quiet) { const nt = COOP.night; COOP.night = null; if (nt === 'mine') return; coopSend({ t: 'sleepn' }, coopOthers()); }   // (the night at the inn: alone it changes no clock, with the yes of everybody all of them sleep now)
+                return _tod.apply(this, arguments); };
             const _talk = owTalk; owTalk = function (n) {   // Tally-Keeper Bram in the arena keeps the tally of your duels too
                 if (COOP.playing && n && n.id === 'bk_n_arena_bram' && !COOP.bramPass) { owSay(T('"Heroes of one group? Then I keep the tally of your duels as well. Have a look."'), [{ label: 'DUEL BOARD', fn: () => setTimeout(coopDuelBoard, 40) }, { label: 'TALK', fn: () => setTimeout(() => { COOP.bramPass = true; try { owTalk(n); } finally { COOP.bramPass = false; } }, 40) }, { label: 'BACK' }], n); return; }
                 return _talk.apply(this, arguments); };
@@ -56078,7 +56080,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         }
         function coopSleepCheck() { if (COOP.sleepN && COOP.sleepW && !COOP.sleepW.size) coopSleepAns(true); }
         function coopSleepNow() {   // (all of you agreed)
-            if (!COOP.sleepY || performance.now() - COOP.sleepY > 40000 || battleInProgress || DU) return; COOP.sleepY = 0;
+            if (!COOP.sleepY || performance.now() - COOP.sleepY > 180000 || battleInProgress || DU) return; COOP.sleepY = 0; COOP.night = null;
             playerMonster.hp = getEffectiveMaxHp(); playerMonster.mp = getEffectiveMaxMp(); playerStatus = {};
             try { tamerInnRest(); } catch (e) {} try { owTodSet(0, true); } catch (e) {} try { updateHUD(); owHud(); } catch (e) {} coopSaveNow(); coopToast('You sleep through the night too. Good morning!');
         }
