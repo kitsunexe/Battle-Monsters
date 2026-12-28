@@ -5125,7 +5125,7 @@ KB.real = (() => {
             battleBuffs = { atk: 0, def: 0, spd: 0 }; playerStatus = {}; enemyGroup = []; selectedTargetIndex = 0;
             battleInProgress = false; resumeLock = false; bossLeavePending = false; showBossRematch(false); isPlayerTurn = true; bonusActionUsed = false;
             isDefending = false; defendRoundsLeft = 0; isCountering = false; counterRoundsLeft = 0; turnQueue = []; currentActorIndex = 0; currentRound = 1;
-            skillReadyRound = {}; LONGINUS_FATE_USED = false; HADES_EYE = true; luvilsFreed = false; battleStartHp = null; LEGEND_LV = -1;
+            skillReadyRound = {}; LONGINUS_FATE_USED = false; HADES_EYE = true; ptahCharged = false; luvilsFreed = false; battleStartHp = null; LEGEND_LV = -1;
         }
 
         const LEVEL_PACE = [[1, 3.5], [5, 5], [10, 6.5], [15, 8], [20, 10], [25, 15], [30, 20]];
@@ -22511,7 +22511,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         function closeBossModal() { document.getElementById('boss-modal').classList.add('hidden'); }
 
         function startBossBattle(def) {
-            skillReadyRound = {}; LONGINUS_FATE_USED = false; HADES_EYE = true;
+            skillReadyRound = {}; LONGINUS_FATE_USED = false; HADES_EYE = true; ptahCharged = false;
             battleStartHp = playerMonster.hp;
             if (battleInProgress || resumeLock || playerMonster.gold < def.cost || bossLockReason(def)) return;
             bossLeavePending = false; lastBossDef = def; showBossRematch(false);
@@ -28009,7 +28009,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         }
         function startNewBattle() {
             { const a = document.getElementById('battle-arena'); if (a) { a.dataset.fightH = ''; a.style.minHeight = ''; } }   // (the field starts at its own size again)
-            skillReadyRound = {}; LONGINUS_FATE_USED = false; HADES_EYE = true;
+            skillReadyRound = {}; LONGINUS_FATE_USED = false; HADES_EYE = true; ptahCharged = false;
             bossLeavePending = false; showBossRematch(false); battleStartHp = playerMonster.hp;
             setBossArena(false);
             startArenaMusic();
@@ -28368,6 +28368,10 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             processCurrentTurn();
         }
 
+        // guarding is a class skill (Mana Shield, Shield Wall, ...): what asks whether the hero guards must know it as well as the plain 'defend'. Only when it can really be used now
+        function isGuardMove(t, key) {
+            if (t === 'defend') return true; if (t !== 'skill') return false;
+            const sk = findSkill(getPlayerClass(), key); return !!sk && sk.type === 'defend' && !(sk.bonus && (bonusActionUsed || (skillReadyRound[sk.id] || 0) > currentRound)); }
         function handlePlayerAction(actionType, spellKey = null, potionGroup = null) {
             if (!battleInProgress) {
                 if (actionType === 'item') {
@@ -28512,7 +28516,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                     fxCallout(sp.name, '#7dd3fc');
                     const targets = sp.aoe ? enemyGroup.filter(e => e.hp > 0) : [targetEnemy];
                     let total = 0, bdNote = '', statusNote = '';
-                    const surge = spellSurge(); if (surge !== 1) TBs().nextSpell = 0;   // (SOUL ROOTS: Arcane Surge)
+                    const surge = spellSurge(); if (surge !== 1) { TBs().nextSpell = 0; ptahCharged = false; }   // (SOUL ROOTS: Arcane Surge; Ptah's charge)
                     targets.forEach((en, i) => {
                         let dmg = Math.floor(spellDamageVs(sp, en) * surge);
                         const bd = bossDefense(en);
@@ -28716,19 +28720,6 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
                 { const lw = activeWeapon(), ls = Math.max(sk.drain || 0, (lw && lw.lifesteal) || 0); if (ls && total > 0) { const hp0 = playerMonster.hp; playerMonster.hp = Math.min(maxHp, playerMonster.hp + Math.max(1, Math.floor(total * ls))); if (lw && lw.id === 'set') setOverheal(hp0 + Math.max(1, Math.floor(total * ls)) - maxHp); if (playerMonster.hp > hp0) { parts.push(`${sk.drain ? sk.name : lw.name} drinks: +${playerMonster.hp - hp0} HP.`); fxHeal(playerMonster, playerMonster.hp - hp0); } } }   // a blood-drinking weapon drinks from skills too (Blood Kiss: all of it)
                 if (sk.goldTwice && targets.some(e => e._hadesGold)) parts.push('The fallen pay their gold twice!');
                 if (sk.feast && feasted) { const hp0 = playerMonster.hp; playerMonster.hp = Math.min(maxHp, playerMonster.hp + Math.max(1, Math.round(maxHp * sk.feast))); if (playerMonster.hp > hp0) { parts.push(`The feast: +${playerMonster.hp - hp0} HP.`); fxHeal(playerMonster, playerMonster.hp - hp0); setTimeout(() => { try { SFX.move('skill:Leichenschmaus:feast', 'gurgle'); } catch (e) {} }, (plan.hitAt || 0) + 250); } }   // Leichenschmaus: a kill feeds you
-                if (sk.steal) {
-                    // every enemy can be robbed only once, and not every attempt works
-                    if (target.robbed) parts.push(`${target.name} has nothing left to steal.`);
-                    else {
-                        target.robbed = true;
-                        if (Math.random() < 0.8) {
-                            const drop = Math.floor((target.isBoss ? 7 * (target.level + 1) : (target.level * 3 + 3) * (target.isElite ? ELITE_REWARD : (target.isChampion ? 1.5 : 1))) * GOLD_DROP_MULT);
-                            const gain = Math.max(1, Math.floor(drop * (0.35 + Math.random() * 0.25)));
-                            playerMonster.gold += gain; updateHUD();
-                            parts.push(`Stole ${gain}G!`);
-                        } else parts.push('The pickpocket failed!');
-                    }
-                }
                 if (sk.healFlat || sk.healPct) { const before = playerMonster.hp; playerMonster.hp = Math.min(maxHp, playerMonster.hp + skillHealNow(sk)); if (playerMonster.hp > before) { parts.push(`+${playerMonster.hp - before} HP`); fxHeal(playerMonster, playerMonster.hp - before); } }
                 if (sk.tamer && (sk.sic || sk.pack || sk.storm)) { const tx = tamerAfterAttack(sk, target); if (tx) parts.push(tx); }   // the Tamer's companion strikes too
                 log(`${playerMonster.name} uses ${sk.name}! (${total} damage${anyCrit ? ', critical' : ''}) ${parts.join(' ')}`.trim());
@@ -47237,7 +47228,8 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const k = 1 + (tg.hp > playerMonster.hp ? SET_GREEN_EYED : 0) + Math.min(SET_COVET_MAX, w.covet | 0) * SET_COVET_STEP;
             return Math.max(1, Math.floor(dmg * k));
         }
-        function setOverheal(heal) { const w = setInHand(); if (!w || heal <= 0) return; const cap = Math.max(1, Math.round(getEffectiveMaxHp() * SET_SHIELD_CAP)); if (setShield < cap) { setShield = Math.min(cap, setShield + heal); try { fxFloat(playerMonster, 'SHIELD ' + setShield, '#86efac'); } catch (x) {} } }
+        function setOverheal(heal) { const w = setInHand(); if (!w || heal <= 0) return; if (setShieldGroup !== enemyGroup) { setShield = 0; setShieldGroup = enemyGroup; }   // (a new fight: the shield of the first move counts already)
+            const cap = Math.max(1, Math.round(getEffectiveMaxHp() * SET_SHIELD_CAP)); if (setShield < cap) { setShield = Math.min(cap, setShield + heal); try { fxFloat(playerMonster, 'SHIELD ' + setShield, '#86efac'); } catch (x) {} } }
         const FYNN_STAGE_HP = [0.45, 0.55, 0.7], FYNN_STAGE_ATK = [1.0, 1.1, 1.2], FYNN_STAGE_DEF = [1.1, 1.0, 0.95], FYNN_CAP = [0.13, 0.15, 0.18], FYNN_NAMES = ['Fynn', 'Fynn', 'Fynn, the Green-Eyed'];
         const fynnHp = L => Math.round(950 + 24 * (L - 35));
         const FYNN_DEF = { id: 'fynn', name: 'Fynn', title: 'The Green-Eyed, Sin of Envy', minLevel: 35, maxLevel: 99, cost: 0,
@@ -47585,7 +47577,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         Object.assign(BOSS_UI, { fynn: { card: ' fynn', text: 'text-emerald-300', sub: 'text-emerald-200', border: 'border-emerald-900', bar: 'linear-gradient(180deg,#86efac,#047857)', label: '#4ade80', btn: 'bg-emerald-900 hover:bg-emerald-800 border-emerald-400' } });
         Object.assign(STATUS_DEFS, { bloodring: { label: 'BLOOD RING', short: 'RNG', color: '#dc2626', turns: 3, frac: 0, lethal: false } });   // (Fynn's blood ring: he counts it himself; a Remedy washes it off)
         // the hero's moves, for Fynn: what is being done right now (his guard knows a spell from a blade) and the last three moves (his double repeats them)
-        { const _hpa = handlePlayerAction; handlePlayerAction = function (t) { const prev = fynnActing; fynnActing = t || ''; try { if (battleInProgress && isPlayerTurn && !EPIC_CHARGED && ['attack', 'skill', 'spell', 'defend', 'item'].includes(t) && enemyGroup.some(e => e && e.bossId === 'fynn')) { fynnMoves.push({ t }); if (fynnMoves.length > 3) fynnMoves.shift(); } } catch (x) {} try { return _hpa.apply(this, arguments); } finally { fynnActing = prev; } }; }
+        { const _hpa = handlePlayerAction; handlePlayerAction = function (t, key) { const prev = fynnActing; fynnActing = t || ''; try { if (battleInProgress && isPlayerTurn && !EPIC_CHARGED && ['attack', 'skill', 'spell', 'defend', 'item'].includes(t) && enemyGroup.some(e => e && e.bossId === 'fynn')) { fynnMoves.push({ t: isGuardMove(t, key) ? 'defend' : t }); if (fynnMoves.length > 3) fynnMoves.shift(); } } catch (x) {} try { return _hpa.apply(this, arguments); } finally { fynnActing = prev; } }; }
         // the green mist cannot be hit
         { const _bd = bossDefense; bossDefense = function (t) { if (t && t.bossId === 'fynn' && t.mist) return { mult: 0, msg: ' The blow passes through the green mist!' }; return _bd.apply(this, arguments); }; }
         // Set: a shield of overflowing blood takes the next blows (for this fight), and every win over a boss or an elite feeds its desire
@@ -47973,11 +47965,9 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         }
         Object.assign(BOSS_UI, { william: { card: ' will', text: 'text-sky-200', sub: 'text-sky-100', border: 'border-sky-900', bar: 'linear-gradient(180deg,#bae6fd,#0369a1)', label: '#7dd3fc', btn: 'bg-sky-900 hover:bg-sky-800 border-sky-400' } });
         // the hero's moves, for William: what is being done right now (lightning charges ATLAS, frost cools it); Ptah: guarding a round charges the orb for the next spell
-        let ptahUsed = false;
         { const _hpa = handlePlayerAction; handlePlayerAction = function (t, key) { const pa = willActing, ps = willSpell; willActing = t || ''; willSpell = t === 'spell' ? (key || '') : '';
-            try { if (battleInProgress && isPlayerTurn && !EPIC_CHARGED && t === 'defend' && ptahInHand() && !ptahCharged) { ptahCharged = true; setTimeout(() => { try { fxFloat(playerMonster, 'CHARGED', '#c4b5fd'); } catch (x) {} }, 300); } } catch (x) {}
-            try { return _hpa.apply(this, arguments); } finally { willActing = pa; willSpell = ps; if (ptahUsed) { ptahUsed = false; ptahCharged = false; } } }; }
-        { const _sr = spellRaw; spellRaw = function (sp) { let v = _sr.apply(this, arguments); try { if (ptahCharged && willActing === 'spell' && sp && sp.type === 'damage' && ptahInHand()) { v = Math.floor(v * 1.5); ptahUsed = true; } } catch (x) {} return v; }; }
+            try { if (battleInProgress && isPlayerTurn && !EPIC_CHARGED && isGuardMove(t, key) && ptahInHand() && !ptahCharged) { ptahCharged = true; setTimeout(() => { try { fxFloat(playerMonster, 'CHARGED', '#c4b5fd'); } catch (x) {} }, 300); } } catch (x) {}
+            try { return _hpa.apply(this, arguments); } finally { willActing = pa; willSpell = ps; } }; }
         // Ptah's element turns with every blow that lands
         { const _wb = weaponBurn; weaponBurn = function () { const r = _wb.apply(this, arguments); try { if (activeWeapon() && activeWeapon().id === 'ptah') ptahEl = (ptahEl + 1) % 3; } catch (x) {} return r; }; }
         // his plasma shield, the open dome, Carry's wings, the autopilot that no longer blocks
@@ -56724,10 +56714,11 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             const prev = r5Act;
             try {
                 if (battleInProgress && isPlayerTurn && actionType !== 'analyze') {
-                    if (r5Kneel && (actionType === 'attack' || actionType === 'skill' || actionType === 'spell')) {
+                    const guards = isGuardMove(actionType, spellKey);
+                    if (r5Kneel && !guards && (actionType === 'attack' || actionType === 'skill' || actionType === 'spell')) {
                         const en = r5Kneel; r5Kneel = null;
                         if (en.hp > 0) { const d = Math.max(1, Math.min(playerMonster.hp - 1, Math.round(getEffectiveMaxHp() * 0.12))); playerMonster.hp -= d; try { applyStatus(playerMonster, 'burn', true); fxHit(playerMonster, d, 'fire', false); fxCallout('Worked through the break!', '#ff5a2a'); } catch (x) {} }
-                    } else if (r5Kneel && actionType === 'defend') { r5Kneel = null; try { fxFloat(playerMonster, 'ON BREAK', '#ffd36a'); } catch (x) {} }
+                    } else if (r5Kneel && guards) { r5Kneel = null; try { fxFloat(playerMonster, 'ON BREAK', '#ffd36a'); } catch (x) {} }
                 }
                 r5Act = { a: actionType, k: spellKey };
                 return _hp5.apply(this, arguments);
@@ -59933,7 +59924,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         }; }
         // the spells of the book: Arcane Surge strengthens the next one, Archmage's Rod halves their MP, a healing spell counts as a heal
         const spellMpNow = sp => battleInProgress && TBs().half > 0 ? Math.ceil(sp.mpCost / 2) : sp.mpCost;
-        const spellSurge = () => battleInProgress && TBs().nextSpell || 1;
+        const spellSurge = () => battleInProgress ? (TBs().nextSpell || 1) * (ptahCharged && ptahInHand() ? 1.5 : 1) : 1;   // (Ptah: a guard charges the orb)
         function treeSpellHeal(gain) { const T = TBs(); if (treeHas('pal_holy_wrath')) T.b.wrath = Math.max(T.b.wrath || 0, 2); treeTwoHearts(gain / Math.max(1, getEffectiveMaxHp())); }
         // MP: the Focus fields are in sk.mp already; Archmage's Rod halves the magic skills for 3 rounds
         { const _tsc = tamerSkillCost; tamerSkillCost = function (sk) { const c = _tsc.apply(this, arguments); return sk && sk.stat === 'magic' && TBs().half > 0 ? Math.ceil(c / 2) : c; }; }
