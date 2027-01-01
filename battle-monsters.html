@@ -63843,7 +63843,8 @@ function kTiled(k) { const B = 32, T = SXT, nx = Math.ceil(k.W / B), ny = Math.c
       const part = bwRender(k.R, rx, ry, sx, sy), c = document.createElement('canvas'); c.width = (x1 - x0) * T; c.height = (y1 - y0) * T; c.getContext('2d').drawImage(part, (x0 - rx) * T, (y0 - ry) * T, c.width, c.height, 0, 0, c.width, c.height); return (cache[i] = c); } }; }
 // the overview of a big map (the map screen): a dot of colour for every field, the places on top
 function kOverview(k, st, f) { kUse(k); f = f || 4; const c = document.createElement('canvas'); c.width = k.W * f; c.height = k.H * f; const g = c.getContext('2d');
-  for (let y = 0; y < k.H; y++) for (let x = 0; x < k.W; x++) { g.fillStyle = bwDotCol(k.m.g[y][x], bwThemeAt(k.R, x, y) || k.m.theme); g.fillRect(x * f, y * f, f, f); }
+  const dark = q => { const v = (q.match(/\d+/g) || []).map(Number), t = Math.max(...v, 1); return v.length === 3 ? `rgb(${v.map(n => Math.round(n * Math.min(1, 14 / t))).join()})` : '#06070a'; };   // (the nothing round a ring is as dark as in the game: two rings had brown or blue boxes there until their sharp blocks came)
+  for (let y = 0; y < k.H; y++) for (let x = 0; x < k.W; x++) { const l = k.m.g[y][x], q = bwDotCol(l, bwThemeAt(k.R, x, y) || k.m.theme); g.fillStyle = l === '~' ? dark(q) : q; g.fillRect(x * f, y * f, f, f); }
   g.imageSmoothingEnabled = true; const s = f / SXT;
   g.save(); g.scale(s, s); placeObjs().sort((a, b) => a.y - b.y).forEach(o => { try { o.draw(g, 0, 0); } catch (e) {} }); g.restore(); return c; }
 // the look of the area in view (a world with many looks): what is in the air there
