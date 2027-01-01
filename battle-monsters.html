@@ -18799,7 +18799,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             ember: { name: 'Ember Luvil', hue: 18, sat: 2.0, lum: -0.1, color: '#fb923c', tag: 'BURNS', desc: 'Its claws glow like coals: a hit can set you on fire (BURN).' },
             venom: { name: 'Venom Luvil', hue: 110, sat: 1.5, lum: -0.1, color: '#4ade80', tag: 'POISONS', desc: 'Venom drips from its fangs: a hit can poison you (POISON).' },
             tease: { name: 'Tease Luvil', hue: 318, sat: 1.9, lum: -0.04, color: '#f0abfc', tag: 'PROVOKES', desc: 'It never stops sneering: while it lives you are PROVOKED and can only attack it.' },
-            hex: { name: 'Hex Luvil', hue: 240, sat: 0.25, lum: -0.08, color: '#cbd5e1', tag: 'WEAKENS', desc: 'Its eyes curse you: a hit can leave you WEAKENED (your attacks do 30% less damage for 3 turns).' },
+            hex: { name: 'Hex Luvil', hue: 240, sat: 0.25, lum: -0.08, color: '#cbd5e1', tag: 'WEAKENS', desc: 'Its eyes curse you: a hit can leave you WEAKENED (your attacks do 30% less damage for 2 turns).' },
             void: { name: 'Void Luvil', hue: 205, sat: 1.7, lum: -0.14, color: '#38bdf8', tag: 'DRAINS MP', desc: 'It feeds on magic: every hit drains 25% of your max MP.' },
             blood: { name: 'Blood Luvil', hue: 352, sat: 1.6, lum: -0.2, color: '#f87171', tag: 'DRAINS HP', desc: 'It drinks blood: every hit heals it for 80% of the damage it deals.' }
         };
@@ -22241,7 +22241,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (kind === 'gilded') { const n = (statusOf(tg).gilded || {}).n || 1; return n >= 3 ? `${tg.name} turns to solid gold!` : `${tg.name} is gilded! (${n} of 3)`; }
             if (kind === 'bleed') { const n = (statusOf(tg).bleed || {}).n || 1; return `${tg.name} is bleeding! (${n} of 3)`; }
             if (kind === 'drowsy') return `${tg.name} grows drowsy!`;
-            if (kind === 'stun') return `${tg.name} is stunned!`; return kind === 'weakened' ? `${tg.name} is weakened! (attacks do ${Math.round((1 - LUVIL_WEAK_MULT) * 100)}% less damage for ${STATUS_DEFS.weakened.turns} turns)` : `${tg.name} ${kind === 'burn' ? 'is set on fire' : 'is poisoned'}!`; }
+            if (kind === 'stun') return `${tg.name} is stunned!`; return kind === 'weakened' ? `${tg.name} is weakened! (attacks do ${Math.round((1 - LUVIL_WEAK_MULT) * 100)}% less damage for ${STATUS_DEFS.weakened.turns - 1} turns)` : `${tg.name} ${kind === 'burn' ? 'is set on fire' : 'is poisoned'}!`; }
 
         // ===== GODWYN, the Chained King: the king of the Ring of Pride before Alucipher. Dethroned, chained in the deepest shaft of the Tithe Mines,
         // and twisted by a hundred years of gold dust: a crown grown into the skull, a swollen arm, ash-grey skin cracked with gold, shackles and chains. =====
@@ -46470,7 +46470,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             'Its claws glow like coals: a hit can set you on fire (BURN).': 'Seine Klauen gluehen wie Kohlen: ein Treffer kann dich anzuenden (BRAND).',
             'Venom drips from its fangs: a hit can poison you (POISON).': 'Gift tropft von seinen Zaehnen: ein Treffer kann dich vergiften (GIFT).',
             'It never stops sneering: while it lives you are PROVOKED and can only attack it.': 'Es hoert nie auf zu feixen: solange es lebt, bist du PROVOZIERT und kannst nur es angreifen.',
-            'Its eyes curse you: a hit can leave you WEAKENED (your attacks do 30% less damage for 3 turns).': 'Seine Augen verfluchen dich: ein Treffer kann dich SCHWAECHEN (deine Angriffe machen 3 Zuege lang 30% weniger Schaden).',
+            'Its eyes curse you: a hit can leave you WEAKENED (your attacks do 30% less damage for 2 turns).': 'Seine Augen verfluchen dich: ein Treffer kann dich SCHWAECHEN (deine Angriffe machen 2 Zuege lang 30% weniger Schaden).',
             'It feeds on magic: every hit drains 25% of your max MP.': 'Es frisst Magie: jeder Treffer zieht dir 25% deines max. Manas ab.',
             'It drinks blood: every hit heals it for 80% of the damage it deals.': 'Es trinkt Blut: jeder Treffer heilt es um 80% des Schadens.',
             'BURNS': 'ZUENDET AN', 'POISONS': 'VERGIFTET', 'PROVOKES': 'PROVOZIERT', 'WEAKENS': 'SCHWAECHT', 'DRAINS MP': 'SAUGT MANA', 'DRAINS HP': 'SAUGT LP',
