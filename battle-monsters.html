@@ -54921,6 +54921,16 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             COOP.playing = false; COOP.P = {}; COOP.with = ''; COOP.ctx = ''; COOP.soloWait = null; COOP.sleepW = null; COOP.night = null; bmHeroLive = false; currentSaveSlot = COOP.prevSlot || 0;
             coopNetStop(true);
         }
+        // (1 JAN 2027) a window of the co-op mode or a question of the game has the keyboard for itself: no key opens the bag or the chat over it or moves the hero behind it. Escape takes its CANCEL, NO or CLOSE
+        const COOP_WINS = ['coop-amount', 'coop-pick', 'coop-duel', 'coop-trade', 'coop-chest', 'coop-board'];
+        window.addEventListener('keydown', e => {
+            if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Tab') return;
+            const dlg = document.getElementById('game-dialog'), d = COOP_WINS.map(id => document.getElementById(id)).find(Boolean) || (dlg && !dlg.classList.contains('hidden') ? dlg : null); if (!d) return;
+            const f = e.target, field = f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && d.contains(f); if (field && e.key !== 'Escape') return;
+            if (/^F\d+$/.test(e.key)) return; e.stopImmediatePropagation(); if (e.key !== 'Escape') { if (/^Arrow|^ $/.test(e.key) && !(f && f.tagName === 'BUTTON' && d.contains(f))) e.preventDefault(); return; }
+            e.preventDefault(); if (e.repeat) return; if (field && d.id === 'coop-trade') { f.blur(); return; }
+            const no = document.getElementById('game-dialog-no'), b = d === dlg ? (no.classList.contains('hidden') ? document.getElementById('game-dialog-yes') : no) : ['cancel', 'no', 'back', 'close'].map(k => d.querySelector(`[data-k6="${k}"]`)).find(Boolean); if (b) b.click();
+        }, true);
         document.addEventListener('keydown', e => {   // R: call the partner, Q: quick chat, 1 to 5 in the quick chat
             if (!COOP.playing || e.ctrlKey || e.metaKey || e.altKey) return;
             const tag = ((e.target && e.target.tagName) || '').toLowerCase(); if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
@@ -55599,11 +55609,16 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         let TR = null;
         function coopTradeAsk() { if (coopDist() > 3) { coopToast('Stand beside your partner to trade.'); return; } COOP.tradeTo = coopFocus(); coopSend({ t: 'tradeq', tp: coopPetsOk() }); coopToast(`You ask ${coopPeerName()} to trade.`); }
         function coopTradeOpen() {
-            COOP.with = coopFocus(); TR = { mine: new Set(), pets: new Set(), gold: 0, ver: 0, ready: false, theirs: { items: [], pets: [], gold: 0, ver: 0, ready: false, tp: false }, cd: null };
+            COOP.with = coopFocus(); TR = { mine: new Set(), ref: new Map(), pets: new Set(), gold: 0, ver: 0, ready: false, theirs: { items: [], pets: [], gold: 0, ver: 0, ready: false, tp: false }, cd: null };
             owBusy = true; owKeysDown = []; coopTradeRender();
         }
         function coopTradeClose(msg) { if (!TR) return; clearTimeout(TR.cdT); TR = null; coopModalGone('coop-trade'); owBusy = false; if (msg) coopToast(msg); }
-        function coopTradeSend() { TR.ver++; TR.ready = false; TR.theirs.ready = false; TR.cd = null; clearTimeout(TR.cdT);
+        // (1 JAN 2027) the offer is a list of places in the bag; if the bag changed meanwhile (a potion drunk, something sold), it is matched to the things themselves. false: something offered is gone
+        function coopTradeFix() {
+            const was = [...TR.mine].map(i => TR.ref.get(i)), now = was.map(it => inventoryItems.indexOf(it)); TR.mine = new Set(now.filter(i => i >= 0)); TR.ref = new Map([...TR.mine].map(i => [i, inventoryItems[i]]));
+            const g = Math.min(TR.gold, playerMonster.gold | 0), ok = g === TR.gold && !now.includes(-1); TR.gold = g; return ok;
+        }
+        function coopTradeSend() { coopTradeFix(); TR.ver++; TR.ready = false; TR.theirs.ready = false; TR.cd = null; clearTimeout(TR.cdT);
             coopSend({ t: 'toffer', ver: TR.ver, gold: TR.gold, items: [...TR.mine].map(i => coopClean(inventoryItems[i])), pets: coopPetList().filter(p => TR.pets.has(p.uid)).map(p => coopClean(p)), tp: coopPetsOk() }); coopTradeRender(); }
         function coopItemLine(it, red) {
             const lv = it.minLevel | 0, low = lv > (playerMonster.level | 0);
@@ -55630,10 +55645,10 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 ${both && TR.cd ? `<div style="margin-top:8px;color:#34d399;font-weight:bold;text-align:center"><span>TRADING IN</span> <span data-noi18n>${TR.cd}</span></div>` : ''}
                 <div style="display:flex;gap:8px;margin-top:10px;justify-content:center">${coopBtnH('ready', TR.ready ? 'NOT READY' : 'READY', '#34d399')}${coopBtnH('cancel', 'CANCEL', '#94a3b8')}</div>
                 ${coopTradeLog()}`, '#facc15');
-            d.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => { const i = +b.dataset.ti; if (TR.mine.has(i)) TR.mine.delete(i); else TR.mine.add(i); coopTradeSend(); });
+            d.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => { const i = +b.dataset.ti; if (TR.mine.has(i)) TR.mine.delete(i); else { TR.mine.add(i); TR.ref.set(i, inventoryItems[i]); } coopTradeSend(); });
             d.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { const p = coopPetList().find(x => String(x.uid) === b.dataset.tp); if (!p) return; if (TR.pets.has(p.uid)) TR.pets.delete(p.uid); else TR.pets.add(p.uid); coopTradeSend(); });
             const g = d.querySelector('#coop-tr-gold'); g.addEventListener('keydown', e => e.stopPropagation()); g.onchange = () => { TR.gold = Math.max(0, Math.min(playerMonster.gold | 0, Math.floor(+g.value || 0))); setTimeout(() => { if (TR) coopTradeSend(); }, 0); };   // (after the input has let go)
-            d.querySelector('[data-k6="ready"]').onclick = () => { TR.ready = !TR.ready; coopSend({ t: 'tready', r: TR.ready, ver: TR.ver, pver: TR.theirs.ver }); coopTradeCheck(); coopTradeRender(); };
+            d.querySelector('[data-k6="ready"]').onclick = () => { if (!coopTradeFix()) { coopTradeSend(); return; } TR.ready = !TR.ready; coopSend({ t: 'tready', r: TR.ready, ver: TR.ver, pver: TR.theirs.ver }); coopTradeCheck(); coopTradeRender(); };
             d.querySelector('[data-k6="cancel"]').onclick = () => { coopSend({ t: 'tcancel' }); coopTradeClose('The trade was cancelled.'); };
         }
         function coopTradeLog() { const rec = coopRead(COOP.k) || {}, L = (rec.trades || []).slice(-5).reverse(); if (!L.length) return '';
@@ -55642,7 +55657,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (!TR) return; clearTimeout(TR.cdT);
             if (!(TR.ready && TR.theirs.ready)) { TR.cd = null; return; }
             TR.cd = 3; const v = [TR.ver, TR.theirs.ver];
-            const tick = () => { if (!TR || !(TR.ready && TR.theirs.ready) || TR.ver !== v[0] || TR.theirs.ver !== v[1]) return; if (--TR.cd > 0) { coopTradeRender(); TR.cdT = setTimeout(tick, 1000); return; } coopTradeDo(); };
+            const tick = () => { if (!TR || !(TR.ready && TR.theirs.ready) || TR.ver !== v[0] || TR.theirs.ver !== v[1]) return; if (!coopTradeFix()) { coopTradeSend(); return; } if (--TR.cd > 0) { coopTradeRender(); TR.cdT = setTimeout(tick, 1000); return; } coopTradeDo(); };
             coopTradeRender(); TR.cdT = setTimeout(tick, 1000);
         }
         function coopTradeDo() {
@@ -70844,6 +70859,9 @@ DE_RULES.unshift([/Murdoc writes down: (.+?), (\d+) times\./g, 'Murdoc notiert: 
     [/You pull a drawer open\. An afternoon in which nothing happened flies out\. It is the brightest of them all\./g, 'Du ziehst eine Schublade auf. Ein Nachmittag fliegt heraus, an dem nichts passiert ist. Er leuchtet am hellsten von allen.'], [/\[The more drawers are open, the more he loses every round\.\]/g, '[Je mehr Schubladen offen sind, desto mehr verliert er jede Runde.]'],
     [/Murdoc opens a drawer, takes somebody else's hour out of it and lives it in one breath\. \(\+(\d+) HP\)/g, 'Murdoc oeffnet eine Schublade, nimmt die Stunde eines anderen heraus und lebt sie in einem Atemzug. (+$1 LP)'],
     [/Murdoc turns a page\. "You are not due yet\. Come back at LV\.(\d+), then you are worth the time\."/g, 'Murdoc blaettert um. "Du bist noch nicht faellig. Komm wieder mit LV.$1, dann bist du die Zeit wert."'],
+    [/The Vault Warden folds his arms\. (?=")/g, 'Der Tresorwaechter verschraenkt die Arme. '],
+    [/^The knights of the Descent throw down their halberds and flee up the mountain to the Aurum Spire\. The great lift will take you down to the Ring of Wrath\. The captain leaves (\d+)G behind\./g, 'Die Ritter des Abstiegs werfen ihre Hellebarden weg und fliehen den Berg hinauf zur Aurumspitze. Der grosse Aufzug bringt dich hinab in den Ring des Zorns. Der Hauptmann laesst $1G zurueck.'],
+    [/^Rest a moment\. There\. All better\.$/g, 'Ruh dich kurz aus. So. Alles wieder gut.'],
     [/"The vault is always shut\. And the director has no appointments free\. Come back at LV\.(\d+), then maybe there is a chair for you\."/g, '"Der Tresor ist immer zu. Und der Direktor hat keine Termine frei. Komm mit LV.$1 wieder, dann ist vielleicht ein Stuhl fuer dich da."'],
     [/The clerk counts out (\d+) gold\. There was something you wanted to do this evening\./g, 'Der Angestellte zaehlt $1 Gold ab. Da war etwas, das du heute Abend vorhattest.'], [/SELL FOR (\d+)G/g, 'FUER $1G'], [/BUY ONE BACK \((\d+)G\)/g, 'EINE ZURUECKKAUFEN ($1G)'],
     [/NOTAR(?:Y WAX| WACHS): "Ah, a file with holes in it\. One hour sold\. I can put one back, if you insist\. (\d+) gold\. They always cost more on the way home\."/g, 'NOTAR WACHS: "Ah, eine Akte mit Loechern. Eine Stunde verkauft. Ich kann eine zurueckheften, wenn du darauf bestehst. $1 Gold. Auf dem Heimweg kosten sie immer mehr."'],
