@@ -69042,7 +69042,7 @@ window.BRETT = { T: TISCHE, L: LEUTE, get G() { return G; }, start, tisch, luLeg
         d = sec(T2('PREVIEW', 'VORSCHAU'));
         [...document.querySelectorAll('#cep-stagebar .cep-b')].forEach((o, i) => { if (i === 1) return; const x = button('ceu-mi' + (o.classList.contains('on') ? ' on' : ''), o.title, () => { const p = document.querySelectorAll('#cep-stagebar .cep-b')[i]; if (p) p.click(); const q = document.querySelectorAll('#cep-stagebar .cep-b')[i]; if (q) { x.textContent = q.title; x.classList.toggle('on', q.classList.contains('on')); } }); d.append(x); });
         const tmp = document.createElement('div'); try { renderColorTab(tmp); } catch (e) {} const ramp = tmp.lastElementChild && tmp.lastElementChild.querySelector('button');
-        if (ramp) item(d, ramp.textContent.replace(/^[^A-Z]+/, ''), () => ramp.onclick && ramp.onclick(), ramp.classList.contains('on'));
+        if (ramp) item(d, ramp.textContent.replace(/^[^A-Z]+/, ''), () => ramp.click(), ramp.classList.contains('on'));
         if (!ceIsPhone()) item(d, T2('KEYS', 'TASTEN'), CEP.openHelp);
         if (ex && ex.lang) { d = sec(T2('LANGUAGE', 'SPRACHE')); ex.lang.forEach(i => item(d, i[0], i[1], i[2])); }
         const x = button('ceu-mi close', T2('CLOSE', 'SCHLIESSEN'), closeMenu); b.append(x); ($('creator-screen').parentElement || document.body); document.body.append(m); x.focus({ preventScroll: true }); b.scrollTop = 0;
