@@ -26113,9 +26113,19 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             }
         }
 
+        // TWO WINDOWS (1 JAN 2027): the same hero was saved in another tab or window since this one last saved. Ask before the older game overwrites the newer one; the other state is kept for BRING BACK
+        let bmOtherTab = 0;
+        window.addEventListener('storage', e => { const m = /^bm_monsters_slot_(\d+)$/.exec(e.key || ''); if (m && e.newValue && bmHeroLive && +m[1] === +currentSaveSlot && !(typeof COOP !== 'undefined' && COOP.playing)) bmOtherTab = +m[1]; });
+        function bmOtherAsk(slot) {
+            const text = TM_L('This hero was played on in another window or tab. Go on with the hero in THIS window? (YES: the other state is kept under CONTINUE, BRING BACK. NO: back to the main menu, nothing is saved here.)', 'Dieser Held wurde in einem anderen Fenster oder Tab weitergespielt. Mit dem Helden in DIESEM Fenster weitermachen? (JA: Der andere Stand bleibt unter WEITERSPIELEN, ZURUECKHOLEN erhalten. NEIN: zurueck ins Hauptmenue, hier wird nichts gespeichert.)');
+            const box = document.getElementById('game-dialog'), t = document.getElementById('game-dialog-text'); if (box && !box.classList.contains('hidden') && t.dataset.other === '1' && t.textContent === T(text)) return;
+            gameConfirm(text, () => { bmOtherTab = 0; try { const o = localStorage.getItem(`bm_monsters_slot_${slot}`); if (o) localStorage.setItem(`bm_monsters_prev_${slot}`, o); } catch (e) {} saveGameToSlot(slot); });
+            if (t) t.dataset.other = '1'; const n = document.getElementById('game-dialog-no'); if (n) { const o = n.onclick; n.onclick = () => { if (o) o(); bmOtherTab = 0; bmHeroLive = false; executeReturnToMainMenu(); }; }
+        }
         function saveGameToSlot(slotNumber) {
             currentSaveSlot = slotNumber;
             if (!bmHeroLive) return;   // (THE HERO STAYS IN HIS SLOT: no hero in play, nothing to save)
+            if (bmOtherTab && bmOtherTab === +slotNumber) { bmOtherAsk(+slotNumber); return; }
             try { noteGearFound(); } catch (e) {}
             const saveData = {
                 playerMonster,
@@ -26136,7 +26146,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             try {
                 const data = JSON.parse(saved);
                 resetRunState();
-                playerMonster = data.playerMonster; bmHeroLive = true;   // (HERO-GUARD)
+                playerMonster = data.playerMonster; bmHeroLive = true; bmOtherTab = 0;   // (HERO-GUARD)
                 bindPedia(false);   // this save's own bestiary
                 if (playerMonster.look) { playerMonster.look.backItem = 0; playerMonster.look.backC = ''; elfMerge(playerMonster.look); }   // the back item category was removed from the editor
                 // old saves: the single ATTACK stat becomes STRENGTH; new stats start at their base values
@@ -26617,7 +26627,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
 
             playerMonster.name = nameInput;
             playerMonster.species = 'hero';
-            playerMonster.look = Object.assign({}, creatorLook); bmHeroLive = true;   // (HERO-GUARD)
+            playerMonster.look = Object.assign({}, creatorLook); bmHeroLive = true; bmOtherTab = 0;   // (HERO-GUARD)
             const clsPick = getClassById(creatorClass);
             STAT_DEFS.forEach(d => { playerMonster[d.prop] = d.base + creatorAllocated[d.key] * d.mult + (((SPECIES[creatorLook.species | 0] || SPECIES[0]).bonus[d.key]) || 0) + ((clsPick && clsPick.bonus[d.key]) || 0); });
             playerMonster.balanceVer = 2;
@@ -41987,10 +41997,11 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             ccDrawHud(g);
             // the banners and the screens over the game
             const msg = (a, b, c, col) => { Pp(20, 62, 200, 64, 'rgba(10,4,4,0.85)'); Pp(20, 62, 200, 1, col || '#f97316'); Pp(20, 125, 200, 1, col || '#f97316'); ccText(g, a, 120, 84, 8, col || '#fdba74'); if (b) ccText(g, b, 120, 101, 5, '#fde68a'); if (c) ccText(g, c, 120, 114, 5, '#a8a29e'); };
-            if (S.state === 'title') msg('CINDER CRAWL', T('WASD MOVE - ARROWS SHOOT'), T('PRESS AN ARROW TO START'));
+            const pads = document.body.classList.contains('brainrot'), again = pads ? TM_L('RIGHT STICK: PLAY AGAIN', 'RECHTER KNOPF: NOCH EINMAL') : T('PRESS AN ARROW TO PLAY AGAIN');   // (the phone has two sticks beside the picture, no arrows)
+            if (S.state === 'title') msg('CINDER CRAWL', pads ? TM_L('LEFT STICK MOVES - RIGHT STICK SHOOTS', 'LINKS LAUFEN - RECHTS SCHIESSEN') : T('WASD MOVE - ARROWS SHOOT'), pads ? TM_L('RIGHT STICK: START', 'RECHTER KNOPF: LOS GEHTS') : T('PRESS AN ARROW TO START'));
             else if (S.state === 'pause') msg(T('PAUSE'), T('PRESS P TO GO ON'));
-            else if (S.state === 'dead') msg(T('YOU DIED'), `${T(F.name)} - ${S.coins} ${T('COINS')}`, T('PRESS AN ARROW TO PLAY AGAIN'), '#ef4444');
-            else if (S.state === 'won') msg(T('JACOB IS BEATEN'), `${T('YOU WIN!')} - ${S.coins} ${T('COINS')}`, T('PRESS AN ARROW TO PLAY AGAIN'), '#fbbf24');
+            else if (S.state === 'dead') msg(T('YOU DIED'), `${T(F.name)} - ${S.coins} ${T('COINS')}`, again, '#ef4444');
+            else if (S.state === 'won') msg(T('JACOB IS BEATEN'), `${T('YOU WIN!')} - ${S.coins} ${T('COINS')}`, again, '#fbbf24');
             else if (S.banner) {
                 const a = Math.min(1, S.banner.t * 2); g.globalAlpha = a; Pp(30, CC_H - 46, 180, 26, 'rgba(10,4,4,0.8)');
                 if (S.banner.item) ccItemIcon(g, S.banner.item, 34, CC_H - 44);
