@@ -29647,7 +29647,7 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         function openSpecificShop(shopType) { closeShopsSelectionModal(); shopShow(shopType, 'buy'); }
         function closeShopModal() {
             const m = document.getElementById('shop-modal'); m.classList.add('hidden'); m.innerHTML = ''; shopView = null; shopWindow = null;
-            updateBattleUI();
+            updateBattleUI(); windowSave();
         }
         document.addEventListener('keydown', e => {   // up and down pick, left and right set the number, Enter buys or sells, Escape closes
             if (!shopView || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -29762,7 +29762,9 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (was) { eqPick = null; eqRune = -1; eqNote = ''; eqRender(); }   // (freshly opened: the best piece is picked, and the list can measure itself)
         }
 
-        function closeCharacterModal() { document.getElementById('character-modal').classList.add('hidden'); }
+        function closeCharacterModal() { const m = document.getElementById('character-modal'), was = !m.classList.contains('hidden'); m.classList.add('hidden'); if (was) windowSave(); }
+        // (1 JAN 2027: what was bought, sold or put on is saved when the window shuts, not only some steps later: whoever closed the game right away lost it)
+        function windowSave() { try { if (currentSaveSlot && playerMonster && !battleInProgress && !resumeLock && owActive && owIsVisible()) saveGameToSlot(currentSaveSlot); } catch (e) {} }
 
         // Brain Rot: every label of the menu has to fit on its line with the REAL font of the phone. The font size of the entries is lowered (all of them together, so they stay the same size) until the longest label fits.
         function fitMenuLabels() {
