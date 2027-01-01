@@ -29820,8 +29820,19 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             if (open && (e.key === 'Escape' || e.key === 'i' || e.key === 'I')) { e.preventDefault(); closeBagModal(); return; }
             if (open || e.ctrlKey || e.metaKey || e.altKey || (e.key !== 'i' && e.key !== 'I')) return;
             const ae = document.activeElement; if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
-            try { if (!owIsVisible() || battleInProgress || owArenaMode || [...document.querySelectorAll('.fixed.inset-0')].some(q => !q.classList.contains('hidden') && q.offsetParent !== null) || !document.getElementById('ow-msg').classList.contains('hidden')) return; } catch (x) { return; }
+            try { if (!owIsVisible() || battleInProgress || owArenaMode || [...document.querySelectorAll('[id$="-modal"]')].some(q => !q.classList.contains('hidden')) || !document.getElementById('ow-msg').classList.contains('hidden')) return; } catch (x) { return; }
             e.preventDefault(); openBagModal();
+        });
+        // ESCAPE SHUTS THE WINDOWS (1 JAN 2027): those that had no key of their own. The one on top first; if any other window is open, that one answers by itself
+        const ESC_SHUT = [['backup-modal', () => closeBackupModal()], ['main-menu-confirm-modal', () => closeMainMenuConfirmModal()], ['options-modal', () => closeOptionsModal()], ['save-slots-modal', () => closeSaveSlotsModal()], ['quest-modal', () => closeQuestLog()],
+            ['boss-modal', () => closeBossModal()], ['arena-gate-modal', () => closeArenaGate()], ['shops-selection-modal', () => closeShopsSelectionModal()], ['mirror-modal', () => cancelRedesign()], ['character-modal', () => closeCharacterModal()]];
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+            const up = [...document.querySelectorAll('[id$="-modal"], .fixed.inset-0')].filter(m => !m.classList.contains('hidden') && (m.id === 'mirror-modal' || getComputedStyle(m).display !== 'none')); if (!up.length) return;
+            const top = ESC_SHUT.find(([id]) => up.some(m => m.id === id)); if (!top || up.some(m => !ESC_SHUT.some(([id]) => id === m.id))) return;
+            e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
+            const f = document.activeElement; if (f && up.some(m => m.contains(f)) && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName) && f.type !== 'range') { f.blur(); return; }
+            top[1]();
         });
         function toggleTopMenuDropdown(force) {
             const dd = document.getElementById('top-menu-dropdown'), btn = document.getElementById(owIsVisible() ? 'btn-ow-menu' : 'btn-arena-menu');
@@ -38480,7 +38491,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         let owModalAt = -1, owModalWas = false, owModalEls = null;
         function owModalOpen() {
             const t = performance.now(); if (t - owModalAt < 120) return owModalWas; owModalAt = t;
-            if (!owModalEls) owModalEls = [...document.querySelectorAll('[id$="-modal"]')];
+            owModalEls = [...document.querySelectorAll('[id$="-modal"]')];   // (asked anew: some windows are only made when they open for the first time)
             owModalWas = owModalEls.some(m => !m.classList.contains('hidden')); return owModalWas;
         }
         function owFrozen() {
@@ -43819,7 +43830,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (['Space', 'Enter', 'KeyE', 'KeyZ'].includes(e.code)) { e.preventDefault(); if (!e.repeat) owAction(); return; }
             if (e.code === 'KeyM' && !owMsg) { e.preventDefault(); owOpenMap(); return; }
             if (e.code === 'KeyJ' && !owMsg) { e.preventDefault(); openQuestLog(); return; }   // J: the quest log (journal)
-            if (e.code === 'Escape' && !owMsg) { e.preventDefault(); toggleTopMenuDropdown(); return; }
+            if (e.code === 'Escape' && !owMsg && !e.defaultPrevented) { e.preventDefault(); toggleTopMenuDropdown(); return; }
         });
         document.addEventListener('keyup', e => { const d = OW_KEYMAP[e.code]; if (d) owKeysDown = owKeysDown.filter(k => k !== d); });
         window.addEventListener('blur', () => { owKeysDown = []; owPadDir = null; });
@@ -58649,12 +58660,13 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (title) title.textContent = TM_L('MAGIC MIRROR', 'ZAUBERSPIEGEL'); if (nm) nm.value = playerMonster.name;
             if (foot[0]) { foot[0].textContent = TM_L('CANCEL', 'ABBRECHEN'); foot[0].setAttribute('onclick', 'cancelRedesign()'); }
             if (foot[2]) { foot[2].textContent = TM_L('APPLY', 'UEBERNEHMEN'); foot[2].setAttribute('onclick', 'applyRedesign()'); }
+            { let k = document.getElementById('mirror-modal'); if (!k) { k = document.createElement('i'); k.id = 'mirror-modal'; k.hidden = true; w.appendChild(k); } k.classList.remove('hidden'); }   // (for the keys and the map he is a window like the others: nobody walks behind him)
             MM_ON = true; cs.classList.add('mm', 'grid'); cs.classList.remove('hidden'); w.classList.remove('hidden');
             ceDir = 0; ceGhost = null; ceFocus = playerMonster.classId ? 'fringe' : '@class'; ceBg = null; ceBKey = '';   // (he faces you; the first line he may change is in focus)
             ceBuildPanel(); mmPlate();
         }
         function mmClose() {
-            if (!MM_ON) return; MM_ON = false;
+            if (!MM_ON) return; MM_ON = false; { const k = document.getElementById('mirror-modal'); if (k) k.classList.add('hidden'); }
             const cs = document.getElementById('creator-screen'), w = document.getElementById('mm-wrap'); if (!cs) return;
             const title = cs.querySelector('.ce-title'), nm = document.getElementById('monster-name-input'), foot = cs.querySelectorAll('.ce-foot button');
             if (MMX.keep) { if (title) title.textContent = MMX.keep.title; if (nm) nm.value = MMX.keep.name; MMX.keep.foot.forEach(([t, o], i) => { if (foot[i]) { foot[i].textContent = t; foot[i].setAttribute('onclick', o); } }); }
