@@ -946,6 +946,8 @@
         body.brainrot #ow-msg { left: 6px; right: 6px; width: auto; transform: none; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); height: min(36dvh, 250px) !important; font-size: 14px; line-height: 1.6; padding: 18px 14px 16px; }
         body.brainrot #ow-msg-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
         body.brainrot .ow-choice { min-height: 50px; font-size: 12px; padding: 8px 6px; }
+        body.brainrot #ow-msg:has(.ow-choice) { height: auto !important; min-height: min(36dvh, 250px); max-height: calc(100dvh - 30px); }   /* (1 JAN 2027) many answers: the box grows, so that the question and every answer stay on the screen */
+        @media (orientation: landscape) and (max-height: 500px) { body.brainrot #ow-msg-choices:has(.ow-choice:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } body.brainrot .ow-choice { min-height: 44px; } }
         body.brainrot .ow-choice:active { background: #34343e; }
         #ow-joy { position: absolute; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 2px solid rgba(253,230,138,.5); background: radial-gradient(circle, rgba(12,12,16,.4), rgba(12,12,16,.15)); pointer-events: none; z-index: 4; display: none; }
         #ow-joy.on { display: block; }
