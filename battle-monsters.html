@@ -20040,21 +20040,21 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
             const btn = document.getElementById('option-music-btn');
             if (btn) { btn.textContent = musicEnabled ? 'ON' : 'OFF'; btn.className = 'rpg-btn px-3 py-1 font-bold text-[9px] ' + (musicEnabled ? 'bg-emerald-700 text-white' : 'bg-slate-800 text-slate-400'); }
             const snkOpen = (() => { const md = document.getElementById('snake-modal'); return md && !md.classList.contains('hidden'); })();
-            if (!musicEnabled) { stopArenaMusic(true); stopMenuMusic(true); stopCreatorMusic(true); stopSnakeMusic(); }
+            if (!musicEnabled) { stopArenaMusic(true); stopMenuMusic(true); stopCreatorMusic(true); stopSnakeMusic(); bossMusicHush(); }
             else if (arcIsOpen('stack-modal')) startPlaceMusic('stack'); else if (arcIsOpen('slots-modal')) startPlaceMusic('slots'); else if (arcIsOpen('chess-modal')) startPlaceMusic('chess'); else if (arcIsOpen('maze-modal')) startPlaceMusic('maze'); else if (arcIsOpen('pong-modal')) startPlaceMusic('pong'); else if (arcIsOpen('inv-modal')) { /* the march of the demons is its music */ } else if (arcIsOpen('retro-modal')) startPlaceMusic('retro'); else if (arcIsOpen('dw-modal')) startPlaceMusic(dw && dw.boss ? 'delveboss' : 'delve');
             else if (typeof crawl !== 'undefined' && crawl) startPlaceMusic(crawl.room && crawl.room.type === 'boss' && !crawl.room.cleared ? 'crawlboss' : 'crawl');
             else if (snkOpen) { if (snake && snake.alive) { startSnakeMusic(); snakeMusicPause(snake.paused); } }
             else if (!document.getElementById('main-menu-screen').classList.contains('hidden')) startMenuMusic();
             else if (!document.getElementById('creator-screen').classList.contains('hidden')) startCreatorMusic();
             else if (typeof owIsVisible === 'function' && owIsVisible() && !battleInProgress) owMusic();
-            else if (battleInProgress && !enemyGroup.some(e => e.isBoss) && !document.getElementById('game-screen').classList.contains('hidden')) startArenaMusic();
+            else if (battleInProgress && !document.getElementById('game-screen').classList.contains('hidden')) { if (bossMusic.want) startBossMusic(bossMusic.want); else startArenaMusic(); }
         }
         document.addEventListener('visibilitychange', () => {   // the snake cabinet pauses itself (and its tune) when the tab is hidden
             const md = document.getElementById('snake-modal'); if (!md || md.classList.contains('hidden') || !snake) return;
             if (document.hidden) { if (snake.alive && snake.started && !snake.paused) snakePause(); stopSnakeMusic(); }
             else if (snake.alive) { startSnakeMusic(); snakeMusicPause(snake.paused); }
         });
-        document.addEventListener('visibilitychange', () => { if (document.hidden) { if (creatorMusic.on) { creatorMusic.wasOn = true; stopCreatorMusic(true); } if (menuMusic.on) { menuMusic.wasOn = true; stopMenuMusic(true); } if (arenaMusic.on) { arenaMusic.wasOn = true; stopArenaMusic(true); } } else if (creatorMusic.wasOn) { creatorMusic.wasOn = false; startCreatorMusic(); } else if (menuMusic.wasOn) { menuMusic.wasOn = false; startMenuMusic(); } else if (arenaMusic.wasOn) { arenaMusic.wasOn = false; if (battleInProgress && !enemyGroup.some(e => e.isBoss)) startArenaMusic(); } });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) { if (creatorMusic.on) { creatorMusic.wasOn = true; stopCreatorMusic(true); } if (menuMusic.on) { menuMusic.wasOn = true; stopMenuMusic(true); } if (arenaMusic.on) { arenaMusic.wasOn = true; stopArenaMusic(true); } } else if (creatorMusic.wasOn) { creatorMusic.wasOn = false; startCreatorMusic(); } else if (menuMusic.wasOn) { menuMusic.wasOn = false; startMenuMusic(); } else if (arenaMusic.wasOn) { arenaMusic.wasOn = false; if (battleInProgress && !bossMusic.want) startArenaMusic(); } });
 
         // losing to a boss: -1 level and 2-5 points from the stat you invested the most in
         // everything the hero gained through level-ups (points spent, class growth, free HP/MP) is tracked, so it can be stored per class
@@ -36537,7 +36537,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         let owMistCv = null;
         function owSkyMist(g, ox, oy, VW, VH) {   // mist drifting slowly over the jungle far below the tower
             const m = owMap; if (!m.voidMask || !ANIM_ON) return;
-            const DW = Math.ceil(VW), DH = Math.ceil(VH); if (!owMistCv || owMistCv.width !== DW || owMistCv.height !== DH) owMistCv = owCv(DW, DH)[0];
+            const DW = Math.ceil(VW), DH = Math.ceil(VH); if (!(DW > 0 && DH > 0)) return; if (!owMistCv || owMistCv.width !== DW || owMistCv.height !== DH) owMistCv = owCv(DW, DH)[0];
             const d = owMistCv.getContext('2d'); d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, DW, DH);
             for (let i = 0; i < 9; i++) { const span = m.W * OW_T + 160, x = ((i * 97 + owAT * (5 + i % 3 * 2)) % span) - 80 - ox, y = (i * 41) % (m.H * OW_T) - oy;
                 d.fillStyle = 'rgba(200,180,240,0.08)'; d.fillRect(Math.round(x), Math.round(y), 96, 3); d.fillRect(Math.round(x) + 12, Math.round(y) - 2, 70, 2); d.fillRect(Math.round(x) + 24, Math.round(y) + 3, 48, 1); }
@@ -49832,6 +49832,13 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             } catch (e) { bossMusic.on = false; }
         };
 
+        // (2 JAN 2027) MUSIC: OFF and a hidden tab silence the music of a boss too, like every other tune; it comes back while the fight lasts
+        const _wantStart = startBossMusic, _wantStop = stopBossMusic;
+        startBossMusic = function (bossId) { if (musicEnabled && !document.hidden) _wantStart(bossId); else _wantStop(true); bossMusic.want = bossId || 'kamarkos'; };
+        stopBossMusic = function (immediate) { bossMusic.want = null; return _wantStop(immediate); };
+        function bossMusicHush() { const id = bossMusic.want; _wantStop(true); bossMusic.want = id; }
+        document.addEventListener('visibilitychange', () => { if (!bossMusic.want) return; if (document.hidden) bossMusicHush(); else if (battleInProgress) startBossMusic(bossMusic.want); });
+
         // ===== MEPHISTO'S BEASTS (19 DEC 2026): the forms of the final boss on the pixel grid of the beasts, painted with the painter of the game (the concepts, made playable) =====
 // MEPHISTO'S BEAST FORMS, second try (19 DEC 2026): in the manner of Brutus' third phase, the Devourer: seen from the front, upright,
 // a letter map painted by the game's own monster painter (bphPaint: light from the top left, a dark seam between parts, a texture for
@@ -57708,10 +57715,17 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             [/ \(LV\.(\d+)\)/g, ' (LV.$1)'], [/(\d+) damage/g, '$1 Schaden'], [/ damage\b/g, ' Schaden'], [/ and /g, ' und '], [/\bLEVEL\b/g, 'STUFE'], [/ROUND (\d+)/g, 'RUNDE $1'], [/SOUL POINTS/g, 'SOUL POINTS'], [/ PTS\]/g, ' LP]'],
             [/\ball enemies\b/g, 'alle Gegner'], [/\bper hit\b/g, 'pro Treffer'], [/\bBlock\b/g, 'Block']];
 
+        function deOwnNames() {   // monsters, mini-bosses and everything they, the classes and the spell book can do
+            const L = []; Object.values(KAM_TYPES).forEach(k => { L.push(k.name, k.spell); });
+            try { CLASSES.forEach(c => c.skills.forEach(q => L.push(q.name))); } catch (e) {} try { Object.values(spellDetails).forEach(q => L.push(q.name)); } catch (e) {}
+            try { Object.values(owMaps || {}).forEach(m => (m.minis || []).forEach(d => L.push(d.name))); } catch (e) {}
+            return [...new Set(L)].filter(n => typeof n === 'string' && n.length > 3);
+        }
         let deNameRe = null;
         function deBuild() {
             const ent = t => t.replace(/&middot;/g, '\u00b7').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/&nbsp;/g, '\u00a0');
             Object.keys(DE_EXACT).forEach(k => { if (/&(middot|gt|lt|amp|nbsp);/.test(k)) { const d = ent(k); if (!(d in DE_EXACT)) DE_EXACT[d] = ent(DE_EXACT[k]); } });   // (keys written with entities, for the page that holds the characters)
+            try { deOwnNames().forEach(n => { if (n && !(n in DE_NAMES) && Object.prototype.hasOwnProperty.call(DE_EXACT, n) && DE_EXACT[n] !== n && /^The /.test(n) === /^(Der|Die|Das) /.test(DE_EXACT[n])) DE_NAMES[n] = DE_EXACT[n]; }); Object.assign(DE_NAMES, { 'Warden of Chains': 'Kettenwaechter', 'Old Gutbucket': 'Alter Wanst' }); } catch (e) {}   // (2 JAN 2027: a monster or a move that had its German name only as a whole text stayed English in the middle of a sentence)
             Object.keys(DE_NAMES).forEach(k => { const u = k.toUpperCase(); if (u !== k && !(u in DE_NAMES)) DE_NAMES[u] = DE_NAMES[k].toUpperCase(); });
             const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             deNameRe = new RegExp('(?<![A-Za-z])(' + Object.keys(DE_NAMES).sort((a, b) => b.length - a.length).map(esc).join('|') + ')(?![A-Za-z])', 'g');
