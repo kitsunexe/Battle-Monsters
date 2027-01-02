@@ -27158,7 +27158,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         // Wake Call or a night at an inn bring it back), it has its own level (half of the hero's EXP, never above his level) and a bond that unlocks
         // the ability of its family. Up to 7 companions in all, Ruby and Essau included. =====
         const TAMER_MAX = 7;
-        const TM_L = (en, de) => (typeof LANG !== 'undefined' && LANG === 'de') ? de : en;
+        const TM_SAID = new Map();   // German lines of a joint fight and what they are in English (a friend may play in another language)
+        const TM_L = (en, de) => { if (typeof LANG === 'undefined' || LANG !== 'de') return en; if (typeof en === 'string' && typeof de === 'string' && de.length > 3 && typeof COOP !== 'undefined' && COOP.playing && battleInProgress) { TM_SAID.delete(de); TM_SAID.set(de, en); if (TM_SAID.size > 300) TM_SAID.delete(TM_SAID.keys().next().value); } return de; };
         const TM_N = s => (typeof LANG !== 'undefined' && LANG === 'de' && typeof deText === 'function') ? deText(s) : s;   // a name of the game in the language of the page
         const PET_ALLY = { name: 'Pet', isAlly: true, isPet: true, species: 'pet', status: {}, hp: 1, maxHp: 1 };
         const TAMER_FAM_OF_GRID = { slime: 'ooze', dragon: 'reptile', beast: 'animal', demon: 'demon', knight: 'construct', bug: 'insect', bird: 'winged' };
@@ -55054,7 +55055,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             } catch (x) {}
         }
         function coopSnap() {   // how everything stands: a wingman tells of himself, the leader of all of you
-            const me = coopSide(), s = { t: performance.now(), en: coopEnemiesOut(), hv: { [me]: coopVitals() }, H: { [me]: [...CB.hits[me]] }, log: (document.getElementById('battle-log-text') || {}).textContent || '', cover: CB.cover || null, hits: CB.lastHits || [], fx: CB.fx || null };
+            const me = coopSide(), s = { t: performance.now(), en: coopEnemiesOut(), hv: { [me]: coopVitals() }, H: { [me]: [...CB.hits[me]] }, log: logRaw(), cover: CB.cover || null, hits: CB.lastHits || [], fx: CB.fx || null };
             if (CB.lead) coopRest().forEach(x => { if (CB.hv[x]) s.hv[x] = Object.assign({}, CB.hv[x], { down: !!CB.down[x] }); s.H[x] = [...CB.hits[x]]; });
             return s;
         }
@@ -55317,7 +55318,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (end) { coopSend({ t: 'bw', end: true, mem }); return; }
             if (!battleInProgress) return; const now = performance.now(); if (now - (COOP.bwT || 0) < 350) return; COOP.bwT = now;
             const me = coopVitals(), hs = mem.map(s => { const v = s === coopSide() ? me : (CB && CB.hv[s]) || {}; return [coopNameOf(s), v.hp | 0, v.mh | 0, s]; });
-            coopSend({ t: 'bw', r: currentRound | 0, en: enemyGroup.map(e => [e.name, Math.max(0, e.hp | 0), e.maxHp | 0, e.level | 0]), hs, mem, ld: coopSide(), log: (document.getElementById('battle-log-text') || {}).textContent || '', boss: enemyGroup.some(e => e.isBoss) });
+            coopSend({ t: 'bw', r: currentRound | 0, en: enemyGroup.map(e => [e.name, Math.max(0, e.hp | 0), e.maxHp | 0, e.level | 0]), hs, mem, ld: coopSide(), log: logRaw(), boss: enemyGroup.some(e => e.isBoss) });
         }
         function coopWatchOpen(on, s) {
             let d = document.getElementById('coop-watch'); if (on === undefined) on = !d || (!!s && s !== COOP.watchSide); if (!on) { if (d) d.remove(); COOP.watchSide = ''; return; }
@@ -55788,7 +55789,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function coopDuelDone() {   // (whoever just moved) how both stand now
             if (!DU || !DU.on || !DU.exec || DU.doneK === DU.k) return; DU.doneK = DU.k; DU.exec = false; clearTimeout(DU.timer); isPlayerTurn = false; try { setCommandButtonsEnabled(false); } catch (e) {}   // (no second move in the same turn)
             const opp = enemyGroup[0] || {};
-            coopSend({ t: 'ddone', k: DU.k, me: Math.max(0, playerMonster.hp | 0), stMe: coopClean(playerStatus || {}), op: Math.max(0, opp.hp | 0), stOp: coopClean(opp.status || {}), log: (document.getElementById('battle-log-text') || {}).textContent || '' });
+            coopSend({ t: 'ddone', k: DU.k, me: Math.max(0, playerMonster.hp | 0), stMe: coopClean(playerStatus || {}), op: Math.max(0, opp.hp | 0), stOp: coopClean(opp.status || {}), log: logRaw() });
             if (coopDuelOver()) return;
             if (DU.lead) setTimeout(coopDuelNext, 400);
         }
@@ -57799,12 +57800,26 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
                 rec[a] = v; rec['=' + a] = t; deAttr.set(el, rec); el.setAttribute(a, t);
             });
         }
+        const DE_LOG = { raw: '', shown: null };   // the line of the fight as the game wrote it, and as it stands there in German
+        function logRaw() {   // the line of the fight for a friend: never the translated one
+            const el = document.getElementById('battle-log-text'); let t = (el && el.textContent) || ''; if (LANG !== 'de' || !t) return t;
+            if (DE_LOG.shown && t.startsWith(DE_LOG.shown)) t = DE_LOG.raw + t.slice(DE_LOG.shown.length);
+            [...TM_SAID].sort((a, b) => b[0].length - a[0].length).forEach(([de, en]) => { const d = de.trim(); if (d.length > 3 && t.includes(d)) t = t.split(d).join(en.trim()); });
+            return t;
+        }
+        function deLog(n, v, t) {   // (the whole line comes as one piece first; its coloured pieces come after it)
+            const el = document.getElementById('battle-log-text'); if (!el || !el.contains(n)) return;
+            const now = el.textContent, was = DE_LOG.shown;
+            if (el.firstChild === n && el.lastChild === n) { DE_LOG.raw = was && v.startsWith(was) ? DE_LOG.raw + v.slice(was.length) : v; DE_LOG.shown = t; }
+            else if (was && now !== was && now.replace(t, v) === was) DE_LOG.shown = now;
+        }
         function deNode(n) {
             if (n.nodeType === 3) {
                 const p = n.parentElement; if (!p || p.closest(DE_SKIP)) return;
                 const v = n.nodeValue; if (deDone.get(n) === v || deIsHero(v, p)) return;
                 const lv = p.closest(DE_NAME_LV) && v.match(/^(.+?)( (?:\(?L[Vv]\.|· ).*)$/), t = lv ? lv[1] + deTextRaw(lv[2]) : deText(v);   // ("Frost (Lv. 20, Wins: 3)")
                 if (t !== v) { deOrig.set(n, v); deDone.set(n, t); n.nodeValue = t; }
+                if (p.id === 'battle-log-text' || p.parentElement && p.parentElement.id === 'battle-log-text') deLog(n, v, t);
             } else if (n.nodeType === 1) {
                 if (n.matches(DE_SKIP)) return;
                 if (n.hasAttribute('title') || n.hasAttribute('aria-label') || n.hasAttribute('placeholder')) deAttrs(n);
