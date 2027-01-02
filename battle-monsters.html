@@ -54437,6 +54437,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             coopDropLine(); if (N.ws) { N.ws.onbrokerclose = null; try { N.ws.close(); } catch (e) {} } N.ws = null; N.wsSt = 'off';
             N.role = ''; N.side = 'A'; N.code = ''; N.phase = 'idle'; N.err = ''; N.copied = ''; N.long = { open: false, out: '', inp: '' };
         }
+        window.addEventListener('pagehide', e => { if (e.persisted) return; try { COOPNET.links.forEach(l => coopRaw(l, { t: 'bye' })); } catch (x) {} });   // (the page is closed or loaded anew: the others know it at once, not only when the line has been silent for half a minute)
         // the host: a room under a fresh code (a code already taken: another one)
         // ===== THE RELAY (18 DEC 2026): the room code no longer needs a direct line between the two devices. Both talk through a public MQTT broker over a
         // secure WebSocket, the way chat apps do, so it works in the same WLAN (where a direct line between two phones often never forms), on mobile data and behind
