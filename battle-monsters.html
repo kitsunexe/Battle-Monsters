@@ -27158,8 +27158,8 @@ Object.assign(BPH_TYPES, ABYSS_TYPES);
         // Wake Call or a night at an inn bring it back), it has its own level (half of the hero's EXP, never above his level) and a bond that unlocks
         // the ability of its family. Up to 7 companions in all, Ruby and Essau included. =====
         const TAMER_MAX = 7;
-        const TM_SAID = new Map();   // German lines of a joint fight and what they are in English (a friend may play in another language)
-        const TM_L = (en, de) => { if (typeof LANG === 'undefined' || LANG !== 'de') return en; if (typeof en === 'string' && typeof de === 'string' && de.length > 3 && typeof COOP !== 'undefined' && COOP.playing && battleInProgress) { TM_SAID.delete(de); TM_SAID.set(de, en); if (TM_SAID.size > 300) TM_SAID.delete(TM_SAID.keys().next().value); } return de; };
+        const TM_SAID = new Map();   // (co-op) the lines said lately in both languages: a friend may play in another one
+        const TM_L = (en, de) => { const g = typeof LANG !== 'undefined' && LANG === 'de'; if (typeof en === 'string' && typeof de === 'string' && de.length > 3 && en !== de && typeof COOP !== 'undefined' && COOP.playing) { TM_SAID.delete(de); TM_SAID.set(de, en); if (TM_SAID.size > 600) TM_SAID.delete(TM_SAID.keys().next().value); } return g ? de : en; };
         const TM_N = s => (typeof LANG !== 'undefined' && LANG === 'de' && typeof deText === 'function') ? deText(s) : s;   // a name of the game in the language of the page
         const PET_ALLY = { name: 'Pet', isAlly: true, isPet: true, species: 'pet', status: {}, hp: 1, maxHp: 1 };
         const TAMER_FAM_OF_GRID = { slime: 'ooze', dragon: 'reptile', beast: 'animal', demon: 'demon', knight: 'construct', bug: 'insect', bird: 'winged' };
@@ -55055,7 +55055,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             } catch (x) {}
         }
         function coopSnap() {   // how everything stands: a wingman tells of himself, the leader of all of you
-            const me = coopSide(), s = { t: performance.now(), en: coopEnemiesOut(), hv: { [me]: coopVitals() }, H: { [me]: [...CB.hits[me]] }, log: logRaw(), cover: CB.cover || null, hits: CB.lastHits || [], fx: CB.fx || null };
+            const me = coopSide(), s = { t: performance.now(), en: coopEnemiesOut(), hv: { [me]: coopVitals() }, H: { [me]: [...CB.hits[me]] }, log: logRaw(), two: coopTwo(logRaw()), cover: CB.cover || null, hits: CB.lastHits || [], fx: CB.fx || null };
             if (CB.lead) coopRest().forEach(x => { if (CB.hv[x]) s.hv[x] = Object.assign({}, CB.hv[x], { down: !!CB.down[x] }); s.H[x] = [...CB.hits[x]]; });
             return s;
         }
@@ -55070,7 +55070,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             Object.keys(s.H || {}).forEach(x => { if (x !== me && CB.hits[x]) s.H[x].forEach(i => CB.hits[x].add(i)); });
             CB.cover = s.cover || null;
             if (s.fx) { if (CB.lead) CB.fx = s.fx; coopFx(s.fx); }   // (the leader passes it on with the next turn)
-            if (s.log) coopLog(s.log);
+            if (s.log) coopLog(coopMine(s.log, s.two));
             updateBattleUI(); coopFightUiFill();
             if (!battleInProgress) return;
             const over = enemyGroup.length && enemyGroup.every(e => !e || e.hp <= 0) && !enemyGroup.some(e => e && ((e.transformPending && !e.phase2) || e.stagePending)), lost = coopAllDown();
@@ -55318,7 +55318,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (end) { coopSend({ t: 'bw', end: true, mem }); return; }
             if (!battleInProgress) return; const now = performance.now(); if (now - (COOP.bwT || 0) < 350) return; COOP.bwT = now;
             const me = coopVitals(), hs = mem.map(s => { const v = s === coopSide() ? me : (CB && CB.hv[s]) || {}; return [coopNameOf(s), v.hp | 0, v.mh | 0, s]; });
-            coopSend({ t: 'bw', r: currentRound | 0, en: enemyGroup.map(e => [e.name, Math.max(0, e.hp | 0), e.maxHp | 0, e.level | 0]), hs, mem, ld: coopSide(), log: logRaw(), boss: enemyGroup.some(e => e.isBoss) });
+            coopSend({ t: 'bw', r: currentRound | 0, en: enemyGroup.map(e => [e.name, Math.max(0, e.hp | 0), e.maxHp | 0, e.level | 0]), hs, mem, ld: coopSide(), log: logRaw(), two: coopTwo(logRaw()), boss: enemyGroup.some(e => e.isBoss) });
         }
         function coopWatchOpen(on, s) {
             let d = document.getElementById('coop-watch'); if (on === undefined) on = !d || (!!s && s !== COOP.watchSide); if (!on) { if (d) d.remove(); COOP.watchSide = ''; return; }
@@ -55333,7 +55333,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             d.innerHTML = `<div style="display:flex;justify-content:space-between;gap:6px"><span style="color:${col};font-weight:bold">${H.length > 1 ? '<span>JOINT FIGHT</span>' : `<span data-noi18n>${coopEsc(coopNameOf(s).toUpperCase())}</span> <span>FIGHTS ALONE</span>`}</span><span style="color:#facc15">ROUND ${w.r}</span></div>`
                 + H.map(h => `<div style="margin-top:5px"><span data-noi18n style="color:${coopSideCol(h[3])}">${coopEsc(h[0])}</span> <span data-noi18n style="color:#94a3b8">${h[1]}/${h[2]}</span>${bar(h[1], h[2], '#54c454')}</div>`).join('')
                 + w.en.map(e => `<div style="margin-top:4px;${e[1] <= 0 ? 'opacity:.4;text-decoration:line-through' : ''}"><span>${coopEsc(e[0])}</span> <span data-noi18n style="color:#94a3b8">LV.${e[3]} · ${e[1]}/${e[2]}</span>${bar(e[1], e[2], '#ef4444')}</div>`).join('')
-                + `<div style="margin-top:6px;color:#fde68a;line-height:1.4">${coopEsc(w.log || '')}</div>`;
+                + `<div style="margin-top:6px;color:#fde68a;line-height:1.4">${coopEsc(coopMine(w.log || '', w.two))}</div>`;
         }
         // the joint fight on the screen: the partner beside the hero (from behind, with his ring and his bars), the co-op commands, the turn order in the players' colours
         function coopFightUi() {
@@ -55789,7 +55789,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function coopDuelDone() {   // (whoever just moved) how both stand now
             if (!DU || !DU.on || !DU.exec || DU.doneK === DU.k) return; DU.doneK = DU.k; DU.exec = false; clearTimeout(DU.timer); isPlayerTurn = false; try { setCommandButtonsEnabled(false); } catch (e) {}   // (no second move in the same turn)
             const opp = enemyGroup[0] || {};
-            coopSend({ t: 'ddone', k: DU.k, me: Math.max(0, playerMonster.hp | 0), stMe: coopClean(playerStatus || {}), op: Math.max(0, opp.hp | 0), stOp: coopClean(opp.status || {}), log: logRaw() });
+            coopSend({ t: 'ddone', k: DU.k, me: Math.max(0, playerMonster.hp | 0), stMe: coopClean(playerStatus || {}), op: Math.max(0, opp.hp | 0), stOp: coopClean(opp.status || {}), log: logRaw(), two: coopTwo(logRaw()) });
             if (coopDuelOver()) return;
             if (DU.lead) setTimeout(coopDuelNext, 400);
         }
@@ -55797,7 +55797,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (!DU || !DU.on) return; const opp = enemyGroup[0]; const d = (playerMonster.hp | 0) - (m.op | 0);
             playerMonster.hp = Math.max(0, m.op | 0); playerStatus = Object.assign({}, m.stOp || {}); if (d > 0) { try { fxHit(playerMonster, d, 'slash', false); } catch (e) {} }
             if (opp) { opp.hp = m.me | 0; opp.status = Object.assign({}, m.stMe || {}); }
-            if (m.log) coopLog(m.log); updateBattleUI(); coopDuelUiFill();
+            if (m.log) coopLog(coopMine(m.log, m.two)); updateBattleUI(); coopDuelUiFill();
             if (coopDuelOver()) return;
             if (DU.lead) setTimeout(coopDuelNext, 400);
         }
@@ -55971,7 +55971,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function coopHeard(m) {
             if (!COOP.playing || !owMap || m.m !== owMap.id || Math.abs(m.x - owHero.x) + Math.abs(m.y - owHero.y) > 4 || battleInProgress) return;
             let d = document.getElementById('coop-hear'); if (!d) { d = document.createElement('div'); d.id = 'coop-hear'; d.className = 'rpg-box'; d.style.cssText = `position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:79;max-width:min(560px,90vw);padding:8px 12px;font-size:10px;color:#e2e8f0;border-color:${coopPeerCol()};pointer-events:none`; document.body.appendChild(d); }
-            d.innerHTML = `<div style="color:${coopPeerCol()};font-size:8px;letter-spacing:1px;margin-bottom:3px"><span data-noi18n>${coopEsc(coopPeerName().toUpperCase())}</span> <span>HEARS</span> <span data-noi18n>${coopEsc(String(m.who || '').toUpperCase())}</span></div><div>${coopEsc(m.txt)}</div>`;
+            d.innerHTML = `<div style="color:${coopPeerCol()};font-size:8px;letter-spacing:1px;margin-bottom:3px"><span data-noi18n>${coopEsc(coopPeerName().toUpperCase())}</span> <span>HEARS</span> <span data-noi18n>${coopEsc(String(m.who || '').toUpperCase())}</span></div><div>${coopEsc(coopMine(String(m.txt || ''), m.two))}</div>`;
             clearTimeout(COOP.hearT); COOP.hearT = setTimeout(() => { const e = document.getElementById('coop-hear'); if (e) e.remove(); }, 5500);
         }
         // sleeping at the inn: only when both agree (the night is the pair's)
@@ -56004,7 +56004,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             if (m.t === 'sleepa') { if (!COOP.sleepW) return; if (!m.ok) coopSleepAns(false, coopPeerName()); else { COOP.sleepW.delete(coopFocus()); coopSleepCheck(); } return; }
         }
         function coopAfterInstall() {
-            const _say = owSay; owSay = function (text, ch, npc) { try { if (COOP.playing && COOPNET.dc && npc && npc.name && typeof text === 'string' && text !== COOP.lastHeard) { COOP.lastHeard = text; coopSend({ t: 'hear', who: npc.name, txt: text, m: owMap && owMap.id, x: owHero.x, y: owHero.y }); } } catch (e) {} return _say.apply(this, arguments); };
+            const _say = owSay; owSay = function (text, ch, npc) { try { if (COOP.playing && COOPNET.dc && npc && npc.name && typeof text === 'string' && text !== COOP.lastHeard) { COOP.lastHeard = text; const en = coopEn(text); coopSend({ t: 'hear', who: npc.name, txt: en, two: coopTwo(en), m: owMap && owMap.id, x: owHero.x, y: owHero.y }); } } catch (e) {} return _say.apply(this, arguments); };
             const _tod = owTodSet; owTodSet = function (k, quiet) {
                 if (COOP.playing && COOP.night && k === 0 && quiet) { const nt = COOP.night; COOP.night = null; if (nt === 'mine') return; coopSend({ t: 'sleepn' }, coopOthers()); }   // (the night at the inn: alone it changes no clock, with the yes of everybody all of them sleep now)
                 return _tod.apply(this, arguments); };
@@ -57804,9 +57804,14 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function logRaw() {   // the line of the fight for a friend: never the translated one
             const el = document.getElementById('battle-log-text'); let t = (el && el.textContent) || ''; if (LANG !== 'de' || !t) return t;
             if (DE_LOG.shown && t.startsWith(DE_LOG.shown)) t = DE_LOG.raw + t.slice(DE_LOG.shown.length);
-            [...TM_SAID].sort((a, b) => b[0].length - a[0].length).forEach(([de, en]) => { const d = de.trim(); if (d.length > 3 && t.includes(d)) t = t.split(d).join(en.trim()); });
+            return coopEn(t);
+        }
+        function coopEn(t) {   // a text for a friend: what the game said in German goes out in English
+            if (LANG === 'de') [...TM_SAID].sort((a, b) => b[0].length - a[0].length).forEach(([de, en]) => { const d = de.trim(); if (d.length > 3 && t.includes(d)) t = t.split(d).join(en.trim()); });
             return t;
         }
+        const coopTwo = t => { const L = []; TM_SAID.forEach((de0, de) => { const en = de0.trim(); if (en.length > 11 && en.includes(' ') && t.includes(en)) L.push([en, de.trim()]); }); return L.length ? L : undefined; };   // the German wording of those lines, sent along with the English text
+        const coopMine = (t, two) => { if (LANG === 'de' && Array.isArray(two)) two.slice().sort((a, b) => String(b[0]).length - String(a[0]).length).forEach(q => { t = t.split(String(q[0])).join(String(q[1])); }); return t; };   // and what I read of it
         function deLog(n, v, t) {   // (the whole line comes as one piece first; its coloured pieces come after it)
             const el = document.getElementById('battle-log-text'); if (!el || !el.contains(n)) return;
             const now = el.textContent, was = DE_LOG.shown;
