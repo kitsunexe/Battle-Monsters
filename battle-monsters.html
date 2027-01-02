@@ -54609,7 +54609,7 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
         function coopOnLost(l) {
             const N = COOPNET, s = l.side, was = l.playing; coopDropLink(l);
             if (N.role === 'guest') {
-                if (COOP.playing) { N.phase = 'idle'; coopOthers().forEach(x => coopPeerGone(x, true)); coopPause(); return; }
+                if (COOP.playing) { N.phase = 'idle'; const all = coopNames(coopOthers()); coopOthers().forEach(x => coopPeerGone(x, true)); COOP.peerName = all || COOP.peerName; coopPause(); return; }
                 coopDropLine(); N.phase = 'idle'; N.err = 'lost'; coopNetUi(); return;
             }
             if (was) { N.links.forEach(x => { if (x.playing) coopRaw(x, { t: 'left', s }); }); if (COOP.playing) { const last = !N.dc; coopPeerGone(s, last); if (last) coopPause(); } }
@@ -56278,11 +56278,12 @@ owBmdDrawTrap = KADwrap('trap', owBmdDrawTrap); bmdDrawChestTurned = KADwrap('ch
             N.mem = N.mem.filter(x => x !== s); N.roster = (N.roster || []).filter(r => r.id[0] !== s); delete N.hv[s]; delete N.inf[s]; delete N.tg[s]; N.down[s] = false; if (N.cover === s) N.cover = null;
             const M = N.mech || {}; ['chain', 'sleep', 'swallow'].forEach(k => { if (M[k] && M[k].s === s) M[k] = null; }); if (M.charm === s) M.charm = null; if (M.zt === s) M.zt = null; if (M.wrath === s) M.wrath = null;
             coopFightUi(); if (N.mem.length < 2) { coopFightSolo(); return; }
-            if (N.leadS === s) {   // the leader himself: the first of the others takes over
+            const led = N.leadS === s;
+            if (led) {   // the leader himself: the first of the others takes over
                 N.leadS = N.mem[0]; N.lead = N.leadS === coopSide(); if (N.lead) N.news = true;
                 else if (N.last && N.doneK === N.k && !N.exec) coopSend(N.last, N.leadS);   // (my turn was over already: the new leader has to know)
             }
-            if (N.lead) { if (coopAllDown()) { coopSend({ t: 'bend', k: N.k, s: coopSnap() }, coopRest()); coopLoseLocal(); return; } if (N.exS === s) setTimeout(() => { if (CB === N && N.on && !N.exec) coopNextTurn(); }, 700); }
+            if (N.lead) { if (coopAllDown()) { coopSend({ t: 'bend', k: N.k, s: coopSnap() }, coopRest()); coopLoseLocal(); return; } if (N.exS === s || (led && N.exS === coopSide() && N.doneK === N.k)) setTimeout(() => { if (CB === N && N.on && !N.exec) coopNextTurn(); }, 700); }   // (also when my own turn was over already: only he who is gone knew of it)
         }
         function coopAllyPlace(L) {   // where the others stand: in one row beside the hero, as wide as the arena leaves room for
             const st = document.getElementById('hero-stage'), pc = document.getElementById('playerBattleCanvas'); if (!st || !pc || !L.length) return;
